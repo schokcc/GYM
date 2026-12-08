@@ -1,0 +1,25 @@
+{
+  "name": "FitLogic Pro 7.0",
+  "short_name": "FitLogic",
+  "description": "科學化健身編排、雙重漸進超負荷、18區肌群恢復熱力圖、推拉平衡儀表與多場館器械管理",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
