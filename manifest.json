@@ -1,7 +1,7 @@
 {
   "name": "FitLogic Pro",
   "short_name": "FitLogic",
-  "description": "科學化健身編排、雙重漸進超負荷、18區肌群恢復熱力圖、推拉平衡儀表與多場館器械管理",
+  "description": "全能混合體能百科：肌力、爆發力、肌耐力、心肺有氧、18區恢復熱力圖與五軸雷達系統",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
