@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <title>FitLogic Pro — 全能混合體能百科、恢復熱力圖與週期系統</title>
-  <meta name="description" content="170個入門至進階肌力/爆發/心肺動作、186組Hevy風格動圖、24套百科課表、4大目標模式、HIIT/Tabata/EMOM計時器、5軸混合體能雷達、Karvonen心率區間、18區肌群恢復熱力圖與iOS主畫面PWA優化。" />
+  <meta name="description" content="170個入門至進階肌力/爆發/心肺動作、186組SVG 3.0旗艦動圖、24套百科課表、4大目標模式、課前5分鐘動態暖身、HIIT/Tabata/EMOM計時器、6軸全能體能雷達、Karvonen心率區間、體態與相對肌力追蹤、PR榮譽牆、18區肌群恢復熱力圖與iOS主畫面PWA優化。" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -647,32 +647,32 @@ const POSE_TEMPLATES = {
   // faceDir: +1 means facing RIGHT, -1 means facing LEFT, 'up' lying face-up, 'down' lying face-down
   bench_flat_press: {
     mode: 'side', faceDir: 'up', equip: 'bench_flat', barPos: 'wr',
-    highlight: [118, 76, 15, 7], arrow: [124, 66, 124, 24],
-    a: { head:[160,78], neck:[144,80], sh:[134,80], el:[128,97], wr:[126,72], hip:[88,82], kn:[60,84], an:[56,118] },
+    highlight: [118, 76, 15, 7], arrow: [124, 62, 124, 24],
+    a: { head:[160,78], neck:[144,80], sh:[134,80], el:[120,89], wr:[124,65], hip:[88,82], kn:[60,84], an:[56,118] },
     b: { head:[160,78], neck:[144,80], sh:[134,80], el:[130,54], wr:[128,28], hip:[88,82], kn:[60,84], an:[56,118] }
   },
   bench_incline_press: {
     mode: 'side', faceDir: 'up', equip: 'bench_incline', barPos: 'wr',
     highlight: [130, 62, 14, 7], arrow: [132, 46, 132, 16],
-    a: { head:[158,44], neck:[145,54], sh:[136,60], el:[124,78], wr:[134,54], hip:[96,86], kn:[66,88], an:[62,118] },
+    a: { head:[158,44], neck:[145,54], sh:[136,60], el:[124,72], wr:[132,48], hip:[96,86], kn:[66,88], an:[62,118] },
     b: { head:[158,44], neck:[145,54], sh:[136,60], el:[136,38], wr:[136,18], hip:[96,86], kn:[66,88], an:[62,118] }
   },
   bench_decline_press: {
     mode: 'side', faceDir: 'up', equip: 'bench_decline', barPos: 'wr',
-    highlight: [122, 90, 15, 7], arrow: [130, 78, 130, 42],
-    a: { head:[164,100], neck:[148,96], sh:[138,94], el:[124,110], wr:[130,86], hip:[92,76], kn:[64,72], an:[54,94] },
+    highlight: [122, 90, 15, 7], arrow: [130, 76, 130, 42],
+    a: { head:[164,100], neck:[148,96], sh:[138,94], el:[124,104], wr:[130,80], hip:[92,76], kn:[64,72], an:[54,94] },
     b: { head:[164,100], neck:[148,96], sh:[138,94], el:[134,70], wr:[132,46], hip:[92,76], kn:[64,72], an:[54,94] }
   },
   bench_flat_fly: {
     mode: 'side', faceDir: 'up', equip: 'bench_flat', barPos: 'wr', noFK: true,
-    highlight: [118, 76, 15, 7], arrow: [148, 86, 130, 32],
-    a: { head:[160,78], neck:[144,80], sh:[134,80], el:[122,102], wr:[140,94], hip:[88,82], kn:[60,84], an:[56,118] },
+    highlight: [118, 76, 15, 7], arrow: [146, 78, 130, 32],
+    a: { head:[160,78], neck:[144,80], sh:[134,80], el:[124,90], wr:[140,84], hip:[88,82], kn:[60,84], an:[56,118] },
     b: { head:[160,78], neck:[144,80], sh:[134,80], el:[132,56], wr:[130,32], hip:[88,82], kn:[60,84], an:[56,118] }
   },
   bench_incline_fly: {
     mode: 'side', faceDir: 'up', equip: 'bench_incline', barPos: 'wr', noFK: true,
-    highlight: [130, 62, 14, 7], arrow: [152, 74, 136, 22],
-    a: { head:[158,44], neck:[145,54], sh:[136,60], el:[128,82], wr:[146,76], hip:[96,86], kn:[66,88], an:[62,118] },
+    highlight: [130, 62, 14, 7], arrow: [150, 68, 136, 22],
+    a: { head:[158,44], neck:[145,54], sh:[136,60], el:[126,74], wr:[144,68], hip:[96,86], kn:[66,88], an:[62,118] },
     b: { head:[158,44], neck:[145,54], sh:[136,60], el:[136,38], wr:[136,18], hip:[96,86], kn:[66,88], an:[62,118] }
   },
   floor_press: {
@@ -1136,8 +1136,8 @@ const POSE_TEMPLATES = {
   },
   close_bench_press: {
     mode: 'side', faceDir: 'up', equip: 'bench_flat', barPos: 'wr',
-    highlight: [126, 70, 10, 14], arrow: [110, 66, 110, 26],
-    a: { head:[160,78], neck:[144,80], sh:[134,80], el:[122,102], wr:[120,74], hip:[88,82], kn:[60,84], an:[56,118] },
+    highlight: [126, 70, 10, 14], arrow: [110, 62, 110, 26],
+    a: { head:[160,78], neck:[144,80], sh:[134,80], el:[116,90], wr:[120,66], hip:[88,82], kn:[60,84], an:[56,118] },
     b: { head:[160,78], neck:[144,80], sh:[134,80], el:[130,55], wr:[128,27], hip:[88,82], kn:[60,84], an:[56,118] }
   },
   hack_squat: {
@@ -1228,8 +1228,223 @@ function interpLimbChain(rootCurr, aR, aM, aE, bR, bM, bE, t, pinEnd) {
   return [fkM, fkE];
 }
 
-// ---------- SYMMETRICAL FRONT / BACK HEVY-STYLE RENDERER ----------
-function renderSymPoseSVG(tpl, t, itemEquip, accentColor) {
+// ---------- SVG 3.0 FLAGSHIP ANATOMICAL ENGINE (OPTION A++) ----------
+const A3_UTILS = {
+  getTheme() {
+    try { return (typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-theme')) || 'studio'; }
+    catch (_) { return 'studio'; }
+  },
+  palette(theme, accent) {
+    const isDark = theme === 'titanium';
+    const isEd = theme === 'editorial';
+    return {
+      isDark, isEd,
+      bgTop: isDark ? '#182234' : (isEd ? '#f4eee3' : '#f8fafc'),
+      bgBot: isDark ? '#0f172a' : (isEd ? '#e7dfd0' : '#e2e8f0'),
+      floorTop: isDark ? '#1e293b' : (isEd ? '#dfd6c5' : '#e2e8f0'),
+      floorBot: isDark ? '#0b1120' : (isEd ? '#d0c5b0' : '#cbd5e1'),
+      skin1: isDark ? '#e2e8f0' : '#f1f5f9',
+      skin2: isDark ? '#94a3b8' : '#cbd5e1',
+      skin3: isDark ? '#64748b' : '#94a3b8',
+      farCol: isDark ? '#475569' : '#94a3b8',
+      tank1: isDark ? '#334155' : '#475569',
+      tank2: isDark ? '#1e293b' : '#334155',
+      shorts1: '#1e293b',
+      shorts2: isDark ? '#090d16' : '#0f172a',
+      stroke: isDark ? '#0f172a' : '#1e293b',
+      hair: isDark ? '#1e293b' : '#334155',
+      accent
+    };
+  },
+  defsSVG(uid, pal) {
+    return `<defs>
+      <radialGradient id="${uid}_spot" cx="50%" cy="42%" r="65%">
+        <stop offset="0%" stop-color="${pal.bgTop}"/>
+        <stop offset="100%" stop-color="${pal.bgBot}"/>
+      </radialGradient>
+      <linearGradient id="${uid}_floor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${pal.floorTop}"/>
+        <stop offset="100%" stop-color="${pal.floorBot}"/>
+      </linearGradient>
+      <linearGradient id="${uid}_skin" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${pal.skin1}"/>
+        <stop offset="55%" stop-color="${pal.skin2}"/>
+        <stop offset="100%" stop-color="${pal.skin3}"/>
+      </linearGradient>
+      <linearGradient id="${uid}_tank" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${pal.tank1}"/>
+        <stop offset="100%" stop-color="${pal.tank2}"/>
+      </linearGradient>
+      <linearGradient id="${uid}_shorts" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${pal.shorts1}"/>
+        <stop offset="100%" stop-color="${pal.shorts2}"/>
+      </linearGradient>
+      <linearGradient id="${uid}_metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="220" y2="140">
+        <stop offset="0%" stop-color="#64748b"/>
+        <stop offset="50%" stop-color="#334155"/>
+        <stop offset="100%" stop-color="#1e293b"/>
+      </linearGradient>
+      <linearGradient id="${uid}_plate" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${pal.accent}"/>
+        <stop offset="65%" stop-color="${pal.accent}"/>
+        <stop offset="100%" stop-color="#0f172a"/>
+      </linearGradient>
+      <linearGradient id="${uid}_mPri" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${pal.accent}" stop-opacity="0.96"/>
+        <stop offset="100%" stop-color="${pal.accent}" stop-opacity="0.58"/>
+      </linearGradient>
+      <radialGradient id="${uid}_shadow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#020617" stop-opacity="${pal.isDark ? 0.62 : 0.25}"/>
+        <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="${uid}_glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="1.6" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <marker id="${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${pal.accent}"/>
+      </marker>
+    </defs>`;
+  },
+  limb(p1, p2, r1, rMid, r2, bulge = 0, belly = 0.40) {
+    const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+    const len = Math.hypot(dx, dy);
+    if (len < 2.5) {
+      const r = (r1 + r2) * 0.5;
+      return {
+        d: `M ${(p1[0]-r).toFixed(1)},${p1[1].toFixed(1)} a ${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${(r*2).toFixed(1)},0 a ${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${(-r*2).toFixed(1)},0`,
+        hl: ''
+      };
+    }
+    const ux = dx / len, uy = dy / len;
+    const nx = -uy, ny = ux;
+    const mx = p1[0] + dx * belly, my = p1[1] + dy * belly;
+    const rP = rMid + (bulge > 0 ? bulge : 0);
+    const rN = rMid + (bulge < 0 ? -bulge : 0);
+    const f = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
+    const a1 = f(p1[0] + nx * r1, p1[1] + ny * r1);
+    const a2 = f(p2[0] + nx * r2, p2[1] + ny * r2);
+    const b2 = f(p2[0] - nx * r2, p2[1] - ny * r2);
+    const b1 = f(p1[0] - nx * r1, p1[1] - ny * r1);
+    const cA = f(mx + nx * rP, my + ny * rP);
+    const cB = f(mx - nx * rN, my - ny * rN);
+    const cap1 = f(p1[0] - ux * r1 * 0.88, p1[1] - uy * r1 * 0.88);
+    const cap2 = f(p2[0] + ux * r2 * 0.88, p2[1] + uy * r2 * 0.88);
+    const hl1 = f(p1[0] + dx * 0.18 + nx * (r1 * 0.52), p1[1] + dy * 0.18 + ny * (r1 * 0.52));
+    const hlM = f(mx + nx * (rP * 0.52), my + ny * (rP * 0.52));
+    const hl2 = f(p1[0] + dx * 0.78 + nx * (r2 * 0.52), p1[1] + dy * 0.78 + ny * (r2 * 0.52));
+    return {
+      d: `M ${a1} Q ${cA} ${a2} Q ${cap2} ${b2} Q ${cB} ${b1} Q ${cap1} ${a1} Z`,
+      hl: `M ${hl1} Q ${hlM} ${hl2}`
+    };
+  },
+  sideTorso(sh, hip, kn, faceDir) {
+    const dx = hip[0] - sh[0], dy = hip[1] - sh[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    let nx = -uy, ny = ux;
+    if (faceDir === 1 && nx < 0) { nx = -nx; ny = -ny; }
+    else if (faceDir === -1 && nx > 0) { nx = -nx; ny = -ny; }
+    else if (faceDir === 'up' && ny > 0) { nx = -nx; ny = -ny; }
+    else if (faceDir === 'down' && ny < 0) { nx = -nx; ny = -ny; }
+    const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
+    const fSh = pt(sh[0] + nx * 6.4 - ux * 2, sh[1] + ny * 6.4 - uy * 2);
+    const bSh = pt(sh[0] - nx * 7.0 - ux * 2, sh[1] - ny * 7.0 - uy * 2);
+    const chest = pt(sh[0] + dx * 0.30 + nx * 9.4, sh[1] + dy * 0.30 + ny * 9.4);
+    const waistF = pt(sh[0] + dx * 0.76 + nx * 5.8, sh[1] + dy * 0.76 + ny * 5.8);
+    const fHip = pt(hip[0] + nx * 6.8 + ux * 3.5, hip[1] + ny * 6.8 + uy * 3.5);
+    const bHip = pt(hip[0] - nx * 8.0 + ux * 3.5, hip[1] - ny * 8.0 + uy * 3.5);
+    const uBack = pt(sh[0] + dx * 0.28 - nx * 8.4, sh[1] + dy * 0.28 - ny * 8.4);
+    const lBack = pt(sh[0] + dx * 0.74 - nx * 5.4, sh[1] + dy * 0.74 - ny * 5.4);
+    const wF = pt(sh[0] + dx * 0.78 + nx * 6.2, sh[1] + dy * 0.78 + ny * 6.2);
+    const wB = pt(sh[0] + dx * 0.78 - nx * 6.2, sh[1] + dy * 0.78 - ny * 6.2);
+    const torsoPath = `M ${fSh} C ${chest} ${waistF} ${fHip} L ${bHip} C ${lBack} ${uBack} ${bSh} Z`;
+    const tankPath = `M ${fSh} C ${chest} ${waistF} ${wF} L ${wB} C ${lBack} ${uBack} ${bSh} Z`;
+    // Smooth shorts wrap onto upper thigh (clamped so extreme hip flexion never inverts)
+    const tdx = kn[0] - hip[0], tdy = kn[1] - hip[1];
+    const tlen = Math.hypot(tdx, tdy) || 1;
+    const tnx = -tdy / tlen, tny = tdx / tlen;
+    const hemDist = Math.min(12, tlen * 0.36);
+    const hemX = hip[0] + (tdx / tlen) * hemDist, hemY = hip[1] + (tdy / tlen) * hemDist;
+    const sgn = (tnx * nx + tny * ny) >= 0 ? 1 : -1;
+    const hF = pt(hemX + tnx * sgn * 6.4, hemY + tny * sgn * 6.4);
+    const hB = pt(hemX - tnx * sgn * 6.6, hemY - tny * sgn * 6.6);
+    const gCtrl = pt(hip[0] - nx * 10.2 + ux * 4, hip[1] - ny * 10.2 + uy * 4);
+    const shortsPath = `M ${wF} L ${fHip} L ${hF} L ${hB} Q ${gCtrl} ${wB} Z`;
+    return { torsoPath, tankPath, shortsPath, waistband: `M ${wF} L ${wB}`, nx, ny };
+  },
+  drawHeadSide(head, faceDir, uid, pal) {
+    const [hx, hy] = head;
+    let tf = `translate(${hx.toFixed(1)},${hy.toFixed(1)})`;
+    if (faceDir === -1) tf += ' scale(-1,1)';
+    else if (faceDir === 'up') tf += ' rotate(-90)';
+    else if (faceDir === 'down') tf += ' rotate(78)';
+    return `<g transform="${tf}">
+      <path d="M -6.6,-4.2 C -7.0,-9.6 6.4,-9.8 7.4,-2.8 C 8.0,-0.2 8.2,1.2 7.4,2.4 C 6.8,4.2 6.0,6.4 3.8,7.2 C 1.0,8.0 -3.0,7.4 -5.4,5.4 C -7.2,3.6 -7.4,-0.4 -6.6,-4.2 Z" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35" stroke-linejoin="round"/>
+      <path d="M -6.8,-2.6 C -7.2,-9.6 5.2,-10.0 7.2,-4.6 C 4.4,-5.6 -1.2,-5.8 -3.6,-2.0 C -4.4,-0.2 -5.0,1.8 -6.4,1.2 C -7.0,0.2 -7.0,-1.2 -6.8,-2.6 Z" fill="${pal.hair}" stroke="${pal.stroke}" stroke-width="0.8"/>
+      <path d="M -1.8,0.4 C -3.0,0.4 -3.0,2.8 -1.6,2.8" fill="none" stroke="${pal.stroke}" stroke-width="0.85" opacity="0.5" stroke-linecap="round"/>
+    </g>`;
+  },
+  drawSneaker(an, faceDir, isFar, pal) {
+    const dir = (faceDir === -1 || faceDir === 'up' || faceDir === 'down') ? -1 : 1;
+    const [x, y] = an;
+    const upper = isFar ? '#475569' : '#1e293b';
+    const sole = isFar ? '#cbd5e1' : '#f8fafc';
+    const toe = x + dir * 10.5, heel = x - dir * 4.4;
+    return `<g opacity="${isFar ? 0.78 : 1}">
+      <path d="M ${heel.toFixed(1)},${(y-2.6).toFixed(1)} L ${(x+dir*2.6).toFixed(1)},${(y-2.8).toFixed(1)} Q ${(x+dir*8.6).toFixed(1)},${(y-1.2).toFixed(1)} ${toe.toFixed(1)},${(y+1.8).toFixed(1)} L ${heel.toFixed(1)},${(y+2.0).toFixed(1)} Z" fill="${upper}" stroke="${pal.stroke}" stroke-width="1.05" stroke-linejoin="round"/>
+      <path d="M ${(heel-dir*0.4).toFixed(1)},${(y+1.8).toFixed(1)} L ${(toe+dir*0.4).toFixed(1)},${(y+1.8).toFixed(1)} Q ${(toe+dir*0.1).toFixed(1)},${(y+3.8).toFixed(1)} ${(toe-dir*1.2).toFixed(1)},${(y+3.8).toFixed(1)} L ${heel.toFixed(1)},${(y+3.6).toFixed(1)} Z" fill="${sole}" stroke="${pal.stroke}" stroke-width="0.85" stroke-linejoin="round"/>
+      <line x1="${(x-dir*0.8).toFixed(1)}" y1="${(y-0.4).toFixed(1)}" x2="${(x+dir*4.4).toFixed(1)}" y2="${(y+0.6).toFixed(1)}" stroke="${pal.accent}" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+    </g>`;
+  },
+  drawHand(pt, uid, pal) {
+    return `<g transform="translate(${pt[0].toFixed(1)},${pt[1].toFixed(1)})">
+      <rect x="-3.3" y="-2.8" width="6.6" height="5.6" rx="2.4" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.05"/>
+      <line x1="-1.0" y1="-2.2" x2="-1.0" y2="2.2" stroke="${pal.stroke}" stroke-width="0.6" opacity="0.45"/>
+      <line x1="1.1" y1="-2.2" x2="1.1" y2="2.2" stroke="${pal.stroke}" stroke-width="0.6" opacity="0.45"/>
+    </g>`;
+  },
+  phasePill(label, pal) {
+    if (!label) return '';
+    return `<g transform="translate(6,6)">
+      <rect x="0" y="0" width="84" height="15.5" rx="7.7" fill="${pal.isDark ? '#0f172a' : '#ffffff'}" fill-opacity="0.90" stroke="${pal.accent}" stroke-opacity="0.42" stroke-width="0.9"/>
+      <circle cx="7.8" cy="7.8" r="2.4" fill="${pal.accent}"/>
+      <text x="13.5" y="10.6" font-size="6.9" font-weight="700" fill="${pal.isDark ? '#f1f5f9' : '#0f172a'}" font-family="system-ui,sans-serif">${label}</text>
+    </g>`;
+  }
+};
+
+// Tempo Physics Evaluator (Strength / Plyo / Cardio Cycle / Stretch Hold)
+function evalAnimTempo(u, style) {
+  const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOutExpo = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  const easeInOutQuad = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  if (style === 'stretch') {
+    if (u < 0.28) return { t: easeInOutQuad(u / 0.28), label: '緩慢延展 · 吸氣', fast: false, breathPulse: 0 };
+    if (u < 0.76) {
+      const bp = Math.sin(((u - 0.28) / 0.48) * Math.PI * 2) * 0.5 + 0.5;
+      return { t: 1, label: '深度停留 · 慢吐氣', fast: false, breathPulse: bp };
+    }
+    return { t: 1 - easeInOutQuad((u - 0.76) / 0.24), label: '溫和回正', fast: false, breathPulse: 0 };
+  }
+  if (style === 'plyo') {
+    if (u < 0.22) return { t: easeOutExpo(u / 0.22), label: '爆發加速 · 吐氣', fast: true, breathPulse: 0 };
+    if (u < 0.36) return { t: 1, label: '最高點鎖定', fast: false, breathPulse: 0 };
+    return { t: 1 - easeInOutQuad((u - 0.36) / 0.64), label: '緩衝落地 · 蓄力', fast: false, breathPulse: 0 };
+  }
+  if (style === 'cardio') {
+    const t = (1 - Math.cos(u * Math.PI * 2)) / 2;
+    return { t, uCycle: u, label: '穩定節奏 · 均勻呼吸', fast: true, breathPulse: 0 };
+  }
+  // Default: strength / hypertrophy tempo
+  if (u < 0.30) return { t: easeInOutCubic(u / 0.30), label: '向心發力 · 吐氣', fast: true, breathPulse: 0 };
+  if (u < 0.43) return { t: 1, label: '頂峰收縮 · 停頓', fast: false, breathPulse: 0 };
+  if (u < 0.90) return { t: 1 - easeInOutQuad((u - 0.43) / 0.47), label: '離心慢控 · 吸氣', fast: false, breathPulse: 0 };
+  return { t: 0, label: '底端蓄力', fast: false, breathPulse: 0 };
+}
+
+// ---------- SYMMETRICAL FRONT / BACK SVG 3.0 FLAGSHIP RENDERER ----------
+function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
   const cx = 110;
   const headX = lerp(tpl.a.headX ?? cx, tpl.b.headX ?? cx, t);
   const headY = lerp(tpl.a.headY, tpl.b.headY, t);
@@ -1241,7 +1456,6 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor) {
   const wrL = lerpPt(tpl.a.wr, tpl.b.wr, t);
   const knL = lerpPt(tpl.a.kn, tpl.b.kn, t);
   const anL = lerpPt(tpl.a.an, tpl.b.an, t);
-  // Mirror right side around cx=110 unless explicit right-side overrides are provided
   const shL = [cx - shW, shY], shR = [cx + shW, shY];
   const elR = (tpl.a.elR && tpl.b.elR) ? lerpPt(tpl.a.elR, tpl.b.elR, t) : [cx * 2 - elL[0], elL[1]];
   const wrR = (tpl.a.wrR && tpl.b.wrR) ? lerpPt(tpl.a.wrR, tpl.b.wrR, t) : [cx * 2 - wrL[0], wrL[1]];
@@ -1250,96 +1464,84 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor) {
   const hipL = [cx - waistW + 3, waistY + 4], hipR = [cx + waistW - 3, waistY + 4];
   const barY = tpl.a.barY !== undefined ? lerp(tpl.a.barY, tpl.b.barY, t) : null;
 
-  const bodyFill = '#94a3b8';
-  const bodyStroke = '#475569';
-  const shortsFill = '#334155';
   const uid = 'sa_' + Math.floor(Math.random() * 99999);
+  const pal = A3_UTILS.palette(A3_UTILS.getTheme(), accentColor);
   const [ax1, ay1, ax2, ay2] = tpl.arrow;
 
   // Equipment backdrop
   let eqBg = '';
   if (tpl.equip === 'pullup_bar_wide') {
-    eqBg = `<line x1="36" y1="18" x2="184" y2="18" stroke="#475569" stroke-width="5.5" stroke-linecap="round" />
-            <line x1="44" y1="18" x2="44" y2="132" stroke="var(--border)" stroke-width="3" />
-            <line x1="176" y1="18" x2="176" y2="132" stroke="var(--border)" stroke-width="3" />`;
+    eqBg = `<line x1="36" y1="18" x2="184" y2="18" stroke="url(#${uid}_metal)" stroke-width="5.5" stroke-linecap="round" />
+            <line x1="44" y1="18" x2="44" y2="132" stroke="#64748b" stroke-width="3" opacity="0.45" />
+            <line x1="176" y1="18" x2="176" y2="132" stroke="#64748b" stroke-width="3" opacity="0.45" />`;
   } else if (tpl.equip === 'assisted_pullup_pad') {
     const padY = knL[1] + 2;
-    eqBg = `<line x1="36" y1="18" x2="184" y2="18" stroke="#475569" stroke-width="5.5" stroke-linecap="round" />
-            <line x1="44" y1="18" x2="44" y2="132" stroke="var(--border)" stroke-width="3" />
-            <line x1="176" y1="18" x2="176" y2="132" stroke="var(--border)" stroke-width="3" />
+    eqBg = `<line x1="36" y1="18" x2="184" y2="18" stroke="url(#${uid}_metal)" stroke-width="5.5" stroke-linecap="round" />
+            <line x1="44" y1="18" x2="44" y2="132" stroke="#64748b" stroke-width="3" opacity="0.45" />
+            <line x1="176" y1="18" x2="176" y2="132" stroke="#64748b" stroke-width="3" opacity="0.45" />
             <line x1="110" y1="${padY + 6}" x2="110" y2="130" stroke="#64748b" stroke-width="3.5" stroke-dasharray="4 2" />
-            <rect x="82" y="${padY}" width="56" height="8" rx="4" fill="${accentColor}" opacity="0.88" />
-            <line x1="28" y1="130" x2="192" y2="130" stroke="var(--border)" stroke-width="2" />`;
+            <rect x="82" y="${padY}" width="56" height="8" rx="4" fill="url(#${uid}_plate)" opacity="0.9" />`;
   } else if (tpl.equip === 'pulldown_sym') {
     eqBg = `<line x1="110" y1="4" x2="110" y2="${barY}" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2" />
-            <line x1="${wrL[0]-10}" y1="${barY}" x2="${wrR[0]+10}" y2="${barY}" stroke="#334155" stroke-width="4.5" stroke-linecap="round" />
-            <rect x="82" y="96" width="56" height="8" rx="4" fill="var(--border)" />
-            <line x1="28" y1="128" x2="192" y2="128" stroke="var(--border)" stroke-width="2" />`;
+            <line x1="${wrL[0]-10}" y1="${barY}" x2="${wrR[0]+10}" y2="${barY}" stroke="url(#${uid}_metal)" stroke-width="4.5" stroke-linecap="round" />
+            <rect x="82" y="96" width="56" height="8" rx="4" fill="#334155" opacity="0.75" />`;
   } else if (tpl.equip === 'bench_sym_seat') {
-    eqBg = `<rect x="92" y="42" width="36" height="48" rx="6" fill="var(--border)" opacity="0.6" />
-            <rect x="84" y="90" width="52" height="8" rx="4" fill="var(--border)" />
-            <line x1="28" y1="128" x2="192" y2="128" stroke="var(--border)" stroke-width="2" />`;
+    eqBg = `<rect x="92" y="42" width="36" height="48" rx="6" fill="#334155" opacity="0.42" />
+            <rect x="84" y="90" width="52" height="8" rx="4" fill="#334155" opacity="0.8" />`;
   } else if (tpl.equip === 'pec_deck_mach') {
-    eqBg = `<rect x="92" y="42" width="36" height="48" rx="6" fill="var(--border)" opacity="0.6" />
-            <rect x="84" y="90" width="52" height="8" rx="4" fill="var(--border)" />
-            <line x1="56" y1="22" x2="164" y2="22" stroke="var(--border)" stroke-width="3.5" stroke-linecap="round" />
+    eqBg = `<rect x="92" y="42" width="36" height="48" rx="6" fill="#334155" opacity="0.42" />
+            <rect x="84" y="90" width="52" height="8" rx="4" fill="#334155" opacity="0.8" />
+            <line x1="56" y1="22" x2="164" y2="22" stroke="#64748b" stroke-width="3.5" stroke-linecap="round" opacity="0.65" />
             <line x1="${wrL[0]}" y1="22" x2="${wrL[0]}" y2="${wrL[1]}" stroke="#64748b" stroke-width="2.5" />
             <line x1="${wrR[0]}" y1="22" x2="${wrR[0]}" y2="${wrR[1]}" stroke="#64748b" stroke-width="2.5" />
-            <rect x="${wrL[0]-7}" y="${wrL[1]-2}" width="6" height="22" rx="2.5" fill="${accentColor}" opacity="0.82" />
-            <rect x="${wrR[0]+1}" y="${wrR[1]-2}" width="6" height="22" rx="2.5" fill="${accentColor}" opacity="0.82" />
-            <line x1="28" y1="128" x2="192" y2="128" stroke="var(--border)" stroke-width="2" />`;
+            <rect x="${wrL[0]-7}" y="${wrL[1]-2}" width="6" height="22" rx="2.5" fill="url(#${uid}_plate)" opacity="0.88" />
+            <rect x="${wrR[0]+1}" y="${wrR[1]-2}" width="6" height="22" rx="2.5" fill="url(#${uid}_plate)" opacity="0.88" />`;
   } else if (tpl.equip === 'cable_sym_high' || tpl.equip === 'cable_sym_mid' || tpl.equip === 'cable_sym_low') {
     const py = tpl.equip === 'cable_sym_high' ? 24 : tpl.equip === 'cable_sym_mid' ? 52 : 118;
-    eqBg = `<line x1="24" y1="14" x2="24" y2="128" stroke="var(--border)" stroke-width="4" />
-            <line x1="196" y1="14" x2="196" y2="128" stroke="var(--border)" stroke-width="4" />
+    eqBg = `<line x1="24" y1="14" x2="24" y2="128" stroke="#64748b" stroke-width="4" opacity="0.55" />
+            <line x1="196" y1="14" x2="196" y2="128" stroke="#64748b" stroke-width="4" opacity="0.55" />
             <line x1="26" y1="${py}" x2="${wrL[0]}" y2="${wrL[1]}" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 2" />
-            <line x1="194" y1="${py}" x2="${wrR[0]}" y2="${wrR[1]}" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 2" />
-            <line x1="24" y1="128" x2="196" y2="128" stroke="var(--border)" stroke-width="2" />`;
+            <line x1="194" y1="${py}" x2="${wrR[0]}" y2="${wrR[1]}" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 2" />`;
   } else if (tpl.equip === 'cable_left_low') {
-    eqBg = `<line x1="26" y1="14" x2="26" y2="128" stroke="#64748b" stroke-width="4.5" />
-            <circle cx="32" cy="118" r="4.5" fill="none" stroke="#475569" stroke-width="2" />
-            <line x1="26" y1="128" x2="194" y2="128" stroke="var(--border)" stroke-width="2" />`;
+    eqBg = `<line x1="26" y1="14" x2="26" y2="128" stroke="#64748b" stroke-width="4.5" opacity="0.65" />
+            <circle cx="32" cy="118" r="4.5" fill="none" stroke="#475569" stroke-width="2" />`;
   } else if (tpl.equip === 'cable_left_mid') {
-    eqBg = `<line x1="26" y1="14" x2="26" y2="128" stroke="#64748b" stroke-width="4.5" />
-            <circle cx="32" cy="58" r="4.5" fill="none" stroke="#475569" stroke-width="2" />
-            <line x1="26" y1="128" x2="194" y2="128" stroke="var(--border)" stroke-width="2" />`;
+    eqBg = `<line x1="26" y1="14" x2="26" y2="128" stroke="#64748b" stroke-width="4.5" opacity="0.65" />
+            <circle cx="32" cy="58" r="4.5" fill="none" stroke="#475569" stroke-width="2" />`;
   } else if (tpl.equip === 'hip_abduction_machine') {
-    eqBg = `<rect x="92" y="42" width="36" height="44" rx="6" fill="var(--border)" opacity="0.55" />
-            <rect x="82" y="86" width="56" height="8" rx="4" fill="var(--border)" />
-            <rect x="${knL[0]-12}" y="86" width="8" height="18" rx="3" fill="${accentColor}" opacity="0.85" />
-            <rect x="${knR[0]+4}" y="86" width="8" height="18" rx="3" fill="${accentColor}" opacity="0.85" />
-            <line x1="28" y1="128" x2="192" y2="128" stroke="var(--border)" stroke-width="2" />`;
+    eqBg = `<rect x="92" y="42" width="36" height="44" rx="6" fill="#334155" opacity="0.4" />
+            <rect x="82" y="86" width="56" height="8" rx="4" fill="#334155" opacity="0.8" />
+            <rect x="${knL[0]-12}" y="86" width="8" height="18" rx="3" fill="url(#${uid}_plate)" opacity="0.9" />
+            <rect x="${knR[0]+4}" y="86" width="8" height="18" rx="3" fill="url(#${uid}_plate)" opacity="0.9" />`;
   } else if (tpl.equip === 'seated_mach') {
-    eqBg = `<rect x="92" y="44" width="36" height="42" rx="6" fill="var(--border)" opacity="0.55" />
-            <rect x="82" y="86" width="56" height="8" rx="4" fill="var(--border)" />
-            <rect x="${knL[0]+4}" y="86" width="7" height="18" rx="3" fill="${accentColor}" opacity="0.85" />
-            <rect x="${knR[0]-11}" y="86" width="7" height="18" rx="3" fill="${accentColor}" opacity="0.85" />
-            <line x1="28" y1="128" x2="192" y2="128" stroke="var(--border)" stroke-width="2" />`;
+    eqBg = `<rect x="92" y="44" width="36" height="42" rx="6" fill="#334155" opacity="0.4" />
+            <rect x="82" y="86" width="56" height="8" rx="4" fill="#334155" opacity="0.8" />
+            <rect x="${knL[0]+4}" y="86" width="7" height="18" rx="3" fill="url(#${uid}_plate)" opacity="0.9" />
+            <rect x="${knR[0]-11}" y="86" width="7" height="18" rx="3" fill="url(#${uid}_plate)" opacity="0.9" />`;
   } else if (tpl.equip === 'butterfly_mat') {
-    eqBg = `<line x1="24" y1="122" x2="196" y2="122" stroke="#64748b" stroke-width="5" stroke-linecap="round" opacity="0.55" />`;
-  } else if (tpl.equip === 'band_sym') {
-    eqBg = `<line x1="34" y1="130" x2="186" y2="130" stroke="var(--border)" stroke-width="2" />`;
-  } else if (tpl.equip === 'jump_rope') {
-    eqBg = `<ellipse cx="110" cy="130" rx="44" ry="4" fill="var(--border)" opacity="0.65" />`;
-  } else {
-    eqBg = `<ellipse cx="110" cy="130" rx="44" ry="4" fill="var(--border)" opacity="0.65" />`;
+    eqBg = `<line x1="24" y1="122" x2="196" y2="122" stroke="#475569" stroke-width="5" stroke-linecap="round" opacity="0.6" />`;
   }
 
-  // Handheld equipment (barbell, horizontal/vertical dumbbells, single/dual kettlebells, machine levers, front cable/band/rope)
+  // Dynamic contact shadow
+  const airGap = Math.max(0, 126 - Math.max(anL[1], anR[1]));
+  const shScale = Math.max(0.42, 1 - airGap / 44);
+  const shadowSVG = `<ellipse cx="${cx}" cy="129" rx="${(40 * shScale).toFixed(1)}" ry="5.2" fill="url(#${uid}_shadow)" opacity="${(shScale * 0.95).toFixed(2)}"/>`;
+
+  // Handheld equipment (Metallic Gradients + Pro Plates/Hex DBs)
   let handEq = '';
   if (tpl.equip === 'band_sym') {
     handEq += `<line x1="${wrL[0]}" y1="${wrL[1]}" x2="${wrR[0]}" y2="${wrR[1]}" stroke="#f59e0b" stroke-width="3.8" stroke-linecap="round" />`;
   } else if (tpl.equip === 'cable_left_low') {
     handEq += `<line x1="34" y1="118" x2="${wrR[0]}" y2="${wrR[1]}" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2" />
-               <circle cx="${wrR[0]}" cy="${wrR[1]}" r="4.2" fill="${accentColor}" />`;
+               <circle cx="${wrR[0]}" cy="${wrR[1]}" r="4.2" fill="${accentColor}" stroke="${pal.stroke}" stroke-width="1" />`;
   } else if (tpl.equip === 'cable_left_mid') {
     const midWrX = (wrL[0] + wrR[0]) / 2, midWrY = (wrL[1] + wrR[1]) / 2;
-    const gripR = (3.8 + 2.6 * t).toFixed(1);
+    const gripR = (3.8 + 2.4 * t).toFixed(1);
     handEq += `<line x1="34" y1="58" x2="${midWrX}" y2="${midWrY}" stroke="#64748b" stroke-width="2.2" stroke-dasharray="3 2" />
-               <circle cx="${midWrX}" cy="${midWrY}" r="${gripR}" fill="${accentColor}" stroke="#334155" stroke-width="1.6" />`;
+               <circle cx="${midWrX}" cy="${midWrY}" r="${gripR}" fill="${accentColor}" stroke="${pal.stroke}" stroke-width="1.4" />`;
   } else if (tpl.equip === 'jump_rope') {
     const ropeApex = lerp(184, -48, t);
-    handEq += `<path d="M${wrL[0]},${wrL[1]} Q110,${ropeApex.toFixed(1)} ${wrR[0]},${wrR[1]}" fill="none" stroke="${accentColor}" stroke-width="2.5" stroke-dasharray="4 2" opacity="0.9" />
+    handEq += `<path d="M${wrL[0]},${wrL[1]} Q110,${ropeApex.toFixed(1)} ${wrR[0]},${wrR[1]}" fill="none" stroke="${accentColor}" stroke-width="2.4" stroke-dasharray="4 2" opacity="0.9" />
                <line x1="${wrL[0]-5}" y1="${wrL[1]}" x2="${wrL[0]+3}" y2="${wrL[1]}" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
                <line x1="${wrR[0]-3}" y1="${wrR[1]}" x2="${wrR[0]+5}" y2="${wrR[1]}" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />`;
   }
@@ -1351,145 +1553,159 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor) {
     if (itemEquip === 'barbell') {
       if (tpl.ezBar) {
         const y = wrL[1];
-        handEq += `<path d="M${wrL[0]-20},${y} L${wrL[0]-4},${y} L${wrL[0]+8},${y-4} L110,${y+3} L${wrR[0]-8},${y-4} L${wrR[0]+4},${y} L${wrR[0]+20},${y}" fill="none" stroke="#334155" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-                   <rect x="${wrL[0]-22}" y="${y-9}" width="6" height="18" rx="2" fill="${accentColor}" />
-                   <rect x="${wrR[0]+16}" y="${y-9}" width="6" height="18" rx="2" fill="${accentColor}" />`;
+        handEq += `<path d="M${wrL[0]-20},${y} L${wrL[0]-4},${y} L${wrL[0]+8},${y-4} L110,${y+3} L${wrR[0]-8},${y-4} L${wrR[0]+4},${y} L${wrR[0]+20},${y}" fill="none" stroke="url(#${uid}_metal)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+                   <rect x="${wrL[0]-22}" y="${y-9.5}" width="6.5" height="19" rx="2.2" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="0.9" />
+                   <rect x="${wrR[0]+15.5}" y="${y-9.5}" width="6.5" height="19" rx="2.2" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="0.9" />`;
       } else {
-        handEq += `<line x1="${wrL[0]-22}" y1="${wrL[1]}" x2="${wrR[0]+22}" y2="${wrR[1]}" stroke="#334155" stroke-width="3.2" stroke-linecap="round" />
-                  <rect x="${wrL[0]-22}" y="${wrL[1]-9}" width="6" height="18" rx="2" fill="${accentColor}" />
-                  <rect x="${wrR[0]+16}" y="${wrR[1]-9}" width="6" height="18" rx="2" fill="${accentColor}" />`;
+        handEq += `<line x1="${wrL[0]-22}" y1="${wrL[1]}" x2="${wrR[0]+22}" y2="${wrR[1]}" stroke="url(#${uid}_metal)" stroke-width="3.4" stroke-linecap="round" />
+                  <rect x="${wrL[0]-22}" y="${wrL[1]-9.5}" width="6.5" height="19" rx="2.2" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="0.9" />
+                  <rect x="${wrR[0]+15.5}" y="${wrR[1]-9.5}" width="6.5" height="19" rx="2.2" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="0.9" />`;
       }
     } else if (itemEquip === 'dumbbell') {
       handTargets.forEach(w => {
         const useVert = tpl.dbOrient === 'vert' || (tpl.dbOrient === 'arnold' && t < 0.45);
         if (useVert) {
-          handEq += `<g transform="translate(${w[0]},${w[1]})">
-            <rect x="-2.4" y="-8" width="4.8" height="16" rx="1.4" fill="#334155" />
-            <rect x="-5.8" y="-11" width="11.6" height="4.4" rx="1.5" fill="${accentColor}" />
-            <rect x="-5.8" y="6.6" width="11.6" height="4.4" rx="1.5" fill="${accentColor}" />
+          handEq += `<g transform="translate(${w[0].toFixed(1)},${w[1].toFixed(1)})">
+            <rect x="-2.4" y="-8.5" width="4.8" height="17" rx="1.4" fill="url(#${uid}_metal)" />
+            <rect x="-6.0" y="-11.5" width="12" height="4.8" rx="1.6" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="0.8" />
+            <rect x="-6.0" y="6.7" width="12" height="4.8" rx="1.6" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="0.8" />
           </g>`;
         } else {
-          handEq += `<g transform="translate(${w[0]},${w[1]})">
-            <rect x="-8" y="-2.5" width="16" height="5" rx="1.5" fill="#334155" />
-            <rect x="-10" y="-5.5" width="4" height="11" rx="1.5" fill="${accentColor}" />
-            <rect x="6" y="-5.5" width="4" height="11" rx="1.5" fill="${accentColor}" />
+          handEq += `<g transform="translate(${w[0].toFixed(1)},${w[1].toFixed(1)})">
+            <rect x="-8.5" y="-2.4" width="17" height="4.8" rx="1.5" fill="url(#${uid}_metal)" />
+            <rect x="-11.2" y="-5.8" width="4.6" height="11.6" rx="1.6" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="0.8" />
+            <rect x="6.6" y="-5.8" width="4.6" height="11.6" rx="1.6" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="0.8" />
           </g>`;
         }
       });
     } else if (itemEquip === 'kettlebell') {
       handTargets.forEach(w => {
-        handEq += `<g transform="translate(${w[0]},${w[1]+6})"><path d="M-4,-5 C-4,-10 4,-10 4,-5" fill="none" stroke="#334155" stroke-width="2.2"/><circle cx="0" cy="2" r="6" fill="${accentColor}"/></g>`;
+        handEq += `<g transform="translate(${w[0].toFixed(1)},${(w[1]+6).toFixed(1)})">
+          <path d="M-4.2,-5 C-4.2,-10.5 4.2,-10.5 4.2,-5" fill="none" stroke="url(#${uid}_metal)" stroke-width="2.4"/>
+          <circle cx="0" cy="2" r="6.4" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="0.9"/>
+          <path d="M-2.5,-1 Q0,-2.5 2.5,-1" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.4"/>
+        </g>`;
       });
     } else if (itemEquip === 'machine') {
-      handEq += `<line x1="50" y1="10" x2="50" y2="128" stroke="var(--border)" stroke-width="3" />
-                <line x1="170" y1="10" x2="170" y2="128" stroke="var(--border)" stroke-width="3" />
-                <line x1="50" y1="${wrL[1]}" x2="${wrL[0]+6}" y2="${wrL[1]}" stroke="#475569" stroke-width="3.5" stroke-linecap="round" />
-                <line x1="170" y1="${wrR[1]}" x2="${wrR[0]-6}" y2="${wrR[1]}" stroke="#475569" stroke-width="3.5" stroke-linecap="round" />
+      handEq += `<line x1="50" y1="10" x2="50" y2="128" stroke="#64748b" stroke-width="3" opacity="0.5" />
+                <line x1="170" y1="10" x2="170" y2="128" stroke="#64748b" stroke-width="3" opacity="0.5" />
+                <line x1="50" y1="${wrL[1]}" x2="${wrL[0]+6}" y2="${wrL[1]}" stroke="url(#${uid}_metal)" stroke-width="3.6" stroke-linecap="round" />
+                <line x1="170" y1="${wrR[1]}" x2="${wrR[0]-6}" y2="${wrR[1]}" stroke="url(#${uid}_metal)" stroke-width="3.6" stroke-linecap="round" />
                 <line x1="${wrL[0]-7}" y1="${wrL[1]}" x2="${wrL[0]+7}" y2="${wrL[1]}" stroke="${accentColor}" stroke-width="4.2" stroke-linecap="round" />
                 <line x1="${wrR[0]-7}" y1="${wrR[1]}" x2="${wrR[0]+7}" y2="${wrR[1]}" stroke="${accentColor}" stroke-width="4.2" stroke-linecap="round" />`;
     } else if (itemEquip === 'band') {
-      handEq += `<line x1="${wrL[0]}" y1="${wrL[1]}" x2="${anL[0]}" y2="${anL[1]}" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 2" />
-                <line x1="${wrR[0]}" y1="${wrR[1]}" x2="${anR[0]}" y2="${anR[1]}" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 2" />`;
+      handEq += `<line x1="${wrL[0]}" y1="${wrL[1]}" x2="${anL[0]}" y2="${anL[1]}" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="4 2" />
+                <line x1="${wrR[0]}" y1="${wrR[1]}" x2="${anR[0]}" y2="${anR[1]}" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="4 2" />`;
     }
   }
 
-  // Highlighted anatomical target muscle directly ON the Hevy-style body!
-  const glowOp = (0.55 + 0.4 * t).toFixed(2);
+  // Striated Glowing Muscle Overlay (MuscleWiki style!)
+  const glowOp = (0.58 + 0.36 * t).toFixed(2);
   let muscleOverlay = '';
+  const mGlow = `fill="url(#${uid}_mPri)" opacity="${glowOp}" filter="url(#${uid}_glow)"`;
+  const mLine = (a, b, w) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${accentColor}" stroke-width="${w}" stroke-linecap="round" opacity="${glowOp}" filter="url(#${uid}_glow)" /><line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#ffffff" stroke-width="0.7" opacity="0.45" stroke-linecap="round" />`;
   if (tpl.musclePart === 'lats') {
-    muscleOverlay = `<path d="M${shL[0]+2},${shY+4} L${cx-3},${shY+10} L${cx-4},${waistY-2} L${cx-waistW-1},${waistY-7} Z" fill="${accentColor}" opacity="${glowOp}" />
-                     <path d="M${shR[0]-2},${shY+4} L${cx+3},${shY+10} L${cx+4},${waistY-2} L${cx+waistW+1},${waistY-7} Z" fill="${accentColor}" opacity="${glowOp}" />`;
+    muscleOverlay = `<path d="M${shL[0]+2},${shY+4} L${cx-3},${shY+10} L${cx-4},${waistY-2} L${cx-waistW-1},${waistY-7} Z" ${mGlow} />
+                     <path d="M${shR[0]-2},${shY+4} L${cx+3},${shY+10} L${cx+4},${waistY-2} L${cx+waistW+1},${waistY-7} Z" ${mGlow} />`;
   } else if (tpl.musclePart === 'lats_biceps') {
-    muscleOverlay = `<path d="M${shL[0]+2},${shY+4} L${cx-3},${shY+10} L${cx-4},${waistY-2} L${cx-waistW-1},${waistY-7} Z" fill="${accentColor}" opacity="${glowOp}" />
-                     <path d="M${shR[0]-2},${shY+4} L${cx+3},${shY+10} L${cx+4},${waistY-2} L${cx+waistW+1},${waistY-7} Z" fill="${accentColor}" opacity="${glowOp}" />
-                     <line x1="${shL[0]}" y1="${shY+2}" x2="${elL[0]}" y2="${elL[1]}" stroke="${accentColor}" stroke-width="6" stroke-linecap="round" opacity="${glowOp}" />
-                     <line x1="${shR[0]}" y1="${shY+2}" x2="${elR[0]}" y2="${elR[1]}" stroke="${accentColor}" stroke-width="6" stroke-linecap="round" opacity="${glowOp}" />`;
+    muscleOverlay = `<path d="M${shL[0]+2},${shY+4} L${cx-3},${shY+10} L${cx-4},${waistY-2} L${cx-waistW-1},${waistY-7} Z" ${mGlow} />
+                     <path d="M${shR[0]-2},${shY+4} L${cx+3},${shY+10} L${cx+4},${waistY-2} L${cx+waistW+1},${waistY-7} Z" ${mGlow} />
+                     ${mLine([shL[0],shY+2], elL, 6.2)}${mLine([shR[0],shY+2], elR, 6.2)}`;
   } else if (tpl.musclePart === 'chest') {
-    muscleOverlay = `<ellipse cx="${cx-8}" cy="${shY+10}" rx="8" ry="6" fill="${accentColor}" opacity="${glowOp}" />
-                     <ellipse cx="${cx+8}" cy="${shY+10}" rx="8" ry="6" fill="${accentColor}" opacity="${glowOp}" />`;
+    muscleOverlay = `<ellipse cx="${cx-8}" cy="${shY+10}" rx="8.5" ry="6.2" ${mGlow} />
+                     <ellipse cx="${cx+8}" cy="${shY+10}" rx="8.5" ry="6.2" ${mGlow} />
+                     <path d="M${cx-14},${shY+8} Q${cx-8},${shY+11} ${cx-2},${shY+9} M${cx+14},${shY+8} Q${cx+8},${shY+11} ${cx+2},${shY+9}" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.5"/>`;
   } else if (tpl.musclePart === 'delts' || tpl.musclePart === 'rear_delts') {
-    muscleOverlay = `<circle cx="${shL[0]}" cy="${shY+2}" r="6.5" fill="${accentColor}" opacity="${glowOp}" />
-                     <circle cx="${shR[0]}" cy="${shY+2}" r="6.5" fill="${accentColor}" opacity="${glowOp}" />`;
+    muscleOverlay = `<circle cx="${shL[0]}" cy="${shY+2}" r="6.8" ${mGlow} />
+                     <circle cx="${shR[0]}" cy="${shY+2}" r="6.8" ${mGlow} />`;
   } else if (tpl.musclePart === 'delts_right') {
-    muscleOverlay = `<circle cx="${shR[0]}" cy="${shY+2}" r="7" fill="${accentColor}" opacity="${glowOp}" />`;
+    muscleOverlay = `<circle cx="${shR[0]}" cy="${shY+2}" r="7.2" ${mGlow} />`;
   } else if (tpl.musclePart === 'traps') {
-    muscleOverlay = `<path d="M${cx-6},${shY-7} L${cx+6},${shY-7} L${shR[0]-2},${shY+2} L${cx},${shY+10} L${shL[0]+2},${shY+2} Z" fill="${accentColor}" opacity="${glowOp}" />`;
+    muscleOverlay = `<path d="M${cx-6},${shY-7} L${cx+6},${shY-7} L${shR[0]-2},${shY+2} L${cx},${shY+10} L${shL[0]+2},${shY+2} Z" ${mGlow} />`;
   } else if (tpl.musclePart === 'biceps' || tpl.musclePart === 'triceps') {
-    muscleOverlay = `<line x1="${shL[0]}" y1="${shY+2}" x2="${elL[0]}" y2="${elL[1]}" stroke="${accentColor}" stroke-width="6.5" stroke-linecap="round" opacity="${glowOp}" />
-                     <line x1="${shR[0]}" y1="${shY+2}" x2="${elR[0]}" y2="${elR[1]}" stroke="${accentColor}" stroke-width="6.5" stroke-linecap="round" opacity="${glowOp}" />`;
+    muscleOverlay = mLine([shL[0],shY+2], elL, 6.8) + mLine([shR[0],shY+2], elR, 6.8);
   } else if (tpl.musclePart === 'biceps_right' || tpl.musclePart === 'triceps_right') {
-    muscleOverlay = `<line x1="${shR[0]}" y1="${shY+2}" x2="${elR[0]}" y2="${elR[1]}" stroke="${accentColor}" stroke-width="7" stroke-linecap="round" opacity="${glowOp}" />`;
+    muscleOverlay = mLine([shR[0],shY+2], elR, 7.2);
   } else if (tpl.musclePart === 'oblique_left') {
-    muscleOverlay = `<ellipse cx="${cx-waistW+1}" cy="${(shY+waistY)/2+4}" rx="5.5" ry="12" fill="${accentColor}" opacity="${glowOp}" />`;
+    muscleOverlay = `<ellipse cx="${cx-waistW+1}" cy="${(shY+waistY)/2+4}" rx="5.8" ry="12.5" ${mGlow} />`;
   } else if (tpl.musclePart === 'core') {
-    muscleOverlay = `<rect x="${cx-9}" y="${shY+12}" width="18" height="${Math.max(14, waistY - shY - 12)}" rx="6" fill="${accentColor}" opacity="${glowOp}" />`;
+    muscleOverlay = `<rect x="${cx-9}" y="${shY+12}" width="18" height="${Math.max(14, waistY - shY - 12)}" rx="6" ${mGlow} />`;
   } else if (tpl.musclePart === 'quads') {
-    muscleOverlay = `<line x1="${hipL[0]}" y1="${hipL[1]+2}" x2="${knL[0]}" y2="${knL[1]}" stroke="${accentColor}" stroke-width="8.5" stroke-linecap="round" opacity="${glowOp}" />
-                     <line x1="${hipR[0]}" y1="${hipR[1]+2}" x2="${knR[0]}" y2="${knR[1]}" stroke="${accentColor}" stroke-width="8.5" stroke-linecap="round" opacity="${glowOp}" />`;
+    muscleOverlay = mLine([hipL[0],hipL[1]+2], knL, 8.6) + mLine([hipR[0],hipR[1]+2], knR, 8.6);
   } else if (tpl.musclePart === 'adductors') {
-    muscleOverlay = `<line x1="${hipL[0]+4}" y1="${hipL[1]+3}" x2="${knL[0]+4}" y2="${knL[1]}" stroke="${accentColor}" stroke-width="6.5" stroke-linecap="round" opacity="${glowOp}" />
-                     <line x1="${hipR[0]-4}" y1="${hipR[1]+3}" x2="${knR[0]-4}" y2="${knR[1]}" stroke="${accentColor}" stroke-width="6.5" stroke-linecap="round" opacity="${glowOp}" />`;
+    muscleOverlay = mLine([hipL[0]+4,hipL[1]+3], [knL[0]+4,knL[1]], 6.8) + mLine([hipR[0]-4,hipR[1]+3], [knR[0]-4,knR[1]], 6.8);
   } else if (tpl.musclePart === 'calves') {
-    muscleOverlay = `<line x1="${knL[0]}" y1="${knL[1]+2}" x2="${anL[0]}" y2="${anL[1]-2}" stroke="${accentColor}" stroke-width="6.5" stroke-linecap="round" opacity="${glowOp}" />
-                     <line x1="${knR[0]}" y1="${knR[1]+2}" x2="${anR[0]}" y2="${anR[1]-2}" stroke="${accentColor}" stroke-width="6.5" stroke-linecap="round" opacity="${glowOp}" />`;
+    muscleOverlay = mLine([knL[0],knL[1]+2], [anL[0],anL[1]-2], 6.8) + mLine([knR[0],knR[1]+2], [anR[0],anR[1]-2], 6.8);
   } else if (tpl.musclePart === 'glutes') {
-    muscleOverlay = `<ellipse cx="${hipL[0]-4}" cy="${hipL[1]+4}" rx="6.5" ry="9" fill="${accentColor}" opacity="${glowOp}" />
-                     <ellipse cx="${hipR[0]+4}" cy="${hipR[1]+4}" rx="6.5" ry="9" fill="${accentColor}" opacity="${glowOp}" />`;
+    muscleOverlay = `<ellipse cx="${hipL[0]-4}" cy="${hipL[1]+4}" rx="6.8" ry="9.2" ${mGlow} />
+                     <ellipse cx="${hipR[0]+4}" cy="${hipR[1]+4}" rx="6.8" ry="9.2" ${mGlow} />`;
   } else if (tpl.musclePart === 'glutes_quads') {
-    muscleOverlay = `<ellipse cx="${hipL[0]-2}" cy="${hipL[1]+3}" rx="6" ry="7" fill="${accentColor}" opacity="${glowOp}" />
-                     <ellipse cx="${hipR[0]+2}" cy="${hipR[1]+3}" rx="6" ry="7" fill="${accentColor}" opacity="${glowOp}" />
-                     <line x1="${hipL[0]}" y1="${hipL[1]+2}" x2="${knL[0]}" y2="${knL[1]}" stroke="${accentColor}" stroke-width="8" stroke-linecap="round" opacity="${glowOp}" />
-                     <line x1="${hipR[0]}" y1="${hipR[1]+2}" x2="${knR[0]}" y2="${knR[1]}" stroke="${accentColor}" stroke-width="8" stroke-linecap="round" opacity="${glowOp}" />`;
+    muscleOverlay = `<ellipse cx="${hipL[0]-2}" cy="${hipL[1]+3}" rx="6.2" ry="7.2" ${mGlow} />
+                     <ellipse cx="${hipR[0]+2}" cy="${hipR[1]+3}" rx="6.2" ry="7.2" ${mGlow} />
+                     ${mLine([hipL[0],hipL[1]+2], knL, 8.2)}${mLine([hipR[0],hipR[1]+2], knR, 8.2)}`;
   }
 
+  // Sculpted organic limbs (Left & Right)
+  const thL = A3_UTILS.limb(hipL, knL, 6.2, 6.8, 4.6, -1.0, 0.44);
+  const thR = A3_UTILS.limb(hipR, knR, 6.2, 6.8, 4.6, 1.0, 0.44);
+  const cfL = A3_UTILS.limb(knL, anL, 4.5, 5.1, 3.0, -0.9, 0.34);
+  const cfR = A3_UTILS.limb(knR, anR, 4.5, 5.1, 3.0, 0.9, 0.34);
+  const isCurl = tpl.musclePart === 'biceps' || tpl.musclePart === 'biceps_right';
+  const bBulge = isCurl ? (1.2 + 1.8 * t) : 0.7;
+  const uaL = A3_UTILS.limb([shL[0], shY+1], elL, 4.9, 4.7, 3.6, bBulge, 0.46);
+  const uaR = A3_UTILS.limb([shR[0], shY+1], elR, 4.9, 4.7, 3.6, -bBulge, 0.46);
+  const faL = A3_UTILS.limb(elL, wrL, 3.6, 3.5, 2.5, 0.5, 0.34);
+  const faR = A3_UTILS.limb(elR, wrR, 3.6, 3.5, 2.5, -0.5, 0.34);
+
+  const stageBg = `<rect x="0" y="0" width="220" height="140" fill="url(#${uid}_spot)"/>
+    <rect x="0" y="124" width="220" height="16" fill="url(#${uid}_floor)" opacity="0.82"/>
+    <line x1="12" y1="124" x2="208" y2="124" stroke="${pal.isDark ? '#334155' : '#94a3b8'}" stroke-width="0.9" opacity="0.45"/>`;
+
   return `<svg viewBox="0 0 220 140" class="pose-svg" role="img" aria-label="標準正面／背面動作示範圖">
-    <defs>
-      <marker id="${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="${accentColor}" />
-      </marker>
-    </defs>
+    ${A3_UTILS.defsSVG(uid, pal)}
+    ${stageBg}
+    ${shadowSVG}
     ${eqBg}
-    <!-- Legs (Left & Right) -->
-    <line x1="${hipL[0]}" y1="${hipL[1]}" x2="${knL[0]}" y2="${knL[1]}" stroke="${bodyStroke}" stroke-width="10" stroke-linecap="round" />
-    <line x1="${hipL[0]}" y1="${hipL[1]}" x2="${knL[0]}" y2="${knL[1]}" stroke="${bodyFill}" stroke-width="7.5" stroke-linecap="round" />
-    <line x1="${knL[0]}" y1="${knL[1]}" x2="${anL[0]}" y2="${anL[1]}" stroke="${bodyStroke}" stroke-width="8" stroke-linecap="round" />
-    <line x1="${knL[0]}" y1="${knL[1]}" x2="${anL[0]}" y2="${anL[1]}" stroke="${bodyFill}" stroke-width="5.8" stroke-linecap="round" />
+    <!-- Sculpted Legs + 2-Tone Sneakers -->
+    <path d="${thL.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>${thL.hl ? `<path d="${thL.hl}" fill="none" stroke="#fff" stroke-width="0.95" opacity="0.32"/>` : ''}
+    <path d="${cfL.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>
+    <path d="${thR.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>${thR.hl ? `<path d="${thR.hl}" fill="none" stroke="#fff" stroke-width="0.95" opacity="0.32"/>` : ''}
+    <path d="${cfR.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>
+    <ellipse cx="${(anL[0]-1.5).toFixed(1)}" cy="${(anL[1]+1.5).toFixed(1)}" rx="6.2" ry="2.8" fill="#1e293b" stroke="${pal.stroke}" stroke-width="1"/>
+    <line x1="${(anL[0]-7).toFixed(1)}" y1="${(anL[1]+2.8).toFixed(1)}" x2="${(anL[0]+4).toFixed(1)}" y2="${(anL[1]+2.8).toFixed(1)}" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="${(anR[0]+1.5).toFixed(1)}" cy="${(anR[1]+1.5).toFixed(1)}" rx="6.2" ry="2.8" fill="#1e293b" stroke="${pal.stroke}" stroke-width="1"/>
+    <line x1="${(anR[0]-4).toFixed(1)}" y1="${(anR[1]+2.8).toFixed(1)}" x2="${(anR[0]+7).toFixed(1)}" y2="${(anR[1]+2.8).toFixed(1)}" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round"/>
 
-    <line x1="${hipR[0]}" y1="${hipR[1]}" x2="${knR[0]}" y2="${knR[1]}" stroke="${bodyStroke}" stroke-width="10" stroke-linecap="round" />
-    <line x1="${hipR[0]}" y1="${hipR[1]}" x2="${knR[0]}" y2="${knR[1]}" stroke="${bodyFill}" stroke-width="7.5" stroke-linecap="round" />
-    <line x1="${knR[0]}" y1="${knR[1]}" x2="${anR[0]}" y2="${anR[1]}" stroke="${bodyStroke}" stroke-width="8" stroke-linecap="round" />
-    <line x1="${knR[0]}" y1="${knR[1]}" x2="${anR[0]}" y2="${anR[1]}" stroke="${bodyFill}" stroke-width="5.8" stroke-linecap="round" />
+    <!-- Fitted Compression Tank Top + Performance Shorts -->
+    <path d="M${shL[0]},${shY} Q${cx},${shY-3.5} ${shR[0]},${shY} L${cx+waistW},${waistY} L${cx-waistW},${waistY} Z" fill="url(#${uid}_tank)" stroke="${pal.stroke}" stroke-width="1.45" stroke-linejoin="round" />
+    ${tpl.view !== 'back' ? `<path d="M${cx-6},${shY-1.2} Q${cx},${shY+4.5} ${cx+6},${shY-1.2}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="0.9"/>` : `<path d="M${cx},${shY+5} L${cx},${waistY-5}" stroke="#ffffff" stroke-width="0.8" opacity="0.18"/>`}
+    <path d="M${cx-waistW},${waistY-2} L${cx+waistW},${waistY-2} L${cx+waistW+3},${waistY+13} L${cx+2},${waistY+13} L${cx},${waistY+7} L${cx-2},${waistY+13} L${cx-waistW-3},${waistY+13} Z" fill="url(#${uid}_shorts)" stroke="${pal.stroke}" stroke-width="1.15" stroke-linejoin="round" />
+    <line x1="${cx-waistW}" y1="${waistY}" x2="${cx+waistW}" y2="${waistY}" stroke="${accentColor}" stroke-width="1.4" opacity="0.72" />
 
-    <!-- Athletic Torso V-Taper + Shorts -->
-    <path d="M${shL[0]},${shY} L${shR[0]},${shY} L${cx+waistW},${waistY} L${cx-waistW},${waistY} Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.6" stroke-linejoin="round" />
-    <path d="M${cx-waistW},${waistY-2} L${cx+waistW},${waistY-2} L${cx+waistW+2},${waistY+11} L${cx+2},${waistY+11} L${cx},${waistY+7} L${cx-2},${waistY+11} L${cx-waistW-2},${waistY+11} Z" fill="${shortsFill}" />
+    <!-- Sculpted Arms -->
+    <path d="${uaL.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>
+    <path d="${faL.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.3"/>
+    <path d="${uaR.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>
+    <path d="${faR.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.3"/>
 
-    <!-- Both Arms (Left & Right) -->
-    <line x1="${shL[0]}" y1="${shY+1}" x2="${elL[0]}" y2="${elL[1]}" stroke="${bodyStroke}" stroke-width="8.5" stroke-linecap="round" />
-    <line x1="${shL[0]}" y1="${shY+1}" x2="${elL[0]}" y2="${elL[1]}" stroke="${bodyFill}" stroke-width="6.2" stroke-linecap="round" />
-    <line x1="${elL[0]}" y1="${elL[1]}" x2="${wrL[0]}" y2="${wrL[1]}" stroke="${bodyStroke}" stroke-width="7.2" stroke-linecap="round" />
-    <line x1="${elL[0]}" y1="${elL[1]}" x2="${wrL[0]}" y2="${wrL[1]}" stroke="${bodyFill}" stroke-width="5" stroke-linecap="round" />
-
-    <line x1="${shR[0]}" y1="${shY+1}" x2="${elR[0]}" y2="${elR[1]}" stroke="${bodyStroke}" stroke-width="8.5" stroke-linecap="round" />
-    <line x1="${shR[0]}" y1="${shY+1}" x2="${elR[0]}" y2="${elR[1]}" stroke="${bodyFill}" stroke-width="6.2" stroke-linecap="round" />
-    <line x1="${elR[0]}" y1="${elR[1]}" x2="${wrR[0]}" y2="${wrR[1]}" stroke="${bodyStroke}" stroke-width="7.2" stroke-linecap="round" />
-    <line x1="${elR[0]}" y1="${elR[1]}" x2="${wrR[0]}" y2="${wrR[1]}" stroke="${bodyFill}" stroke-width="5" stroke-linecap="round" />
-
-    <!-- Active Target Muscle Highlight ON body -->
+    <!-- Striated Active Muscle Overlay -->
     ${muscleOverlay}
 
-    <!-- Neck & Head -->
-    <line x1="${headX}" y1="${headY+6}" x2="${cx}" y2="${shY}" stroke="${bodyStroke}" stroke-width="6" stroke-linecap="round" />
-    <circle cx="${headX}" cy="${headY}" r="9.5" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.6" />
-    ${tpl.view === 'back' ? `<path d="M${headX-6},${headY-3} Q${headX},${headY-10} ${headX+6},${headY-3} Q${headX},${headY-1} ${headX-6},${headY-3}" fill="${shortsFill}" opacity="0.7" />` : ''}
+    <!-- Neck & Sculpted Athletic Head -->
+    <rect x="${(cx-3.6).toFixed(1)}" y="${(headY+5).toFixed(1)}" width="7.2" height="${Math.max(4, shY - headY - 3).toFixed(1)}" rx="3" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.1"/>
+    <ellipse cx="${headX.toFixed(1)}" cy="${headY.toFixed(1)}" rx="8.4" ry="9.4" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.4" />
+    ${tpl.view === 'back'
+      ? `<path d="M${(headX-7.8).toFixed(1)},${(headY-1).toFixed(1)} C${(headX-8).toFixed(1)},${(headY-11).toFixed(1)} ${(headX+8).toFixed(1)},${(headY-11).toFixed(1)} ${(headX+7.8).toFixed(1)},${(headY-1).toFixed(1)} Q${headX.toFixed(1)},${(headY+2).toFixed(1)} ${(headX-7.8).toFixed(1)},${(headY-1).toFixed(1)} Z" fill="${pal.hair}" opacity="0.92" />`
+      : `<path d="M${(headX-7.8).toFixed(1)},${(headY-2.2).toFixed(1)} C${(headX-7.8).toFixed(1)},${(headY-10.2).toFixed(1)} ${(headX+7.8).toFixed(1)},${(headY-10.2).toFixed(1)} ${(headX+7.8).toFixed(1)},${(headY-2.2).toFixed(1)} C${(headX+4.5).toFixed(1)},${(headY-5.6).toFixed(1)} ${(headX-4.5).toFixed(1)},${(headY-5.6).toFixed(1)} ${(headX-7.8).toFixed(1)},${(headY-2.2).toFixed(1)} Z" fill="${pal.hair}" opacity="0.9" />`}
 
-    <!-- Gripping Hands & Equipment -->
-    <circle cx="${wrL[0]}" cy="${wrL[1]}" r="3.4" fill="${bodyStroke}" />
-    <circle cx="${wrR[0]}" cy="${wrR[1]}" r="3.4" fill="${bodyStroke}" />
+    <!-- Equipment + Gripping Hands -->
     ${handEq}
+    ${A3_UTILS.drawHand(wrL, uid, pal)}
+    ${A3_UTILS.drawHand(wrR, uid, pal)}
 
-    <!-- Clean Motion Trajectory Arrow -->
-    <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${accentColor}" stroke-width="2.2" stroke-dasharray="3.5 3" marker-end="url(#${uid})" opacity="0.9" />
+    <!-- Trajectory Arrow -->
+    <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${accentColor}" stroke-width="2.0" stroke-dasharray="3.5 3" stroke-linecap="round" marker-end="url(#${uid})" opacity="0.88" />
+    ${opts && opts.phaseLabel ? A3_UTILS.phasePill(opts.phaseLabel, pal) : ''}
   </svg>`;
 }
 
@@ -1799,37 +2015,52 @@ function renderSideEquipSVG(equipType, p, itemEquip, barPos, accentColor, dbOrie
   return s;
 }
 
-function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor = '#f43f5e') {
+function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor = '#f43f5e', opts = null) {
   const tpl = POSE_TEMPLATES[poseKey] || POSE_TEMPLATES.back_squat;
-  if (tpl.mode === 'sym') return renderSymPoseSVG(tpl, t, itemEquip, accentColor);
+  if (tpl.mode === 'sym') return renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts);
 
   const p = {};
-  ['head','neck','sh','hip'].forEach(k => { p[k] = lerpPt(tpl.a[k], tpl.b[k], t); });
-  if (tpl.noFK) {
-    ['el','wr','kn','an'].forEach(k => { p[k] = lerpPt(tpl.a[k], tpl.b[k], t); });
+  let hasSecondLeg = false, hasSecondArm = false;
+  if (tpl.frames && tpl.frames.length >= 3) {
+    const u = (opts && typeof opts.uCycle === 'number') ? (opts.uCycle % 1) : (t % 1);
+    const n = tpl.frames.length;
+    const seg = u * n;
+    const i0 = Math.floor(seg) % n;
+    const i1 = (i0 + 1) % n;
+    const fr = seg - Math.floor(seg);
+    const f0 = tpl.frames[i0], f1 = tpl.frames[i1];
+    Object.keys(f0).forEach(k => { p[k] = lerpPt(f0[k], f1[k], fr); });
+    hasSecondLeg = Boolean(p.kn2 && p.an2);
+    hasSecondArm = Boolean(p.el2 && p.wr2);
   } else {
-    const wrDisp = Math.hypot(tpl.b.wr[0] - tpl.a.wr[0], tpl.b.wr[1] - tpl.a.wr[1]);
-    const anDisp = Math.hypot(tpl.b.an[0] - tpl.a.an[0], tpl.b.an[1] - tpl.a.an[1]);
-    const pinArm = wrDisp < 5 || (tpl.barPos === 'wr' && /bench|press|smith|machine/i.test(tpl.equip || ''));
-    const pinLeg = anDisp < 5;
-    [p.el, p.wr] = interpLimbChain(p.sh, tpl.a.sh, tpl.a.el, tpl.a.wr, tpl.b.sh, tpl.b.el, tpl.b.wr, t, pinArm);
-    [p.kn, p.an] = interpLimbChain(p.hip, tpl.a.hip, tpl.a.kn, tpl.a.an, tpl.b.hip, tpl.b.kn, tpl.b.an, t, pinLeg);
+    ['head','neck','sh','hip'].forEach(k => { p[k] = lerpPt(tpl.a[k], tpl.b[k], t); });
+    if (tpl.noFK) {
+      ['el','wr','kn','an'].forEach(k => { p[k] = lerpPt(tpl.a[k], tpl.b[k], t); });
+    } else {
+      const wrDisp = Math.hypot(tpl.b.wr[0] - tpl.a.wr[0], tpl.b.wr[1] - tpl.a.wr[1]);
+      const anDisp = Math.hypot(tpl.b.an[0] - tpl.a.an[0], tpl.b.an[1] - tpl.a.an[1]);
+      const pinArm = wrDisp < 5 || (tpl.barPos === 'wr' && /bench|press|smith|machine/i.test(tpl.equip || ''));
+      const pinLeg = anDisp < 5;
+      [p.el, p.wr] = interpLimbChain(p.sh, tpl.a.sh, tpl.a.el, tpl.a.wr, tpl.b.sh, tpl.b.el, tpl.b.wr, t, pinArm);
+      [p.kn, p.an] = interpLimbChain(p.hip, tpl.a.hip, tpl.a.kn, tpl.a.an, tpl.b.hip, tpl.b.kn, tpl.b.an, t, pinLeg);
+    }
+    hasSecondLeg = Boolean(tpl.a.kn2 && tpl.b.kn2 && tpl.a.an2 && tpl.b.an2);
+    if (hasSecondLeg) {
+      const an2Disp = Math.hypot(tpl.b.an2[0] - tpl.a.an2[0], tpl.b.an2[1] - tpl.a.an2[1]);
+      [p.kn2, p.an2] = tpl.noFK ? [lerpPt(tpl.a.kn2, tpl.b.kn2, t), lerpPt(tpl.a.an2, tpl.b.an2, t)]
+        : interpLimbChain(p.hip, tpl.a.hip, tpl.a.kn2, tpl.a.an2, tpl.b.hip, tpl.b.kn2, tpl.b.an2, t, an2Disp < 5);
+    }
+    hasSecondArm = Boolean(tpl.a.el2 && tpl.b.el2 && tpl.a.wr2 && tpl.b.wr2);
+    if (hasSecondArm) {
+      const wr2Disp = Math.hypot(tpl.b.wr2[0] - tpl.a.wr2[0], tpl.b.wr2[1] - tpl.a.wr2[1]);
+      [p.el2, p.wr2] = tpl.noFK ? [lerpPt(tpl.a.el2, tpl.b.el2, t), lerpPt(tpl.a.wr2, tpl.b.wr2, t)]
+        : interpLimbChain(p.sh, tpl.a.sh, tpl.a.el2, tpl.a.wr2, tpl.b.sh, tpl.b.el2, tpl.b.wr2, t, wr2Disp < 5);
+    }
   }
-  const hasSecondLeg = tpl.a.kn2 && tpl.b.kn2 && tpl.a.an2 && tpl.b.an2;
-  if (hasSecondLeg) {
-    const an2Disp = Math.hypot(tpl.b.an2[0] - tpl.a.an2[0], tpl.b.an2[1] - tpl.a.an2[1]);
-    [p.kn2, p.an2] = tpl.noFK ? [lerpPt(tpl.a.kn2, tpl.b.kn2, t), lerpPt(tpl.a.an2, tpl.b.an2, t)]
-      : interpLimbChain(p.hip, tpl.a.hip, tpl.a.kn2, tpl.a.an2, tpl.b.hip, tpl.b.kn2, tpl.b.an2, t, an2Disp < 5);
-  }
-  const hasSecondArm = tpl.a.el2 && tpl.b.el2 && tpl.a.wr2 && tpl.b.wr2;
-  if (hasSecondArm) {
-    const wr2Disp = Math.hypot(tpl.b.wr2[0] - tpl.a.wr2[0], tpl.b.wr2[1] - tpl.a.wr2[1]);
-    [p.el2, p.wr2] = tpl.noFK ? [lerpPt(tpl.a.el2, tpl.b.el2, t), lerpPt(tpl.a.wr2, tpl.b.wr2, t)]
-      : interpLimbChain(p.sh, tpl.a.sh, tpl.a.el2, tpl.a.wr2, tpl.b.sh, tpl.b.el2, tpl.b.wr2, t, wr2Disp < 5);
-  }
+
   let [hx, hy, rx, ry] = tpl.highlight;
   const hipDisp = Math.hypot(tpl.b.hip[0] - tpl.a.hip[0], tpl.b.hip[1] - tpl.a.hip[1]);
-  if (hipDisp > 14) {
+  if (hipDisp > 14 && !tpl.frames) {
     const midHipX = (tpl.a.hip[0] + tpl.b.hip[0]) / 2;
     const midHipY = (tpl.a.hip[1] + tpl.b.hip[1]) / 2;
     hx += (p.hip[0] - midHipX);
@@ -1837,70 +2068,121 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
   }
   const [ax1, ay1, ax2, ay2] = tpl.arrow;
   const uid = 'ar_' + Math.floor(Math.random() * 99999);
-  const bodyFill = '#94a3b8';
-  const bodyStroke = '#475569';
-  const shortsFill = '#334155';
-  const glowOp = (0.28 + 0.35 * t).toFixed(2);
+  const pal = A3_UTILS.palette(A3_UTILS.getTheme(), accentColor);
+  const glowOp = (0.48 + 0.42 * t).toFixed(2);
+  const isWater = /swim|water/i.test(tpl.equip || '');
+  const isHanging = /hanging|pullup/i.test(tpl.equip || '');
+  const isMat = tpl.equip === 'mat';
 
-  // Subtle facing nose/chin dot so head orientation is 100% unmistakable
-  let faceMarker = '';
-  if (tpl.faceDir === 1) faceMarker = `<circle cx="${p.head[0]+7}" cy="${p.head[1]+1}" r="2.2" fill="${bodyStroke}" />`;
-  else if (tpl.faceDir === -1) faceMarker = `<circle cx="${p.head[0]-7}" cy="${p.head[1]+1}" r="2.2" fill="${bodyStroke}" />`;
-  else if (tpl.faceDir === 'up') faceMarker = `<circle cx="${p.head[0]}" cy="${p.head[1]-7}" r="2.2" fill="${bodyStroke}" />`;
-  else if (tpl.faceDir === 'down') faceMarker = `<circle cx="${p.head[0]+2}" cy="${p.head[1]+7}" r="2.2" fill="${bodyStroke}" />`;
+  // Studio Spotlight Backdrop + Perspective Floor Band
+  const stageBg = `<rect x="0" y="0" width="220" height="140" fill="url(#${uid}_spot)"/>` +
+    (isWater ? '' : `<rect x="0" y="124" width="220" height="16" fill="url(#${uid}_floor)" opacity="0.80"/>`);
+
+  // Dynamic Contact Shadow (responds to airborne jump height)
+  const lowY = Math.max(p.an[1], hasSecondLeg ? p.an2[1] : p.an[1]);
+  const airGap = Math.max(0, 124 - lowY);
+  const shScale = Math.max(0.40, 1 - airGap / 48);
+  const shadowSVG = (isWater || isHanging || isMat) ? '' :
+    `<ellipse cx="${p.hip[0].toFixed(1)}" cy="127" rx="${(32 * shScale).toFixed(1)}" ry="4.6" fill="url(#${uid}_shadow)" opacity="${(shScale * 0.92).toFixed(2)}"/>`;
+
+  // Seamless Torso + Compression Tank + Performance Shorts
+  const body = A3_UTILS.sideTorso(p.sh, p.hip, p.kn, tpl.faceDir || 1);
+  const neckL = A3_UTILS.limb(p.sh, p.head, 3.8, 3.5, 3.3, 0, 0.5);
+  const nTh = A3_UTILS.limb(p.hip, p.kn, 6.6, 7.1, 4.7, 1.3, 0.42);
+  const nCf = A3_UTILS.limb(p.kn, p.an, 4.7, 5.4, 3.0, -1.2, 0.34);
+  const nUa = A3_UTILS.limb(p.sh, p.el, 5.0, 4.7, 3.6, 0.8, 0.44);
+  const nFa = A3_UTILS.limb(p.el, p.wr, 3.6, 3.4, 2.5, 0.45, 0.34);
+
+  // Far-side limbs (2.5D depth layer rendered BEHIND torso)
+  let farLegSVG = '';
+  if (hasSecondLeg) {
+    const fTh = A3_UTILS.limb(p.hip, p.kn2, 6.0, 6.4, 4.3, 1.0, 0.42);
+    const fCf = A3_UTILS.limb(p.kn2, p.an2, 4.3, 4.8, 2.8, -1.0, 0.34);
+    farLegSVG = `<g opacity="0.72">
+      <path d="${fTh.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.15"/>
+      <path d="${fCf.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.15"/>
+      ${isWater ? '' : A3_UTILS.drawSneaker(p.an2, tpl.faceDir || 1, true, pal)}
+    </g>`;
+  }
+  let farArmSVG = '';
+  if (hasSecondArm) {
+    const fUa = A3_UTILS.limb(p.sh, p.el2, 4.5, 4.2, 3.3, 0.5, 0.44);
+    const fFa = A3_UTILS.limb(p.el2, p.wr2, 3.3, 3.1, 2.3, 0.35, 0.35);
+    farArmSVG = `<g opacity="0.76">
+      <path d="${fUa.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.1"/>
+      <path d="${fFa.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.1"/>
+      ${A3_UTILS.drawHand(p.wr2, uid, pal)}
+    </g>`;
+  }
+
+  // Bone-aligned striated anatomical muscle highlight (oriented along nearest limb/torso axis!)
+  const segs = [
+    [p.sh, p.hip], [p.hip, p.kn], [p.kn, p.an], [p.sh, p.el]
+  ];
+  let bestAng = 0, bestD = 999;
+  segs.forEach(([a, b]) => {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const d = Math.hypot(hx - mx, hy - my);
+    if (d < bestD) { bestD = d; bestAng = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; }
+  });
+  const hrMaj = Math.max(rx, ry) * 0.92;
+  const hrMin = Math.min(rx, ry) * 0.72;
+  const muscleSVG = `<g transform="translate(${hx.toFixed(1)},${hy.toFixed(1)}) rotate(${bestAng.toFixed(1)})" opacity="${glowOp}" filter="url(#${uid}_glow)">
+    <ellipse cx="0" cy="0" rx="${hrMaj.toFixed(1)}" ry="${hrMin.toFixed(1)}" fill="url(#${uid}_mPri)" />
+    <path d="M ${(-hrMaj*0.65).toFixed(1)},${(-hrMin*0.28).toFixed(1)} Q 0,${(-hrMin*0.48).toFixed(1)} ${(hrMaj*0.65).toFixed(1)},${(-hrMin*0.28).toFixed(1)} M ${(-hrMaj*0.72).toFixed(1)},${(hrMin*0.22).toFixed(1)} Q 0,${(hrMin*0.42).toFixed(1)} ${(hrMaj*0.72).toFixed(1)},${(hrMin*0.22).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="0.65" opacity="0.48" stroke-linecap="round"/>
+  </g>` + (opts && opts.breathPulse > 0 ? `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(10 + 9 * opts.breathPulse).toFixed(1)}" fill="none" stroke="${accentColor}" stroke-width="1.6" opacity="${(0.45 * (1 - opts.breathPulse * 0.65)).toFixed(2)}"/>` : '');
+
+  // Subtle concentric motion afterimage echo when playing fast in modal
+  let ghostSVG = '';
+  if (opts && opts.fast && !tpl.frames) {
+    const tPrev = Math.max(0, t - 0.14);
+    const shG = lerpPt(tpl.a.sh, tpl.b.sh, tPrev);
+    const elG = lerpPt(tpl.a.el, tpl.b.el, tPrev);
+    const wrG = lerpPt(tpl.a.wr, tpl.b.wr, tPrev);
+    const gUa = A3_UTILS.limb(shG, elG, 4.6, 4.3, 3.3, 0.5, 0.44);
+    const gFa = A3_UTILS.limb(elG, wrG, 3.3, 3.1, 2.3, 0.3, 0.34);
+    ghostSVG = `<g opacity="0.12" fill="${accentColor}"><path d="${gUa.d}"/><path d="${gFa.d}"/></g>`;
+  }
 
   return `<svg viewBox="0 0 220 140" class="pose-svg" role="img" aria-label="標準側面動作示範圖">
-    <defs>
-      <marker id="${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="${accentColor}" />
-      </marker>
-    </defs>
+    ${A3_UTILS.defsSVG(uid, pal)}
+    ${stageBg}
+    ${shadowSVG}
     ${renderSideEquipSVG(tpl.equip, p, itemEquip, tpl.barPos, accentColor, tpl.dbOrient)}
+    ${ghostSVG}
+    ${farLegSVG}
 
-    <!-- Far Leg (Subtle depth) -->
-    ${hasSecondLeg ? `
-      <line x1="${p.hip[0]}" y1="${p.hip[1]}" x2="${p.kn2[0]}" y2="${p.kn2[1]}" stroke="${bodyStroke}" stroke-width="8.5" stroke-linecap="round" opacity="0.38" />
-      <line x1="${p.kn2[0]}" y1="${p.kn2[1]}" x2="${p.an2[0]}" y2="${p.an2[1]}" stroke="${bodyStroke}" stroke-width="6.8" stroke-linecap="round" opacity="0.32" />
-    ` : ''}
+    <!-- Neck -->
+    <path d="${neckL.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.15"/>
 
-    <!-- Near Leg (Hevy-style outlined athletic capsule) -->
-    <line x1="${p.hip[0]}" y1="${p.hip[1]}" x2="${p.kn[0]}" y2="${p.kn[1]}" stroke="${bodyStroke}" stroke-width="11" stroke-linecap="round" />
-    <line x1="${p.hip[0]}" y1="${p.hip[1]}" x2="${p.kn[0]}" y2="${p.kn[1]}" stroke="${bodyFill}" stroke-width="8.2" stroke-linecap="round" />
-    <line x1="${p.kn[0]}" y1="${p.kn[1]}" x2="${p.an[0]}" y2="${p.an[1]}" stroke="${bodyStroke}" stroke-width="8.6" stroke-linecap="round" />
-    <line x1="${p.kn[0]}" y1="${p.kn[1]}" x2="${p.an[0]}" y2="${p.an[1]}" stroke="${bodyFill}" stroke-width="6.2" stroke-linecap="round" />
+    <!-- Near Leg (Sculpted Thigh + Calf + 2-Tone Sneaker) -->
+    <path d="${nTh.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>${nTh.hl ? `<path d="${nTh.hl}" fill="none" stroke="#fff" stroke-width="0.95" opacity="0.32"/>` : ''}
+    <path d="${nCf.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>${nCf.hl ? `<path d="${nCf.hl}" fill="none" stroke="#fff" stroke-width="0.9" opacity="0.28"/>` : ''}
+    ${isWater ? '' : A3_UTILS.drawSneaker(p.an, tpl.faceDir || 1, false, pal)}
 
-    <!-- Torso & Athletic Shorts Hip -->
-    <line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="${p.hip[0]}" y2="${p.hip[1]}" stroke="${bodyStroke}" stroke-width="13.5" stroke-linecap="round" />
-    <line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="${p.hip[0]}" y2="${p.hip[1]}" stroke="${bodyFill}" stroke-width="10.4" stroke-linecap="round" />
-    <circle cx="${p.hip[0]}" cy="${p.hip[1]}" r="6.8" fill="${shortsFill}" />
+    <!-- Seamless Torso + Compression Tank + Performance Shorts -->
+    <path d="${body.torsoPath}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="${body.tankPath}" fill="url(#${uid}_tank)" stroke="${pal.stroke}" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="${body.shortsPath}" fill="url(#${uid}_shorts)" stroke="${pal.stroke}" stroke-width="1.25" stroke-linejoin="round"/>
+    <path d="${body.waistband}" stroke="${accentColor}" stroke-width="1.35" opacity="0.72" stroke-linecap="round"/>
 
-    <!-- Target Muscle Highlight Glow -->
-    <ellipse cx="${hx}" cy="${hy}" rx="${rx}" ry="${ry}" fill="${accentColor}" opacity="${glowOp}" />
-    <ellipse cx="${hx}" cy="${hy}" rx="${rx * 0.55}" ry="${ry * 0.55}" fill="${accentColor}" opacity="0.78" />
+    <!-- Striated Bone-Aligned Muscle Highlight -->
+    ${muscleSVG}
 
-    <!-- Neck & Directional Head -->
-    <line x1="${p.neck[0]}" y1="${p.neck[1]}" x2="${p.sh[0]}" y2="${p.sh[1]}" stroke="${bodyStroke}" stroke-width="5.5" stroke-linecap="round" />
-    <circle cx="${p.head[0]}" cy="${p.head[1]}" r="9" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.6" />
-    ${faceMarker}
+    <!-- Sculpted Athletic Head -->
+    ${A3_UTILS.drawHeadSide(p.head, tpl.faceDir || 1, uid, pal)}
 
-    <!-- Second Arm (for Side Plank, Side Bend, World's Greatest, Thread Needle) -->
-    ${hasSecondArm ? `
-      <line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="${p.el2[0]}" y2="${p.el2[1]}" stroke="${bodyStroke}" stroke-width="7.8" stroke-linecap="round" opacity="0.88" />
-      <line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="${p.el2[0]}" y2="${p.el2[1]}" stroke="#cbd5e1" stroke-width="5.2" stroke-linecap="round" opacity="0.92" />
-      <line x1="${p.el2[0]}" y1="${p.el2[1]}" x2="${p.wr2[0]}" y2="${p.wr2[1]}" stroke="${bodyStroke}" stroke-width="6.6" stroke-linecap="round" opacity="0.88" />
-      <line x1="${p.el2[0]}" y1="${p.el2[1]}" x2="${p.wr2[0]}" y2="${p.wr2[1]}" stroke="#cbd5e1" stroke-width="4.4" stroke-linecap="round" opacity="0.92" />
-      <circle cx="${p.wr2[0]}" cy="${p.wr2[1]}" r="3" fill="${bodyStroke}" />
-    ` : ''}
+    <!-- Far / Second Arm -->
+    ${farArmSVG}
 
-    <!-- Near Arm -->
-    <line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="${p.el[0]}" y2="${p.el[1]}" stroke="${bodyStroke}" stroke-width="8.5" stroke-linecap="round" />
-    <line x1="${p.sh[0]}" y1="${p.sh[1]}" x2="${p.el[0]}" y2="${p.el[1]}" stroke="${bodyFill}" stroke-width="6" stroke-linecap="round" />
-    <line x1="${p.el[0]}" y1="${p.el[1]}" x2="${p.wr[0]}" y2="${p.wr[1]}" stroke="${bodyStroke}" stroke-width="7.2" stroke-linecap="round" />
-    <line x1="${p.el[0]}" y1="${p.el[1]}" x2="${p.wr[0]}" y2="${p.wr[1]}" stroke="${bodyFill}" stroke-width="5" stroke-linecap="round" />
-    <circle cx="${p.wr[0]}" cy="${p.wr[1]}" r="3.2" fill="${bodyStroke}" />
+    <!-- Near Arm + Gripping Hand -->
+    <path d="${nUa.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>${nUa.hl ? `<path d="${nUa.hl}" fill="none" stroke="#fff" stroke-width="0.9" opacity="0.32"/>` : ''}
+    <path d="${nFa.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.3"/>
+    ${A3_UTILS.drawHand(p.wr, uid, pal)}
 
     <!-- Trajectory Arrow -->
-    <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${accentColor}" stroke-width="2.2" stroke-dasharray="3.5 3" marker-end="url(#${uid})" opacity="0.92" />
+    <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${accentColor}" stroke-width="2.0" stroke-dasharray="3.5 3" stroke-linecap="round" marker-end="url(#${uid})" opacity="0.90" />
+    ${opts && opts.phaseLabel ? A3_UTILS.phasePill(opts.phaseLabel, pal) : ''}
   </svg>`;
 }
 
@@ -1978,7 +2260,13 @@ Object.assign(POSE_TEMPLATES, {
     equip: 'treadmill', faceDir: 1,
     highlight: [110, 84, 16, 14], arrow: [84, 30, 136, 30],
     a: { head:[112,32], neck:[110,40], sh:[108,46], el:[98,60], wr:[110,64], hip:[100,76], kn:[110,96], an:[104,116], kn2:[94,96], an2:[84,114] },
-    b: { head:[116,28], neck:[114,36], sh:[112,42], el:[126,56], wr:[138,48], hip:[102,72], kn:[128,86], an:[124,112], kn2:[82,94], an2:[58,108] }
+    b: { head:[116,28], neck:[114,36], sh:[112,42], el:[126,56], wr:[138,48], hip:[102,72], kn:[128,86], an:[124,112], kn2:[82,94], an2:[58,108] },
+    frames: [
+      { head:[114,30], neck:[112,38], sh:[110,44], el:[94,58], wr:[106,62], el2:[124,56], wr2:[136,48], hip:[102,74], kn:[126,88], an:[122,114], kn2:[84,94], an2:[64,110] },
+      { head:[114,27], neck:[112,35], sh:[110,41], el:[108,58], wr:[118,62], el2:[110,56], wr2:[120,58], hip:[102,71], kn:[110,92], an:[106,115], kn2:[104,88], an2:[92,104] },
+      { head:[114,30], neck:[112,38], sh:[110,44], el:[124,56], wr:[136,48], el2:[94,58], wr2:[106,62], hip:[102,74], kn:[84,94], an:[64,110], kn2:[126,88], an2:[122,114] },
+      { head:[114,27], neck:[112,35], sh:[110,41], el:[110,56], wr:[120,58], el2:[108,58], wr2:[118,62], hip:[102,71], kn:[104,88], an:[92,104], kn2:[110,92], an2:[106,115] }
+    ]
   },
   // 11. Rowing Ergometer (catch compressed -> leg drive & strong torso/arm pull)
   cardio_row: {
@@ -2020,7 +2308,13 @@ Object.assign(POSE_TEMPLATES, {
     equip: 'mat', faceDir: 1,
     highlight: [108, 76, 16, 16], arrow: [110, 96, 110, 26],
     a: { head:[162,90], neck:[154,94], sh:[144,96], el:[144,108], wr:[146,118], hip:[104,100], kn:[76,108], an:[50,118] },
-    b: { head:[110,30], neck:[110,38], sh:[110,44], el:[112,28], wr:[114,14], hip:[108,74], kn:[110,96], an:[108,116], kn2:[104,96], an2:[102,116] }
+    b: { head:[110,30], neck:[110,38], sh:[110,44], el:[112,28], wr:[114,14], hip:[108,74], kn:[110,96], an:[108,116], kn2:[104,96], an2:[102,116] },
+    frames: [
+      { head:[162,90], neck:[152,94], sh:[142,96], el:[142,108], wr:[144,118], hip:[100,100], kn:[74,108], an:[48,118], kn2:[78,109], an2:[52,118] },
+      { head:[120,64], neck:[114,72], sh:[110,78], el:[116,96], wr:[122,116], hip:[88,96], kn:[116,94], an:[104,118], kn2:[112,96], an2:[100,118] },
+      { head:[110,24], neck:[110,32], sh:[110,40], el:[112,24], wr:[114,12], hip:[110,70], kn:[112,92], an:[110,110], kn2:[106,92], an2:[104,110] },
+      { head:[120,60], neck:[114,68], sh:[110,74], el:[116,92], wr:[120,112], hip:[90,92], kn:[118,92], an:[106,118], kn2:[114,94], an2:[102,118] }
+    ]
   },
   cardio_swim: {
     equip: 'water_pool', faceDir: 1,
@@ -2054,7 +2348,13 @@ Object.assign(POSE_TEMPLATES, {
     equip: 'floor', faceDir: 1,
     highlight: [108, 92, 16, 14], arrow: [84, 30, 144, 30],
     a: { head:[110,32], neck:[108,40], sh:[106,46], el:[96,60], wr:[108,64], hip:[98,76], kn:[108,98], an:[102,122], kn2:[94,98], an2:[84,120] },
-    b: { head:[116,28], neck:[114,36], sh:[112,42], el:[128,54], wr:[140,46], hip:[100,72], kn:[132,88], an:[126,116], kn2:[78,96], an2:[52,112] }
+    b: { head:[116,28], neck:[114,36], sh:[112,42], el:[128,54], wr:[140,46], hip:[100,72], kn:[132,88], an:[126,116], kn2:[78,96], an2:[52,112] },
+    frames: [
+      { head:[114,32], neck:[110,40], sh:[106,48], el:[90,62], wr:[102,64], el2:[120,60], wr2:[132,54], hip:[100,78], kn:[122,94], an:[116,120], kn2:[86,96], an2:[66,116] },
+      { head:[114,28], neck:[110,36], sh:[106,44], el:[104,62], wr:[114,66], el2:[106,60], wr2:[116,62], hip:[100,74], kn:[106,96], an:[104,122], kn2:[102,92], an2:[90,110] },
+      { head:[114,32], neck:[110,40], sh:[106,48], el:[120,60], wr:[132,54], el2:[90,62], wr2:[102,64], hip:[100,78], kn:[86,96], an:[66,116], kn2:[122,94], an2:[116,120] },
+      { head:[114,28], neck:[110,36], sh:[106,44], el:[106,60], wr:[116,62], el2:[104,62], wr2:[114,66], hip:[100,74], kn:[102,92], an:[90,110], kn2:[106,96], an2:[104,122] }
+    ]
   },
   // 22. Elliptical Cross-Trainer
   cardio_elliptical: {
@@ -2338,8 +2638,8 @@ Object.assign(POSE_TEMPLATES, {
   // 61. Dumbbell Squeeze Press (neutral vertical dumbbells pressed tightly together at chest midline!)
   squeeze_press: {
     mode: 'side', faceDir: 'up', equip: 'bench_flat', barPos: 'wr', dbOrient: 'vert',
-    highlight: [118, 76, 15, 7], arrow: [110, 66, 110, 26],
-    a: { head:[160,78], neck:[144,80], sh:[134,80], el:[124,96], wr:[122,72], hip:[88,82], kn:[60,84], an:[56,118] },
+    highlight: [118, 76, 15, 7], arrow: [110, 62, 110, 26],
+    a: { head:[160,78], neck:[144,80], sh:[134,80], el:[118,89], wr:[122,65], hip:[88,82], kn:[60,84], an:[56,118] },
     b: { head:[160,78], neck:[144,80], sh:[134,80], el:[128,54], wr:[126,28], hip:[88,82], kn:[60,84], an:[56,118] }
   },
   // 62. Diamond Close-Grip Push-Up (hands tucked directly beneath sternum, triceps active!)
@@ -6196,6 +6496,34 @@ function playBeep(freq = 660, durationMs = 180) {
   } catch (e) {}
 }
 
+function playCountdownBeep(isFinal = false) {
+  if (isFinal) {
+    playBeep(880, 180);
+    setTimeout(() => playBeep(1174, 240), 170);
+  } else {
+    playBeep(620, 90);
+  }
+}
+
+let _wakeLockSentinel = null;
+async function requestWakeLock() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.wakeLock && !_wakeLockSentinel) {
+      _wakeLockSentinel = await navigator.wakeLock.request('screen');
+      _wakeLockSentinel.addEventListener?.('release', () => { _wakeLockSentinel = null; });
+    }
+  } catch (e) {}
+}
+function releaseWakeLock() {
+  try {
+    if (_wakeLockSentinel) {
+      const s = _wakeLockSentinel;
+      _wakeLockSentinel = null;
+      s.release?.().catch(() => {});
+    }
+  } catch (e) {}
+}
+
 function sendRestNotification(msg) {
   if (!state.notifyRestEnd || typeof Notification === 'undefined') return;
   try {
@@ -6522,16 +6850,91 @@ const STRENGTH_BENCHMARKS = [
 ];
 const TIER_NAMES = ['入門', '初階', '進階', '高手', '菁英'];
 
-function addBodyweightLog(displayVal, unit = state.volumeUnit, dateISO = formatDateISO(new Date())) {
+function addBodyweightLog(displayVal, unit = state.volumeUnit, dateISO = formatDateISO(new Date()), extra = {}) {
   const kg = inputToKg(displayVal, unit, false);
   if (kg < 25 || kg > 260) return false;
   if (!Array.isArray(state.bodyweightLogs)) state.bodyweightLogs = [];
+  const bf = extra.bodyFatPct !== undefined && extra.bodyFatPct !== '' && !isNaN(Number(extra.bodyFatPct))
+    ? Math.max(3, Math.min(60, Math.round(Number(extra.bodyFatPct) * 10) / 10)) : null;
+  const waist = extra.waistCm !== undefined && extra.waistCm !== '' && !isNaN(Number(extra.waistCm))
+    ? Math.max(45, Math.min(180, Math.round(Number(extra.waistCm) * 10) / 10)) : null;
   const existing = state.bodyweightLogs.find(b => b.date === dateISO);
-  if (existing) existing.weightKg = kg;
-  else state.bodyweightLogs.push({ id: 'bw_' + Date.now(), date: dateISO, weightKg: kg });
+  if (existing) {
+    existing.weightKg = kg;
+    if (bf !== null) existing.bodyFatPct = bf;
+    if (waist !== null) existing.waistCm = waist;
+  } else {
+    const rec = { id: 'bw_' + Date.now(), date: dateISO, weightKg: kg };
+    if (bf !== null) rec.bodyFatPct = bf;
+    if (waist !== null) rec.waistCm = waist;
+    state.bodyweightLogs.push(rec);
+  }
   state.bodyweightLogs.sort((a, b) => a.date.localeCompare(b.date));
   savePersisted();
   return true;
+}
+
+function computeBodyMetricsTrend() {
+  const sorted = [...(state.bodyweightLogs || [])].sort((a, b) => a.date.localeCompare(b.date));
+  if (!sorted.length) return { hasData: false, entries: [], latest: null, ma7Kg: 0, delta7Kg: 0, leanMassKg: 0 };
+  const entries = sorted.slice(-14).map((e, idx, arr) => {
+    const win = arr.slice(Math.max(0, idx - 6), idx + 1);
+    const ma7 = Math.round((win.reduce((s, x) => s + x.weightKg, 0) / win.length) * 10) / 10;
+    return { ...e, ma7 };
+  });
+  const latest = entries[entries.length - 1];
+  const prev = entries.length >= 2 ? entries[0] : latest;
+  const delta7Kg = Math.round((latest.ma7 - prev.ma7) * 10) / 10;
+  const latestBf = [...sorted].reverse().find(x => typeof x.bodyFatPct === 'number')?.bodyFatPct ?? null;
+  const latestWaist = [...sorted].reverse().find(x => typeof x.waistCm === 'number')?.waistCm ?? null;
+  const leanMassKg = latestBf !== null ? Math.round(latest.weightKg * (1 - latestBf / 100) * 10) / 10 : 0;
+  return { hasData: true, entries, latest, ma7Kg: latest.ma7, delta7Kg, latestBf, latestWaist, leanMassKg };
+}
+
+function deleteBodyweightLog(dateISO) {
+  if (!Array.isArray(state.bodyweightLogs)) return false;
+  const before = state.bodyweightLogs.length;
+  state.bodyweightLogs = state.bodyweightLogs.filter(b => b.date !== dateISO);
+  if (state.bodyweightLogs.length !== before) { savePersisted(); return true; }
+  return false;
+}
+
+function renderBodyMetricsChartSVG(entries, unit = 'kg') {
+  if (!entries || entries.length < 2) return '';
+  const w = 320, h = 92, pl = 30, pr = 12, pt = 10, pb = 18;
+  const weights = entries.map(e => Number(fmtWeight(e.weightKg, unit)));
+  const leanPts = entries.map((e, i) => typeof e.bodyFatPct === 'number'
+    ? { i, v: Number(fmtWeight(e.weightKg * (1 - e.bodyFatPct / 100), unit)) } : null).filter(Boolean);
+  const allVals = [...weights, ...leanPts.map(p => p.v)];
+  let minV = Math.min(...allVals), maxV = Math.max(...allVals);
+  if (maxV - minV < 1) { minV -= 0.5; maxV += 0.5; }
+  const xOf = i => pl + (i / Math.max(1, entries.length - 1)) * (w - pl - pr);
+  const yOf = v => pt + (1 - (v - minV) / (maxV - minV)) * (h - pt - pb);
+  const wPath = weights.map((v, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+  const lPath = leanPts.length >= 2 ? leanPts.map((p, k) => `${k === 0 ? 'M' : 'L'}${xOf(p.i).toFixed(1)},${yOf(p.v).toFixed(1)}`).join(' ') : '';
+  const firstD = entries[0].date.slice(5), lastD = entries[entries.length - 1].date.slice(5);
+  return `
+    <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2">
+      <div class="flex items-center justify-between text-[11px] px-1 mb-1">
+        <span class="font-semibold text-[var(--muted-foreground)]">近 ${entries.length} 次體態趨勢 (${unit})</span>
+        <div class="flex items-center gap-2.5">
+          <span class="flex items-center gap-1 font-medium"><span class="w-2.5 h-0.5 bg-[#d97706] inline-block"></span>體重</span>
+          ${lPath ? `<span class="flex items-center gap-1 font-medium"><span class="w-2.5 h-0.5 bg-[#059669] inline-block"></span>瘦體重</span>` : ''}
+        </div>
+      </div>
+      <svg viewBox="0 0 ${w} ${h}" class="w-full h-24 select-none" role="img" aria-label="體重與瘦體重趨勢圖">
+        <line x1="${pl}" y1="${pt}" x2="${w - pr}" y2="${pt}" stroke="var(--border)" stroke-dasharray="2 2" stroke-width="0.8" />
+        <line x1="${pl}" y1="${h - pb}" x2="${w - pr}" y2="${h - pb}" stroke="var(--border)" stroke-width="0.9" />
+        <text x="${pl - 4}" y="${pt + 4}" text-anchor="end" font-size="8.5" fill="var(--muted-foreground)" font-family="monospace">${maxV.toFixed(1)}</text>
+        <text x="${pl - 4}" y="${h - pb + 3}" text-anchor="end" font-size="8.5" fill="var(--muted-foreground)" font-family="monospace">${minV.toFixed(1)}</text>
+        <text x="${pl}" y="${h - 4}" text-anchor="start" font-size="8.5" fill="var(--muted-foreground)" font-family="monospace">${firstD}</text>
+        <text x="${w - pr}" y="${h - 4}" text-anchor="end" font-size="8.5" fill="var(--muted-foreground)" font-family="monospace">${lastD}</text>
+        ${lPath ? `<path d="${lPath}" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round" />` : ''}
+        <path d="${wPath}" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        ${weights.map((v, i) => `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="2.6" fill="#d97706" stroke="var(--card)" stroke-width="1" />`).join('')}
+      </svg>
+    </div>
+  `;
 }
 
 function computeRelativeStrengthStandards() {
@@ -6676,11 +7079,11 @@ function computeFiveAxisFitness() {
   const todayISO = formatDateISO(new Date());
   const logs28 = (state.history || []).filter(h => { const d = daysBetween(h.date, todayISO); return d >= 0 && d <= 27; });
   let strengthPts = 0, hyperPts = 0, endurPts = 0, powerPts = 0;
+  const strengthPatterns = new Set(); // push, pull, lower coverage
   logs28.forEach(log => {
     (log.items || []).forEach(it => {
       const ex = EX_MAP[it.id]; if (!ex) return;
       if (isCardioEx(ex)) {
-        // Sled drags, battle ropes, stair climber also contribute moderate muscular endurance
         const totMin = (it.sets || []).reduce((s, x) => s + (Number(x.reps) || 0), 0);
         if (['cardio_sled_drag', 'cardio_battle_ropes', 'cardio_stair_climber', 'cardio_rowing_erg'].includes(ex.id)) endurPts += Math.min(8, totMin * 0.35);
         return;
@@ -6697,62 +7100,103 @@ function computeFiveAxisFitness() {
         } else if (r <= 6 && load > 0) {
           strengthPts += ex.type === 'compound' ? 3.6 : 2.2;
           hyperPts += 1.2;
+          if (['chest', 'shoulders'].includes(ex.muscle)) strengthPatterns.add('push');
+          else if (ex.muscle === 'back') strengthPatterns.add('pull');
+          else if (ex.muscle === 'legs') strengthPatterns.add('lower');
         } else if (r >= 15) {
           endurPts += 3.6;
           hyperPts += 1.6;
         } else {
           hyperPts += ex.type === 'compound' ? 2.4 : 1.9;
-          if (ex.type === 'compound' && load > 0) strengthPts += 0.9;
+          if (ex.type === 'compound' && load > 0) {
+            strengthPts += 0.9;
+            if (['chest', 'shoulders'].includes(ex.muscle)) strengthPatterns.add('push');
+            else if (ex.muscle === 'back') strengthPatterns.add('pull');
+            else if (ex.muscle === 'legs') strengthPatterns.add('lower');
+          }
         }
       });
     });
   });
 
+  // 1) Strength score with push/pull/lower pattern balance + relative strength bonus
+  const patternFactor = strengthPts > 0 ? (0.72 + (strengthPatterns.size / 3) * 0.28) : 1;
+  const relStd = computeRelativeStrengthStandards();
+  const relBonus = relStd.hasBodyweight
+    ? Math.min(10, relStd.items.filter(it => it.hasData && it.tierIdx >= 2).length * 2.5) : 0;
+  const strengthScore = strengthPts > 0 ? Math.min(100, Math.round((strengthPts / 65) * 100 * patternFactor + relBonus)) : 0;
+
+  // 2) Cardio score with 80/20 polarized aerobic + HIIT balance bonus
   const cardio28 = computeWeeklyCardioStats(28);
+  const hasPolarized = cardio28.zone23Min >= 30 && cardio28.hiitMin >= 10;
+  const cardioRaw = cardio28.pct;
+  const cardioScore = cardioRaw === 0 ? 0
+    : hasPolarized ? Math.min(100, cardioRaw + 12)
+    : (cardio28.equivMin >= cardio28.target * 1.15 ? 100 : Math.min(92, cardioRaw));
+
+  // 6th Axis: Mobility & Recovery (warmup +8, full stretch/post-workout stretch +12, target 120 pts/28d)
+  const stretchedWorkouts28 = logs28.filter(l => l.stretched).length;
+  const recentMobLogs = (state.stretchLogs || []).filter(s => { const d = daysBetween(s.date, todayISO); return d >= 0 && d <= 27; });
+  const warmupCnt28 = recentMobLogs.filter(s => s.type === 'warmup').length;
+  const stretchCnt28 = recentMobLogs.length - warmupCnt28;
+  const mobilityPts = stretchedWorkouts28 * 12 + stretchCnt28 * 12 + warmupCnt28 * 8;
+  const mobilityScore = Math.min(100, Math.round((mobilityPts / 120) * 100));
+
   const axes = [
-    { id: 'strength', label: '最大肌力', score: Math.min(100, Math.round((strengthPts / 65) * 100)), color: '#e11d48', hint: '大重量複合 3–6 下' },
+    { id: 'strength', label: '最大肌力', score: strengthScore, color: '#e11d48', hint: `涵蓋 ${strengthPatterns.size}/3 大動作模式${relBonus > 0 ? ' · 含相對肌力加權' : ''}` },
     { id: 'hypertrophy', label: '肌肥大', score: Math.min(100, Math.round((hyperPts / 120) * 100)), color: '#2563eb', hint: '各部位 7–14 下有效組' },
     { id: 'endurance', label: '肌耐力', score: Math.min(100, Math.round((endurPts / 55) * 100)), color: '#059669', hint: '15+ 下高次數／等長支撐' },
     { id: 'power', label: '爆發力', score: Math.min(100, Math.round((powerPts / 48) * 100)), color: '#f97316', hint: '跳躍／藥球／奧舉高速輸出' },
-    { id: 'cardio', label: '心肺有氧', score: cardio28.pct, color: '#06b6d4', hint: `近 28 天等效 ${cardio28.equivMin}/${cardio28.target} 分` }
+    { id: 'cardio', label: '心肺有氧', score: cardioScore, color: '#06b6d4', hint: `Z2–3 ${cardio28.zone23Min}分 · HIIT ${cardio28.hiitMin}分${hasPolarized ? '（極化加分）' : ''}` },
+    { id: 'mobility', label: '活動恢復', score: mobilityScore, color: '#8b5cf6', hint: `暖身 ${warmupCnt28} 次 · 伸展 ${stretchedWorkouts28 + stretchCnt28} 次` }
   ];
   const hasAny = axes.some(a => a.score > 0);
   const sorted = [...axes].sort((a, b) => a.score - b.score);
+  const topAxis = sorted[sorted.length - 1];
+  const lowAxis = sorted[0];
   const diagnosis = !hasAny
-    ? '尚無近 28 天訓練紀錄；完成肌力、爆發或心肺訓練後，五軸體能雷達圖將自動成形。'
-    : sorted[0].score < 30 && sorted[4].score >= 50
-      ? `目前「${sorted[4].label}」表現最突出（${sorted[4].score} 分），「${sorted[0].label}」偏低（${sorted[0].score} 分）；建議每週補入 1–2 次${sorted[0].label}課表建立全能體魄。`
-      : `五軸體能分布均衡（平均 ${Math.round(axes.reduce((s, a) => s + a.score, 0) / 5)} 分），持續推進漸進負荷即可穩步全面成長。`;
-  return { axes, hasAny, diagnosis, cardio28 };
+    ? '尚無近 28 天訓練紀錄；完成肌力、爆發、心肺或動態暖身拉筋後，六軸全能體能雷達圖將自動成形。'
+    : lowAxis.score < 35 && topAxis.score >= 45
+      ? (lowAxis.id === 'mobility'
+        ? `目前「${topAxis.label}」最突出（${topAxis.score} 分），「活動恢復」偏低（${lowAxis.score} 分）；點擊下方按鈕立即啟動 5 分鐘動態暖身或練後伸展。`
+        : `目前「${topAxis.label}」最突出（${topAxis.score} 分），「${lowAxis.label}」偏低（${lowAxis.score} 分）；可直接點擊雷達圖任一軸線一鍵切入補強課表。`)
+      : `六軸全能體能分布均衡（平均 ${Math.round(axes.reduce((s, a) => s + a.score, 0) / axes.length)} 分），點擊雷達圖任一軸線可快速補強該項能力。`;
+  return { axes, hasAny, diagnosis, cardio28, weakestAxisId: lowAxis.id, weakestAxisLabel: lowAxis.label };
 }
 
-function renderFiveAxisRadarSVG(axes) {
-  const cx = 140, cy = 112, R = 74;
+function renderSixAxisRadarSVG(axes) {
+  const n = axes.length || 6;
+  const cx = 148, cy = 114, R = 72;
   const pt = (idx, frac) => {
-    const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / 5;
+    const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
     return [cx + Math.cos(ang) * R * frac, cy + Math.sin(ang) * R * frac];
   };
   const ringPolys = [0.25, 0.5, 0.75, 1].map(f => {
-    const pts = axes.map((_, i) => pt(i, f).map(n => n.toFixed(1)).join(',')).join(' ');
+    const pts = axes.map((_, i) => pt(i, f).map(v => v.toFixed(1)).join(',')).join(' ');
     return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="${f === 1 ? 1.4 : 0.9}" stroke-dasharray="${f === 1 ? '' : '3 3'}" />`;
   }).join('');
   const spokes = axes.map((_, i) => {
     const [x, y] = pt(i, 1);
     return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="0.9" />`;
   }).join('');
-  const dataPts = axes.map((a, i) => pt(i, Math.max(0.08, a.score / 100)).map(n => n.toFixed(1)).join(',')).join(' ');
+  const dataPts = axes.map((a, i) => pt(i, Math.max(0.08, a.score / 100)).map(v => v.toFixed(1)).join(',')).join(' ');
   const dotsAndLabels = axes.map((a, i) => {
     const [dx, dy] = pt(i, Math.max(0.08, a.score / 100));
-    const [lx, ly] = pt(i, 1.24);
+    const [lx, ly] = pt(i, 1.25);
     const anchor = Math.abs(lx - cx) < 12 ? 'middle' : (lx > cx ? 'start' : 'end');
+    const rectX = anchor === 'middle' ? lx - 26 : (anchor === 'start' ? lx - 4 : lx - 48);
     return `
-      <circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4" fill="${a.color}" stroke="var(--card)" stroke-width="1.8" />
-      <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" fill="var(--foreground)" font-size="10.5" font-weight="700">${a.label}</text>
-      <text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="${anchor}" fill="${a.color}" font-size="10" font-weight="700" font-family="monospace">${a.score}分</text>
+      <g data-radar-axis="${a.id}" class="cursor-pointer">
+        <title>${escapeHtml(a.label)}（${a.score}分）· ${escapeHtml(a.hint || '')} · 點擊立即補強</title>
+        <rect x="${rectX.toFixed(1)}" y="${(ly - 13).toFixed(1)}" width="52" height="28" rx="6" fill="transparent" />
+        <circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="5" fill="${a.color}" stroke="var(--card)" stroke-width="1.8" />
+        <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" fill="var(--foreground)" font-size="10.2" font-weight="700">${a.label}</text>
+        <text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="${anchor}" fill="${a.color}" font-size="9.8" font-weight="700" font-family="monospace">${a.score}分</text>
+      </g>
     `;
   }).join('');
   return `
-    <svg viewBox="0 0 280 226" class="w-full max-w-[290px] mx-auto select-none" role="img" aria-label="五軸混合體能雷達圖">
+    <svg viewBox="0 0 296 230" class="w-full max-w-[306px] mx-auto select-none" role="img" aria-label="六軸全能體能雷達圖">
       ${ringPolys}
       ${spokes}
       <polygon points="${dataPts}" fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" />
@@ -6760,6 +7204,7 @@ function renderFiveAxisRadarSVG(axes) {
     </svg>
   `;
 }
+const renderFiveAxisRadarSVG = renderSixAxisRadarSVG;
 
 // =========================================================================
 // 6. WEEKLY SPLIT SCHEDULER (6 PRESETS + CUSTOM MON–SUN HYBRID PLANNER)
@@ -7586,8 +8031,11 @@ function importSyncCode(codeStr, mode = 'merge') {
       const k = `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`;
       if (!keys.has(k)) { state.history.push(h); keys.add(k); mergedLogs++; }
     });
-    const stKeys = new Set(state.stretchLogs.map(s => `${s.date}|${s.title}`));
-    (data.stretchLogs || []).forEach(s => { if (!stKeys.has(`${s.date}|${s.title}`)) state.stretchLogs.push(s); });
+    const stKeys = new Set(state.stretchLogs.map(s => s.id || `${s.date}|${s.type || ''}|${s.title}`));
+    (data.stretchLogs || []).forEach(s => {
+      const k = s.id || `${s.date}|${s.type || ''}|${s.title}`;
+      if (!stKeys.has(k)) { state.stretchLogs.push(s); stKeys.add(k); }
+    });
     const cIds = new Set(state.customExercises.map(c => c.id));
     (data.customExercises || []).forEach(c => { if (!cIds.has(c.id)) state.customExercises.push(c); });
     Object.entries(data.machineProfiles || {}).forEach(([exId, arr]) => {
@@ -7595,8 +8043,15 @@ function importSyncCode(codeStr, mode = 'merge') {
       const vIds = new Set(state.machineProfiles[exId].map(v => v.id));
       (arr || []).forEach(v => { if (!vIds.has(v.id)) state.machineProfiles[exId].push(v); });
     });
-    const bwDates = new Set(state.bodyweightLogs.map(b => b.date));
-    (data.bodyweightLogs || []).forEach(b => { if (!bwDates.has(b.date)) { state.bodyweightLogs.push(b); bwDates.add(b.date); } });
+    const bwByDate = new Map(state.bodyweightLogs.map(b => [b.date, b]));
+    (data.bodyweightLogs || []).forEach(b => {
+      const exBw = bwByDate.get(b.date);
+      if (!exBw) { state.bodyweightLogs.push(b); bwByDate.set(b.date, b); }
+      else {
+        if (exBw.bodyFatPct === undefined && b.bodyFatPct !== undefined) exBw.bodyFatPct = b.bodyFatPct;
+        if (exBw.waistCm === undefined && b.waistCm !== undefined) exBw.waistCm = b.waistCm;
+      }
+    });
     state.bodyweightLogs.sort((a, b) => a.date.localeCompare(b.date));
     if (data.exerciseNotes) state.exerciseNotes = { ...state.exerciseNotes, ...data.exerciseNotes };
     if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
@@ -7703,6 +8158,35 @@ function savePersisted() {
   } catch (e) {}
 }
 
+const DRAFT_KEY = 'fitlogic_v7_draft';
+function saveWorkoutDraft() {
+  try {
+    if (!state.queue || state.queue.length === 0) { localStorage.removeItem(DRAFT_KEY); return; }
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      ts: Date.now(),
+      sessionDate: state.sessionDate,
+      sessionNote: state.sessionNote || '',
+      sessionFeel: state.sessionFeel || 'moderate',
+      workoutStartTs: state.workoutStartTs || null,
+      workoutElapsedSec: state.workoutElapsedSec || 0,
+      queue: state.queue
+    }));
+  } catch (e) {}
+}
+function loadWorkoutDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.queue) || d.queue.length === 0) return null;
+    if (Date.now() - (d.ts || 0) > 1000 * 60 * 60 * 36) { localStorage.removeItem(DRAFT_KEY); return null; }
+    return d;
+  } catch (e) { return null; }
+}
+function clearWorkoutDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+}
+
 function clearAllUserData() {
   const clean = createCleanDefaults();
   clean.theme = state.theme;
@@ -7710,6 +8194,7 @@ function clearAllUserData() {
   state.queue = [];
   state.workoutStartTs = null;
   state.workoutElapsedSec = 0;
+  clearWorkoutDraft();
   try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('fitlogic_v6_data'); localStorage.removeItem('fitlogic_v4_data'); } catch (e) {}
   syncExerciseRegistry();
   savePersisted();
@@ -7948,10 +8433,12 @@ setInterval(() => {
   }
   if (state.restRunning && state.restRemainSec > 0) {
     state.restRemainSec--;
+    if (state.restRemainSec > 0 && state.restRemainSec <= 3) playCountdownBeep(false);
     updateRestTimerUI();
     if (state.restRemainSec === 0) {
       state.restRunning = false;
-      playBeep(880, 260); setTimeout(() => playBeep(1046, 300), 220);
+      releaseWakeLock();
+      playCountdownBeep(true);
       sendRestNotification('組間休息結束，準備開始下一組！');
       showToast('組間休息結束，準備開始下一組', 'success');
       updateRestTimerUI();
@@ -7960,7 +8447,7 @@ setInterval(() => {
 }, 1000);
 
 function formatMMSS(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
-function startRestTimer(seconds = state.restTotalSec) { state.restTotalSec = seconds; state.restRemainSec = seconds; state.restRunning = true; updateRestTimerUI(); }
+function startRestTimer(seconds = state.restTotalSec) { state.restTotalSec = seconds; state.restRemainSec = seconds; state.restRunning = true; requestWakeLock(); updateRestTimerUI(); }
 
 function updateRestTimerUI() {
   const box = document.getElementById('rest-timer-pill');
@@ -7979,8 +8466,8 @@ function updateRestTimerUI() {
       <button id="rt-stop" class="p-0.5 text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('x', 'w-3.5 h-3.5')}</button>
     </div>`;
   document.getElementById('rt-plus').onclick = () => { state.restRemainSec += 15; state.restTotalSec = Math.max(state.restTotalSec, state.restRemainSec); updateRestTimerUI(); };
-  document.getElementById('rt-toggle').onclick = () => { state.restRunning = !state.restRunning; updateRestTimerUI(); };
-  document.getElementById('rt-stop').onclick = () => { state.restRunning = false; state.restRemainSec = 0; updateRestTimerUI(); };
+  document.getElementById('rt-toggle').onclick = () => { state.restRunning = !state.restRunning; if (state.restRunning) requestWakeLock(); else releaseWakeLock(); updateRestTimerUI(); };
+  document.getElementById('rt-stop').onclick = () => { state.restRunning = false; state.restRemainSec = 0; releaseWakeLock(); updateRestTimerUI(); };
 }
 
 function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -7997,6 +8484,7 @@ function showToast(msg, tone = 'default') {
 function stopModalTimers() {
   if (state.poseAnimFrame) { cancelAnimationFrame(state.poseAnimFrame); state.poseAnimFrame = null; }
   if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+  if (!state.restRunning) releaseWakeLock();
 }
 function closeModal() {
   stopModalTimers();
@@ -8011,24 +8499,286 @@ function openModal(html, isMobileSheet = false) {
   root.innerHTML = html; root.classList.remove('hidden');
   root.onclick = (e) => { if (e.target === root) closeModal(); };
 }
+// =========================================================================
+// 14. SMART DAY-AWARE RECOMMENDATION ENGINE (YESTERDAY -> TODAY + TOMORROW)
+// =========================================================================
+function _tplMuscles(tpl) {
+  const counts = {};
+  (tpl.ids || []).forEach(id => {
+    const ex = EX_MAP[id]; if (!ex) return;
+    counts[ex.muscle] = (counts[ex.muscle] || 0) + 1;
+  });
+  return counts;
+}
+
+function _tplSplitCode(tpl) {
+  const id = tpl.id || '';
+  if (id.includes('push')) return 'push';
+  if (id.includes('pull') || id.includes('posture_back')) return 'pull';
+  if (id.includes('legs') || id.includes('power_lower') || id.includes('runner')) return 'legs';
+  if (id.includes('upper') || id.includes('power_upper')) return 'upper';
+  if (id.includes('shoulders_arms')) return 'shoulders_arms';
+  if (id.includes('z2') || id.includes('low_impact') || id.includes('run_rope')) return 'zone2';
+  if (id.includes('hiit') || id.includes('4x4') || id.includes('erg_tri')) return 'hiit';
+  if (id.includes('power')) return 'power_strength';
+  if (id.includes('core') || id.includes('endurance')) return 'zone2';
+  return 'full_body';
+}
+
+function getSmartDayRecommendations(selectedTodayTplId) {
+  const now = new Date();
+  const yestDate = new Date(now); yestDate.setDate(now.getDate() - 1);
+  const tomDate = new Date(now); tomDate.setDate(now.getDate() + 1);
+  const yestISO = formatDateISO(yestDate);
+  const todayISO = formatDateISO(now);
+  const tomISO = formatDateISO(tomDate);
+  const toIdx = d => (d.getDay() === 0 ? 6 : d.getDay() - 1);
+  const yestIdx = toIdx(yestDate), todayIdx = toIdx(now), tomIdx = toIdx(tomDate);
+  const yestLabel = WEEKDAY_LABELS[yestIdx], todayLabel = WEEKDAY_LABELS[todayIdx], tomLabel = WEEKDAY_LABELS[tomIdx];
+
+  // 1) Analyze Yesterday's actual trained exercises & muscles
+  const yestLogs = (state.history || []).filter(h => h.date === yestISO);
+  const yestMuscles = new Set();
+  const yestExNames = [];
+  yestLogs.forEach(log => {
+    (log.items || []).forEach(it => {
+      const ex = EX_MAP[it.id]; if (!ex) return;
+      yestMuscles.add(ex.muscle);
+      if (yestExNames.length < 4 && !yestExNames.includes(ex.name)) yestExNames.push(ex.name);
+    });
+  });
+
+  // 2) Compute per-muscle-group current recovery % (0-100)
+  const recMap = computeMuscleRecoveryMap();
+  const muscleToZones = {
+    chest: ['chest_upper', 'chest_mid'],
+    back: ['lats', 'upper_back', 'lower_back'],
+    shoulders: ['front_delt', 'side_delt', 'rear_delt'],
+    arms: ['biceps', 'triceps', 'forearms'],
+    legs: ['quads', 'hamstrings', 'glutes', 'calves'],
+    core: ['abs', 'obliques'],
+    power: ['quads', 'glutes', 'lower_back'],
+    cardio: ['quads', 'calves']
+  };
+  const groupRec = {};
+  Object.keys(muscleToZones).forEach(m => {
+    const zs = muscleToZones[m];
+    const avg = zs.reduce((s, z) => s + (recMap.zoneRecovery?.[z] ?? 100), 0) / zs.length;
+    groupRec[m] = Math.round(avg);
+  });
+
+  const split = state.weeklySplit || getDefaultWeeklySplit();
+  const todaySplitCode = split.days?.[todayIdx] || 'rest';
+  const tomSplitCode = split.days?.[tomIdx] || 'rest';
+  const goal = state.trainingGoal || 'hypertrophy';
+
+  // Helper to score all templates given fatigued muscles & recovery map
+  function scoreTemplates(fatiguedSet, recByGroup, preferredSplitCode, excludeIds = []) {
+    return WORKOUT_TEMPLATES.filter(t => !excludeIds.includes(t.id)).map(tpl => {
+      const mCounts = _tplMuscles(tpl);
+      const mKeys = Object.keys(mCounts);
+      const totalEx = (tpl.ids || []).length || 1;
+      // Injury shield penalty
+      let injuredCnt = 0;
+      (tpl.ids || []).forEach(id => { const ex = EX_MAP[id]; if (ex && checkInjuryConflict(ex)) injuredCnt++; });
+      // Overlap with fatigued muscles (yesterday's or today's)
+      let overlapEx = 0;
+      mKeys.forEach(m => { if (fatiguedSet.has(m) && m !== 'core' && m !== 'cardio') overlapEx += mCounts[m]; });
+      const overlapRatio = overlapEx / totalEx;
+      // Average recovery of template's target muscles
+      const avgRec = mKeys.length ? Math.round(mKeys.reduce((s, m) => s + (recByGroup[m] ?? 95), 0) / mKeys.length) : 95;
+      // Split alignment bonus (only if no direct conflict with yesterday's muscles)
+      const tSplit = _tplSplitCode(tpl);
+      const splitBonus = (preferredSplitCode !== 'rest' && tSplit === preferredSplitCode && overlapRatio < 0.35) ? 18 : 0;
+      // Goal alignment bonus
+      const goalBonus = tpl.goal === goal ? 8 : 0;
+      // Heavy back-to-back leg/push/pull penalty
+      const score = avgRec * 0.72 - overlapRatio * 55 - injuredCnt * 35 + splitBonus + goalBonus;
+      return { tpl, score, avgRec, overlapRatio, injuredCnt, mKeys, tSplit };
+    }).sort((a, b) => b.score - a.score);
+  }
+
+  // 3) Pick Top 3 diverse options for TODAY (Primary Strength/Split, Complementary Option, Cardio/Core Option)
+  const rankedToday = scoreTemplates(yestMuscles, groupRec, todaySplitCode);
+  const todayPrimary = rankedToday[0];
+  const todayAlt1 = rankedToday.find(r => r.tpl.id !== todayPrimary.tpl.id && r.tSplit !== todayPrimary.tSplit && r.tpl.cat !== 'cardio') || rankedToday[1];
+  const todayAlt2 = rankedToday.find(r => r.tpl.id !== todayPrimary.tpl.id && r.tpl.id !== todayAlt1?.tpl.id && (r.tpl.cat === 'cardio' || r.tpl.id.includes('core') || r.tpl.cat === 'hybrid')) || rankedToday[2];
+  const todayChoices = [todayPrimary, todayAlt1, todayAlt2].filter(Boolean);
+
+  // Build human-readable rationale for each Today choice
+  const yestMuscleNames = [...yestMuscles].map(m => MUSCLE_MAP[m]?.name || m);
+  todayChoices.forEach((c, idx) => {
+    const targetNames = c.mKeys.slice(0, 3).map(m => MUSCLE_MAP[m]?.name || m).join('、');
+    if (yestMuscles.size > 0) {
+      if (c.tpl.cat === 'cardio') {
+        c.reason = `昨日（${yestLabel}）已練${yestMuscleNames.join('／')}，今日若想保留肌力恢復，可選低干擾有氧促進循環排酸。`;
+      } else if (c.overlapRatio < 0.15) {
+        c.reason = `昨日（${yestLabel}）已刺激${yestMuscleNames.join('／')}，今日切換至「${targetNames}」（恢復度 ${c.avgRec}%），避開疲勞肌群零衝突。`;
+      } else {
+        c.reason = `綜合昨日訓練與肌群恢復度（${c.avgRec}%），安排「${targetNames}」維持本週均衡刺激。`;
+      }
+    } else if (todaySplitCode !== 'rest' && c.tSplit === todaySplitCode) {
+      c.reason = `今日（${todayLabel}）週排程為「${SPLIT_DAY_MAP[todaySplitCode]?.label}」，目標肌群恢復度 ${c.avgRec}%，狀態極佳可直接開練。`;
+    } else {
+      c.reason = idx === 0
+        ? `目前全身肌群恢復度高（${c.avgRec}%），優先推薦「${targetNames}」建立本週訓練動能。`
+        : `備選方向：切換至「${targetNames}」（目標恢復度 ${c.avgRec}%），依今日體感自由挑選。`;
+    }
+  });
+
+  // 4) Determine active Today plan (user-selected choice OR current non-empty queue OR todayPrimary)
+  const chosenToday = todayChoices.find(c => c.tpl.id === selectedTodayTplId) || todayPrimary;
+  const todayMuscles = new Set();
+  if (selectedTodayTplId) {
+    Object.keys(_tplMuscles(chosenToday.tpl)).forEach(m => todayMuscles.add(m));
+  } else if (state.queue && state.queue.length > 0) {
+    state.queue.forEach(q => { const ex = EX_MAP[q.id]; if (ex) todayMuscles.add(ex.muscle); });
+  } else {
+    Object.keys(_tplMuscles(chosenToday.tpl)).forEach(m => todayMuscles.add(m));
+  }
+
+  // 5) Project TOMORROW's recovery (+24h decay for yesterday, fresh fatigue for today's muscles)
+  const tomRec = {};
+  Object.keys(groupRec).forEach(m => {
+    let r = Math.min(100, groupRec[m] + 28); // +24h natural recovery
+    if (todayMuscles.has(m) && m !== 'cardio' && m !== 'core') r = Math.max(35, r - 48);
+    else if (todayMuscles.has(m)) r = Math.max(70, r - 18);
+    tomRec[m] = Math.round(r);
+  });
+
+  const rankedTom = scoreTemplates(todayMuscles, tomRec, tomSplitCode, [chosenToday.tpl.id]);
+  const tomPrimary = rankedTom[0];
+  const tomAlt = rankedTom.find(r => r.tpl.id !== tomPrimary.tpl.id && r.tSplit !== tomPrimary.tSplit) || rankedTom[1];
+  const todayMuscleNames = [...todayMuscles].slice(0, 3).map(m => MUSCLE_MAP[m]?.name || m).join('／') || '主訓肌群';
+  [tomPrimary, tomAlt].filter(Boolean).forEach((c, idx) => {
+    const tNames = c.mKeys.slice(0, 3).map(m => MUSCLE_MAP[m]?.name || m).join('、');
+    c.reason = idx === 0
+      ? `預估完成今日「${chosenToday.tpl.name}」（${todayMuscleNames}）後，明日（${tomLabel}）銜接「${tNames}」最順暢，讓今日肌群完整修復 48 小時。`
+      : `明日備選：若明日（${tomLabel}）想換節奏，可改練「${tNames}」（預估恢復度 ${c.avgRec}%）。`;
+  });
+
+  return {
+    yestLabel, todayLabel, tomLabel, yestISO, todayISO, tomISO, tomIdx,
+    yestTrained: yestLogs.length > 0,
+    yestMuscleNames, yestExNames,
+    todayChoices, chosenTodayId: chosenToday.tpl.id,
+    tomPrimary, tomAlt
+  };
+}
+
+// =========================================================================
+// 15. PRE-WORKOUT 5-MIN DYNAMIC WARM-UP GENERATOR (INTERCONNECTED W/ QUEUE,
+//     INJURY SHIELDS & 6-AXIS RADAR MOBILITY AXIS)
+// =========================================================================
+function hasWarmupToday() {
+  const todayISO = formatDateISO(new Date());
+  return (state.stretchLogs || []).some(s => s.date === todayISO && s.type === 'warmup');
+}
+
+function generateDynamicWarmup() {
+  const shields = new Set(state.injuryShields || []);
+  const muscles = new Set();
+  (state.queue || []).forEach(q => { const ex = EX_MAP[q.id]; if (ex) muscles.add(ex.muscle); });
+  let focus = '全身動態激活';
+  if (muscles.size === 0) {
+    const today = getTodaySplitInfo();
+    (today.meta?.muscles || []).forEach(m => muscles.add(m));
+  }
+  const hasLower = muscles.has('legs') || muscles.has('power') || muscles.has('cardio');
+  const hasPush = muscles.has('chest') || muscles.has('shoulders');
+  const hasPull = muscles.has('back') || muscles.has('arms');
+
+  let steps = [];
+  if (hasLower && !hasPush && !hasPull) {
+    focus = '下肢與心肺 5 分鐘動態激活';
+    steps = [
+      { name: '貓牛式脊椎流動', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '逐節活動胸椎與骨盆，吸氣開胸、吐氣拱背。' },
+      { name: '世界最偉大伸展（左右交替）', pose: 'st_world_greatest', eq: 'bodyweight', sec: 60, cue: '大弓箭步展開髖屈肌並旋轉胸椎向天。' },
+      { name: '跪姿弓箭步動態開髖', pose: 'st_hip_flexor', eq: 'bodyweight', sec: 60, cue: '夾臀微向前推，喚醒髂腰肌與骨盆穩定。' },
+      { name: '徒手臀橋激活臀大肌', pose: 'glute_bridge', eq: 'bodyweight', sec: 60, cue: '腳跟發力頂髖 15 下，確保深蹲硬舉時臀肌率先啟動。' },
+      shields.has('knee')
+        ? { name: '屈膝比目魚肌與踝關節活動', pose: 'st_soleus_calf', eq: 'bodyweight', sec: 60, cue: '護膝模式：溫和活動足踝背屈角度，免跳躍。' }
+        : { name: '徒手控制深蹲（慢下快起）', pose: 'air_squat', eq: 'bodyweight', sec: 60, cue: '全幅度 10–12 下潤滑膝髖關節並提升核心溫度。' }
+    ];
+  } else if (hasPush && !hasLower) {
+    focus = '上肢推日肩胸 5 分鐘激活';
+    steps = [
+      { name: '貓牛式胸椎預熱', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '打開僵硬胸椎，避免推舉時腰椎代償。' },
+      { name: '仰臥開書胸椎旋轉', pose: 'st_open_book', eq: 'bodyweight', sec: 60, cue: '左右各 6 次動態開展胸大肌與胸椎旋轉度。' },
+      { name: '靠牆天使肩胛滑動', pose: 'st_wall_angel', eq: 'bodyweight', sec: 60, cue: 'W 至 Y 字慢速滑動，活化下斜方肌穩定肩峰。' },
+      { name: '彈力帶水平拉開（活化後束）', pose: 'band_pull_apart', eq: 'band', sec: 60, cue: '輕阻力 15 下啟動旋轉肌袖與肩胛後收。' },
+      shields.has('wrist')
+        ? { name: '前臂屈肌溫和伸展', pose: 'st_wrist', eq: 'bodyweight', sec: 60, cue: '護腕模式：溫和活動腕關節屈伸角度。' }
+        : { name: '跪姿伏地挺身熱身組', pose: 'bw_knee_pushup', eq: 'bodyweight', sec: 60, cue: '輕快 8–10 下預熱胸大肌、前束與三頭肌。' }
+    ];
+  } else if (hasPull && !hasLower) {
+    focus = '上肢拉日背闊 5 分鐘激活';
+    steps = [
+      { name: '貓牛式脊椎流動', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '建立肩胛下沉與胸椎伸展控制感。' },
+      { name: '穿針引線胸椎旋轉', pose: 'st_thread_needle', eq: 'bodyweight', sec: 60, cue: '鬆開中上背菱形肌與肩胛內側緊繃。' },
+      { name: '靠牆天使肩胛啟動', pose: 'st_wall_angel', eq: 'bodyweight', sec: 60, cue: '強化肩胛上迴旋與下斜方肌神經募集。' },
+      { name: '彈力帶水平拉開', pose: 'band_pull_apart', eq: 'band', sec: 60, cue: '15 下預熱後三角與中斜方，找回夾背體感。' },
+      { name: '扶牆二頭與前臂動態延展', pose: 'st_wall_bicep', eq: 'bodyweight', sec: 60, cue: '輕柔拉長二頭肌腱與前臂屈肌，準備抓握負重。' }
+    ];
+  } else {
+    focus = '全身混合體能 5 分鐘激活';
+    steps = [
+      { name: '貓牛式脊椎啟動', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '從頸椎到腰椎逐節喚醒神經控制。' },
+      { name: '世界最偉大伸展', pose: 'st_world_greatest', eq: 'bodyweight', sec: 60, cue: '一次打開髖屈肌、膕繩肌與胸椎旋轉。' },
+      { name: '靠牆天使肩胛激活', pose: 'st_wall_angel', eq: 'bodyweight', sec: 60, cue: '穩定肩關節與上背姿態。' },
+      { name: '徒手臀橋啟動後側鏈', pose: 'glute_bridge', eq: 'bodyweight', sec: 60, cue: '12–15 下喚醒臀肌與核心骨盆鎖定。' },
+      shields.has('knee') || shields.has('low_back')
+        ? { name: '鳥狗式核心抗旋穩定', pose: 'bird_dog', eq: 'bodyweight', sec: 60, cue: '保護模式：無衝擊喚醒深層核心與背臀協同。' }
+        : { name: '開合跳提升心率與體溫', pose: 'cardio_jumping_jacks', eq: 'bodyweight', sec: 60, cue: '輕快節奏提升心率至暖身區間，準備進入主訓。' }
+    ];
+  }
+  const totalSec = steps.reduce((s, x) => s + x.sec, 0);
+  return { focus, totalMin: Math.round(totalSec / 60), totalSec, steps, doneToday: hasWarmupToday() };
+}
+
+function completeDynamicWarmup(focusLabel) {
+  const todayISO = formatDateISO(new Date());
+  if (!Array.isArray(state.stretchLogs)) state.stretchLogs = [];
+  if (!hasWarmupToday()) {
+    state.stretchLogs.unshift({
+      id: 'wu_' + Date.now(), date: todayISO, type: 'warmup',
+      title: `課前 5 分鐘動態暖身（${focusLabel || '全身激活'}）`, minutes: 5
+    });
+    savePersisted();
+  }
+}
+
 function startLivePoseAnim(containerId, poseKey, equip, color) {
   if (state.poseAnimFrame) cancelAnimationFrame(state.poseAnimFrame);
+  const style = poseKey.startsWith('st_') ? 'stretch'
+    : /^plyo_|jump_squat|medball|kb_snatch|power_clean|hang_high_pull|push_press|burpee/i.test(poseKey) ? 'plyo'
+    : /^cardio_|^spin_bike|^shuttle_run|^sled_/i.test(poseKey) ? 'cardio'
+    : 'strength';
+  // All animations default to 0.7x speed (period / 0.7) for crisp, easy-to-follow biomechanical viewing
+  const period = Math.round((style === 'stretch' ? 4200 : style === 'plyo' ? 2200 : style === 'cardio' ? 1400 : 2800) / 0.7);
   let lastTs = performance.now(), phaseAcc = 0;
-  let paused = false, manualT = null, speed = 1;
+  let paused = false, manualT = null;
   function tick(now) {
     const el = document.getElementById(containerId);
     if (!el) { state.poseAnimFrame = null; return; }
     const dt = Math.min(80, now - lastTs);
     lastTs = now;
-    if (!paused && manualT === null) phaseAcc = (phaseAcc + dt * speed) % 2600;
-    const t = manualT !== null ? manualT : (!paused ? (0.5 - 0.5 * Math.cos((phaseAcc / 2600) * Math.PI * 2)) : undefined);
-    if (t !== undefined) el.innerHTML = renderPoseSVG(poseKey, t, equip, color);
+    if (!paused && manualT === null) phaseAcc = (phaseAcc + dt) % period;
+    if (manualT !== null) {
+      const staticLabel = manualT <= 0.1 ? '起始預備姿勢' : (manualT >= 0.9 ? '頂峰收縮姿勢' : '');
+      el.innerHTML = renderPoseSVG(poseKey, manualT, equip, color, { phaseLabel: staticLabel });
+    } else if (!paused) {
+      const u = phaseAcc / period;
+      const tempo = evalAnimTempo(u, style);
+      el.innerHTML = renderPoseSVG(poseKey, tempo.t, equip, color, {
+        phaseLabel: tempo.label, fast: tempo.fast, breathPulse: tempo.breathPulse, uCycle: u
+      });
+    }
     state.poseAnimFrame = requestAnimationFrame(tick);
   }
   state.poseAnimFrame = requestAnimationFrame(tick);
   return {
-    setPhase(val) { if (val === 'play') { manualT = null; paused = false; } else { manualT = val; paused = true; } },
-    setSpeed(mult) { speed = mult; if (manualT !== null) { manualT = null; paused = false; } }
+    setPhase(val) { if (val === 'play') { manualT = null; paused = false; } else { manualT = val; paused = true; } }
   };
 }
 
@@ -8218,12 +8968,41 @@ function cycleSetType(qIdx, sIdx) {
   render();
 }
 function toggleSetDone(qIdx, sIdx) {
-  const s = state.queue[qIdx]?.sets?.[sIdx]; if (!s) return;
+  const item = state.queue[qIdx];
+  const s = item?.sets?.[sIdx]; if (!s) return;
+  const ex = EX_MAP[item.id];
   s.done = !s.done;
   if (s.done) {
     if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
-    playBeep(523, 100);
-    if (state.autoRestOnCheck && state.sessionDate === formatDateISO(new Date())) startRestTimer(state.restTotalSec || 90);
+    // 1) Live PR Breakthrough Detection
+    let hitLivePR = false;
+    if (ex && !isCardioEx(ex) && item.unit !== '秒' && isEffectiveSet(s)) {
+      const loadKg = getEffectiveSetLoadKg(ex, s);
+      if (loadKg > 0 && (Number(s.reps) || 0) > 0) {
+        const e1rm = calcEpley1RM(loadKg, s.reps);
+        const histStats = getExerciseHistoryStats(ex.id, item.variantId);
+        const prevSessionMax = item.sets.reduce((mx, st, idx) => {
+          if (idx === sIdx || !st.done || !isEffectiveSet(st)) return mx;
+          const l2 = getEffectiveSetLoadKg(ex, st);
+          return l2 > 0 ? Math.max(mx, calcEpley1RM(l2, st.reps)) : mx;
+        }, 0);
+        if (histStats.best1RM > 0 && e1rm > Math.max(histStats.best1RM, prevSessionMax)) {
+          hitLivePR = true;
+          const u = item.weightUnit || 'kg';
+          playCountdownBeep(true);
+          showToast(`新個人紀錄 PR！${ex.name} ${fmtWeight(loadKg, u)}${u} × ${s.reps}（估算 1RM ${fmtWeight(e1rm, u)}${u}）`, 'success');
+        }
+      }
+    }
+    if (!hitLivePR) playBeep(523, 100);
+    // 2) Smart Superset Flow: defer rest timer on Superset A, prompt immediate transition to B
+    const nextItem = item.supersetNext ? state.queue[qIdx + 1] : null;
+    if (nextItem) {
+      const nextName = EX_MAP[nextItem.id]?.name || '下一動作';
+      if (!hitLivePR) showToast(`超級組 A 完成！立即銜接：${nextName}（完成 B 後再休息）`, 'default');
+    } else if (state.autoRestOnCheck && state.sessionDate === formatDateISO(new Date())) {
+      startRestTimer(state.restTotalSec || 90);
+    }
   }
   render();
 }
@@ -8398,6 +9177,7 @@ function finishWorkout() {
     state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: targetDate, title: '補錄：練後伸展', minutes: 10 });
   }
   state.queue = [];
+  clearWorkoutDraft();
   state.sessionNote = '';
   state.sessionDate = todayISO;
   state.workoutStartTs = null;
@@ -8720,9 +9500,8 @@ function openExerciseDetailModal(exId) {
               <span class="font-mono truncate">${escapeHtml(ex.breathing)}</span>
             </div>
             <div id="live-pose-box" class="w-full h-44 sm:h-56 max-w-sm mx-auto"></div>
-            <div class="grid grid-cols-4 gap-1.5 mt-2 pt-2.5 border-t border-[var(--border)]">
+            <div class="grid grid-cols-3 gap-1.5 mt-2 pt-2.5 border-t border-[var(--border)]">
               <button data-phase="play" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-0.5 truncate" style="background:var(--accent)">${ic('play', 'w-3 h-3')}動態</button>
-              <button data-phase="slow" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">0.5x 慢</button>
               <button data-phase="0" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">1. 起始</button>
               <button data-phase="1" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">2. 頂峰</button>
             </div>
@@ -8840,8 +9619,7 @@ function openExerciseDetailModal(exId) {
       document.querySelectorAll('.pose-phase-btn').forEach(b => { b.style.background = ''; b.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center gap-0.5 text-center truncate'; });
       btn.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-0.5 text-center truncate'; btn.style.background = 'var(--accent)';
       const ph = btn.dataset.phase;
-      if (ph === 'play') { anim.setSpeed(1); anim.setPhase('play'); highlightGuide(-1); }
-      else if (ph === 'slow') { anim.setSpeed(0.5); anim.setPhase('play'); highlightGuide(-1); }
+      if (ph === 'play') { anim.setPhase('play'); highlightGuide(-1); }
       else { anim.setPhase(Number(ph)); highlightGuide(Number(ph)); }
     };
   });
@@ -8849,6 +9627,83 @@ function openExerciseDetailModal(exId) {
   const addBtn = document.getElementById('modal-add-btn'); if (addBtn) addBtn.onclick = () => { closeModal(); addToQueue(ex.id); };
   const forceBtn = document.getElementById('modal-force-add'); if (forceBtn) forceBtn.onclick = () => { closeModal(); addToQueue(ex.id, true); };
   document.querySelectorAll('[data-quick-pair]').forEach(b => b.onclick = () => { if (!state.queue.some(q => q.id === ex.id)) addToQueue(ex.id, true); addToQueue(b.dataset.quickPair); closeModal(); });
+}
+
+function openDynamicWarmupModal() {
+  const wu = generateDynamicWarmup();
+  let stepIdx = 0;
+  let remSec = wu.steps[0]?.sec || 60;
+  let running = true;
+  let timerId = null;
+  requestWakeLock();
+
+  function renderStep() {
+    const cur = wu.steps[stepIdx];
+    const totalSteps = wu.steps.length;
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white bg-[#0d9488]">課前 ${wu.totalMin} 分鐘動態暖身</span>
+            <h2 class="text-base font-bold mt-1">${escapeHtml(wu.focus)}</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">依今日課表與傷痛保護自動生成 · 完成將計入六軸「活動恢復」</p>
+          </div>
+          <button id="wu-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1">
+          ${wu.steps.map((st, i) => `<button data-wu-step="${i}" class="h-1.5 rounded-full transition-all" style="background:${i < stepIdx ? '#10b981' : i === stepIdx ? 'var(--accent)' : 'var(--border)'}" title="${escapeHtml(st.name)}"></button>`).join('')}
+        </div>
+
+        <div class="rounded-xl pose-stage border border-[var(--border)] p-3">
+          <div id="wu-pose-box" class="w-full h-44 max-w-xs mx-auto"></div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold">${stepIdx + 1}/${totalSteps}. ${escapeHtml(cur.name)}</span>
+            <span id="wu-timer" class="px-2.5 py-0.5 rounded-lg font-mono text-sm font-bold text-white" style="background:var(--accent)">${remSec}s</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cur.cue)}</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button id="wu-prev" class="py-2 rounded-xl border border-[var(--border)] text-xs font-semibold ${stepIdx === 0 ? 'opacity-40' : 'hover:border-[var(--accent)]'}" ${stepIdx === 0 ? 'disabled' : ''}>上一步</button>
+          <button id="wu-toggle" class="py-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-xs font-bold">${running ? '暫停計時' : '繼續計時'}</button>
+          ${stepIdx < totalSteps - 1
+            ? `<button id="wu-next" class="py-2 rounded-xl text-white text-xs font-bold" style="background:var(--accent)">下一步</button>`
+            : `<button id="wu-finish" class="py-2 rounded-xl text-white text-xs font-bold bg-[#059669]">完成暖身</button>`}
+        </div>
+      </div>
+    `);
+    startLivePoseAnim('wu-pose-box', cur.pose, cur.eq, '#0d9488');
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(() => {
+      const el = document.getElementById('wu-timer');
+      if (!el) { clearInterval(timerId); return; }
+      if (!running) return;
+      remSec--;
+      if (remSec > 0 && remSec <= 3) playCountdownBeep(false);
+      if (remSec <= 0) {
+        playCountdownBeep(true);
+        if (stepIdx < totalSteps - 1) { stepIdx++; remSec = wu.steps[stepIdx].sec; renderStep(); }
+        else { clearInterval(timerId); completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); }
+      } else {
+        el.textContent = remSec + 's';
+      }
+    }, 1000);
+
+    document.getElementById('wu-close').onclick = () => { if (timerId) clearInterval(timerId); closeModal(); };
+    document.querySelectorAll('[data-wu-step]').forEach(b => b.onclick = () => { stepIdx = Number(b.dataset.wuStep); remSec = wu.steps[stepIdx].sec; renderStep(); });
+    const prevBtn = document.getElementById('wu-prev');
+    if (prevBtn) prevBtn.onclick = () => { if (stepIdx > 0) { stepIdx--; remSec = wu.steps[stepIdx].sec; renderStep(); } };
+    document.getElementById('wu-toggle').onclick = () => { running = !running; document.getElementById('wu-toggle').textContent = running ? '暫停計時' : '繼續計時'; };
+    const nextBtn = document.getElementById('wu-next');
+    if (nextBtn) nextBtn.onclick = () => { stepIdx++; remSec = wu.steps[stepIdx].sec; renderStep(); };
+    const finBtn = document.getElementById('wu-finish');
+    if (finBtn) finBtn.onclick = () => { if (timerId) clearInterval(timerId); playCountdownBeep(true); completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); };
+  }
+  renderStep();
 }
 
 function openForbiddenWarningModal(candidateEx, block) {
@@ -8991,6 +9846,7 @@ function openPostWorkoutStretchModal(log, newPRs = []) {
 
 function openGuidedStretchPlayer(plan) {
   let stepIdx = 0, remaining = plan.steps[0].sec, running = true, elapsedInStep = 0;
+  requestWakeLock();
   function renderPlayer() {
     const curStep = plan.steps[stepIdx], st = STRETCH_MAP[curStep.id], totalSteps = plan.steps.length;
     const pct = Math.round(((curStep.sec - remaining) / curStep.sec) * 100);
@@ -9036,7 +9892,8 @@ function openGuidedStretchPlayer(plan) {
     state.timerInterval = setInterval(() => {
       if (!running) return;
       remaining--; elapsedInStep++;
-      if (remaining <= 0) { playBeep(740, 180); advanceStep(); return; }
+      if (remaining > 0 && remaining <= 3) playCountdownBeep(false);
+      if (remaining <= 0) { playCountdownBeep(true); advanceStep(); return; }
       const c = document.getElementById('gp-clock'), bar = document.getElementById('gp-bar'), br = document.getElementById('gp-breath');
       if (c) c.textContent = formatMMSS(remaining);
       if (bar) bar.style.width = Math.round(((curStep.sec - remaining) / curStep.sec) * 100) + '%';
@@ -9374,6 +10231,49 @@ function renderPlanTab() {
         </div>
       </section>
 
+      <!-- 0. Smart Day-Aware Advisor (Yesterday -> Today Recommended Choices Only) -->
+      ${(() => {
+        const rec = getSmartDayRecommendations(state.smartPickTodayId || null);
+        const activeToday = rec.todayChoices.find(c => c.tpl.id === rec.chosenTodayId) || rec.todayChoices[0];
+        const previewNames = (tpl) => (tpl.ids || []).slice(0, 5).map(id => EX_MAP[id]?.name).filter(Boolean);
+        return `
+        <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5" style="border-top: 3px solid var(--accent)">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('sparkles', 'w-4 h-4')}今日智慧推薦（${rec.todayLabel}）</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                ${rec.yestTrained
+                  ? `昨日（${rec.yestLabel}）已練：<span class="font-semibold text-[var(--foreground)]">${escapeHtml(rec.yestMuscleNames.join('、'))}</span>（${escapeHtml(rec.yestExNames.join('、'))}）`
+                  : `昨日（${rec.yestLabel}）無訓練紀錄，系統已依肌群恢復度、傷痛保護與本週排程為你挑選今日最佳課表`}
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold text-[#059669]" style="background:color-mix(in srgb, #059669 12%, transparent)">目標肌群恢復 ${activeToday.avgRec}%</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${rec.todayChoices.map((c, idx) => {
+                const sel = c.tpl.id === activeToday.tpl.id;
+                const badge = idx === 0 ? '今日首選' : idx === 1 ? '肌力替換' : '有氧 / 輕量';
+                return `<button data-smart-today-pick="${c.tpl.id}" class="p-2.5 rounded-xl border text-left transition-all ${sel ? 'text-white shadow-sm' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--accent)]'}" style="${sel ? 'background:var(--accent); border-color:var(--accent)' : ''}">
+                  <div class="flex items-center justify-between gap-1 text-[11px] font-bold opacity-85"><span>${badge}</span><span class="font-mono">${c.avgRec}%</span></div>
+                  <div class="text-xs sm:text-sm font-bold truncate mt-0.5">${escapeHtml(c.tpl.name)}</div>
+                </button>`;
+              }).join('')}
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(activeToday.reason)}</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${previewNames(activeToday.tpl).map(n => `<span class="px-2 py-0.5 rounded-md text-xs bg-[var(--card)] border border-[var(--border)]">${escapeHtml(n)}</span>`).join('')}
+              ${(activeToday.tpl.ids || []).length > 5 ? `<span class="px-2 py-0.5 rounded-md text-xs text-[var(--muted-foreground)]">＋${activeToday.tpl.ids.length - 5} 項</span>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button data-smart-load-today="${activeToday.tpl.id}" class="flex-1 py-2 px-4 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 hover:opacity-95" style="background:var(--accent)">${ic('play', 'w-4 h-4')}一鍵載入今日課表：${escapeHtml(activeToday.tpl.name)}</button>
+              <button data-open-warmup="1" class="py-2 px-3 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:border-[#0d9488] hover:text-[#0d9488] flex items-center gap-1 shrink-0">${ic('sparkles', 'w-3.5 h-3.5')}${hasWarmupToday() ? '已完成暖身' : '課前 5 分暖身'}</button>
+            </div>
+          </div>
+        </section>`;
+      })()}
+
       <!-- 1. Weekly Split Scheduler (6 Presets incl. Hybrid 5-Day & Strength+Zone2) -->
       <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div>
@@ -9612,7 +10512,7 @@ function renderTrainTab() {
               <button id="train-open-interval" title="開啟 Tabata / HIIT / EMOM / 4x4 間歇計時器" class="py-1.5 px-1 rounded-xl text-xs font-bold border text-center transition-all truncate flex items-center justify-center gap-0.5 text-[#f97316]" style="background:color-mix(in srgb, #f97316 10%, var(--card)); border-color:color-mix(in srgb, #f97316 45%, var(--border))">${ic('flame', 'w-3 h-3')}間歇</button>
             </div>
 
-            <!-- Row 3: Equipment Selector Dropdown (One-Handed Friendly, ZERO horizontal scroll!) -->
+            <!-- Row 3: Equipment Selector Dropdown + 5-Min Dynamic Warm-up Launcher -->
             <div class="flex items-center gap-2">
               <label class="flex items-center gap-2 flex-1 px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
                 <span class="text-[var(--muted-foreground)] font-semibold shrink-0">器材</span>
@@ -9620,6 +10520,7 @@ function renderTrainTab() {
                   ${EQUIPMENT.map(eq => `<option value="${eq.id}" ${state.filterEquip === eq.id ? 'selected' : ''}>${eq.name}</option>`).join('')}
                 </select>
               </label>
+              <button data-open-warmup="1" title="依今日課表自動生成課前 5 分鐘動態暖身" class="px-2.5 py-2 rounded-xl text-xs font-bold border shrink-0 flex items-center gap-1 transition-all ${hasWarmupToday() ? 'text-white border-[#059669]' : 'text-[#0d9488]'}" style="${hasWarmupToday() ? 'background:#059669' : 'background:color-mix(in srgb, #0d9488 10%, var(--card)); border-color:color-mix(in srgb, #0d9488 45%, var(--border))'}">${ic(hasWarmupToday() ? 'check' : 'sparkles', 'w-3.5 h-3.5')}${hasWarmupToday() ? '已暖身' : '5分暖身'}</button>
               ${hasFilterActive ? `<button id="quick-clear-filters" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold shrink-0">重設</button>` : ''}
             </div>
           </section>
@@ -10114,16 +11015,18 @@ function renderCoachTab() {
           </div>
         </section>
 
-        <!-- 5-AXIS HYBRID FITNESS RADAR + WHO WEEKLY CARDIO PROGRESS -->
+        <!-- 6-AXIS ALL-AROUND FITNESS RADAR + WHO WEEKLY CARDIO PROGRESS -->
         <section class="lg:col-span-5 surface-card rounded-2xl p-5 flex flex-col justify-between gap-3.5" style="border-top: 3px solid #f97316">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('activity', 'w-4 h-4 text-[#f97316]')}五軸混合體能雷達圖</h3>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">近 28 天綜合評估最大肌力、增肌、耐力、爆發與心肺</p>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('activity', 'w-4 h-4 text-[#f97316]')}六軸全能體能雷達圖</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">近 28 天含推拉平衡、極化心肺與活動恢復 · 點擊任一軸線一鍵補強</p>
+            </div>
           </div>
           <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2">
-            ${renderFiveAxisRadarSVG(radar.axes)}
+            ${renderSixAxisRadarSVG(radar.axes)}
           </div>
-          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold flex items-center gap-1 text-[#0891b2]">${ic('heartPulse', 'w-3.5 h-3.5')}WHO 本週心肺 (目標 150分)</span>
               <span class="font-mono font-bold text-[#0891b2]">${weeklyCardio.equivMin}/${weeklyCardio.target} (${weeklyCardio.pct}%)</span>
@@ -10132,6 +11035,11 @@ function renderCoachTab() {
               <div class="h-full rounded-full transition-all" style="width:${weeklyCardio.pct}%; background:#06b6d4"></div>
             </div>
             <p class="text-[var(--muted-foreground)] leading-snug pt-0.5">${escapeHtml(radar.diagnosis)}</p>
+            ${radar.weakestAxisId ? `
+              <button data-radar-axis="${radar.weakestAxisId}" class="w-full py-2 rounded-lg text-white font-semibold flex items-center justify-center gap-1.5 hover:opacity-90" style="background:${radar.weakestAxisId === 'mobility' ? '#0d9488' : 'var(--accent)'}">
+                ${ic('zap', 'w-3.5 h-3.5')}一鍵補強弱項：${escapeHtml(radar.weakestAxisLabel)}
+              </button>
+            ` : ''}
           </div>
         </section>
       </div>
@@ -10243,21 +11151,57 @@ function renderCoachTab() {
         </section>
 
         <section class="lg:col-span-6 surface-card rounded-2xl p-5 flex flex-col justify-between gap-3.5">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('award', 'w-4 h-4 text-[#d97706]')}體重追蹤與相對肌力基準</h3>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">登錄體重後自動啟用自體重總負荷計算與五大力量等級</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <input id="coach-bw-input" type="number" inputmode="decimal" step="0.1" min="25" max="260" value="${latestBw ? fmtWeight(latestBw, state.volumeUnit) : ''}" placeholder="體重(${state.volumeUnit})" class="ios-num-input w-24 h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-center" />
-              <button id="coach-bw-save" class="h-9 px-3 rounded-lg text-white text-xs font-semibold shrink-0" style="background:#d97706">記錄</button>
-            </div>
-          </div>
+          ${(() => {
+            const bm = computeBodyMetricsTrend();
+            return `
+            <div class="space-y-2.5">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('award', 'w-4 h-4 text-[#d97706]')}體態追蹤與相對肌力基準</h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">記錄體重／體脂／腰圍，自動連動自體重負荷、7 日均線與五大力量等級</p>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <input id="coach-bw-input" type="number" inputmode="decimal" step="0.1" min="25" max="260" value="${latestBw ? fmtWeight(latestBw, state.volumeUnit) : ''}" placeholder="體重(${state.volumeUnit})" class="ios-num-input h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-center" />
+                <input id="coach-bf-input" type="number" inputmode="decimal" step="0.1" min="3" max="60" value="${bm.latestBf !== null ? bm.latestBf : ''}" placeholder="體脂%" class="ios-num-input h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-center" />
+                <input id="coach-waist-input" type="number" inputmode="decimal" step="0.5" min="45" max="180" value="${bm.latestWaist !== null ? bm.latestWaist : ''}" placeholder="腰圍cm" class="ios-num-input h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-center" />
+                <button id="coach-bw-save" class="h-9 px-2 rounded-lg text-white text-xs font-semibold" style="background:#d97706">記錄</button>
+              </div>
+              ${bm.hasData ? `
+                <div class="grid grid-cols-3 gap-1.5 text-xs">
+                  <div class="p-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                    <div class="text-[11px] text-[var(--muted-foreground)]">7 日均線體重</div>
+                    <div class="font-mono font-bold text-sm">${fmtWeight(bm.ma7Kg, state.volumeUnit)} ${state.volumeUnit}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                    <div class="text-[11px] text-[var(--muted-foreground)]">${bm.latestBf !== null ? '體脂 / 瘦體重' : '體脂率'}</div>
+                    <div class="font-mono font-bold text-sm">${bm.latestBf !== null ? `${bm.latestBf}% · ${fmtWeight(bm.leanMassKg, state.volumeUnit)}` : '未填'}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                    <div class="text-[11px] text-[var(--muted-foreground)]">最新腰圍</div>
+                    <div class="font-mono font-bold text-sm">${bm.latestWaist !== null ? `${bm.latestWaist} cm` : '未填'}</div>
+                  </div>
+                </div>
+                ${renderBodyMetricsChartSVG(bm.entries, state.volumeUnit)}
+                <div class="space-y-1">
+                  ${[...bm.entries].reverse().slice(0, 4).map(e => `
+                    <div class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                      <button data-bw-edit="${e.date}" class="flex items-center gap-2 font-mono text-left hover:underline truncate" title="點此帶入修改">
+                        <span class="text-[var(--muted-foreground)]">${e.date.slice(5)}</span>
+                        <span class="font-bold">${fmtWeight(e.weightKg, state.volumeUnit)}${state.volumeUnit}</span>
+                        ${typeof e.bodyFatPct === 'number' ? `<span class="text-[#059669]">${e.bodyFatPct}%</span>` : ''}
+                        ${typeof e.waistCm === 'number' ? `<span class="text-[var(--muted-foreground)]">${e.waistCm}cm</span>` : ''}
+                      </button>
+                      <button data-bw-del="${e.date}" class="text-[11px] text-[var(--muted-foreground)] hover:text-[#e11d48] px-1.5 py-0.5 rounded shrink-0">刪除</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>`;
+          })()}
 
           ${!relStrength.hasBodyweight ? `
             <div class="p-6 rounded-xl bg-[var(--background)] border border-[var(--border)] text-center space-y-1.5 text-xs flex-1 flex flex-col justify-center">
-              <div class="font-bold">尚未登錄體重</div>
-              <p class="text-[var(--muted-foreground)] leading-relaxed">在右上方輸入目前體重（${state.volumeUnit}）並點擊「記錄」，即可立即計算相對體重倍率（如臥推 1.0× 體重）並啟用引體上升／雙槓自體重負荷計算。</p>
+              <div class="font-bold">尚未登錄體態數據</div>
+              <p class="text-[var(--muted-foreground)] leading-relaxed">在上方輸入目前體重（可選填體脂％與腰圍）並點擊「記錄」，即可立即計算 7 日均線、瘦體重、相對體重倍率（如臥推 1.0× 體重）並啟用引體上升／雙槓自體重負荷計算。</p>
             </div>
           ` : `
             <div class="space-y-2 flex-1">
@@ -10280,7 +11224,7 @@ function renderCoachTab() {
         </section>
       </div>
 
-      <!-- Row 4: 1RM GROWTH CURVE + PR LEADERBOARD -->
+      <!-- Row 4: 1RM GROWTH CURVE + PR HALL OF FAME -->
       <div class="grid lg:grid-cols-12 gap-5 items-stretch">
         <section class="lg:col-span-7 surface-card rounded-2xl p-5 flex flex-col justify-between gap-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -10306,11 +11250,24 @@ function renderCoachTab() {
         </section>
 
         <section class="lg:col-span-5 surface-card rounded-2xl p-5 space-y-3">
-          <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('trophy', 'w-4 h-4 text-[#d97706]')}個人最佳紀錄 PR（依機型分開追蹤）</h3>
-          <div class="space-y-2">${prList.map(p => {
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('trophy', 'w-4 h-4 text-[#d97706]')}個人最佳紀錄牆 PR Hall of Fame</h3>
+            <span class="text-[11px] text-[var(--muted-foreground)]">點擊檢視動圖</span>
+          </div>
+          <div class="space-y-2">${prList.map((p, idx) => {
             const ex = EX_MAP[p.id], mc = ex ? MUSCLE_MAP[ex.muscle].color : '#d97706';
-            return `<div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-bold truncate flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background:${mc}"></span>${escapeHtml(p.name)}</div><div class="text-[var(--muted-foreground)] font-mono">${p.date} · ${fmtWeight(p.maxWeight, p.unit)}${p.unit} × ${p.reps}</div></div><div class="text-right shrink-0"><div class="font-mono font-bold text-sm text-[#d97706]">${fmtWeight(p.est1RM, p.unit)} ${p.unit}</div><div class="text-[var(--muted-foreground)]">1RM</div></div></div>`;
-          }).join('') || '<div class="p-6 rounded-xl bg-[var(--background)] border border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]">完成負重訓練或導入 Hevy 紀錄後將自動建立個人 PR 排行</div>'}</div>
+            const relStr = latestBw > 0 ? `${(p.est1RM / latestBw).toFixed(2)}×體重` : '';
+            return `<button data-pr-inspect="${p.id}" class="w-full text-left p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] transition-all flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold truncate flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-white shrink-0" style="background:${idx < 3 ? '#d97706' : mc}">#${idx + 1}</span>${escapeHtml(p.name)}</div>
+                <div class="text-[var(--muted-foreground)] font-mono mt-0.5">${p.date} · ${fmtWeight(p.maxWeight, p.unit)}${p.unit} × ${p.reps}${relStr ? ` · <span class="text-[#059669] font-semibold">${relStr}</span>` : ''}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono font-bold text-sm text-[#d97706]">${fmtWeight(p.est1RM, p.unit)} ${p.unit}</div>
+                <div class="text-[var(--muted-foreground)]">估算 1RM</div>
+              </div>
+            </button>`;
+          }).join('') || '<div class="p-6 rounded-xl bg-[var(--background)] border border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]">完成負重訓練或導入 Hevy 紀錄後將自動建立個人 PR 榮譽牆</div>'}</div>
         </section>
       </div>
 
@@ -10909,6 +11866,7 @@ function render() {
   }
 
   applyTheme(state.theme);
+  saveWorkoutDraft();
 
   const tabIcons = { train: 'dumbbell', plan: 'calendarCheck', stretch: 'stretch', coach: 'target', summary: 'barChart', studio: 'settings' };
   const tabLabels = { train: '訓練', plan: '排程', stretch: '拉筋', coach: '分析', summary: '總覽', studio: '場館' };
@@ -11013,10 +11971,20 @@ function bindTabEvents() {
     bindQueueEvents();
   }
 
+  document.querySelectorAll('[data-open-warmup]').forEach(b => b.onclick = () => openDynamicWarmupModal());
+
   if (state.tab === 'plan') {
     const planIv = document.getElementById('plan-open-interval'); if (planIv) planIv.onclick = () => openIntervalTimerModal('tabata');
     document.querySelectorAll('[data-open-interval]').forEach(b => b.onclick = () => openIntervalTimerModal(b.dataset.openInterval || 'tabata'));
     document.querySelectorAll('[data-plan-tpl-cat]').forEach(b => b.onclick = () => { state.planTplCat = b.dataset.planTplCat; render(); });
+    document.querySelectorAll('[data-smart-today-pick]').forEach(b => b.onclick = () => {
+      state.smartPickTodayId = b.dataset.smartTodayPick;
+      render();
+    });
+    document.querySelectorAll('[data-smart-load-today]').forEach(b => b.onclick = () => {
+      state.tab = 'train';
+      loadTemplate(b.dataset.smartLoadToday);
+    });
     const loadTd = document.getElementById('plan-load-today');
     if (loadTd) loadTd.onclick = () => {
       const today = getTodaySplitInfo();
@@ -11090,9 +12058,46 @@ function bindTabEvents() {
     const bwBtn = document.getElementById('coach-bw-save');
     if (bwBtn) bwBtn.onclick = () => {
       const v = document.getElementById('coach-bw-input')?.value;
-      if (addBodyweightLog(v, state.volumeUnit)) { showToast(`已記錄今日體重 ${v} ${state.volumeUnit}`, 'success'); render(); }
-      else showToast('請輸入有效體重數值', 'error');
+      const bf = document.getElementById('coach-bf-input')?.value;
+      const waist = document.getElementById('coach-waist-input')?.value;
+      const targetDate = bwBtn.dataset.editDate || formatDateISO(new Date());
+      if (addBodyweightLog(v, state.volumeUnit, targetDate, { bodyFatPct: bf, waistCm: waist })) {
+        delete bwBtn.dataset.editDate;
+        showToast(`已記錄 ${targetDate} 體態數據（${v} ${state.volumeUnit}${bf ? ` · 體脂 ${bf}%` : ''}${waist ? ` · 腰圍 ${waist}cm` : ''}）`, 'success');
+        render();
+      } else showToast('請輸入有效體重數值', 'error');
     };
+    document.querySelectorAll('[data-bw-del]').forEach(b => b.onclick = () => {
+      const d = b.dataset.bwDel;
+      if (deleteBodyweightLog(d)) { showToast(`已刪除 ${d} 體態紀錄`); render(); }
+    });
+    document.querySelectorAll('[data-bw-edit]').forEach(b => b.onclick = () => {
+      const d = b.dataset.bwEdit;
+      const rec = (state.bodyweightLogs || []).find(x => x.date === d);
+      if (!rec) return;
+      const bwIn = document.getElementById('coach-bw-input');
+      const bfIn = document.getElementById('coach-bf-input');
+      const wIn = document.getElementById('coach-waist-input');
+      const saveB = document.getElementById('coach-bw-save');
+      if (bwIn) bwIn.value = fmtWeight(rec.weightKg, state.volumeUnit);
+      if (bfIn) bfIn.value = typeof rec.bodyFatPct === 'number' ? rec.bodyFatPct : '';
+      if (wIn) wIn.value = typeof rec.waistCm === 'number' ? rec.waistCm : '';
+      if (saveB) { saveB.dataset.editDate = d; saveB.textContent = '更新'; }
+      showToast(`已帶入 ${d} 體態數據，修改後點擊「更新」`);
+    });
+    document.querySelectorAll('[data-radar-axis]').forEach(el => el.onclick = () => {
+      const axis = el.getAttribute('data-radar-axis');
+      if (axis === 'mobility') { openDynamicWarmupModal(); return; }
+      if (axis === 'cardio') { state.filterMuscle = 'cardio'; state.filterEquip = 'all'; state.tab = 'train'; showToast('已切至心肺有氧動作庫，立即安排 Zone 2 或 HIIT', 'success'); render(); return; }
+      if (axis === 'power') { setTrainingGoal('power'); state.filterMuscle = 'power'; state.filterEquip = 'all'; state.tab = 'train'; showToast('已切至爆發力模式與動作庫', 'success'); render(); return; }
+      if (['strength', 'hypertrophy', 'endurance'].includes(axis)) {
+        setTrainingGoal(axis);
+        state.tab = 'plan';
+        showToast(`已切至「${GOAL_MAP[axis]?.name || axis}」模式並前往排程挑選課表`, 'success');
+        render();
+      }
+    });
+    document.querySelectorAll('[data-pr-inspect]').forEach(b => b.onclick = () => openExerciseDetailModal(b.dataset.prInspect));
     const loadBtn = document.getElementById('load-next-plan-btn');
     if (loadBtn) loadBtn.onclick = () => {
       const { nextPlan } = analyzeCoachFeedback();
@@ -11274,8 +12279,22 @@ function bindTabEvents() {
   }
 }
 
-// Initial boot
-render();
+// Initial boot (with automatic draft restoration)
+(() => {
+  const draft = loadWorkoutDraft();
+  if (draft && state.queue.length === 0) {
+    state.queue = draft.queue;
+    if (draft.sessionDate) state.sessionDate = draft.sessionDate;
+    if (draft.sessionNote) state.sessionNote = draft.sessionNote;
+    if (draft.sessionFeel) state.sessionFeel = draft.sessionFeel;
+    if (draft.workoutStartTs) state.workoutStartTs = draft.workoutStartTs;
+    if (draft.workoutElapsedSec) state.workoutElapsedSec = draft.workoutElapsedSec;
+    render();
+    showToast(`已自動還原上次未完成課表（${draft.queue.length} 個動作）`, 'success');
+  } else {
+    render();
+  }
+})();
 
 })();
   </script>

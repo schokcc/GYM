@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitlogic-pro-v8-cache-6';
+const CACHE_NAME = 'fitlogic-pro-v8-cache-9';
 const CORE_ASSETS = [
   './',
   './index.html',

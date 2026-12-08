@@ -1,7 +1,7 @@
 {
   "name": "FitLogic Pro",
   "short_name": "FitLogic",
-  "description": "全能混合體能百科：肌力、爆發力、肌耐力、心肺有氧、18區恢復熱力圖與五軸雷達系統",
+  "description": "全能混合體能百科：肌力、爆發力、肌耐力、心肺有氧、活動恢復、18區恢復熱力圖與六軸全能雷達系統",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
