@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FitLogic Pro 8.5 GitHub Pages index.html (v14: Uniform 36px Filter Rows + 1-Tap Cancel Workout + 8 Scenarios Verified) -->
+<!-- FitLogic Pro 8.5 GitHub Pages index.html (v15: Fixed iOS Header + Event Delegation + Network-First SW + SVG 3.0+ Tempo/Motion Path) -->
 <html lang="zh-Hant" data-theme="studio">
 <head>
   <meta charset="UTF-8" />
@@ -124,7 +124,16 @@
       align-items: center;
     }
 
-    /* Fixed 5-Tab Native Mobile Bottom Bar & Floating Workout Pill */
+    /* Fixed Header & 5-Tab Native Mobile Bottom Bar (Zero iOS Sticky Hit-Target Drift!) */
+    #app-header {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #main-content {
+      padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    }
+    button, a, select, label {
+      touch-action: manipulation;
+    }
     #mobile-bottom-nav {
       padding-top: 2px;
       padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
@@ -193,8 +202,8 @@
 </head>
 <body class="pro-canvas antialiased min-h-screen">
   <div id="app" class="flex flex-col min-h-screen">
-    <!-- Crisp Solid Single-Row Header (Zero iOS Status-Bar Blur!) -->
-    <header class="pro-header sticky top-0 z-30">
+    <!-- Crisp Solid Single-Row Fixed Header (Zero iOS Sticky Hit-Target Drift!) -->
+    <header id="app-header" class="pro-header fixed top-0 inset-x-0 z-40">
       <div class="max-w-7xl mx-auto px-3 sm:px-5">
         <div class="flex items-center justify-between gap-2 h-14">
           <!-- Brand -->
@@ -1411,6 +1420,18 @@ const A3_UTILS = {
       <circle cx="7.8" cy="7.8" r="2.4" fill="${pal.accent}"/>
       <text x="13.5" y="10.6" font-size="6.9" font-weight="700" fill="${pal.isDark ? '#f1f5f9' : '#0f172a'}" font-family="system-ui,sans-serif">${label}</text>
     </g>`;
+  },
+  tempoBar(opts, accentColor, pal) {
+    if (!opts || typeof opts.uCycle !== 'number') return '';
+    const pct = Math.max(0, Math.min(1, opts.uCycle));
+    const lbl = String(opts.phaseLabel || '');
+    const barCol = /停留|頂峰/.test(lbl) ? '#10b981' : /離心|慢放|回正/.test(lbl) ? '#0ea5e9' : accentColor;
+    const x0 = 8, w = 204, fillW = Math.max(3, w * pct);
+    return `<g opacity="0.92">
+      <rect x="${x0}" y="135.2" width="${w}" height="2.6" rx="1.3" fill="${pal.isDark ? '#334155' : '#cbd5e1'}" fill-opacity="0.55"/>
+      <rect x="${x0}" y="135.2" width="${fillW.toFixed(1)}" height="2.6" rx="1.3" fill="${barCol}"/>
+      <circle cx="${(x0 + fillW).toFixed(1)}" cy="136.5" r="2.6" fill="${barCol}" stroke="${pal.isDark ? '#0f172a' : '#ffffff'}" stroke-width="0.9"/>
+    </g>`;
   }
 };
 
@@ -1703,9 +1724,10 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
     ${A3_UTILS.drawHand(wrL, uid, pal)}
     ${A3_UTILS.drawHand(wrR, uid, pal)}
 
-    <!-- Trajectory Arrow -->
+    <!-- Trajectory Arrow + Live Tempo Bar -->
     <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${accentColor}" stroke-width="2.0" stroke-dasharray="3.5 3" stroke-linecap="round" marker-end="url(#${uid})" opacity="0.88" />
     ${opts && opts.phaseLabel ? A3_UTILS.phasePill(opts.phaseLabel, pal) : ''}
+    ${A3_UTILS.tempoBar(opts, accentColor, pal)}
   </svg>`;
 }
 
@@ -2078,12 +2100,33 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
   const stageBg = `<rect x="0" y="0" width="220" height="140" fill="url(#${uid}_spot)"/>` +
     (isWater ? '' : `<rect x="0" y="124" width="220" height="16" fill="url(#${uid}_floor)" opacity="0.80"/>`);
 
-  // Dynamic Contact Shadow (responds to airborne jump height)
+  // Dynamic Contact Shadow (responds to both airborne jump height AND squat/hip grounding depth)
   const lowY = Math.max(p.an[1], hasSecondLeg ? p.an2[1] : p.an[1]);
   const airGap = Math.max(0, 124 - lowY);
-  const shScale = Math.max(0.40, 1 - airGap / 48);
+  const depthBoost = Math.max(0, Math.min(0.22, (p.hip[1] - 72) / 140));
+  const shScale = Math.max(0.38, (1 - airGap / 48) + depthBoost);
   const shadowSVG = (isWater || isHanging || isMat) ? '' :
-    `<ellipse cx="${p.hip[0].toFixed(1)}" cy="127" rx="${(32 * shScale).toFixed(1)}" ry="4.6" fill="url(#${uid}_shadow)" opacity="${(shScale * 0.92).toFixed(2)}"/>`;
+    `<ellipse cx="${p.hip[0].toFixed(1)}" cy="127" rx="${(31 * shScale).toFixed(1)}" ry="${(4.3 + depthBoost * 4).toFixed(1)}" fill="url(#${uid}_shadow)" opacity="${Math.min(0.96, shScale * 0.90).toFixed(2)}"/>` +
+    (opts && opts.phaseLabel ? `<line x1="${p.hip[0].toFixed(1)}" y1="124" x2="${p.hip[0].toFixed(1)}" y2="129.5" stroke="${accentColor}" stroke-width="1.1" opacity="0.45" stroke-linecap="round"/>` : '');
+
+  // Biomechanical Motion Path Arc (shown in large live view for crisp movement-path coaching)
+  let motionPathSVG = '';
+  if (opts && opts.phaseLabel && !tpl.frames && tpl.a && tpl.b) {
+    const wrMove = Math.hypot(tpl.b.wr[0] - tpl.a.wr[0], tpl.b.wr[1] - tpl.a.wr[1]);
+    const useKey = wrMove >= 10 ? 'wr' : (hipDisp >= 10 ? 'hip' : null);
+    if (useKey) {
+      const sPt = tpl.a[useKey], ePt = tpl.b[useKey], cPt = p[useKey];
+      const midPt = [(sPt[0] + ePt[0]) / 2, (sPt[1] + ePt[1]) / 2];
+      const ctrlX = midPt[0] + (cPt[0] - midPt[0]) * 0.65;
+      const ctrlY = midPt[1] + (cPt[1] - midPt[1]) * 0.65;
+      motionPathSVG = `<g opacity="0.72">
+        <path d="M ${sPt[0].toFixed(1)},${sPt[1].toFixed(1)} Q ${ctrlX.toFixed(1)},${ctrlY.toFixed(1)} ${ePt[0].toFixed(1)},${ePt[1].toFixed(1)}" fill="none" stroke="${accentColor}" stroke-width="1.4" stroke-dasharray="2.5 2.5" stroke-linecap="round" opacity="0.55"/>
+        <circle cx="${sPt[0].toFixed(1)}" cy="${sPt[1].toFixed(1)}" r="2.2" fill="none" stroke="${accentColor}" stroke-width="1.1" opacity="0.65"/>
+        <circle cx="${ePt[0].toFixed(1)}" cy="${ePt[1].toFixed(1)}" r="2.2" fill="${accentColor}" opacity="0.75"/>
+        <circle cx="${cPt[0].toFixed(1)}" cy="${cPt[1].toFixed(1)}" r="3.4" fill="${accentColor}" opacity="0.32"/>
+      </g>`;
+    }
+  }
 
   // Seamless Torso + Compression Tank + Performance Shorts
   const body = A3_UTILS.sideTorso(p.sh, p.hip, p.kn, tpl.faceDir || 1);
@@ -2180,9 +2223,11 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     <path d="${nFa.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.3"/>
     ${A3_UTILS.drawHand(p.wr, uid, pal)}
 
-    <!-- Trajectory Arrow -->
+    <!-- Biomechanical Motion Path + Trajectory Arrow + Live Tempo Bar -->
+    ${motionPathSVG}
     <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${accentColor}" stroke-width="2.0" stroke-dasharray="3.5 3" stroke-linecap="round" marker-end="url(#${uid})" opacity="0.90" />
     ${opts && opts.phaseLabel ? A3_UTILS.phasePill(opts.phaseLabel, pal) : ''}
+    ${A3_UTILS.tempoBar(opts, accentColor, pal)}
   </svg>`;
 }
 
@@ -9007,6 +9052,7 @@ function analyzeCoachFeedback() {
 const persisted = loadPersisted();
 const state = {
   tab: 'train',
+  prevTab: 'train',
   theme: applyTheme(persisted.theme || 'studio'),
   trainingGoal: GOAL_MAP[persisted.trainingGoal] ? persisted.trainingGoal : 'hypertrophy',
   hrProfile: persisted.hrProfile || { age: 30, restHR: 60 },
@@ -9119,6 +9165,7 @@ setInterval(() => {
 
 function formatMMSS(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 function startRestTimer(seconds = state.restTotalSec) { state.restTotalSec = seconds; state.restRemainSec = seconds; state.restRunning = true; requestWakeLock(); updateRestTimerUI(); }
+function stopRestTimer() { state.restRunning = false; state.restRemainSec = 0; releaseWakeLock(); updateRestTimerUI(); }
 
 function updateRestTimerUI() {
   const box = document.getElementById('rest-timer-pill');
@@ -10476,23 +10523,23 @@ function openDynamicWarmupModal() {
       </div>
     `);
     startLivePoseAnim('wu-pose-box', cur.pose, cur.eq, '#0d9488');
-    if (timerId) clearInterval(timerId);
-    timerId = setInterval(() => {
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    state.timerInterval = setInterval(() => {
       const el = document.getElementById('wu-timer');
-      if (!el) { clearInterval(timerId); return; }
+      if (!el) { clearInterval(state.timerInterval); state.timerInterval = null; return; }
       if (!running) return;
       remSec--;
       if (remSec > 0 && remSec <= 3) playCountdownBeep(false);
       if (remSec <= 0) {
         playCountdownBeep(true);
         if (stepIdx < totalSteps - 1) { stepIdx++; remSec = wu.steps[stepIdx].sec; renderStep(); }
-        else { clearInterval(timerId); completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); }
+        else { clearInterval(state.timerInterval); state.timerInterval = null; completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); }
       } else {
         el.textContent = remSec + 's';
       }
     }, 1000);
 
-    document.getElementById('wu-close').onclick = () => { if (timerId) clearInterval(timerId); closeModal(); };
+    document.getElementById('wu-close').onclick = closeModal;
     document.querySelectorAll('[data-wu-step]').forEach(b => b.onclick = () => { stepIdx = Number(b.dataset.wuStep); remSec = wu.steps[stepIdx].sec; renderStep(); });
     const prevBtn = document.getElementById('wu-prev');
     if (prevBtn) prevBtn.onclick = () => { if (stepIdx > 0) { stepIdx--; remSec = wu.steps[stepIdx].sec; renderStep(); } };
@@ -10500,7 +10547,7 @@ function openDynamicWarmupModal() {
     const nextBtn = document.getElementById('wu-next');
     if (nextBtn) nextBtn.onclick = () => { stepIdx++; remSec = wu.steps[stepIdx].sec; renderStep(); };
     const finBtn = document.getElementById('wu-finish');
-    if (finBtn) finBtn.onclick = () => { if (timerId) clearInterval(timerId); playCountdownBeep(true); completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); };
+    if (finBtn) finBtn.onclick = () => { playCountdownBeep(true); completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); };
   }
   renderStep();
 }
@@ -12816,10 +12863,10 @@ function renderStudioTab() {
           <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">${ic('settings', 'w-5 h-5')}場館器械、自訂動作與同步設定</h2>
           <p class="text-xs sm:text-sm opacity-80 mt-0.5">管理多分館器械椅高照片、自訂小眾動作、3 種視覺風格與 FL7 跨裝置同步</p>
         </div>
-        <div class="grid grid-cols-3 p-1 rounded-xl bg-black/20 border border-white/15 gap-1 w-full sm:w-auto">
-          <button data-studio-sub="gyms" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${sub === 'gyms' ? 'text-white' : 'opacity-75'}" style="${sub === 'gyms' ? 'background:var(--accent)' : ''}">場館 (${allMachineEntries.length})</button>
-          <button data-studio-sub="custom" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${sub === 'custom' ? 'text-white' : 'opacity-75'}" style="${sub === 'custom' ? 'background:var(--accent)' : ''}">自訂 (${state.customExercises.length})</button>
-          <button data-studio-sub="sync" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${sub === 'sync' ? 'text-white' : 'opacity-75'}" style="${sub === 'sync' ? 'background:var(--accent)' : ''}">風格與同步</button>
+        <div class="grid grid-cols-3 p-1 rounded-xl bg-black/25 border border-white/15 gap-1 w-full sm:w-auto">
+          <button type="button" data-studio-sub="gyms" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'gyms' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">場館 (${allMachineEntries.length})</button>
+          <button type="button" data-studio-sub="custom" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'custom' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">自訂 (${state.customExercises.length})</button>
+          <button type="button" data-studio-sub="sync" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'sync' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">風格與同步</button>
         </div>
       </section>
 
@@ -13025,11 +13072,6 @@ function renderMobileBottomNav() {
           </button>`;
       }).join('')}
     </div>`;
-  nav.querySelectorAll('[data-mob-tab]').forEach(b => b.onclick = () => {
-    state.tab = b.dataset.mobTab;
-    render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
 }
 
 function renderMobileQueueBar() {
@@ -13189,10 +13231,74 @@ function renderThemeDropdown() {
   }
 }
 
-if (typeof document !== 'undefined') {
-  document.addEventListener('click', () => {
+if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
+  window.__flGlobalNavBound = true;
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || typeof t.closest !== 'function') return;
+
+    // Close theme menu when clicking outside
     const m = document.getElementById('hdr-theme-menu');
-    if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
+    if (m && !m.classList.contains('hidden') && !t.closest('#hdr-theme-wrap')) {
+      m.classList.add('hidden');
+    }
+
+    // 1. Mobile Gear / Studio toggle (smart toggle back to prevTab when already on studio)
+    if (t.closest('#hdr-studio-btn')) {
+      if (m) m.classList.add('hidden');
+      closeModal();
+      if (state.tab === 'studio') {
+        state.tab = (state.prevTab && state.prevTab !== 'studio') ? state.prevTab : 'train';
+      } else {
+        state.prevTab = state.tab || 'train';
+        state.tab = 'studio';
+      }
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    // 2. Studio subtabs (場館 / 自訂 / 風格與同步)
+    const stSub = t.closest('[data-studio-sub]');
+    if (stSub) {
+      state.studioSubTab = stSub.dataset.studioSub;
+      render();
+      return;
+    }
+
+    // 3. Mobile bottom nav & Desktop top nav
+    const mobTab = t.closest('[data-mob-tab]');
+    if (mobTab) {
+      const next = mobTab.dataset.mobTab;
+      if (next && next !== 'studio') state.prevTab = next;
+      state.tab = next;
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    const navBtn = t.closest('.nav-btn[data-tab]');
+    if (navBtn) {
+      const next = navBtn.dataset.tab;
+      if (next && next !== 'studio') state.prevTab = next;
+      state.tab = next;
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    // 4. All page subtab switchers (Plan / Coach / Summary / Stretch)
+    const planSub = t.closest('[data-plan-subtab]');
+    if (planSub) { state.planSubTab = planSub.dataset.planSubtab; render(); return; }
+    const coachSub = t.closest('[data-coach-subtab]');
+    if (coachSub) { state.coachSubTab = coachSub.dataset.coachSubtab; render(); return; }
+    const sumSub = t.closest('[data-sum-subtab]');
+    if (sumSub) { state.summarySubTab = sumSub.dataset.sumSubtab; render(); return; }
+    const stretchSub = t.closest('[data-st-tab]');
+    if (stretchSub) { state.stretchSubTab = stretchSub.dataset.stTab; state.stretchShowAll = false; render(); return; }
+
+    // 5. Global Health & Warmup modals
+    if (t.closest('[data-open-health]')) { openHealthImportModal(); return; }
+    if (t.closest('[data-open-warmup]')) { openDynamicWarmupModal(); return; }
   });
 }
 
@@ -13213,8 +13319,10 @@ function render() {
     const t = btn.dataset.tab, active = t === state.tab, col = TAB_COLORS[t] || 'var(--accent)';
     btn.className = `nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${active ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]'}`;
     btn.style.background = active ? col : '';
-    btn.innerHTML = ic(tabIcons[t], 'w-3.5 h-3.5') + tabLabels[t];
-    btn.onclick = () => { state.tab = t; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    if (!btn.dataset.init) {
+      btn.innerHTML = ic(tabIcons[t], 'w-3.5 h-3.5') + tabLabels[t];
+      btn.dataset.init = '1';
+    }
   });
 
   renderThemeDropdown();
@@ -13235,8 +13343,9 @@ function render() {
     const isStudio = state.tab === 'studio';
     studioBtn.className = `lg:hidden h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${isStudio ? 'text-white shadow-sm' : 'btn-ghost'}`;
     studioBtn.style.background = isStudio ? 'var(--accent)' : '';
-    studioBtn.innerHTML = ic('settings', 'w-4 h-4');
-    studioBtn.onclick = () => { state.tab = 'studio'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    if (!studioBtn.firstElementChild) {
+      studioBtn.innerHTML = ic('settings', 'w-4 h-4');
+    }
   }
 
   updateRestTimerUI();
@@ -13315,9 +13424,6 @@ function bindTabEvents() {
     document.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => toggleFavorite(b.dataset.fav));
     bindQueueEvents();
   }
-
-  document.querySelectorAll('[data-open-warmup]').forEach(b => b.onclick = () => openDynamicWarmupModal());
-  document.querySelectorAll('[data-open-health]').forEach(b => b.onclick = () => openHealthImportModal());
 
   if (state.tab === 'plan') {
     const planIv = document.getElementById('plan-open-interval'); if (planIv) planIv.onclick = () => openIntervalTimerModal('tabata');
