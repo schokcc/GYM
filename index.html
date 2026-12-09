@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FitLogic Pro 8.5 GitHub Pages index.html (v15: Fixed iOS Header + Event Delegation + Network-First SW + SVG 3.0+ Tempo/Motion Path) -->
+<!-- FitLogic Pro 8.5 Complete Everyday-to-Advanced Hybrid Encyclopedia -->
 <html lang="zh-Hant" data-theme="studio">
 <head>
   <meta charset="UTF-8" />
@@ -549,7 +549,7 @@ const POSE_TEMPLATES = {
     b: { headY:28, shY:44, shW:18, waistY:78, waistW:13, el:[70,40], wr:[90,54], kn:[100,104], an:[98,128] }
   },
   shrug: {
-    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, dbOrient: 'vert',
+    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true,
     musclePart: 'traps', arrow: [142, 48, 142, 32],
     a: { headY:28, shY:48, shW:18, waistY:80, waistW:13, el:[86,68], wr:[84,88], kn:[100,104], an:[98,128] },
     b: { headY:28, shY:38, shW:18, waistY:80, waistW:13, el:[86,58], wr:[84,78], kn:[100,104], an:[98,128] }
@@ -634,9 +634,27 @@ const POSE_TEMPLATES = {
   },
   st_neck: {
     mode: 'sym', view: 'front', equip: 'floor_sym',
-    musclePart: 'traps', arrow: [114, 18, 130, 26],
-    a: { headY:28, shY:46, shW:18, waistY:80, waistW:13, el:[86,66], wr:[84,86], kn:[100,104], an:[98,128] },
-    b: { headY:30, headX:118, shY:46, shW:18, waistY:80, waistW:13, el:[86,66], wr:[84,86], kn:[100,104], an:[98,128] }
+    musclePart: 'traps', arrow: [110, 16, 134, 24],
+    a: { headY:28, headX:110, shY:46, shW:18, waistY:80, waistW:13, el:[88,68], wr:[86,90], elR:[142,32], wrR:[114,22], kn:[100,104], an:[98,128] },
+    b: { headY:32, headX:124, shY:46, shW:18, waistY:80, waistW:13, el:[88,70], wr:[86,94], elR:[146,36], wrR:[124,24], kn:[100,104], an:[98,128] }
+  },
+  st_levator_scap: {
+    mode: 'side', faceDir: 1, equip: 'floor',
+    highlight: [100, 38, 10, 10], arrow: [118, 28, 134, 48],
+    a: { head:[116,30], neck:[108,38], sh:[102,46], el:[126,38], wr:[110,24], hip:[102,80], kn:[102,102], an:[102,124] },
+    b: { head:[126,42], neck:[114,44], sh:[102,46], el:[134,44], wr:[118,32], hip:[102,80], kn:[102,102], an:[102,124] }
+  },
+  st_chin_tuck: {
+    mode: 'side', faceDir: 1, equip: 'floor',
+    highlight: [100, 34, 9, 10], arrow: [126, 30, 104, 30],
+    a: { head:[116,28], neck:[110,38], sh:[106,46], el:[126,50], wr:[126,34], hip:[106,80], kn:[106,102], an:[106,124] },
+    b: { head:[104,27], neck:[104,38], sh:[106,46], el:[122,50], wr:[114,32], hip:[106,80], kn:[106,102], an:[106,124] }
+  },
+  st_neck_chest_open: {
+    mode: 'side', faceDir: 1, equip: 'floor',
+    highlight: [114, 44, 12, 11], arrow: [116, 26, 98, 16],
+    a: { head:[108,28], neck:[106,38], sh:[106,46], el:[92,64], wr:[84,80], hip:[106,80], kn:[106,102], an:[106,124] },
+    b: { head:[96,24], neck:[102,36], sh:[108,46], el:[88,64], wr:[78,78], hip:[108,80], kn:[106,102], an:[106,124] }
   },
   st_tricep: {
     mode: 'sym', view: 'back', equip: 'floor_sym',
@@ -673,16 +691,16 @@ const POSE_TEMPLATES = {
     b: { head:[164,100], neck:[148,96], sh:[138,94], el:[134,70], wr:[132,46], hip:[92,76], kn:[64,72], an:[54,94] }
   },
   bench_flat_fly: {
-    mode: 'side', faceDir: 'up', equip: 'bench_flat', barPos: 'wr', noFK: true,
-    highlight: [118, 76, 15, 7], arrow: [146, 78, 130, 32],
-    a: { head:[160,78], neck:[144,80], sh:[134,80], el:[124,90], wr:[140,84], hip:[88,82], kn:[60,84], an:[56,118] },
-    b: { head:[160,78], neck:[144,80], sh:[134,80], el:[132,56], wr:[130,32], hip:[88,82], kn:[60,84], an:[56,118] }
+    mode: 'sym', view: 'front', equip: 'bench_flat_sym', handEquip: true,
+    musclePart: 'chest', arrow: [44, 62, 94, 54],
+    a: { headY:34, shY:50, shW:18, waistY:86, waistW:13, el:[66,58], wr:[44,62], kn:[84,96], an:[84,126] },
+    b: { headY:34, shY:50, shW:18, waistY:86, waistW:13, el:[84,56], wr:[98,52], kn:[84,96], an:[84,126] }
   },
   bench_incline_fly: {
-    mode: 'side', faceDir: 'up', equip: 'bench_incline', barPos: 'wr', noFK: true,
-    highlight: [130, 62, 14, 7], arrow: [150, 68, 136, 22],
-    a: { head:[158,44], neck:[145,54], sh:[136,60], el:[126,74], wr:[144,68], hip:[96,86], kn:[66,88], an:[62,118] },
-    b: { head:[158,44], neck:[145,54], sh:[136,60], el:[136,38], wr:[136,18], hip:[96,86], kn:[66,88], an:[62,118] }
+    mode: 'sym', view: 'front', equip: 'bench_incline_sym', handEquip: true,
+    musclePart: 'chest', arrow: [46, 54, 94, 28],
+    a: { headY:24, shY:40, shW:18, waistY:76, waistW:13, el:[68,50], wr:[46,54], kn:[88,92], an:[88,126] },
+    b: { headY:24, shY:40, shW:18, waistY:76, waistW:13, el:[86,40], wr:[98,30], kn:[88,92], an:[88,126] }
   },
   floor_press: {
     mode: 'side', faceDir: 'up', equip: 'mat', barPos: 'wr',
@@ -763,10 +781,10 @@ const POSE_TEMPLATES = {
     b: { head:[104,30], neck:[98,40], sh:[96,48], el:[94,70], wr:[92,90], hip:[84,80], kn:[92,102], an:[88,124] }
   },
   seated_row: {
-    mode: 'side', faceDir: 1, equip: 'cable_mid', noFK: true,
-    highlight: [88, 62, 14, 11], arrow: [150, 72, 102, 72],
-    a: { head:[106,42], neck:[100,52], sh:[96,60], el:[128,68], wr:[154,72], hip:[88,96], kn:[128,96], an:[160,114] },
-    b: { head:[88,40], neck:[88,50], sh:[88,60], el:[68,74], wr:[102,74], hip:[88,96], kn:[128,96], an:[160,114] }
+    mode: 'side', faceDir: 1, equip: 'cable_row_seat', noFK: true,
+    highlight: [90, 64, 14, 11], arrow: [152, 70, 104, 70],
+    a: { head:[94,40], neck:[92,50], sh:[92,60], el:[124,66], wr:[154,68], hip:[88,96], kn:[128,96], an:[160,114] },
+    b: { head:[94,40], neck:[92,50], sh:[92,60], el:[68,72], wr:[104,70], hip:[88,96], kn:[128,96], an:[160,114] }
   },
   machine_row: {
     mode: 'side', faceDir: 1, equip: 'machine_row', noFK: true,
@@ -782,21 +800,21 @@ const POSE_TEMPLATES = {
   },
   front_raise: {
     mode: 'side', faceDir: 1, equip: 'floor', barPos: 'wr',
-    highlight: [112, 46, 12, 8], arrow: [122, 82, 158, 44],
+    highlight: [112, 46, 12, 8], arrow: [120, 82, 146, 44],
     a: { head:[104,26], neck:[104,36], sh:[104,44], el:[110,64], wr:[116,84], hip:[104,80], kn:[104,102], an:[104,124] },
-    b: { head:[104,26], neck:[104,36], sh:[104,44], el:[132,44], wr:[160,42], hip:[104,80], kn:[104,102], an:[104,124] }
+    b: { head:[104,26], neck:[104,36], sh:[104,44], el:[125,44], wr:[146,43], hip:[104,80], kn:[104,102], an:[104,124] }
   },
   rear_delt_fly: {
-    mode: 'side', faceDir: 1, equip: 'floor', barPos: 'wr', noFK: true,
-    highlight: [130, 56, 13, 8], arrow: [136, 100, 110, 44],
-    a: { head:[162,48], neck:[146,54], sh:[134,58], el:[136,84], wr:[138,106], hip:[86,70], kn:[100,96], an:[94,124] },
-    b: { head:[162,48], neck:[146,54], sh:[134,58], el:[114,42], wr:[102,30], hip:[86,70], kn:[100,96], an:[94,124] }
+    mode: 'side', faceDir: 1, equip: 'floor', barPos: 'wr',
+    highlight: [130, 58, 12, 9], arrow: [132, 98, 112, 42],
+    a: { head:[156,54], neck:[144,58], sh:[134,62], el:[132,84], wr:[130,104], hip:[86,78], kn:[102,100], an:[96,124] },
+    b: { head:[156,54], neck:[144,58], sh:[134,62], el:[124,44], wr:[108,34], hip:[86,78], kn:[102,100], an:[96,124] }
   },
   face_pull: {
     mode: 'side', faceDir: 1, equip: 'cable_mid', noFK: true,
     highlight: [98, 46, 13, 8], arrow: [148, 50, 108, 32],
-    a: { head:[102,28], neck:[102,38], sh:[102,46], el:[124,48], wr:[148,50], hip:[98,80], kn:[108,102], an:[104,124] },
-    b: { head:[96,28], neck:[96,38], sh:[96,46], el:[78,38], wr:[100,26], hip:[98,80], kn:[108,102], an:[104,124] }
+    a: { head:[100,28], neck:[100,38], sh:[100,46], el:[124,48], wr:[148,50], hip:[98,80], kn:[108,102], an:[104,124] },
+    b: { head:[100,28], neck:[100,38], sh:[100,46], el:[78,38], wr:[100,26], hip:[98,80], kn:[108,102], an:[104,124] }
   },
   pike_pushup: {
     mode: 'side', faceDir: 'down', equip: 'mat',
@@ -812,9 +830,9 @@ const POSE_TEMPLATES = {
   },
   preacher_curl: {
     mode: 'side', faceDir: 1, equip: 'bench_preacher', barPos: 'wr',
-    highlight: [116, 70, 10, 11], arrow: [148, 86, 124, 50],
-    a: { head:[96,40], neck:[96,50], sh:[98,56], el:[124,74], wr:[148,88], hip:[86,94], kn:[116,98], an:[116,124] },
-    b: { head:[96,40], neck:[96,50], sh:[98,56], el:[124,74], wr:[124,50], hip:[86,94], kn:[116,98], an:[116,124] }
+    highlight: [113, 66, 9, 10], arrow: [148, 86, 122, 50],
+    a: { head:[100,40], neck:[100,50], sh:[102,56], el:[124,78], wr:[148,90], hip:[84,94], kn:[116,96], an:[116,124] },
+    b: { head:[100,40], neck:[100,50], sh:[102,56], el:[124,78], wr:[122,52], hip:[84,94], kn:[116,96], an:[116,124] }
   },
   cable_bicep_curl: {
     mode: 'side', faceDir: 1, equip: 'cable_low',
@@ -950,15 +968,15 @@ const POSE_TEMPLATES = {
   },
   calf_raise: {
     mode: 'side', faceDir: 1, equip: 'calf_block', barPos: 'wr',
-    highlight: [108, 104, 10, 12], arrow: [128, 112, 128, 92],
-    a: { head:[110,24], neck:[110,34], sh:[110,42], el:[110,62], wr:[110,82], hip:[110,74], kn:[110,96], an:[110,116] },
-    b: { head:[110,14], neck:[110,24], sh:[110,32], el:[110,52], wr:[110,72], hip:[110,64], kn:[110,86], an:[110,106] }
+    highlight: [108, 102, 10, 12], arrow: [134, 114, 134, 92],
+    a: { head:[110,25], neck:[110,35], sh:[110,43], el:[110,63], wr:[110,83], hip:[110,75], kn:[110,97], an:[110,117] },
+    b: { head:[110,17], neck:[110,27], sh:[110,35], el:[110,55], wr:[110,75], hip:[110,67], kn:[110,89], an:[110,109] }
   },
   seated_calf: {
     mode: 'side', faceDir: 1, equip: 'machine_calf',
-    highlight: [134, 108, 10, 13], arrow: [148, 94, 148, 78],
-    a: { head:[90,34], neck:[90,46], sh:[90,52], el:[102,68], wr:[118,82], hip:[92,92], kn:[132,94], an:[132,122] },
-    b: { head:[90,34], neck:[90,46], sh:[90,52], el:[102,68], wr:[118,74], hip:[92,92], kn:[132,84], an:[132,114] }
+    highlight: [132, 106, 10, 12], arrow: [152, 94, 152, 76],
+    a: { head:[90,34], neck:[90,46], sh:[90,52], el:[102,68], wr:[118,82], hip:[92,92], kn:[132,94], an:[132,117] },
+    b: { head:[90,34], neck:[90,46], sh:[90,52], el:[102,68], wr:[118,74], hip:[92,92], kn:[132,86], an:[132,109] }
   },
   kb_swing: {
     mode: 'side', faceDir: 1, equip: 'floor', barPos: 'wr',
@@ -970,7 +988,7 @@ const POSE_TEMPLATES = {
     mode: 'side', faceDir: 1, equip: 'floor',
     highlight: [110, 86, 16, 14], arrow: [112, 82, 112, 24],
     a: { head:[124,52], neck:[116,62], sh:[114,68], el:[118,84], wr:[128,88], hip:[90,96], kn:[122,94], an:[110,124] },
-    b: { head:[112,16], neck:[112,26], sh:[112,34], el:[116,18], wr:[118,8], hip:[110,62], kn:[112,86], an:[110,112] }
+    b: { head:[112,20], neck:[112,29], sh:[112,38], el:[116,24], wr:[118,12], hip:[110,66], kn:[112,88], an:[110,114] }
   },
   plank: {
     mode: 'side', faceDir: 'down', equip: 'mat',
@@ -1009,10 +1027,10 @@ const POSE_TEMPLATES = {
     b: { head:[166,108], neck:[152,112], sh:[142,112], el:[126,116], wr:[108,117], hip:[100,94], kn:[116,74], an:[96,68] }
   },
   russian_twist: {
-    mode: 'side', faceDir: 1, equip: 'mat', barPos: 'wr', noFK: true,
-    highlight: [104, 92, 16, 10], arrow: [130, 74, 78, 92],
-    a: { head:[84,54], neck:[90,66], sh:[94,72], el:[114,82], wr:[134,76], hip:[108,110], kn:[140,88], an:[160,106] },
-    b: { head:[84,54], neck:[90,66], sh:[94,72], el:[96,94], wr:[76,92], hip:[108,110], kn:[140,88], an:[160,106] }
+    mode: 'sym', view: 'front', equip: 'mat_twist',
+    musclePart: 'core', arrow: [64, 96, 156, 96],
+    a: { headY:50, headX:100, shY:66, shW:17, shShift:-8, waistY:104, waistW:14, el:[74,82], wr:[64,100], elR:[102,84], wrR:[76,100], kn:[96,86], an:[98,108], knR:[124,86], anR:[122,108] },
+    b: { headY:50, headX:120, shY:66, shW:17, shShift:8, waistY:104, waistW:14, el:[118,84], wr:[144,100], elR:[146,82], wrR:[156,100], kn:[96,86], an:[98,108], knR:[124,86], anR:[122,108] }
   },
   v_up: {
     mode: 'side', faceDir: 'up', equip: 'mat',
@@ -1047,8 +1065,8 @@ const POSE_TEMPLATES = {
   hanging_knee_raise: {
     mode: 'side', faceDir: 1, equip: 'pullup_bar',
     highlight: [110, 80, 14, 12], arrow: [114, 114, 138, 78],
-    a: { head:[110,48], neck:[110,58], sh:[110,64], el:[110,42], wr:[110,18], hip:[110,92], kn:[110,112], an:[110,130] },
-    b: { head:[110,48], neck:[110,58], sh:[110,64], el:[110,42], wr:[110,18], hip:[110,90], kn:[136,78], an:[126,98] }
+    a: { head:[110,44], neck:[110,54], sh:[110,60], el:[110,40], wr:[110,18], hip:[110,88], kn:[110,108], an:[110,126] },
+    b: { head:[110,44], neck:[110,54], sh:[110,60], el:[110,40], wr:[110,18], hip:[110,86], kn:[136,76], an:[126,96] }
   },
   cable_crunch: {
     mode: 'side', faceDir: 1, equip: 'cable_top',
@@ -1096,9 +1114,15 @@ const POSE_TEMPLATES = {
   },
   st_pigeon: {
     mode: 'side', faceDir: 1, equip: 'mat',
-    highlight: [106, 102, 18, 10], arrow: [136, 86, 154, 106],
-    a: { head:[134,64], neck:[130,74], sh:[126,82], el:[134,100], wr:[142,116], hip:[104,108], kn:[130,116], an:[108,118], kn2:[76,114], an2:[46,118] },
-    b: { head:[156,92], neck:[144,96], sh:[136,102], el:[156,112], wr:[176,116], hip:[102,108], kn:[130,116], an:[108,118], kn2:[76,114], an2:[46,118] }
+    highlight: [106, 102, 18, 10], arrow: [130, 74, 162, 98],
+    a: { head:[126,56], neck:[122,68], sh:[118,76], el:[126,96], wr:[136,116], hip:[104,108], kn:[134,114], an:[116,118], kn2:[72,114], an2:[38,118] },
+    b: { head:[166,96], neck:[154,100], sh:[144,104], el:[162,114], wr:[182,116], hip:[102,108], kn:[134,114], an:[116,118], kn2:[72,114], an2:[38,118] }
+  },
+  st_90_90: {
+    mode: 'side', faceDir: 1, equip: 'mat',
+    highlight: [106, 102, 18, 10], arrow: [116, 62, 148, 76],
+    a: { head:[106,50], neck:[106,60], sh:[104,68], el:[116,86], wr:[126,102], hip:[104,108], kn:[128,110], an:[148,118], kn2:[80,112], an2:[60,118] },
+    b: { head:[144,68], neck:[136,76], sh:[128,82], el:[144,96], wr:[160,108], hip:[104,108], kn:[128,110], an:[148,118], kn2:[80,112], an2:[60,118] }
   },
   st_hip_flexor: {
     mode: 'side', faceDir: 1, equip: 'mat',
@@ -1113,10 +1137,10 @@ const POSE_TEMPLATES = {
     b: { head:[128,74], neck:[118,82], sh:[114,88], el:[138,98], wr:[164,106], hip:[92,112], kn:[132,114], an:[170,112] }
   },
   st_quad: {
-    mode: 'side', faceDir: 1, equip: 'floor',
-    highlight: [110, 90, 12, 15], arrow: [90, 100, 102, 82],
-    a: { head:[110,26], neck:[110,36], sh:[110,44], el:[104,64], wr:[92,80], hip:[110,76], kn:[108,102], an:[86,96], kn2:[112,102], an2:[112,124] },
-    b: { head:[110,26], neck:[110,36], sh:[110,44], el:[104,64], wr:[94,78], hip:[112,76], kn:[108,102], an:[92,80], kn2:[112,102], an2:[112,124] }
+    mode: 'side', faceDir: 1, equip: 'wall_right',
+    highlight: [106, 88, 12, 15], arrow: [80, 106, 84, 76],
+    a: { head:[108,26], neck:[108,36], sh:[108,44], el:[94,66], wr:[82,86], el2:[128,48], wr2:[148,48], hip:[108,76], kn:[104,100], an:[80,104], kn2:[110,100], an2:[110,124] },
+    b: { head:[108,26], neck:[108,36], sh:[108,44], el:[90,62], wr:[86,78], el2:[128,48], wr2:[148,48], hip:[108,76], kn:[104,100], an:[86,78], kn2:[110,100], an2:[110,124] }
   },
   st_calf_wall: {
     mode: 'side', faceDir: 1, equip: 'wall_right',
@@ -1126,22 +1150,22 @@ const POSE_TEMPLATES = {
   },
   st_supine_twist: {
     mode: 'side', faceDir: 'up', equip: 'mat',
-    highlight: [104, 102, 20, 9], arrow: [92, 88, 74, 108],
-    a: { head:[166,108], neck:[152,112], sh:[142,112], el:[146,94], wr:[160,86], hip:[96,110], kn:[90,86], an:[64,96] },
-    b: { head:[166,108], neck:[152,112], sh:[142,112], el:[156,104], wr:[172,102], hip:[96,108], kn:[76,100], an:[54,112] }
+    highlight: [104, 104, 20, 10], arrow: [94, 74, 72, 106],
+    a: { head:[166,108], neck:[154,112], sh:[142,112], el:[124,98], wr:[104,84], el2:[158,110], wr2:[178,112], hip:[96,112], kn:[96,80], an:[70,92], kn2:[64,114], an2:[34,116] },
+    b: { head:[166,108], neck:[154,112], sh:[142,112], el:[120,104], wr:[96,102], el2:[158,110], wr2:[178,112], hip:[96,110], kn:[76,104], an:[54,114], kn2:[64,114], an2:[34,116] }
   },
   st_wrist: {
     mode: 'side', faceDir: 1, equip: 'floor',
-    highlight: [144, 52, 13, 8], arrow: [156, 50, 148, 64],
-    a: { head:[104,26], neck:[104,36], sh:[104,44], el:[128,48], wr:[154,48], hip:[104,80], kn:[104,102], an:[104,124] },
-    b: { head:[104,26], neck:[104,36], sh:[104,44], el:[128,48], wr:[152,56], hip:[104,80], kn:[104,102], an:[104,124] }
+    highlight: [140, 48, 15, 7], arrow: [160, 44, 146, 58],
+    a: { head:[102,26], neck:[102,36], sh:[102,44], el:[128,46], wr:[154,46], el2:[124,58], wr2:[154,50], hip:[102,80], kn:[102,102], an:[102,124] },
+    b: { head:[102,26], neck:[102,36], sh:[102,44], el:[128,46], wr:[150,54], el2:[122,58], wr2:[148,56], hip:[102,80], kn:[102,102], an:[102,124] }
   },
-  // Front Seated Concentration Curl (wide knees, right elbow braced firmly against inner thigh!)
+  // Front Seated Concentration Curl (wide knees, right elbow braced FIRMLY against INNER right thigh, curling between legs!)
   concentration_curl: {
     mode: 'sym', view: 'front', equip: 'bench_sym_seat', handEquip: true, handSide: 'right',
-    musclePart: 'biceps_right', arrow: [152, 110, 152, 68],
-    a: { headY:40, shY:56, shW:18, waistY:88, waistW:13, el:[82,76], wr:[78,94], elR:[134,88], wrR:[132,114], kn:[76,94], an:[74,126], knR:[144,94], anR:[146,126] },
-    b: { headY:40, shY:56, shW:18, waistY:88, waistW:13, el:[82,76], wr:[78,94], elR:[134,88], wrR:[126,64], kn:[76,94], an:[74,126], knR:[144,94], anR:[146,126] }
+    musclePart: 'biceps_right', arrow: [122, 114, 122, 68],
+    a: { headY:40, shY:56, shW:18, waistY:88, waistW:13, el:[80,76], wr:[70,94], elR:[130,96], wrR:[122,118], kn:[68,96], an:[66,126], knR:[152,96], anR:[154,126] },
+    b: { headY:40, shY:56, shW:18, waistY:88, waistW:13, el:[80,76], wr:[70,94], elR:[130,96], wrR:[124,68], kn:[68,96], an:[66,126], knR:[152,96], anR:[154,126] }
   },
   close_bench_press: {
     mode: 'side', faceDir: 'up', equip: 'bench_flat', barPos: 'wr',
@@ -1180,10 +1204,10 @@ const POSE_TEMPLATES = {
     b: { headY: 24, shY: 42, shW: 19, waistY: 78, waistW: 13, el: [80, 26], wr: [74, 10], kn: [99, 102], an: [98, 124] }
   },
   st_cross_shoulder: {
-    mode: 'side', faceDir: 1, equip: 'floor', noFK: true,
-    highlight: [106, 46, 11, 9], arrow: [142, 48, 114, 50],
-    a: { head:[106,26], neck:[106,36], sh:[106,44], el:[126,50], wr:[146,50], hip:[106,80], kn:[106,102], an:[106,124] },
-    b: { head:[106,26], neck:[106,36], sh:[106,44], el:[122,56], wr:[102,52], hip:[106,80], kn:[106,102], an:[106,124] }
+    mode: 'sym', view: 'front', equip: 'floor_sym',
+    musclePart: 'delts_right', arrow: [112, 38, 78, 38],
+    a: { headY:24, shY:42, shW:18, waistY:78, waistW:13, el:[88,64], wr:[102,48], elR:[114,48], wrR:[92,48], kn:[99,102], an:[98,124] },
+    b: { headY:24, shY:42, shW:18, waistY:78, waistW:13, el:[84,62], wr:[94,44], elR:[104,46], wrR:[76,46], kn:[99,102], an:[98,124] }
   },
   st_supine_hamstring: {
     mode: 'side', faceDir: 'up', equip: 'mat',
@@ -1192,6 +1216,61 @@ const POSE_TEMPLATES = {
     b: { head:[166,108], neck:[152,112], sh:[142,112], el:[128,88], wr:[114,68], hip:[98,112], kn:[104,76], an:[108,42], kn2:[66,112], an2:[38,112] }
   }
 };
+
+// Global Rigid-Bone Kinematic Normalizer (Eliminates rubber-arm / rubber-leg stretching across all side-view poses)
+function normalizeRigidPoseBones(tpls) {
+  const dist = (p1, p2) => Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
+  const setBoneLen = (root, child, targetLen) => {
+    const d = dist(root, child);
+    if (d < 0.01) return [child[0], child[1]];
+    return [root[0] + ((child[0] - root[0]) / d) * targetLen, root[1] + ((child[1] - root[1]) / d) * targetLen];
+  };
+  Object.values(tpls).forEach(tpl => {
+    if (tpl.mode === 'sym' || tpl.frames || !tpl.a || !tpl.b) return;
+    const torso = (dist(tpl.a.sh, tpl.a.hip) + dist(tpl.b.sh, tpl.b.hip)) / 2;
+    // 1. Normalize FREE arms (sh -> el -> wr) when wrist is not pinned to floor/bar/bench
+    const wrDisp = dist(tpl.a.wr, tpl.b.wr);
+    const isPinnedEquip = /pushup|dip|pullup|chinup|hanging|ab_wheel|plank/i.test(tpl.equip || '');
+    if (wrDisp >= 5 && !isPinnedEquip) {
+      const l1A = dist(tpl.a.sh, tpl.a.el), l1B = dist(tpl.b.sh, tpl.b.el);
+      const l2A = dist(tpl.a.el, tpl.a.wr), l2B = dist(tpl.b.el, tpl.b.wr);
+      const maxUa = Math.max(22, torso * 0.66), maxFa = Math.max(21, torso * 0.64);
+      const L1 = Math.max(15, Math.min(maxUa, (l1A + l1B) / 2));
+      const L2 = Math.max(15, Math.min(maxFa, (l2A + l2B) / 2));
+      const newAEl = setBoneLen(tpl.a.sh, tpl.a.el, L1);
+      const newAWr = setBoneLen(newAEl, [newAEl[0] + (tpl.a.wr[0] - tpl.a.el[0]), newAEl[1] + (tpl.a.wr[1] - tpl.a.el[1])], L2);
+      const newBEl = setBoneLen(tpl.b.sh, tpl.b.el, L1);
+      const newBWr = setBoneLen(newBEl, [newBEl[0] + (tpl.b.wr[0] - tpl.b.el[0]), newBEl[1] + (tpl.b.wr[1] - tpl.b.el[1])], L2);
+      tpl.a.el = newAEl; tpl.a.wr = newAWr;
+      tpl.b.el = newBEl; tpl.b.wr = newBWr;
+    }
+    // 2. Normalize FREE legs (hip -> kn -> an) when ankle is not planted on floor
+    const anDisp = dist(tpl.a.an, tpl.b.an);
+    if (anDisp >= 6) {
+      const tA = dist(tpl.a.hip, tpl.a.kn), tB = dist(tpl.b.hip, tpl.b.kn);
+      const cA = dist(tpl.a.kn, tpl.a.an), cB = dist(tpl.b.kn, tpl.b.an);
+      const Lt = Math.max(20, (tA + tB) / 2);
+      const Lc = Math.max(18, (cA + cB) / 2);
+      const newAKn = setBoneLen(tpl.a.hip, tpl.a.kn, Lt);
+      const newAAn = setBoneLen(newAKn, [newAKn[0] + (tpl.a.an[0] - tpl.a.kn[0]), newAKn[1] + (tpl.a.an[1] - tpl.a.kn[1])], Lc);
+      const newBKn = setBoneLen(tpl.b.hip, tpl.b.kn, Lt);
+      const newBAn = setBoneLen(newBKn, [newBKn[0] + (tpl.b.an[0] - tpl.b.kn[0]), newBKn[1] + (tpl.b.an[1] - tpl.b.kn[1])], Lc);
+      tpl.a.kn = newAKn; tpl.a.an = newAAn;
+      tpl.b.kn = newBKn; tpl.b.an = newBAn;
+    }
+    // 3. Normalize NECK/HEAD length (sh -> head) to realistic human proportion [15, 20.5]px (eliminates all giraffe necks!)
+    for (const ph of ['a', 'b']) {
+      const q = tpl[ph];
+      const nh = dist(q.sh, q.head);
+      if (nh > 20.5 || nh < 14.5) {
+        const clamped = Math.max(14.5, Math.min(20.5, nh));
+        q.head = setBoneLen(q.sh, q.head, clamped);
+      }
+      q.neck = [q.sh[0] + (q.head[0] - q.sh[0]) * 0.48, q.sh[1] + (q.head[1] - q.sh[1]) * 0.48];
+    }
+  });
+}
+normalizeRigidPoseBones(POSE_TEMPLATES);
 
 function lerp(a, b, t) { return a + (b - a) * t; }
 function lerpPt(pa, pb, t) { return [lerp(pa[0], pb[0], t), lerp(pa[1], pb[1], t)]; }
@@ -1225,7 +1304,7 @@ function interpLimbChain(rootCurr, aR, aM, aE, bR, bM, bE, t, pinEnd) {
   const lin2 = Math.hypot(linE[0] - linM[0], linE[1] - linM[1]);
   const drop1 = lin1 / Math.max(1, lerp(l1A, l1B, t));
   const drop2 = lin2 / Math.max(1, lerp(l2A, l2B, t));
-  if (drop1 >= 0.80 && drop2 >= 0.80) return [linM, linE];
+  if (drop1 >= 0.95 && drop2 >= 0.95) return [linM, linE];
   if (pinEnd) {
     const crossA = (aM[0] - aR[0]) * (aE[1] - aR[1]) - (aM[1] - aR[1]) * (aE[0] - aR[0]);
     const crossB = (bM[0] - bR[0]) * (bE[1] - bR[1]) - (bM[1] - bR[1]) * (bE[0] - bR[0]);
@@ -1367,19 +1446,27 @@ const A3_UTILS = {
     const lBack = pt(sh[0] + dx * 0.74 - nx * 5.4, sh[1] + dy * 0.74 - ny * 5.4);
     const wF = pt(sh[0] + dx * 0.78 + nx * 6.2, sh[1] + dy * 0.78 + ny * 6.2);
     const wB = pt(sh[0] + dx * 0.78 - nx * 6.2, sh[1] + dy * 0.78 - ny * 6.2);
-    const torsoPath = `M ${fSh} C ${chest} ${waistF} ${fHip} L ${bHip} C ${lBack} ${uBack} ${bSh} Z`;
-    const tankPath = `M ${fSh} C ${chest} ${waistF} ${wF} L ${wB} C ${lBack} ${uBack} ${bSh} Z`;
-    // Smooth shorts wrap onto upper thigh (clamped so extreme hip flexion never inverts)
+    const torsoPath = `M ${fSh} C ${chest} ${waistF} ${wF} L ${wB} C ${lBack} ${uBack} ${bSh} Z`;
+    const tankPath = torsoPath;
+    // Smooth shorts wrap onto upper thigh (invariant anatomical handedness + direct wF->hF hip crease — 0 self-intersections at any angle!)
     const tdx = kn[0] - hip[0], tdy = kn[1] - hip[1];
     const tlen = Math.hypot(tdx, tdy) || 1;
     const tnx = -tdy / tlen, tny = tdx / tlen;
     const hemDist = Math.min(12, tlen * 0.36);
     const hemX = hip[0] + (tdx / tlen) * hemDist, hemY = hip[1] + (tdy / tlen) * hemDist;
-    const sgn = (tnx * nx + tny * ny) >= 0 ? 1 : -1;
-    const hF = pt(hemX + tnx * sgn * 6.4, hemY + tny * sgn * 6.4);
-    const hB = pt(hemX - tnx * sgn * 6.6, hemY - tny * sgn * 6.6);
-    const gCtrl = pt(hip[0] - nx * 10.2 + ux * 4, hip[1] - ny * 10.2 + uy * 4);
-    const shortsPath = `M ${wF} L ${fHip} L ${hF} L ${hB} Q ${gCtrl} ${wB} Z`;
+    const hand = (nx * (-uy) + ny * ux) >= 0 ? 1 : -1;
+    let pHF = [hemX + tnx * hand * 6.4, hemY + tny * hand * 6.4];
+    let pHB = [hemX - tnx * hand * 6.6, hemY - tny * hand * 6.6];
+    const pWF = [sh[0] + dx * 0.78 + nx * 6.2, sh[1] + dy * 0.78 + ny * 6.2];
+    const pWB = [sh[0] + dx * 0.78 - nx * 6.2, sh[1] + dy * 0.78 - ny * 6.2];
+    const ccw = (a, b, c) => (c[1] - a[1]) * (b[0] - a[0]) > (b[1] - a[1]) * (c[0] - a[0]);
+    if (ccw(pWF, pHB, pWB) !== ccw(pHF, pHB, pWB) && ccw(pWF, pHF, pHB) !== ccw(pWF, pHF, pWB)) {
+      const tmp = pHF; pHF = pHB; pHB = tmp;
+    }
+    const hF = pt(pHF[0], pHF[1]);
+    const hB = pt(pHB[0], pHB[1]);
+    const gCtrl = pt(hip[0] - nx * 11.2 + ux * 5.5, hip[1] - ny * 11.2 + uy * 5.5);
+    const shortsPath = `M ${wF} L ${hF} L ${hB} Q ${gCtrl} ${wB} Z`;
     return { torsoPath, tankPath, shortsPath, waistband: `M ${wF} L ${wB}`, nx, ny };
   },
   drawHeadSide(head, faceDir, uid, pal) {
@@ -1394,16 +1481,48 @@ const A3_UTILS = {
       <path d="M -1.8,0.4 C -3.0,0.4 -3.0,2.8 -1.6,2.8" fill="none" stroke="${pal.stroke}" stroke-width="0.85" opacity="0.5" stroke-linecap="round"/>
     </g>`;
   },
-  drawSneaker(an, faceDir, isFar, pal) {
-    const dir = (faceDir === -1 || faceDir === 'up' || faceDir === 'down') ? -1 : 1;
+  drawSneaker(an, faceDir, isFar, pal, kn, calfT, poseKey) {
     const [x, y] = an;
     const upper = isFar ? '#475569' : '#1e293b';
     const sole = isFar ? '#cbd5e1' : '#f8fafc';
+    const isFlatInstep = /^(superman|st_child|st_cat_cow|bird_dog|ab_wheel|st_cobra|st_pigeon|st_90_90|st_hip_flexor|st_thread_needle|cable_crunch)$/.test(poseKey || '');
+    let dir = (faceDir === -1 || faceDir === 'up') ? -1 : 1;
+    let rot = 0;
+    let yOff = 0;
+    if (calfT !== null && calfT !== undefined) {
+      rot = (-10 + 50 * calfT) * dir;
+    } else if (isFlatInstep) {
+      dir = -1;
+      rot = 0;
+    } else if (kn && poseKey !== 'cable_glute_kickback') {
+      const dx = x - kn[0], dy = y - kn[1];
+      const shinLen = Math.hypot(dx, dy);
+      const shinAng = Math.atan2(dy, dx) * 180 / Math.PI;
+      if (faceDir === 'down') {
+        // Prone push-up / decline push-up / plank / pike / mountain climber / leg curl:
+        // Foot is perpendicular to shin so toes plant down on floor/box and heel lifts up!
+        dir = 1;
+        rot = shinAng - 90;
+        if (rot > 55 && rot < 120) yOff = -4.5;
+      } else if (faceDir === 'up') {
+        // Supine: planted feet on floor stay flat (rot=0); elevated/extended legs keep foot perpendicular to shin!
+        dir = -1;
+        const planted = (y >= 112 && dy > 14);
+        if (!planted && shinLen > 12) rot = shinAng - 90;
+      } else if (faceDir === 1 || faceDir === -1) {
+        // Standing/seated/dip: when shin is tucked horizontal/backward or extended horizontal (dip, quad stretch, seated hamstring, kickback)
+        if (shinLen > 12 && (dy < 12 || (faceDir === 1 && dx < -12 && y < 118))) {
+          rot = faceDir === 1 ? (shinAng - 90) : (shinAng + 90);
+        }
+      }
+    }
+    const ay = y + yOff;
     const toe = x + dir * 10.5, heel = x - dir * 4.4;
-    return `<g opacity="${isFar ? 0.78 : 1}">
-      <path d="M ${heel.toFixed(1)},${(y-2.6).toFixed(1)} L ${(x+dir*2.6).toFixed(1)},${(y-2.8).toFixed(1)} Q ${(x+dir*8.6).toFixed(1)},${(y-1.2).toFixed(1)} ${toe.toFixed(1)},${(y+1.8).toFixed(1)} L ${heel.toFixed(1)},${(y+2.0).toFixed(1)} Z" fill="${upper}" stroke="${pal.stroke}" stroke-width="1.05" stroke-linejoin="round"/>
-      <path d="M ${(heel-dir*0.4).toFixed(1)},${(y+1.8).toFixed(1)} L ${(toe+dir*0.4).toFixed(1)},${(y+1.8).toFixed(1)} Q ${(toe+dir*0.1).toFixed(1)},${(y+3.8).toFixed(1)} ${(toe-dir*1.2).toFixed(1)},${(y+3.8).toFixed(1)} L ${heel.toFixed(1)},${(y+3.6).toFixed(1)} Z" fill="${sole}" stroke="${pal.stroke}" stroke-width="0.85" stroke-linejoin="round"/>
-      <line x1="${(x-dir*0.8).toFixed(1)}" y1="${(y-0.4).toFixed(1)}" x2="${(x+dir*4.4).toFixed(1)}" y2="${(y+0.6).toFixed(1)}" stroke="${pal.accent}" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
+    const rotAttr = Math.abs(rot) > 0.5 ? ` transform="rotate(${rot.toFixed(1)},${x.toFixed(1)},${ay.toFixed(1)})"` : '';
+    return `<g opacity="${isFar ? 0.78 : 1}"${rotAttr}>
+      <path d="M ${heel.toFixed(1)},${(ay-2.6).toFixed(1)} L ${(x+dir*2.6).toFixed(1)},${(ay-2.8).toFixed(1)} Q ${(x+dir*8.6).toFixed(1)},${(ay-1.2).toFixed(1)} ${toe.toFixed(1)},${(ay+1.8).toFixed(1)} L ${heel.toFixed(1)},${(ay+2.0).toFixed(1)} Z" fill="${upper}" stroke="${pal.stroke}" stroke-width="1.05" stroke-linejoin="round"/>
+      <path d="M ${(heel-dir*0.4).toFixed(1)},${(ay+1.8).toFixed(1)} L ${(toe+dir*0.4).toFixed(1)},${(ay+1.8).toFixed(1)} Q ${(toe+dir*0.1).toFixed(1)},${(ay+3.8).toFixed(1)} ${(toe-dir*1.2).toFixed(1)},${(ay+3.8).toFixed(1)} L ${heel.toFixed(1)},${(ay+3.6).toFixed(1)} Z" fill="${sole}" stroke="${pal.stroke}" stroke-width="0.85" stroke-linejoin="round"/>
+      <line x1="${(x-dir*0.8).toFixed(1)}" y1="${(ay-0.4).toFixed(1)}" x2="${(x+dir*4.4).toFixed(1)}" y2="${(ay+0.6).toFixed(1)}" stroke="${pal.accent}" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/>
     </g>`;
   },
   drawHand(pt, uid, pal) {
@@ -1477,7 +1596,8 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
   const wrL = lerpPt(tpl.a.wr, tpl.b.wr, t);
   const knL = lerpPt(tpl.a.kn, tpl.b.kn, t);
   const anL = lerpPt(tpl.a.an, tpl.b.an, t);
-  const shL = [cx - shW, shY], shR = [cx + shW, shY];
+  const shShift = lerp(tpl.a.shShift ?? 0, tpl.b.shShift ?? 0, t);
+  const shL = [cx - shW + shShift, shY], shR = [cx + shW + shShift, shY];
   const elR = (tpl.a.elR && tpl.b.elR) ? lerpPt(tpl.a.elR, tpl.b.elR, t) : [cx * 2 - elL[0], elL[1]];
   const wrR = (tpl.a.wrR && tpl.b.wrR) ? lerpPt(tpl.a.wrR, tpl.b.wrR, t) : [cx * 2 - wrL[0], wrL[1]];
   const knR = (tpl.a.knR && tpl.b.knR) ? lerpPt(tpl.a.knR, tpl.b.knR, t) : [cx * 2 - knL[0], knL[1]];
@@ -1509,6 +1629,16 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
   } else if (tpl.equip === 'bench_sym_seat') {
     eqBg = `<rect x="92" y="42" width="36" height="48" rx="6" fill="#334155" opacity="0.42" />
             <rect x="84" y="90" width="52" height="8" rx="4" fill="#334155" opacity="0.8" />`;
+  } else if (tpl.equip === 'bench_flat_sym') {
+    eqBg = `<rect x="86" y="46" width="48" height="46" rx="5" fill="#475569" opacity="0.34" />
+            <rect x="68" y="92" width="84" height="8" rx="4" fill="#334155" opacity="0.85" />
+            <line x1="78" y1="100" x2="78" y2="126" stroke="#64748b" stroke-width="4" opacity="0.7" />
+            <line x1="142" y1="100" x2="142" y2="126" stroke="#64748b" stroke-width="4" opacity="0.7" />`;
+  } else if (tpl.equip === 'bench_incline_sym') {
+    eqBg = `<polygon points="94,14 126,14 134,88 86,88" fill="#334155" opacity="0.46" />
+            <line x1="94" y1="14" x2="126" y2="14" stroke="#64748b" stroke-width="3" stroke-linecap="round" />
+            <rect x="82" y="88" width="56" height="8" rx="4" fill="#334155" opacity="0.85" />
+            <line x1="110" y1="96" x2="110" y2="126" stroke="#64748b" stroke-width="4.5" opacity="0.7" />`;
   } else if (tpl.equip === 'pec_deck_mach') {
     eqBg = `<rect x="92" y="42" width="36" height="48" rx="6" fill="#334155" opacity="0.42" />
             <rect x="84" y="90" width="52" height="8" rx="4" fill="#334155" opacity="0.8" />
@@ -1539,8 +1669,8 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
             <rect x="82" y="86" width="56" height="8" rx="4" fill="#334155" opacity="0.8" />
             <rect x="${knL[0]+4}" y="86" width="7" height="18" rx="3" fill="url(#${uid}_plate)" opacity="0.9" />
             <rect x="${knR[0]-11}" y="86" width="7" height="18" rx="3" fill="url(#${uid}_plate)" opacity="0.9" />`;
-  } else if (tpl.equip === 'butterfly_mat') {
-    eqBg = `<line x1="24" y1="122" x2="196" y2="122" stroke="#475569" stroke-width="5" stroke-linecap="round" opacity="0.6" />`;
+  } else if (tpl.equip === 'butterfly_mat' || tpl.equip === 'mat_twist') {
+    eqBg = `<line x1="24" y1="120" x2="196" y2="120" stroke="#475569" stroke-width="5.5" stroke-linecap="round" opacity="0.65" />`;
   }
 
   // Dynamic contact shadow
@@ -1552,6 +1682,10 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
   let handEq = '';
   if (tpl.equip === 'band_sym') {
     handEq += `<line x1="${wrL[0]}" y1="${wrL[1]}" x2="${wrR[0]}" y2="${wrR[1]}" stroke="#f59e0b" stroke-width="3.8" stroke-linecap="round" />`;
+  } else if (tpl.equip === 'mat_twist') {
+    const bx = ((wrL[0] + wrR[0]) / 2).toFixed(1), by = ((wrL[1] + wrR[1]) / 2).toFixed(1);
+    handEq += `<circle cx="${bx}" cy="${by}" r="8.2" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="1.3" />
+               <circle cx="${bx}" cy="${by}" r="3.2" fill="none" stroke="${accentColor}" stroke-width="1.4" opacity="0.9" />`;
   } else if (tpl.equip === 'cable_left_low') {
     handEq += `<line x1="34" y1="118" x2="${wrR[0]}" y2="${wrR[1]}" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2" />
                <circle cx="${wrR[0]}" cy="${wrR[1]}" r="4.2" fill="${accentColor}" stroke="${pal.stroke}" stroke-width="1" />`;
@@ -1698,8 +1832,8 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
     <line x1="${(anR[0]-4).toFixed(1)}" y1="${(anR[1]+2.8).toFixed(1)}" x2="${(anR[0]+7).toFixed(1)}" y2="${(anR[1]+2.8).toFixed(1)}" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round"/>
 
     <!-- Fitted Compression Tank Top + Performance Shorts -->
-    <path d="M${shL[0]},${shY} Q${cx},${shY-3.5} ${shR[0]},${shY} L${cx+waistW},${waistY} L${cx-waistW},${waistY} Z" fill="url(#${uid}_tank)" stroke="${pal.stroke}" stroke-width="1.45" stroke-linejoin="round" />
-    ${tpl.view !== 'back' ? `<path d="M${cx-6},${shY-1.2} Q${cx},${shY+4.5} ${cx+6},${shY-1.2}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="0.9"/>` : `<path d="M${cx},${shY+5} L${cx},${waistY-5}" stroke="#ffffff" stroke-width="0.8" opacity="0.18"/>`}
+    <path d="M${shL[0]},${shY} Q${(cx+shShift).toFixed(1)},${shY-3.5} ${shR[0]},${shY} L${cx+waistW},${waistY} L${cx-waistW},${waistY} Z" fill="url(#${uid}_tank)" stroke="${pal.stroke}" stroke-width="1.45" stroke-linejoin="round" />
+    ${tpl.view !== 'back' ? `<path d="M${(cx+shShift-6).toFixed(1)},${shY-1.2} Q${(cx+shShift).toFixed(1)},${shY+4.5} ${(cx+shShift+6).toFixed(1)},${shY-1.2}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="0.9"/>` : `<path d="M${(cx+shShift).toFixed(1)},${shY+5} L${cx},${waistY-5}" stroke="#ffffff" stroke-width="0.8" opacity="0.18"/>`}
     <path d="M${cx-waistW},${waistY-2} L${cx+waistW},${waistY-2} L${cx+waistW+3},${waistY+13} L${cx+2},${waistY+13} L${cx},${waistY+7} L${cx-2},${waistY+13} L${cx-waistW-3},${waistY+13} Z" fill="url(#${uid}_shorts)" stroke="${pal.stroke}" stroke-width="1.15" stroke-linejoin="round" />
     <line x1="${cx-waistW}" y1="${waistY}" x2="${cx+waistW}" y2="${waistY}" stroke="${accentColor}" stroke-width="1.4" opacity="0.72" />
 
@@ -1713,7 +1847,7 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
     ${muscleOverlay}
 
     <!-- Neck & Sculpted Athletic Head -->
-    <rect x="${(cx-3.6).toFixed(1)}" y="${(headY+5).toFixed(1)}" width="7.2" height="${Math.max(4, shY - headY - 3).toFixed(1)}" rx="3" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.1"/>
+    <path d="${A3_UTILS.limb([cx + shShift, shY + 1], [headX, headY + 5], 3.7, 3.5, 3.4, 0, 0.5).d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.1"/>
     <ellipse cx="${headX.toFixed(1)}" cy="${headY.toFixed(1)}" rx="8.4" ry="9.4" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.4" />
     ${tpl.view === 'back'
       ? `<path d="M${(headX-7.8).toFixed(1)},${(headY-1).toFixed(1)} C${(headX-8).toFixed(1)},${(headY-11).toFixed(1)} ${(headX+8).toFixed(1)},${(headY-11).toFixed(1)} ${(headX+7.8).toFixed(1)},${(headY-1).toFixed(1)} Q${headX.toFixed(1)},${(headY+2).toFixed(1)} ${(headX-7.8).toFixed(1)},${(headY-1).toFixed(1)} Z" fill="${pal.hair}" opacity="0.92" />`
@@ -1760,11 +1894,11 @@ function renderSideEquipSVG(equipType, p, itemEquip, barPos, accentColor, dbOrie
           <line x1="72" y1="101" x2="72" y2="125" stroke="#64748b" stroke-width="5" />
           <line x1="138" y1="101" x2="138" y2="125" stroke="#64748b" stroke-width="5" />${floorLine}`;
   } else if (equipType === 'bench_preacher') {
-    s += `<rect x="70" y="98" width="34" height="8" rx="3" fill="#475569" />
-          <line x1="114" y1="62" x2="150" y2="90" stroke="#475569" stroke-width="9" stroke-linecap="round" />
-          <line x1="86" y1="106" x2="86" y2="125" stroke="#64748b" stroke-width="5" />
-          <line x1="130" y1="76" x2="130" y2="125" stroke="#64748b" stroke-width="5" />
-          ${itemEquip === 'machine' ? `<line x1="142" y1="92" x2="${p.wr[0]}" y2="${p.wr[1]}" stroke="#334155" stroke-width="3.5" stroke-linecap="round" /><circle cx="${p.wr[0]}" cy="${p.wr[1]}" r="4.5" fill="${accentColor}" />` : ''}${floorLine}`;
+    s += `<rect x="66" y="98" width="38" height="8" rx="3" fill="#475569" />
+          <line x1="84" y1="106" x2="84" y2="125" stroke="#64748b" stroke-width="5" />
+          <line x1="99" y1="63" x2="127" y2="87" stroke="#475569" stroke-width="10" stroke-linecap="round" />
+          <line x1="118" y1="82" x2="118" y2="125" stroke="#64748b" stroke-width="5" />
+          ${itemEquip === 'machine' ? `<line x1="128" y1="86" x2="${p.wr[0]}" y2="${p.wr[1]}" stroke="#334155" stroke-width="3.5" stroke-linecap="round" /><circle cx="${p.wr[0]}" cy="${p.wr[1]}" r="4.5" fill="${accentColor}" />` : ''}${floorLine}`;
   } else if (equipType === 'bench_hip') {
     s += `<rect x="36" y="82" width="52" height="42" rx="5" fill="#475569" opacity="0.55" />${floorLine}`;
   } else if (equipType === 'bench_front') {
@@ -1780,7 +1914,7 @@ function renderSideEquipSVG(equipType, p, itemEquip, barPos, accentColor, dbOrie
   } else if (equipType === 'step_front') {
     s += `<rect x="118" y="102" width="50" height="22" rx="4" fill="#475569" opacity="0.55" />${floorLine}`;
   } else if (equipType === 'calf_block') {
-    s += `<rect x="96" y="116" width="28" height="10" rx="2" fill="#475569" />${floorLine}`;
+    s += `<rect x="112" y="118" width="24" height="8" rx="2" fill="#475569" />${floorLine}`;
   } else if (equipType === 'pullup_bar') {
     s += `<line x1="48" y1="16" x2="172" y2="16" stroke="#475569" stroke-width="5" stroke-linecap="round" />
           <line x1="56" y1="16" x2="56" y2="128" stroke="var(--border)" stroke-width="3" />
@@ -1805,6 +1939,14 @@ function renderSideEquipSVG(equipType, p, itemEquip, barPos, accentColor, dbOrie
     s += `<line x1="182" y1="16" x2="182" y2="126" stroke="#64748b" stroke-width="5" />
           <circle cx="176" cy="64" r="4.5" fill="none" stroke="#475569" stroke-width="2" />
           <line x1="174" y1="64" x2="${p.wr[0]}" y2="${p.wr[1]}" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2" />`;
+  } else if (equipType === 'cable_row_seat') {
+    s += `<line x1="182" y1="16" x2="182" y2="126" stroke="#64748b" stroke-width="5" />
+          <circle cx="176" cy="68" r="4.5" fill="none" stroke="#475569" stroke-width="2" />
+          <line x1="174" y1="68" x2="${p.wr[0]}" y2="${p.wr[1]}" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2" />
+          <rect x="64" y="100" width="66" height="8" rx="3" fill="#475569" />
+          <line x1="78" y1="108" x2="78" y2="125" stroke="#64748b" stroke-width="4.5" />
+          <line x1="118" y1="108" x2="118" y2="125" stroke="#64748b" stroke-width="4.5" />
+          <line x1="162" y1="104" x2="174" y2="124" stroke="#475569" stroke-width="6" stroke-linecap="round" />${floorLine}`;
   } else if (equipType === 'cable_low') {
     s += `<line x1="182" y1="16" x2="182" y2="126" stroke="#64748b" stroke-width="5" />
           <circle cx="176" cy="118" r="4.5" fill="none" stroke="#475569" stroke-width="2" />
@@ -1833,9 +1975,10 @@ function renderSideEquipSVG(equipType, p, itemEquip, barPos, accentColor, dbOrie
           <line x1="152" y1="99" x2="152" y2="125" stroke="#64748b" stroke-width="5" />
           <circle cx="${p.an[0]}" cy="${p.an[1]}" r="6" fill="${accentColor}" />${floorLine}`;
   } else if (equipType === 'machine_calf') {
-    s += `<rect x="78" y="96" width="36" height="8" rx="3" fill="#475569" />
+    s += `<rect x="76" y="96" width="38" height="8" rx="3" fill="#475569" />
+          <line x1="94" y1="104" x2="94" y2="125" stroke="#64748b" stroke-width="5" />
           <rect x="120" y="${p.kn[1]-9}" width="26" height="8" rx="3" fill="${accentColor}" />
-          <rect x="124" y="118" width="20" height="8" rx="2" fill="#475569" />${floorLine}`;
+          <rect x="134" y="118" width="22" height="8" rx="2" fill="#475569" />${floorLine}`;
   } else if (equipType === 'machine_hack') {
     s += `<line x1="48" y1="120" x2="100" y2="26" stroke="#64748b" stroke-width="3.5" stroke-dasharray="4 3" />
           <line x1="${p.hip[0]-10}" y1="${p.hip[1]}" x2="${p.sh[0]-10}" y2="${p.sh[1]}" stroke="#475569" stroke-width="10" stroke-linecap="round" />
@@ -2106,27 +2249,7 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
   const depthBoost = Math.max(0, Math.min(0.22, (p.hip[1] - 72) / 140));
   const shScale = Math.max(0.38, (1 - airGap / 48) + depthBoost);
   const shadowSVG = (isWater || isHanging || isMat) ? '' :
-    `<ellipse cx="${p.hip[0].toFixed(1)}" cy="127" rx="${(31 * shScale).toFixed(1)}" ry="${(4.3 + depthBoost * 4).toFixed(1)}" fill="url(#${uid}_shadow)" opacity="${Math.min(0.96, shScale * 0.90).toFixed(2)}"/>` +
-    (opts && opts.phaseLabel ? `<line x1="${p.hip[0].toFixed(1)}" y1="124" x2="${p.hip[0].toFixed(1)}" y2="129.5" stroke="${accentColor}" stroke-width="1.1" opacity="0.45" stroke-linecap="round"/>` : '');
-
-  // Biomechanical Motion Path Arc (shown in large live view for crisp movement-path coaching)
-  let motionPathSVG = '';
-  if (opts && opts.phaseLabel && !tpl.frames && tpl.a && tpl.b) {
-    const wrMove = Math.hypot(tpl.b.wr[0] - tpl.a.wr[0], tpl.b.wr[1] - tpl.a.wr[1]);
-    const useKey = wrMove >= 10 ? 'wr' : (hipDisp >= 10 ? 'hip' : null);
-    if (useKey) {
-      const sPt = tpl.a[useKey], ePt = tpl.b[useKey], cPt = p[useKey];
-      const midPt = [(sPt[0] + ePt[0]) / 2, (sPt[1] + ePt[1]) / 2];
-      const ctrlX = midPt[0] + (cPt[0] - midPt[0]) * 0.65;
-      const ctrlY = midPt[1] + (cPt[1] - midPt[1]) * 0.65;
-      motionPathSVG = `<g opacity="0.72">
-        <path d="M ${sPt[0].toFixed(1)},${sPt[1].toFixed(1)} Q ${ctrlX.toFixed(1)},${ctrlY.toFixed(1)} ${ePt[0].toFixed(1)},${ePt[1].toFixed(1)}" fill="none" stroke="${accentColor}" stroke-width="1.4" stroke-dasharray="2.5 2.5" stroke-linecap="round" opacity="0.55"/>
-        <circle cx="${sPt[0].toFixed(1)}" cy="${sPt[1].toFixed(1)}" r="2.2" fill="none" stroke="${accentColor}" stroke-width="1.1" opacity="0.65"/>
-        <circle cx="${ePt[0].toFixed(1)}" cy="${ePt[1].toFixed(1)}" r="2.2" fill="${accentColor}" opacity="0.75"/>
-        <circle cx="${cPt[0].toFixed(1)}" cy="${cPt[1].toFixed(1)}" r="3.4" fill="${accentColor}" opacity="0.32"/>
-      </g>`;
-    }
-  }
+    `<ellipse cx="${p.hip[0].toFixed(1)}" cy="127" rx="${(31 * shScale).toFixed(1)}" ry="${(4.3 + depthBoost * 4).toFixed(1)}" fill="url(#${uid}_shadow)" opacity="${Math.min(0.96, shScale * 0.90).toFixed(2)}"/>`;
 
   // Seamless Torso + Compression Tank + Performance Shorts
   const body = A3_UTILS.sideTorso(p.sh, p.hip, p.kn, tpl.faceDir || 1);
@@ -2144,7 +2267,7 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     farLegSVG = `<g opacity="0.72">
       <path d="${fTh.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.15"/>
       <path d="${fCf.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.15"/>
-      ${isWater ? '' : A3_UTILS.drawSneaker(p.an2, tpl.faceDir || 1, true, pal)}
+      ${isWater ? '' : A3_UTILS.drawSneaker(p.an2, tpl.faceDir || 1, true, pal, p.kn2, null, poseKey)}
     </g>`;
   }
   let farArmSVG = '';
@@ -2158,22 +2281,47 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     </g>`;
   }
 
-  // Bone-aligned striated anatomical muscle highlight (oriented along nearest limb/torso axis!)
-  const segs = [
-    [p.sh, p.hip], [p.hip, p.kn], [p.kn, p.an], [p.sh, p.el]
-  ];
-  let bestAng = 0, bestD = 999;
-  segs.forEach(([a, b]) => {
-    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-    const d = Math.hypot(hx - mx, hy - my);
-    if (d < bestD) { bestD = d; bestAng = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; }
-  });
+  // Bone-aligned striated anatomical muscle highlight (locked to true closest bone segment across full ROM — zero mid-rep jumping!)
+  const ptSegDist = (px, py, a, b) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const l2 = dx * dx + dy * dy || 1;
+    const proj = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2));
+    return Math.hypot(px - (a[0] + proj * dx), py - (a[1] + proj * dy));
+  };
+  const segsNow = [[p.sh, p.hip], [p.hip, p.kn], [p.kn, p.an], [p.sh, p.el]];
+  let ownerIdx = 0;
+  if (!tpl.frames && tpl.a && tpl.b) {
+    const segsA = [[tpl.a.sh, tpl.a.hip], [tpl.a.hip, tpl.a.kn], [tpl.a.kn, tpl.a.an], [tpl.a.sh, tpl.a.el]];
+    const segsB = [[tpl.b.sh, tpl.b.hip], [tpl.b.hip, tpl.b.kn], [tpl.b.kn, tpl.b.an], [tpl.b.sh, tpl.b.el]];
+    const [bhx, bhy] = tpl.highlight;
+    let bestScore = 1e9;
+    for (let i = 0; i < 4; i++) {
+      // Slight torso preference (-3px) so chest/back highlights never latch onto passing arms
+      const bias = i === 0 ? -3 : 0;
+      const sc = ptSegDist(bhx, bhy, segsA[i][0], segsA[i][1]) + ptSegDist(bhx, bhy, segsB[i][0], segsB[i][1]) + bias;
+      if (sc < bestScore) { bestScore = sc; ownerIdx = i; }
+    }
+  } else {
+    let bestD = 1e9;
+    segsNow.forEach(([a, b], i) => {
+      const d = ptSegDist(hx, hy, a, b) + (i === 0 ? -2 : 0);
+      if (d < bestD) { bestD = d; ownerIdx = i; }
+    });
+  }
+  const [segA, segB] = segsNow[ownerIdx];
+  const bestAng = Math.atan2(segB[1] - segA[1], segB[0] - segA[0]) * 180 / Math.PI;
+  // For traveling jump/shuttle poses, lock highlight onto the moving thigh midpoint so it never floats in empty air
+  let hlX = hx, hlY = hy;
+  if (!tpl.frames && tpl.a && tpl.b && Math.hypot(tpl.b.hip[0] - tpl.a.hip[0], tpl.b.hip[1] - tpl.a.hip[1]) > 25) {
+    hlX = (p.hip[0] + p.kn[0]) / 2;
+    hlY = (p.hip[1] + p.kn[1]) / 2;
+  }
   const hrMaj = Math.max(rx, ry) * 0.92;
   const hrMin = Math.min(rx, ry) * 0.72;
-  const muscleSVG = `<g transform="translate(${hx.toFixed(1)},${hy.toFixed(1)}) rotate(${bestAng.toFixed(1)})" opacity="${glowOp}" filter="url(#${uid}_glow)">
+  const muscleSVG = `<g transform="translate(${hlX.toFixed(1)},${hlY.toFixed(1)}) rotate(${bestAng.toFixed(1)})" opacity="${glowOp}" filter="url(#${uid}_glow)">
     <ellipse cx="0" cy="0" rx="${hrMaj.toFixed(1)}" ry="${hrMin.toFixed(1)}" fill="url(#${uid}_mPri)" />
     <path d="M ${(-hrMaj*0.65).toFixed(1)},${(-hrMin*0.28).toFixed(1)} Q 0,${(-hrMin*0.48).toFixed(1)} ${(hrMaj*0.65).toFixed(1)},${(-hrMin*0.28).toFixed(1)} M ${(-hrMaj*0.72).toFixed(1)},${(hrMin*0.22).toFixed(1)} Q 0,${(hrMin*0.42).toFixed(1)} ${(hrMaj*0.72).toFixed(1)},${(hrMin*0.22).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="0.65" opacity="0.48" stroke-linecap="round"/>
-  </g>` + (opts && opts.breathPulse > 0 ? `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(10 + 9 * opts.breathPulse).toFixed(1)}" fill="none" stroke="${accentColor}" stroke-width="1.6" opacity="${(0.45 * (1 - opts.breathPulse * 0.65)).toFixed(2)}"/>` : '');
+  </g>` + (opts && opts.breathPulse > 0 ? `<circle cx="${hlX.toFixed(1)}" cy="${hlY.toFixed(1)}" r="${(10 + 9 * opts.breathPulse).toFixed(1)}" fill="none" stroke="${accentColor}" stroke-width="1.6" opacity="${(0.45 * (1 - opts.breathPulse * 0.65)).toFixed(2)}"/>` : '');
 
   // Subtle concentric motion afterimage echo when playing fast in modal
   let ghostSVG = '';
@@ -2186,6 +2334,14 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     const gFa = A3_UTILS.limb(elG, wrG, 3.3, 3.1, 2.3, 0.3, 0.34);
     ghostSVG = `<g opacity="0.12" fill="${accentColor}"><path d="${gUa.d}"/><path d="${gFa.d}"/></g>`;
   }
+
+  // Single unified trajectory arrow + subtle live bead along exact same path (zero overlap!)
+  const arrowDotX = (ax1 + (ax2 - ax1) * Math.max(0, Math.min(1, t))).toFixed(1);
+  const arrowDotY = (ay1 + (ay2 - ay1) * Math.max(0, Math.min(1, t))).toFixed(1);
+  const arrowLiveBead = (opts && opts.phaseLabel)
+    ? `<circle cx="${ax1}" cy="${ay1}" r="2.0" fill="none" stroke="${accentColor}" stroke-width="1.1" opacity="0.55"/><circle cx="${arrowDotX}" cy="${arrowDotY}" r="2.8" fill="${accentColor}" opacity="0.45"/>`
+    : '';
+  const calfT = (tpl.equip === 'calf_block' || tpl.equip === 'machine_calf') ? t : null;
 
   return `<svg viewBox="0 0 220 140" class="pose-svg" role="img" aria-label="標準側面動作示範圖">
     ${A3_UTILS.defsSVG(uid, pal)}
@@ -2201,7 +2357,7 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     <!-- Near Leg (Sculpted Thigh + Calf + 2-Tone Sneaker) -->
     <path d="${nTh.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>${nTh.hl ? `<path d="${nTh.hl}" fill="none" stroke="#fff" stroke-width="0.95" opacity="0.32"/>` : ''}
     <path d="${nCf.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>${nCf.hl ? `<path d="${nCf.hl}" fill="none" stroke="#fff" stroke-width="0.9" opacity="0.28"/>` : ''}
-    ${isWater ? '' : A3_UTILS.drawSneaker(p.an, tpl.faceDir || 1, false, pal)}
+    ${isWater ? '' : A3_UTILS.drawSneaker(p.an, tpl.faceDir || 1, false, pal, p.kn, calfT, poseKey)}
 
     <!-- Seamless Torso + Compression Tank + Performance Shorts -->
     <path d="${body.torsoPath}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35" stroke-linejoin="round"/>
@@ -2223,9 +2379,9 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     <path d="${nFa.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.3"/>
     ${A3_UTILS.drawHand(p.wr, uid, pal)}
 
-    <!-- Biomechanical Motion Path + Trajectory Arrow + Live Tempo Bar -->
-    ${motionPathSVG}
+    <!-- Single Unified Trajectory Arrow + Live Tempo Bar -->
     <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${accentColor}" stroke-width="2.0" stroke-dasharray="3.5 3" stroke-linecap="round" marker-end="url(#${uid})" opacity="0.90" />
+    ${arrowLiveBead}
     ${opts && opts.phaseLabel ? A3_UTILS.phasePill(opts.phaseLabel, pal) : ''}
     ${A3_UTILS.tempoBar(opts, accentColor, pal)}
   </svg>`;
@@ -2468,8 +2624,8 @@ Object.assign(POSE_TEMPLATES, {
   bw_knee_pushup: {
     equip: 'mat', faceDir: 'down',
     highlight: [130, 96, 16, 10], arrow: [146, 104, 146, 68],
-    a: { head:[166,98], neck:[158,102], sh:[148,106], el:[134,104], wr:[148,118], hip:[110,108], kn:[76,118], an:[48,110] },
-    b: { head:[166,76], neck:[158,80], sh:[148,84], el:[148,102], wr:[148,118], hip:[110,98], kn:[76,118], an:[48,110] }
+    a: { head:[166,98], neck:[158,102], sh:[148,106], el:[134,104], wr:[148,118], hip:[110,108], kn:[76,118], an:[54,98] },
+    b: { head:[166,76], neck:[158,80], sh:[148,84], el:[148,102], wr:[148,118], hip:[110,98], kn:[76,118], an:[54,98] }
   },
   // 32. Seated Leg Curl Machine
   seated_leg_curl: {
@@ -2557,12 +2713,12 @@ Object.assign(POSE_TEMPLATES, {
     a: { head:[110,28], neck:[108,36], sh:[106,44], el:[98,60], wr:[110,66], hip:[100,74], kn:[110,94], an:[108,114], kn2:[94,96], an2:[84,116] },
     b: { head:[114,24], neck:[112,32], sh:[110,40], el:[124,54], wr:[134,48], hip:[102,70], kn:[126,84], an:[128,106], kn2:[88,96], an2:[72,116] }
   },
-  // 44. Butterfly Groin Stretch (front symmetrical seated view: soles together, inner-thigh adductors glow!)
+  // 44. Butterfly Groin Stretch (front symmetrical seated view: wide knees, soles together, hands on ankles!)
   st_butterfly: {
     mode: 'sym', view: 'front', equip: 'butterfly_mat',
-    musclePart: 'adductors', arrow: [62, 86, 62, 114],
-    a: { headY:36, shY:52, shW:16, waistY:86, waistW:12, el:[84,72], wr:[94,92], kn:[74,96], an:[98,116] },
-    b: { headY:40, shY:56, shW:16, waistY:88, waistW:12, el:[84,78], wr:[96,100], kn:[68,106], an:[98,116] }
+    musclePart: 'adductors', arrow: [58, 86, 58, 114],
+    a: { headY:36, shY:52, shW:16, waistY:86, waistW:12, el:[86,74], wr:[98,106], kn:[70,94], an:[104,116] },
+    b: { headY:44, shY:58, shW:16, waistY:88, waistW:12, el:[84,82], wr:[100,112], kn:[60,110], an:[104,116] }
   },
   // 45. World's Greatest Stretch (deep runner's lunge, bottom hand on floor, top arm rotating skyward!)
   st_world_greatest: {
@@ -2571,19 +2727,19 @@ Object.assign(POSE_TEMPLATES, {
     a: { head:[144,78], neck:[136,82], sh:[128,86], el:[128,102], wr:[128,118], el2:[116,102], wr2:[116,118], hip:[94,92], kn:[126,96], an:[126,120], kn2:[66,106], an2:[42,118] },
     b: { head:[140,66], neck:[134,74], sh:[126,82], el:[126,100], wr:[126,118], el2:[128,58], wr2:[132,34], hip:[94,92], kn:[126,96], an:[126,120], kn2:[66,106], an2:[42,118] }
   },
-  // 46. Thread the Needle Thoracic Rotation (quadruped supporting arm + threading arm opening skyward!)
+  // 46. Thread the Needle Thoracic Rotation (quadruped arm open skyward -> threading deep underneath!)
   st_thread_needle: {
     equip: 'mat', faceDir: 1,
-    highlight: [118, 82, 16, 12], arrow: [128, 108, 128, 42],
-    a: { head:[148,92], neck:[138,90], sh:[128,88], el:[128,104], wr:[128,118], el2:[110,106], wr2:[92,116], hip:[86,86], kn:[76,116], an:[50,118] },
-    b: { head:[146,72], neck:[138,76], sh:[128,80], el:[128,100], wr:[128,118], el2:[130,58], wr2:[134,36], hip:[86,86], kn:[76,116], an:[50,118] }
+    highlight: [118, 88, 16, 12], arrow: [130, 44, 92, 112],
+    a: { head:[146,72], neck:[136,78], sh:[126,84], el:[126,102], wr:[126,118], el2:[130,60], wr2:[134,36], hip:[82,84], kn:[76,116], an:[48,118] },
+    b: { head:[144,106], neck:[134,102], sh:[126,100], el:[138,108], wr:[126,118], el2:[104,112], wr2:[82,116], hip:[82,84], kn:[76,116], an:[48,118] }
   },
-  // 47. Supine Knee-to-Chest Hug (lying supine, hugging knees tightly toward chest!)
+  // 47. Supine Knee-to-Chest Hug (lying supine, both arms wrapping tightly around knees pulled to chest!)
   st_knee_hug: {
     equip: 'mat', faceDir: 'up',
-    highlight: [94, 104, 18, 10], arrow: [82, 82, 118, 82],
-    a: { head:[166,108], neck:[154,112], sh:[142,112], el:[130,96], wr:[114,88], hip:[96,112], kn:[100,84], an:[76,94] },
-    b: { head:[166,108], neck:[154,112], sh:[142,112], el:[132,90], wr:[118,80], hip:[96,110], kn:[118,80], an:[96,86] }
+    highlight: [94, 106, 18, 10], arrow: [86, 78, 124, 78],
+    a: { head:[168,108], neck:[154,112], sh:[142,112], el:[128,96], wr:[104,86], hip:[96,112], kn:[94,82], an:[68,94] },
+    b: { head:[168,108], neck:[154,112], sh:[142,112], el:[134,94], wr:[122,84], hip:[96,110], kn:[122,82], an:[102,94] }
   },
 
   // ================= 11 BIOMECHANICAL PRECISION POSES (160 -> 171 POSES) =================
@@ -2629,19 +2785,19 @@ Object.assign(POSE_TEMPLATES, {
     a: { head:[110,24], neck:[110,34], sh:[110,42], el:[108,64], wr:[112,84], hip:[108,72], kn:[110,98], an:[110,124] },
     b: { head:[122,50], neck:[114,60], sh:[110,66], el:[134,64], wr:[156,60], hip:[88,96], kn:[122,94], an:[110,124] }
   },
-  // 54. Single-Arm Suitcase Carry (ASYMMETRIC FRONT VIEW: 1 heavy vertical DB in right hand, left obliques active!)
+  // 54. Single-Arm Suitcase Carry (ASYMMETRIC FRONT VIEW: 1 heavy DB in right hand, left obliques active!)
   suitcase_carry: {
-    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, handSide: 'right', dbOrient: 'vert',
+    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, handSide: 'right',
     musclePart: 'oblique_left', arrow: [164, 88, 164, 62],
     a: { headY:26, shY:42, shW:18, waistY:76, waistW:13, el:[82,62], wr:[74,82], elR:[136,64], wrR:[138,88], kn:[100,102], an:[98,126], knR:[122,98], anR:[122,120] },
     b: { headY:26, shY:42, shW:18, waistY:76, waistW:13, el:[80,62], wr:[72,82], elR:[136,64], wrR:[138,88], kn:[98,98], an:[98,120], knR:[120,102], anR:[122,126] }
   },
-  // 55. Open Book Thoracic & Chest Stretch (side-lying knees bent, top arm sweeping wide open!)
+  // 55. Open Book Thoracic & Chest Stretch (side-lying stacked knees, top arm sweeping wide open to floor!)
   st_open_book: {
     mode: 'side', faceDir: 'up', equip: 'mat',
-    highlight: [122, 108, 18, 9], arrow: [110, 94, 174, 88],
-    a: { head:[158,108], neck:[146,110], sh:[136,110], el:[116,104], wr:[98,102], el2:[116,110], wr2:[98,110], hip:[94,112], kn:[76,94], an:[54,112] },
-    b: { head:[158,108], neck:[146,110], sh:[136,110], el:[156,100], wr:[176,94], el2:[116,110], wr2:[98,110], hip:[94,112], kn:[76,94], an:[54,112] }
+    highlight: [126, 106, 18, 9], arrow: [98, 92, 174, 92],
+    a: { head:[158,108], neck:[146,110], sh:[136,110], el:[114,104], wr:[94,108], el2:[114,112], wr2:[94,114], hip:[94,110], kn:[72,92], an:[52,112], kn2:[76,96], an2:[56,114] },
+    b: { head:[158,108], neck:[146,110], sh:[136,110], el:[156,98], wr:[178,108], el2:[114,112], wr2:[94,114], hip:[94,110], kn:[72,92], an:[52,112], kn2:[76,96], an2:[56,114] }
   },
   // 56. Wall Bicep Extension Stretch (facing away from left wall, arm extended straight back onto wall!)
   st_wall_bicep: {
@@ -2657,12 +2813,12 @@ Object.assign(POSE_TEMPLATES, {
     a: { head:[116,32], neck:[114,42], sh:[114,50], el:[132,52], wr:[148,48], hip:[102,82], kn:[92,102], an:[78,124], kn2:[122,100], an2:[124,124] },
     b: { head:[122,38], neck:[120,48], sh:[120,56], el:[134,56], wr:[148,48], hip:[108,88], kn:[104,104], an:[78,124], kn2:[128,102], an2:[124,124] }
   },
-  // 58. Supine Figure-4 Glute Stretch (one ankle crossed over opposite knee, pulling leg toward chest!)
+  // 58. Supine Figure-4 Glute Stretch (crossed ankle resting clearly on opposite knee, hands pulling thigh!)
   st_figure4: {
     mode: 'side', faceDir: 'up', equip: 'mat',
-    highlight: [94, 100, 16, 12], arrow: [84, 80, 118, 80],
-    a: { head:[166,108], neck:[154,112], sh:[142,112], el:[126,102], wr:[110,94], hip:[96,112], kn:[82,84], an:[58,96], kn2:[104,86], an2:[84,84] },
-    b: { head:[166,108], neck:[154,112], sh:[142,112], el:[130,96], wr:[116,86], hip:[96,110], kn:[106,80], an:[82,88], kn2:[120,84], an2:[104,80] }
+    highlight: [94, 102, 16, 12], arrow: [86, 74, 122, 74],
+    a: { head:[168,108], neck:[154,112], sh:[142,112], el:[126,100], wr:[106,96], hip:[96,112], kn:[92,82], an:[66,94], kn2:[108,96], an2:[92,82] },
+    b: { head:[168,108], neck:[154,112], sh:[142,112], el:[132,96], wr:[118,92], hip:[96,110], kn:[114,80], an:[88,92], kn2:[124,94], an2:[114,80] }
   },
 
   // ================= 15 DEDICATED 10-PASS REVIEW POSES (171 -> 186 POSES) =================
@@ -2680,9 +2836,9 @@ Object.assign(POSE_TEMPLATES, {
     a: { headY:28, shY:44, shW:18, waistY:78, waistW:13, el:[88,66], wr:[90,88], kn:[100,104], an:[98,128] },
     b: { headY:28, shY:44, shW:18, waistY:78, waistW:13, el:[88,66], wr:[90,48], kn:[100,104], an:[98,128] }
   },
-  // 61. Dumbbell Squeeze Press (neutral vertical dumbbells pressed tightly together at chest midline!)
+  // 61. Dumbbell Squeeze Press (neutral horizontal dumbbells pressed tightly together at chest midline!)
   squeeze_press: {
-    mode: 'side', faceDir: 'up', equip: 'bench_flat', barPos: 'wr', dbOrient: 'vert',
+    mode: 'side', faceDir: 'up', equip: 'bench_flat', barPos: 'wr',
     highlight: [118, 76, 15, 7], arrow: [110, 62, 110, 26],
     a: { head:[160,78], neck:[144,80], sh:[134,80], el:[118,89], wr:[122,65], hip:[88,82], kn:[60,84], an:[56,118] },
     b: { head:[160,78], neck:[144,80], sh:[134,80], el:[128,54], wr:[126,28], hip:[88,82], kn:[60,84], an:[56,118] }
@@ -2708,9 +2864,9 @@ Object.assign(POSE_TEMPLATES, {
     a: { headY:44, shY:58, shW:19, waistY:82, waistW:14, el:[94,84], wr:[98,108], elR:[138,62], wrR:[128,80], kn:[78,96], an:[70,126] },
     b: { headY:44, shY:58, shW:19, waistY:82, waistW:14, el:[82,62], wr:[92,80], elR:[126,84], wrR:[122,108], kn:[78,96], an:[70,126] }
   },
-  // 65. Arnold Dumbbell Press (vertical DBs tucked IN FRONT OF FACE -> opening wide & pressing overhead!)
+  // 65. Arnold Dumbbell Press (horizontal DBs tucked IN FRONT OF FACE -> opening wide & pressing overhead!)
   arnold_press: {
-    mode: 'sym', view: 'front', equip: 'bench_sym_seat', handEquip: true, dbOrient: 'arnold',
+    mode: 'sym', view: 'front', equip: 'bench_sym_seat', handEquip: true,
     musclePart: 'delts', arrow: [168, 52, 168, 16],
     a: { headY:36, shY:52, shW:18, waistY:86, waistW:13, el:[92,62], wr:[98,42], kn:[88,92], an:[88,126] },
     b: { headY:36, shY:52, shW:18, waistY:86, waistW:13, el:[84,32], wr:[86,12], kn:[88,92], an:[88,126] }
@@ -2750,28 +2906,29 @@ Object.assign(POSE_TEMPLATES, {
     a: { head:[130,54], neck:[134,62], sh:[138,68], el:[150,86], wr:[160,104], hip:[146,88], kn:[126,104], an:[122,124], kn2:[156,104], an2:[164,124] },
     b: { head:[78,36], neck:[84,44], sh:[90,50], el:[72,62], wr:[58,54], hip:[104,76], kn:[76,92], an:[74,116], kn2:[118,96], an2:[140,114] }
   },
-  // 71. Sleeper Shoulder Internal Rotation Stretch (side-lying elbow bent 90 deg, opposite hand pressing forearm down!)
+  // 71. Sleeper Shoulder Internal Rotation Stretch (side-lying elbow 90 deg, top hand pressing forearm down!)
   st_sleeper: {
     mode: 'side', faceDir: 'up', equip: 'mat',
-    highlight: [134, 100, 12, 10], arrow: [122, 86, 104, 104],
-    a: { head:[162,108], neck:[150,110], sh:[140,110], el:[124,100], wr:[124,80], el2:[134,92], wr2:[124,80], hip:[94,112], kn:[74,94], an:[54,114] },
-    b: { head:[162,108], neck:[150,110], sh:[140,110], el:[124,100], wr:[106,104], el2:[128,96], wr2:[108,104], hip:[94,112], kn:[74,94], an:[54,114] }
+    highlight: [134, 102, 12, 10], arrow: [118, 82, 94, 108],
+    a: { head:[164,108], neck:[150,110], sh:[138,110], el:[116,104], wr:[116,80], el2:[132,92], wr2:[116,80], hip:[94,112], kn:[74,94], an:[54,114] },
+    b: { head:[164,108], neck:[150,110], sh:[138,110], el:[116,104], wr:[94,108], el2:[120,104], wr2:[94,108], hip:[94,112], kn:[74,94], an:[54,114] }
   },
-  // 72. Forearm Extensor Wrist Downward Stretch (clear palm-down wrist flexion!)
+  // 72. Forearm Extensor Wrist Downward Stretch (opposite hand pressing back of extended hand downward!)
   st_wrist_ext: {
     mode: 'side', faceDir: 1, equip: 'floor',
-    highlight: [140, 44, 14, 7], arrow: [154, 42, 150, 62],
-    a: { head:[104,26], neck:[104,36], sh:[104,44], el:[128,46], wr:[152,46], hip:[104,80], kn:[104,102], an:[104,124] },
-    b: { head:[104,26], neck:[104,36], sh:[104,44], el:[128,46], wr:[150,60], hip:[104,80], kn:[104,102], an:[104,124] }
+    highlight: [140, 44, 15, 7], arrow: [158, 40, 150, 62],
+    a: { head:[102,26], neck:[102,36], sh:[102,44], el:[128,46], wr:[154,46], el2:[124,56], wr2:[154,46], hip:[102,80], kn:[102,102], an:[102,124] },
+    b: { head:[102,26], neck:[102,36], sh:[102,44], el:[128,46], wr:[150,58], el2:[122,58], wr2:[150,58], hip:[102,80], kn:[102,102], an:[102,124] }
   },
-  // 73. Happy Baby Stretch (supine with shins vertical and soles facing ceiling, hands gripping feet!)
+  // 73. Happy Baby Stretch (supine knees bent, shins vertical with soles facing sky, hands gripping feet!)
   st_happy_baby: {
     mode: 'side', faceDir: 'up', equip: 'mat',
-    highlight: [98, 104, 18, 10], arrow: [108, 66, 108, 88],
-    a: { head:[166,108], neck:[154,112], sh:[142,112], el:[126,90], wr:[110,70], hip:[96,112], kn:[104,86], an:[108,64] },
-    b: { head:[166,108], neck:[154,112], sh:[142,112], el:[128,96], wr:[112,78], hip:[96,112], kn:[112,92], an:[112,70] }
+    highlight: [98, 104, 18, 10], arrow: [106, 56, 106, 86],
+    a: { head:[168,108], neck:[154,112], sh:[144,112], el:[128,86], wr:[106,60], hip:[94,112], kn:[104,86], an:[104,58] },
+    b: { head:[168,108], neck:[154,112], sh:[144,112], el:[132,94], wr:[114,68], hip:[94,112], kn:[112,94], an:[112,66] }
   }
 });
+if (typeof normalizeRigidPoseBones === 'function') normalizeRigidPoseBones(POSE_TEMPLATES);
 
 
 // =========================================================================
@@ -6180,11 +6337,11 @@ const STRETCHES = [
   // NECK (4)
   { id: 'st_neck_side', name: '側頸上斜方伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 40, sides: true, pose: 'st_neck', level: '舒緩',
     cues: ['坐姿或站姿挺胸，右手輕扶左側頭頂溫和往右側傾。', '左肩主動下沉遠離耳朵，切勿用力硬扳。', '每側停留 30–40 秒配合深呼吸。'], breathing: '吐氣時讓對側肩膀更放鬆下沉' },
-  { id: 'st_levator_scap', name: '提肩胛肌斜下伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 40, sides: true, pose: 'st_neck', level: '舒緩',
+  { id: 'st_levator_scap', name: '提肩胛肌斜下伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 40, sides: true, pose: 'st_levator_scap', level: '舒緩',
     cues: ['頭向右轉 45° 後低頭看向右側腋下（聞腋下姿勢）。', '右手輕壓後腦勺上方，感受左後頸至肩胛上角拉伸。', '極度適合緩解肩頸僵硬與聳肩痠痛。'], breathing: '深吸 4 秒，吐氣 6 秒釋放頸後緊繃' },
-  { id: 'st_chin_tuck', name: '收下巴頸後深層延展', part: 'neck', muscles: ['back'], duration: 30, sides: false, pose: 'st_neck', level: '舒緩',
+  { id: 'st_chin_tuck', name: '收下巴頸後深層延展', part: 'neck', muscles: ['back'], duration: 30, sides: false, pose: 'st_chin_tuck', level: '舒緩',
     cues: ['水平向後收下巴擠出雙下巴感，同時頭頂像被繩子向上拉長。', '雙手十指交扣輕放後腦勺，溫和低頭拉長枕骨下肌群。', '有助修正烏龜頸與前引頭姿態。'], breathing: '自然平順呼吸，停留 30 秒' },
-  { id: 'st_neck_chest_open', name: '鎖骨與頸前肌開展', part: 'neck', muscles: ['chest', 'shoulders'], duration: 30, sides: true, pose: 'st_neck', level: '舒緩',
+  { id: 'st_neck_chest_open', name: '鎖骨與頸前肌開展', part: 'neck', muscles: ['chest', 'shoulders'], duration: 30, sides: true, pose: 'st_neck_chest_open', level: '舒緩',
     cues: ['雙手重疊輕壓在左側鎖骨下方固定皮膚。', '頭緩慢向右後上方仰望，感受左前頸胸鎖乳突肌溫和拉長。', '切勿過度後折頸椎，保持溫和張力。'], breathing: '緩慢鼻吸口吐，每側 30 秒' },
 
   // CHEST & SHOULDERS (5)
@@ -6230,7 +6387,7 @@ const STRETCHES = [
     cues: ['單膝跪於軟墊，前腳屈膝 90°。關鍵：先「夾緊後側臀部做骨盆後傾」。', '維持直立軀幹整體向前微移，同側手可高舉並微向對側側彎加深。', '徹底釋放久坐與深蹲造成的髂腰肌緊縮。'], breathing: '吐氣時維持夾臀感，勿過度折腰' },
   { id: 'st_butterfly', name: '蝴蝶式大腿內收肌開髖', part: 'hips_glutes', muscles: ['legs'], duration: 45, sides: false, pose: 'st_butterfly', level: '舒緩',
     cues: ['坐姿雙腳腳掌相對併攏，腳跟依柔韌度拉近身體。', '脊椎打直不駝背，手肘輕抵大腿內側溫和下壓同時微前傾。', '打開腹股溝與大腿內側張力。'], breathing: '吸氣拉長脊椎，吐氣微前傾' },
-  { id: 'st_90_90_hip', name: '90/90 坐姿髖關節活動伸展', part: 'hips_glutes', muscles: ['legs'], duration: 45, sides: true, pose: 'st_pigeon', level: '中階',
+  { id: 'st_90_90_hip', name: '90/90 坐姿髖關節活動伸展', part: 'hips_glutes', muscles: ['legs'], duration: 45, sides: true, pose: 'st_90_90', level: '中階',
     cues: ['坐姿前腳與後腳膝蓋皆彎曲成 90°（前腿外旋、後腿內旋）。', '挺直背部朝前腳脛骨方向緩慢前傾，感受前側臀部深層拉伸。', '全面提升髖關節內外旋活動度。'], breathing: '平穩深呼吸，保持坐骨穩定' },
 
   // LEGS (4)
