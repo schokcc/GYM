@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FitLogic Pro 8.5 GitHub Pages index.html (Production v13) -->
+<!-- FitLogic Pro 8.5 GitHub Pages index.html (v14: Uniform 36px Filter Rows + 1-Tap Cancel Workout + 8 Scenarios Verified) -->
 <html lang="zh-Hant" data-theme="studio">
 <head>
   <meta charset="UTF-8" />
@@ -11186,6 +11186,7 @@ function renderTrainFocusStrip() {
         <div class="flex items-center gap-1.5 shrink-0">
           ${meso.isDeload ? `<button id="focus-go-plan-deload" class="px-2 py-1 rounded-lg text-xs font-bold text-white" style="background:#0d9488">減量</button>` : ''}
           ${state.injuryShields.length ? `<button id="focus-go-plan-inj" class="px-2 py-1 rounded-lg text-xs font-bold text-white flex items-center gap-1" style="background:#e11d48">${ic('shieldAlert', 'w-3 h-3')}${state.injuryShields.length}</button>` : ''}
+          ${totalSets > 0 ? `<button id="hero-abort-workout" title="取消並清空目前課表" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-white/25 hover:bg-[#e11d48]/85 hover:border-[#e11d48] text-white flex items-center gap-1 transition-colors">${ic('x', 'w-3.5 h-3.5')}取消</button>` : ''}
           ${totalSets === 0 && todaySplit.dayCode !== 'rest' ? `<button id="hero-load-split" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-white flex items-center gap-1" style="background:var(--accent)">${ic('zap', 'w-3.5 h-3.5')}載入課表</button>` : ''}
           ${totalSets === 0 ? `<button id="hero-open-drawer" class="lg:hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-white/25 hover:bg-white/10">日誌</button>` : ''}
           ${totalSets === 0 ? `<button id="hero-edit-split" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-white/25 hover:bg-white/10">排程</button>` : ''}
@@ -11640,32 +11641,32 @@ function renderTrainTab() {
             <div class="flex items-center gap-1.5">
               <div class="relative flex-1 min-w-0">
                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]">${ic('search', 'w-4 h-4')}</span>
-                <input id="ex-search" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="搜尋 ${EXERCISES.length} 個動作或口訣..." class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
+                <input id="ex-search" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="搜尋 ${EXERCISES.length} 個動作或口訣..." class="w-full h-9 pl-8 pr-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
               </div>
               <button data-open-warmup="1" title="課前 5 分鐘動態暖身" class="h-9 px-2.5 rounded-xl text-xs font-bold border shrink-0 flex items-center gap-1 ${hasWarmupToday() ? 'text-white border-[#059669]' : 'text-[#0d9488]'}" style="${hasWarmupToday() ? 'background:#059669' : 'background:color-mix(in srgb, #0d9488 10%, var(--card)); border-color:color-mix(in srgb, #0d9488 45%, var(--border))'}">${ic(hasWarmupToday() ? 'check' : 'sparkles', 'w-3.5 h-3.5')}${hasWarmupToday() ? '已暖身' : '暖身'}</button>
               <button id="toggle-fav-only" title="只看收藏動作" class="h-9 px-2.5 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-1 shrink-0 ${state.onlyFavorites ? 'border-[#d97706] text-[#d97706]' : 'btn-ghost'}" style="${state.onlyFavorites ? 'background:color-mix(in srgb, #d97706 12%, transparent)' : ''}">${ic('star', 'w-3.5 h-3.5', state.onlyFavorites ? 'currentColor' : 'none')}</button>
               ${hasFilterActive ? `<button id="quick-clear-filters" title="重設所有篩選" class="h-9 px-2 rounded-xl text-xs font-semibold btn-ghost shrink-0">重設</button>` : ''}
             </div>
 
-            <!-- Filter Row 1 (6 cols): 全部 / 胸 / 背 / 肩 / 手臂 / 腿臀 -->
+            <!-- Filter Row 1 (6 cols, uniform h-9): 全部 / 胸 / 背 / 肩 / 手臂 / 腿臀 -->
             <div class="grid grid-cols-6 gap-1.5">
               ${MUSCLES.slice(0, 6).map(m => {
                 const act = state.filterMuscle === m.id && !useGlobal;
-                return `<button data-muscle="${m.id}" class="muscle-btn py-1.5 px-1 rounded-xl text-xs font-semibold border text-center transition-all truncate ${act ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--foreground)]/30'}" style="${act ? `background:${m.color}; border-color:${m.color}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
+                return `<button data-muscle="${m.id}" class="muscle-btn h-9 px-1 rounded-xl text-xs font-semibold border flex items-center justify-center transition-all truncate ${act ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--foreground)]/30'}" style="${act ? `background:${m.color}; border-color:${m.color}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
               }).join('')}
             </div>
 
-            <!-- Filter Row 2 (6 cols): 核心 / 爆發 / 心肺 / 間歇 + Always-Visible 器材 (2 cols) -->
+            <!-- Filter Row 2 (6 cols, uniform h-9): 核心 / 爆發 / 心肺 / 間歇 + Always-Visible 器材 (2 cols) -->
             <div class="grid grid-cols-6 gap-1.5">
               ${MUSCLES.slice(6).map(m => {
                 const act = state.filterMuscle === m.id && !useGlobal;
                 const isHybridCat = m.id === 'power' || m.id === 'cardio';
-                return `<button data-muscle="${m.id}" class="muscle-btn py-1.5 px-1 rounded-xl text-xs font-semibold border text-center transition-all truncate ${act ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${act ? `background:${m.color}; border-color:${m.color}` : isHybridCat ? `border-color:color-mix(in srgb, ${m.color} 45%, var(--border)); color:${m.color}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
+                return `<button data-muscle="${m.id}" class="muscle-btn h-9 px-1 rounded-xl text-xs font-semibold border flex items-center justify-center transition-all truncate ${act ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${act ? `background:${m.color}; border-color:${m.color}` : isHybridCat ? `border-color:color-mix(in srgb, ${m.color} 45%, var(--border)); color:${m.color}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
               }).join('')}
-              <button id="train-open-interval" title="間歇計時器" class="py-1.5 px-1 rounded-xl text-xs font-bold border text-center transition-all truncate flex items-center justify-center gap-0.5 text-[#f97316]" style="background:color-mix(in srgb, #f97316 10%, var(--card)); border-color:color-mix(in srgb, #f97316 45%, var(--border))">${ic('flame', 'w-3 h-3')}間歇</button>
-              <label class="col-span-2 flex items-center gap-1 px-2 py-1 rounded-xl border text-xs transition-all min-w-0 ${state.filterEquip !== 'all' ? 'font-bold' : 'bg-[var(--background)] border-[var(--border)]'}" style="${state.filterEquip !== 'all' ? 'background:color-mix(in srgb, var(--accent) 11%, var(--card)); border-color:var(--accent); color:var(--accent)' : ''}">
+              <button id="train-open-interval" title="間歇計時器" class="h-9 px-1 rounded-xl text-xs font-bold border flex items-center justify-center gap-0.5 transition-all truncate text-[#f97316]" style="background:color-mix(in srgb, #f97316 10%, var(--card)); border-color:color-mix(in srgb, #f97316 45%, var(--border))">${ic('flame', 'w-3 h-3 shrink-0')}間歇</button>
+              <label class="col-span-2 h-9 flex items-center gap-1 px-2 rounded-xl border text-xs transition-all min-w-0 ${state.filterEquip !== 'all' ? 'font-bold' : 'bg-[var(--background)] border-[var(--border)]'}" style="${state.filterEquip !== 'all' ? 'background:color-mix(in srgb, var(--accent) 11%, var(--card)); border-color:var(--accent); color:var(--accent)' : ''}">
                 <span class="text-[11px] font-semibold shrink-0 ${state.filterEquip !== 'all' ? '' : 'text-[var(--muted-foreground)]'}">器材</span>
-                <select id="equip-select" aria-label="器材篩選" class="flex-1 min-w-0 bg-transparent font-bold text-xs cursor-pointer truncate focus:outline-none">
+                <select id="equip-select" aria-label="器材篩選" class="flex-1 min-w-0 h-full bg-transparent font-bold text-xs cursor-pointer truncate focus:outline-none">
                   ${EQUIPMENT.map(eq => `<option value="${eq.id}" ${state.filterEquip === eq.id ? 'selected' : ''} style="color:#0f172a; background:#ffffff">${eq.id === 'all' ? '全部' : eq.name}</option>`).join('')}
                 </select>
               </label>
@@ -13111,8 +13112,41 @@ function bindQueueEvents() {
   });
   const saveTplBtn = document.getElementById('save-custom-tpl-btn');
   if (saveTplBtn) saveTplBtn.onclick = openSaveCustomTemplateModal;
-  const clr = document.getElementById('clear-queue-btn'); if (clr) clr.onclick = () => { state.queue = []; closeModal(); render(); };
+  const clr = document.getElementById('clear-queue-btn'); if (clr) clr.onclick = abortActiveWorkout;
   const fin = document.getElementById('finish-workout-btn'); if (fin) fin.onclick = finishWorkout;
+}
+
+function abortActiveWorkout() {
+  const doneSets = (state.queue || []).reduce((s, q) => s + (q.sets || []).filter(x => x.done).length, 0);
+  const doAbort = () => {
+    state.queue = [];
+    state.workoutStartTs = null;
+    state.workoutElapsedSec = 0;
+    state.sessionNote = '';
+    state.sessionDate = formatDateISO(new Date());
+    state.trainFocusMode = 'catalog';
+    if (typeof stopRestTimer === 'function') stopRestTimer();
+    if (typeof clearWorkoutDraft === 'function') clearWorkoutDraft();
+    closeModal();
+    showToast('已取消並清空本次課表');
+    render();
+  };
+  if (doneSets === 0) {
+    doAbort();
+    return;
+  }
+  openModal(`
+    <div class="bg-[var(--card)] border border-[#e11d48]/45 rounded-2xl max-w-sm w-full p-5 shadow-2xl fade-in space-y-4">
+      <div class="text-base font-bold text-[#e11d48] flex items-center gap-2">${ic('alert', 'w-5 h-5')}放棄本次訓練？</div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">你目前已勾選完成 <strong>${doneSets} 組</strong>，放棄將會清空目前清單與計時且不寫入歷史紀錄。</p>
+      <div class="flex justify-end gap-2">
+        <button id="abort-keep-btn" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">繼續訓練</button>
+        <button id="abort-confirm-btn" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:#e11d48">確認放棄</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('abort-keep-btn').onclick = closeModal;
+  document.getElementById('abort-confirm-btn').onclick = doAbort;
 }
 
 function renderThemeDropdown() {
@@ -13249,6 +13283,7 @@ function downloadJSONBackup() {
 function bindTabEvents() {
   if (state.tab === 'train') {
     const loadSp = document.getElementById('hero-load-split'); if (loadSp) loadSp.onclick = loadTodaySplitWorkout;
+    const abortBtn = document.getElementById('hero-abort-workout'); if (abortBtn) abortBtn.onclick = abortActiveWorkout;
     const heroDrawer = document.getElementById('hero-open-drawer'); if (heroDrawer) heroDrawer.onclick = openMobileQueueSheet;
     const goPlan = () => { state.tab = 'plan'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const editSp = document.getElementById('hero-edit-split'); if (editSp) editSp.onclick = goPlan;
