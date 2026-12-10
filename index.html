@@ -1237,7 +1237,7 @@ function normalizeRigidPoseBones(tpls) {
     return [root[0] + ((child[0] - root[0]) / d) * targetLen, root[1] + ((child[1] - root[1]) / d) * targetLen];
   };
   Object.values(tpls).forEach(tpl => {
-    if (tpl.mode === 'sym' || tpl.frames || !tpl.a || !tpl.b) return;
+    if (tpl.mode === 'sym' || tpl.frames || tpl.keepJoints || !tpl.a || !tpl.b) return;
     const torso = (dist(tpl.a.sh, tpl.a.hip) + dist(tpl.b.sh, tpl.b.hip)) / 2;
     // 1. Normalize FREE arms (sh -> el -> wr) when wrist is not pinned to floor/bar/bench
     const wrDisp = dist(tpl.a.wr, tpl.b.wr);
@@ -1566,17 +1566,32 @@ const A3_UTILS = {
 };
 
 // Tempo Physics Evaluator (Strength / Plyo / Cardio Cycle / Stretch Hold)
-function evalAnimTempo(u, style) {
+function evalAnimTempo(u, style, cycle = 0) {
   const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const easeOutExpo = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
   const easeInOutQuad = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  if (style === 'stretch_flow') {
+    const t = (1 - Math.cos(u * Math.PI * 2)) / 2;
+    const opening = u < 0.5;
+    return {
+      t, uCycle: u,
+      label: opening ? '流動打開 · 吸氣' : '流動收回 · 吐氣',
+      fast: false,
+      breathPulse: opening ? Math.sin(u * Math.PI) : Math.sin((u - 0.5) * Math.PI)
+    };
+  }
   if (style === 'stretch') {
-    if (u < 0.28) return { t: easeInOutQuad(u / 0.28), label: '緩慢延展 · 吸氣', fast: false, breathPulse: 0 };
-    if (u < 0.76) {
-      const bp = Math.sin(((u - 0.28) / 0.48) * Math.PI * 2) * 0.5 + 0.5;
-      return { t: 1, label: '深度停留 · 慢吐氣', fast: false, breathPulse: bp };
+    if ((cycle || 0) === 0 && u < 0.42) {
+      return { t: easeInOutQuad(u / 0.42), label: '緩慢進入 · 吸氣', fast: false, breathPulse: 0, uCycle: u };
     }
-    return { t: 1 - easeInOutQuad((u - 0.76) / 0.24), label: '溫和回正', fast: false, breathPulse: 0 };
+    const breath = Math.sin(u * Math.PI * 2);
+    const t = 0.88 + 0.12 * (0.5 - 0.5 * breath);
+    return {
+      t, uCycle: u,
+      label: breath >= 0 ? '停留 · 鼻吸' : '停留 · 口吐加深',
+      fast: false,
+      breathPulse: Math.max(0, -breath)
+    };
   }
   if (style === 'plyo') {
     if (u < 0.22) return { t: easeOutExpo(u / 0.22), label: '爆發加速 · 吐氣', fast: true, breathPulse: 0 };
@@ -1826,10 +1841,15 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
   const stageBg = `<rect x="0" y="0" width="220" height="140" fill="url(#${uid}_spot)"/>
     <rect x="0" y="124" width="220" height="16" fill="url(#${uid}_floor)" opacity="0.82"/>
     <line x1="12" y1="124" x2="208" y2="124" stroke="${pal.isDark ? '#334155' : '#94a3b8'}" stroke-width="0.9" opacity="0.45"/>`;
+  const mirrored = Boolean(opts && opts.mirror);
+  const breathRing = (opts && opts.breathPulse > 0)
+    ? `<circle cx="${cx}" cy="${((shY + waistY) / 2).toFixed(1)}" r="${(11 + 10 * opts.breathPulse).toFixed(1)}" fill="none" stroke="${accentColor}" stroke-width="1.6" opacity="${(0.42 * (1 - opts.breathPulse * 0.55)).toFixed(2)}"/>`
+    : '';
 
   return `<svg viewBox="0 0 220 140" class="pose-svg" role="img" aria-label="標準正面／背面動作示範圖">
     ${A3_UTILS.defsSVG(uid, pal)}
     ${stageBg}
+    ${mirrored ? '<g transform="translate(220,0) scale(-1,1)">' : ''}
     ${shadowSVG}
     ${eqBg}
     <!-- Sculpted Legs + 2-Tone Sneakers -->
@@ -1871,6 +1891,8 @@ function renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts = null) {
 
     <!-- Trajectory Arrow + Live Tempo Bar -->
     <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${accentColor}" stroke-width="2.0" stroke-dasharray="3.5 3" stroke-linecap="round" marker-end="url(#${uid})" opacity="0.88" />
+    ${breathRing}
+    ${mirrored ? '</g>' : ''}
     ${opts && opts.phaseLabel ? A3_UTILS.phasePill(opts.phaseLabel, pal) : ''}
     ${A3_UTILS.tempoBar(opts, accentColor, pal)}
   </svg>`;
@@ -2353,10 +2375,12 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     ? `<circle cx="${ax1}" cy="${ay1}" r="2.0" fill="none" stroke="${accentColor}" stroke-width="1.1" opacity="0.55"/><circle cx="${arrowDotX}" cy="${arrowDotY}" r="2.8" fill="${accentColor}" opacity="0.45"/>`
     : '';
   const calfT = (tpl.equip === 'calf_block' || tpl.equip === 'machine_calf') ? t : null;
+  const mirrored = Boolean(opts && opts.mirror);
 
   return `<svg viewBox="0 0 220 140" class="pose-svg" role="img" aria-label="標準側面動作示範圖">
     ${A3_UTILS.defsSVG(uid, pal)}
     ${stageBg}
+    ${mirrored ? '<g transform="translate(220,0) scale(-1,1)">' : ''}
     ${shadowSVG}
     ${renderSideEquipSVG(tpl.equip, p, itemEquip, tpl.barPos, accentColor, tpl.dbOrient)}
     ${ghostSVG}
@@ -2393,6 +2417,7 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     <!-- Single Unified Trajectory Arrow + Live Tempo Bar -->
     <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${accentColor}" stroke-width="2.0" stroke-dasharray="3.5 3" stroke-linecap="round" marker-end="url(#${uid})" opacity="0.90" />
     ${arrowLiveBead}
+    ${mirrored ? '</g>' : ''}
     ${opts && opts.phaseLabel ? A3_UTILS.phasePill(opts.phaseLabel, pal) : ''}
     ${A3_UTILS.tempoBar(opts, accentColor, pal)}
   </svg>`;
@@ -2448,10 +2473,10 @@ Object.assign(POSE_TEMPLATES, {
   },
   // 7. Barbell Power Clean (mid-shin pull -> explosive hip drive & front-rack catch)
   power_clean: {
-    equip: 'floor', faceDir: 1, barPos: 'wr',
-    highlight: [102, 70, 18, 20], arrow: [120, 108, 118, 44],
-    a: { head:[128,62], neck:[120,68], sh:[112,74], el:[118,92], wr:[122,108], hip:[82,92], kn:[108,108], an:[104,124], kn2:[100,108], an2:[96,124] },
-    b: { head:[104,34], neck:[104,42], sh:[104,48], el:[122,58], wr:[112,46], hip:[96,82], kn:[112,98], an:[104,124], kn2:[106,98], an2:[98,124] }
+    equip: 'floor', faceDir: 1, barPos: 'wr', noFK: true, keepJoints: true,
+    highlight: [108, 58, 12, 10], arrow: [116, 114, 122, 40],
+    a: { head:[138,58], neck:[126,66], sh:[116,74], el:[122,96], wr:[116,116], hip:[74,92], kn:[106,108], an:[100,124], kn2:[90,110], an2:[84,124] },
+    b: { head:[108,26], neck:[106,36], sh:[104,46], el:[136,32], wr:[120,42], hip:[100,78], kn:[116,100], an:[104,124], kn2:[90,102], an2:[84,124] }
   },
   // 8. Single-Arm Kettlebell Snatch (hip hinge swing -> overhead punch-through lockout)
   kb_snatch: {
@@ -6453,7 +6478,7 @@ const STRETCH_PARTS = [
 const STRETCHES = [
   // NECK (4)
   { id: 'st_neck_side', name: '側頸上斜方伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 30, sides: true, pose: 'st_neck', level: '舒緩',
-    cues: ['坐姿或站姿挺胸，右手輕扶左側頭頂溫和往右側傾。', '左肩主動下沉遠離耳朵，切勿用力硬扳。', '每側停留 30–40 秒配合深呼吸。'], breathing: '吐氣時讓對側肩膀更放鬆下沉' },
+    cues: ['坐姿或站姿挺胸，右手輕扶左側頭頂溫和往右側傾。', '左肩主動下沉遠離耳朵，切勿用力硬扳。', '每側停留到換邊提示再換，配合深呼吸，不要硬扳。'], breathing: '吐氣時讓對側肩膀更放鬆下沉' },
   { id: 'st_levator_scap', name: '提肩胛肌斜下伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 30, sides: true, pose: 'st_levator_scap', level: '舒緩',
     cues: ['頭向右轉 45° 後低頭看向右側腋下（聞腋下姿勢）。', '右手輕壓後腦勺上方，感受左後頸至肩胛上角拉伸。', '極度適合緩解肩頸僵硬與聳肩痠痛。'], breathing: '深吸 4 秒，吐氣 6 秒釋放頸後緊繃' },
   { id: 'st_chin_tuck', name: '收下巴頸後深層延展', part: 'neck', muscles: ['back'], duration: 30, sides: false, pose: 'st_chin_tuck', level: '舒緩',
@@ -6467,17 +6492,17 @@ const STRETCHES = [
   { id: 'st_open_book', name: '仰臥開書胸椎與胸肌伸展', part: 'chest_shoulder', muscles: ['chest', 'back', 'shoulders'], duration: 30, sides: true, pose: 'st_open_book', level: '基礎',
     cues: ['側臥屈膝併攏（膝蓋緊貼地面不浮起），雙臂向前伸直合掌。', '上方手臂像翻書般劃半圓向身後打開至貼近地面，眼神追隨手指。', '同時釋放緊繃胸肌與僵硬胸椎。'], breathing: '打開時深長吐氣，感受上背貼地' },
   { id: 'st_cross_shoulder', name: '橫臂三角肌後束伸展', part: 'chest_shoulder', muscles: ['shoulders', 'back'], duration: 30, sides: true, pose: 'st_cross_shoulder', level: '舒緩',
-    cues: ['右手伸直橫過胸前，左手扣住右手肘外側溫和拉近胸口。', '務必保持右肩下沉，避免聳肩抵消伸展效果。', '有效放鬆練肩或划船後的後三角肌。'], breathing: '均勻吐氣，每側 35 秒' },
+    cues: ['右手伸直橫過胸前，左手扣住右手肘外側溫和拉近胸口。', '務必保持右肩下沉，避免聳肩抵消伸展效果。', '有效放鬆練肩或划船後的後三角肌。'], breathing: '均勻吐氣，每側停留到換邊提示' },
   { id: 'st_sleeper_stretch', name: '側臥肩關節內旋伸展', part: 'chest_shoulder', muscles: ['shoulders'], duration: 30, sides: true, pose: 'st_sleeper', level: '進階',
     cues: ['側臥壓住下方肩胛骨，下方手臂向前伸出 90° 並屈肘 90°。', '上方手輕輕將前臂往地面方向按壓，直到肩後側感到溫和拉扯。', '若有肩前側刺痛請立即減輕幅度。'], breathing: '輕柔吐氣，切忌猛壓' },
-  { id: 'st_wall_angel', name: '靠牆天使肩胛滑動', part: 'chest_shoulder', muscles: ['shoulders', 'chest', 'back'], duration: 30, sides: false, pose: 'st_wall_angel', level: '基礎',
-    cues: ['臀部、上背、後腦勺輕靠牆面，下背微收不留過大空隙。', '手肘與手背貼牆呈 W 字，緩慢向上滑至 Y 字再滑回。', '活化下斜方肌並打開前胸緊繃。'], breathing: '上滑吐氣 · 下滑吸氣，重複 10 次' },
+  { id: 'st_wall_angel', name: '靠牆天使肩胛滑動', part: 'chest_shoulder', muscles: ['shoulders', 'chest', 'back'], duration: 30, sides: false, motion: 'flow', pose: 'st_wall_angel', level: '基礎',
+    cues: ['臀部、上背、後腦勺輕靠牆面，下背微收不留過大空隙。', '手肘與手背貼牆呈 W 字，緩慢向上滑至 Y 字再滑回。', '活化下斜方肌並打開前胸緊繃。'], breathing: '上滑吐氣 · 下滑吸氣，跟着計時慢速來回' },
 
   // BACK (5)
   { id: 'st_child_pose', name: '嬰兒式背闊肌延展', part: 'back', muscles: ['back', 'shoulders', 'core'], duration: 30, sides: false, pose: 'st_child', level: '舒緩',
     cues: ['雙膝微開跪姿，臀部坐向腳跟，雙手盡量向前遠伸。', '額頭輕點瑜珈墊，腋下自然沉向地面。', '可將雙手輪流往左、右側平移 45°，深層伸展單側背闊肌。'], breathing: '吸氣感受背部膨脹，吐氣讓胸口更貼近地面' },
-  { id: 'st_cat_cow', name: '貓牛式脊椎流動放鬆', part: 'back', muscles: ['back', 'core'], duration: 30, sides: false, pose: 'st_cat_cow', level: '舒緩',
-    cues: ['四足跪姿，手腕在肩下、膝蓋在髖下。', '吸氣抬頭塌腹開胸（牛式）；吐氣推地拱背低頭捲尾骨（貓式）。', '逐節活動整個頸椎、胸椎到腰椎。'], breathing: '吸氣牛式 · 吐氣貓式，慢速循環 10 回' },
+  { id: 'st_cat_cow', name: '貓牛式脊椎流動放鬆', part: 'back', muscles: ['back', 'core'], duration: 30, sides: false, motion: 'flow', pose: 'st_cat_cow', level: '舒緩',
+    cues: ['四足跪姿，手腕在肩下、膝蓋在髖下。', '吸氣抬頭塌腹開胸（牛式）；吐氣推地拱背低頭捲尾骨（貓式）。', '逐節活動整個頸椎、胸椎到腰椎。'], breathing: '吸氣牛式 · 吐氣貓式，跟着計時慢速來回' },
   { id: 'st_thread_needle', name: '穿針引線胸椎旋轉', part: 'back', muscles: ['back', 'shoulders'], duration: 30, sides: true, pose: 'st_thread_needle', level: '基礎',
     cues: ['四足跪姿，右手穿過左手與左膝之間滑向遠側，右肩與右臉頰輕放墊上。', '骨盆保持正中不歪斜，左手可向前伸直或輕撐地板微推。', '深度舒緩肩胛骨內側與中背緊繃。'], breathing: '吐氣時讓肩膀與上背自然放鬆下沉' },
   { id: 'st_knee_to_chest', name: '仰臥抱膝下背減壓', part: 'back', muscles: ['back', 'legs'], duration: 30, sides: false, pose: 'st_knee_hug', level: '舒緩',
@@ -6487,7 +6512,7 @@ const STRETCHES = [
 
   // ARMS (4)
   { id: 'st_overhead_tricep', name: '過頭三頭肌伸展', part: 'arms', muscles: ['arms', 'shoulders'], duration: 30, sides: true, pose: 'st_tricep', level: '舒緩',
-    cues: ['右手高舉後屈肘，手掌輕貼上背肩胛骨之間。', '左手輕拉右手肘往頭後方與對側微引，肋骨收好不駝背。', '充分拉長三頭肌長頭與肩後囊。'], breathing: '吐氣時輕柔加深伸展，每側 35 秒' },
+    cues: ['右手高舉後屈肘，手掌輕貼上背肩胛骨之間。', '左手輕拉右手肘往頭後方與對側微引，肋骨收好不駝背。', '充分拉長三頭肌長頭與肩後囊。'], breathing: '吐氣時輕柔加深伸展，每側停留到換邊提示' },
   { id: 'st_wall_bicep', name: '扶牆反手二頭肌伸展', part: 'arms', muscles: ['arms', 'chest'], duration: 30, sides: true, pose: 'st_wall_bicep', level: '基礎',
     cues: ['側身靠牆，手臂向身後伸直平舉與肩同高，掌心貼牆、指尖朝後。', '固定手掌位置，身體緩慢向遠離牆壁方向微轉。', '感受二頭肌與前臂內側明顯延展。'], breathing: '保持肩膀下沉，平順深呼吸' },
   { id: 'st_wrist_flexor', name: '前臂屈肌手腕伸展', part: 'arms', muscles: ['arms'], duration: 30, sides: true, pose: 'st_wrist', level: '舒緩',
@@ -6514,8 +6539,8 @@ const STRETCHES = [
     cues: ['坐姿一腿向前伸直、腳尖勾起，另一腿屈膝腳底貼內側大腿。', '背部打直從髖關節折疊向前傾（胸口找大腿而非額頭找膝蓋）。', '避免弓背猛抓腳尖。'], breathing: '吸氣延展背脊，吐氣微加深前傾' },
   { id: 'st_supine_hamstring', name: '仰臥抬腿腿後側伸展', part: 'legs', muscles: ['legs'], duration: 30, sides: true, pose: 'st_supine_hamstring', level: '舒緩',
     cues: ['仰躺舉起單腿，雙手或毛巾環扣大腿後側（膝蓋可微彎）。', '腳跟向天花板方向蹬出並微勾腳尖，對側腿平貼地面。', '完全零腰椎壓力的安全腿後伸展。'], breathing: '吐氣時緩慢將腿輕引向身體' },
-  { id: 'st_world_greatest', name: '世界最偉大伸展', part: 'legs', muscles: ['legs', 'back', 'chest', 'shoulders'], duration: 30, sides: true, pose: 'st_world_greatest', level: '中階',
-    cues: ['高位弓箭步雙手撐於前腳內側，後腿伸直離地。', '內側手肘向下貼近腳踝深開髖，再將該手臂轉向天花板打開胸椎。', '一招串聯髖屈肌、腿後側、內收肌與胸椎。'], breathing: '開胸向上時吐氣，左右各慢速 5 次' },
+  { id: 'st_world_greatest', name: '世界最偉大伸展', part: 'legs', muscles: ['legs', 'back', 'chest', 'shoulders'], duration: 30, sides: true, motion: 'flow', pose: 'st_world_greatest', level: '中階',
+    cues: ['高位弓箭步雙手撐於前腳內側，後腿伸直離地。', '內側手肘向下貼近腳踝深開髖，再將該手臂轉向天花板打開胸椎。', '一招串聯髖屈肌、腿後側、內收肌與胸椎。'], breathing: '開胸向上時吐氣，每側跟着計時慢速來回' },
 
   // CALVES (2)
   { id: 'st_wall_calf_gastroc', name: '推牆直膝腓腸肌伸展', part: 'calves', muscles: ['legs'], duration: 30, sides: true, pose: 'st_calf_wall', level: '舒緩',
@@ -7061,10 +7086,9 @@ function seedGymPresetProfiles(gymName, silent = true) {
   if (!state.machineProfiles) state.machineProfiles = {};
   let added = 0;
   (preset.machines || []).forEach(m => {
-    // Only seed dedicated machine / cardio_eq / specialty exercises (avoid cluttering every barbell/dumbbell exercise with rack variants)
     (m.exIds || []).forEach(exId => {
       const ex = EX_MAP[exId];
-      if (!ex || !['machine', 'cardio_eq', 'pullup_bar'].includes(ex.equipment) && exId !== 'bw_back_extension') return;
+      if (!ex) return;
       if (!state.machineProfiles[exId]) state.machineProfiles[exId] = [];
       const brandLabel = `${m.brand} ${m.name}`;
       const exists = state.machineProfiles[exId].some(v => v.gym === preset.name && (v.presetMachineId === m.id || v.brand === brandLabel));
@@ -7089,6 +7113,32 @@ function seedGymPresetProfiles(gymName, silent = true) {
 }
 
 function getVariantsForExercise(exId) { return state.machineProfiles[exId] || []; }
+function ensurePresetMachineVariant(gymName, machineId, exId) {
+  const preset = getGymPreset(gymName);
+  const ex = EX_MAP[exId];
+  if (!preset || !ex) return null;
+  const m = (preset.machines || []).find(x => x.id === machineId);
+  if (!m || !(m.exIds || []).includes(exId)) return null;
+  if (!state.machineProfiles) state.machineProfiles = {};
+  if (!state.machineProfiles[exId]) state.machineProfiles[exId] = [];
+  const brandLabel = `${m.brand} ${m.name}`;
+  let v = state.machineProfiles[exId].find(x => x.gym === preset.name && (x.presetMachineId === m.id || x.brand === brandLabel));
+  if (!v) {
+    v = {
+      id: `mp_${m.id}_${exId}`,
+      presetMachineId: m.id,
+      gym: preset.name,
+      brand: brandLabel,
+      unit: m.unit || 'kg',
+      sticker: '', seat: '', back: '', pulley: '', grip: '',
+      note: `${preset.shortName} · ${m.cat}`,
+      photo: ''
+    };
+    state.machineProfiles[exId].push(v);
+    savePersisted();
+  }
+  return v;
+}
 function getVariantObj(exId, variantId) { return variantId ? (getVariantsForExercise(exId).find(v => v.id === variantId) || null) : null; }
 function getAllGyms() {
   const set = new Set();
@@ -10380,30 +10430,38 @@ function completeDynamicWarmup(focusLabel) {
   }
 }
 
-function startLivePoseAnim(containerId, poseKey, equip, color) {
+function startLivePoseAnim(containerId, poseKey, equip, color, animOpts) {
   if (state.poseAnimFrame) cancelAnimationFrame(state.poseAnimFrame);
-  const style = poseKey.startsWith('st_') ? 'stretch'
+  const motion = animOpts && animOpts.motion;
+  const mirror = Boolean(animOpts && animOpts.mirror);
+  const flowPose = poseKey === 'st_cat_cow' || poseKey === 'st_wall_angel' || poseKey === 'st_world_greatest';
+  const style = motion === 'flow' || (motion !== 'hold' && flowPose) ? 'stretch_flow'
+    : (motion === 'hold' || String(poseKey || '').startsWith('st_')) ? 'stretch'
     : /^plyo_|jump_squat|medball|kb_snatch|power_clean|hang_high_pull|push_press|burpee/i.test(poseKey) ? 'plyo'
     : /^cardio_|^spin_bike|^shuttle_run|^sled_/i.test(poseKey) ? 'cardio'
     : 'strength';
-  // All animations default to 0.7x speed (period / 0.7) for crisp, easy-to-follow biomechanical viewing
-  const period = Math.round((style === 'stretch' ? 4200 : style === 'plyo' ? 2200 : style === 'cardio' ? 1400 : 2800) / 0.7);
-  let lastTs = performance.now(), phaseAcc = 0;
+  const base = style === 'stretch_flow' ? 3600 : style === 'stretch' ? 4800 : style === 'plyo' ? 2200 : style === 'cardio' ? 1400 : 2800;
+  const period = Math.round(base / 0.7);
+  let lastTs = performance.now(), phaseAcc = 0, cycle = 0;
   let paused = false, manualT = null;
   function tick(now) {
     const el = document.getElementById(containerId);
     if (!el) { state.poseAnimFrame = null; return; }
     const dt = Math.min(80, now - lastTs);
     lastTs = now;
-    if (!paused && manualT === null) phaseAcc = (phaseAcc + dt) % period;
+    if (!paused && manualT === null) {
+      phaseAcc += dt;
+      if (phaseAcc >= period) { phaseAcc %= period; cycle++; }
+    }
     if (manualT !== null) {
-      const staticLabel = manualT <= 0.1 ? '起始預備姿勢' : (manualT >= 0.9 ? '頂峰收縮姿勢' : '');
-      el.innerHTML = renderPoseSVG(poseKey, manualT, equip, color, { phaseLabel: staticLabel });
+      const stretchPose = String(poseKey || '').startsWith('st_');
+      const staticLabel = manualT <= 0.1 ? '起始預備姿勢' : (manualT >= 0.9 ? (stretchPose ? '終點停留' : '頂峰收縮姿勢') : '');
+      el.innerHTML = renderPoseSVG(poseKey, manualT, equip, color, { phaseLabel: staticLabel, mirror });
     } else if (!paused) {
       const u = phaseAcc / period;
-      const tempo = evalAnimTempo(u, style);
+      const tempo = evalAnimTempo(u, style, cycle);
       el.innerHTML = renderPoseSVG(poseKey, tempo.t, equip, color, {
-        phaseLabel: tempo.label, fast: tempo.fast, breathPulse: tempo.breathPulse, uCycle: u
+        phaseLabel: tempo.label, fast: tempo.fast, breathPulse: tempo.breathPulse, uCycle: u, mirror
       });
     }
     state.poseAnimFrame = requestAnimationFrame(tick);
@@ -10542,14 +10600,14 @@ function applyActiveGym(gymName) {
   render();
 }
 
-function addToQueue(exId, force = false) {
+function addToQueue(exId, force = false, explicitVariantId = undefined) {
   const ex = EX_MAP[exId]; if (!ex) return;
   if (state.queue.some(q => q.id === exId)) { showToast(`「${ex.name}」已在目前課表中`); return; }
   if (!force) {
     const conflict = checkWholeSessionConflict(state.queue, ex, getAnchorExercise());
     if (conflict) { openForbiddenWarningModal(ex, conflict); return; }
   }
-  const entry = createQueueEntry(ex);
+  const entry = createQueueEntry(ex, explicitVariantId);
   state.queue.push(entry);
   state.selectedAnchorId = ex.id;
   if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
@@ -10682,7 +10740,7 @@ function switchQueueVariant(qIdx, newVariantId) {
   showToast(vObj ? `已切換至「${vObj.brand} (${vObj.unit})」並同步該器械紀錄` : '已切換為標準通用紀錄', 'success');
   render();
 }
-function updateSetWeightCascade(qIdx, sIdx, rawDisplayVal) {
+function updateSetWeightCascade(qIdx, sIdx, rawDisplayVal, silent = false) {
   const item = state.queue[qIdx]; if (!item || !item.sets[sIdx]) return;
   const ex = EX_MAP[item.id];
   const allowNeg = isBodyweightLoadEx(ex);
@@ -10692,8 +10750,23 @@ function updateSetWeightCascade(qIdx, sIdx, rawDisplayVal) {
   for (let i = sIdx + 1; i < item.sets.length; i++) {
     if (!item.sets[i].done) { item.sets[i].weight = newKg; cascaded++; }
   }
-  if (cascaded > 0) showToast(`已同步套用 ${fmtWeight(newKg, item.weightUnit)} ${item.weightUnit} 至後續 ${cascaded} 個未完成組`);
-  render();
+  if (cascaded > 0 && !silent) showToast(`已同步套用 ${fmtWeight(newKg, item.weightUnit)} ${item.weightUnit} 至後續 ${cascaded} 個未完成組`);
+  saveWorkoutDraft();
+  syncQueueNumberInputs(qIdx);
+}
+function syncQueueNumberInputs(qIdx) {
+  const item = state.queue[qIdx]; if (!item) return;
+  const u = item.weightUnit || 'kg';
+  item.sets.forEach((st, sIdx) => {
+    document.querySelectorAll(`[data-set-weight="${qIdx}:${sIdx}"]`).forEach(inp => {
+      if (document.activeElement === inp) return;
+      inp.value = fmtWeight(st.weight, u);
+    });
+    document.querySelectorAll(`[data-set-reps="${qIdx}:${sIdx}"]`).forEach(inp => {
+      if (document.activeElement === inp) return;
+      inp.value = st.reps;
+    });
+  });
 }
 function toggleFavorite(exId) {
   const idx = state.favorites.indexOf(exId);
@@ -11772,7 +11845,7 @@ function openPostWorkoutStretchModal(log, newPRs = []) {
             </div>
           ` : ''}
           <div class="p-3.5 rounded-xl border border-[#059669]/40 flex flex-wrap items-center justify-between gap-3" style="background:color-mix(in srgb, #059669 8%, var(--card))">
-            <div><div class="text-sm font-bold">啟動練後引導拉筋計時器</div><div class="text-xs text-[var(--muted-foreground)]">含動態姿勢圖、雙側換邊提示音與吸吐氣節拍</div></div>
+            <div><div class="text-sm font-bold">啟動練後引導拉筋計時器</div><div class="text-xs text-[var(--muted-foreground)]">左右分段計時、第二側姿勢鏡像、停留跟呼吸微動</div></div>
             <button id="pw-start-timer" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:#059669">${ic('play', 'w-3.5 h-3.5')}開始跟練</button>
           </div>
           <div class="space-y-2.5">
@@ -11782,7 +11855,7 @@ function openPostWorkoutStretchModal(log, newPRs = []) {
                 <div class="p-3 rounded-xl border ${isDone ? 'border-[#059669]/60' : 'border-[var(--border)]'} bg-[var(--background)] flex gap-3 items-start">
                   <div class="w-20 h-14 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0 overflow-hidden">${renderPoseSVG(r.stretch.pose, 0.85, 'bodyweight', '#059669')}</div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2"><div class="font-bold text-xs sm:text-sm truncate">${i + 1}. ${escapeHtml(r.stretch.name)}</div><span class="text-xs font-mono px-2 py-0.5 rounded-md bg-[var(--secondary)] shrink-0">${r.stretch.sides ? `每側 ${r.stretch.duration}s` : `${r.stretch.duration}s`}</span></div>
+                    <div class="flex items-center justify-between gap-2"><div class="font-bold text-xs sm:text-sm truncate">${i + 1}. ${escapeHtml(r.stretch.name)}</div><span class="text-xs font-mono px-2 py-0.5 rounded-md bg-[var(--secondary)] shrink-0">${formatStretchDose(r.stretch)}</span></div>
                     <div class="text-xs font-semibold text-[#059669] mt-0.5">${escapeHtml(r.reason)}</div>
                     <p class="text-xs text-[var(--muted-foreground)] mt-1">${escapeHtml(r.stretch.cues[0])}</p>
                   </div>
@@ -11813,66 +11886,133 @@ function openPostWorkoutStretchModal(log, newPRs = []) {
   renderInner();
 }
 
+function formatStretchDose(st) {
+  if (!st) return '';
+  if (st.motion === 'flow') return st.sides ? `每側 ${st.duration}s 流動` : `${st.duration}s 流動`;
+  return st.sides ? `每側 ${st.duration}s` : `${st.duration}s`;
+}
+
+function expandStretchPhases(steps) {
+  const phases = [];
+  let move = 0;
+  let lastId = null;
+  (steps || []).forEach(step => {
+    const st = STRETCH_MAP[step.id];
+    if (!st) return;
+    const total = Math.max(10, Math.round(Number(step.sec) || (st.sides ? st.duration * 2 : st.duration)));
+    if (st.id !== lastId) { move++; lastId = st.id; }
+    const flow = st.motion === 'flow';
+    if (st.sides) {
+      const left = Math.max(10, Math.floor(total / 2));
+      const right = Math.max(10, total - left);
+      phases.push({ id: st.id, sec: left, side: 'L', mirror: false, flow, move });
+      phases.push({ id: st.id, sec: right, side: 'R', mirror: true, flow, move });
+    } else {
+      phases.push({ id: st.id, sec: total, side: null, mirror: false, flow, move });
+    }
+  });
+  return phases;
+}
+
 function openGuidedStretchPlayer(plan) {
-  let stepIdx = 0, remaining = plan.steps[0].sec, running = true, elapsedInStep = 0;
+  const phases = expandStretchPhases(plan.steps);
+  if (!phases.length) return;
+  const totalMoves = phases[phases.length - 1].move;
+  let phaseIdx = 0, remaining = phases[0].sec, running = true, elapsedInStep = 0;
   requestWakeLock();
+
+  function paintLive() {
+    const ph = phases[phaseIdx];
+    const pct = Math.max(0, Math.min(100, Math.round(((ph.sec - remaining) / Math.max(1, ph.sec)) * 100)));
+    const c = document.getElementById('gp-clock');
+    const bar = document.getElementById('gp-bar');
+    const br = document.getElementById('gp-breath');
+    if (c) c.textContent = formatMMSS(Math.max(0, remaining));
+    if (bar) bar.style.width = pct + '%';
+    if (br) {
+      const b2 = ((elapsedInStep % 10) + 10) % 10;
+      br.innerHTML = ic('wind', 'w-3.5 h-3.5') + (b2 < 4 ? `慢吸氣 (${4 - b2}s)` : `深吐氣放鬆 (${10 - b2}s)`);
+    }
+  }
+
   function renderPlayer() {
-    const curStep = plan.steps[stepIdx], st = STRETCH_MAP[curStep.id], totalSteps = plan.steps.length;
-    const pct = Math.round(((curStep.sec - remaining) / curStep.sec) * 100);
-    const isHalfSwitch = st.sides && remaining <= Math.ceil(curStep.sec / 2);
-    const bs = elapsedInStep % 10;
-    const breathPhase = bs < 4 ? `慢吸氣 (${4 - bs}s)` : `深吐氣放鬆 (${10 - bs}s)`;
+    const ph = phases[phaseIdx];
+    const st = STRETCH_MAP[ph.id];
+    if (!st) { advancePhase(); return; }
     const pColor = STRETCH_PART_MAP[st.part]?.color || '#059669';
+    const sideColor = ph.side === 'R' ? '#d97706' : '#0284c7';
+    const sideLine = ph.side === 'L' ? `左側 ${ph.sec}s · 做完再換邊`
+      : ph.side === 'R' ? `右側 ${ph.sec}s · 姿勢已左右鏡像`
+      : (ph.flow ? `流動 ${ph.sec}s · 跟着呼吸來回` : `停留 ${ph.sec}s · 雙側同步`);
+    const nextPh = phases[phaseIdx + 1];
+    const nextLabel = !nextPh ? '完成' : (nextPh.id === ph.id && nextPh.side === 'R' ? '換邊' : '下一個');
 
     openModal(`
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl fade-in">
         <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
-          <div class="min-w-0"><div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(plan.title)}</div><div class="text-sm font-bold font-mono">STEP ${stepIdx + 1} / ${totalSteps}</div></div>
+          <div class="min-w-0"><div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(plan.title)}</div><div class="text-sm font-bold font-mono">動作 ${ph.move} / ${totalMoves}</div></div>
           <button id="gp-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
         </div>
-        <div class="flex gap-1 px-4 pt-3">${plan.steps.map((_, i) => `<div class="h-1.5 flex-1 rounded-full" style="background:${i < stepIdx ? '#059669' : i === stepIdx ? pColor : 'var(--border)'}"></div>`).join('')}</div>
+        <div class="flex gap-1 px-4 pt-3">${phases.map((_, i) => `<div class="h-1.5 flex-1 rounded-full" style="background:${i < phaseIdx ? '#059669' : i === phaseIdx ? pColor : 'var(--border)'}"></div>`).join('')}</div>
         <div class="p-5 space-y-4">
           <div class="text-center">
             <span class="px-2.5 py-0.5 rounded-md text-xs font-bold text-white" style="background:${pColor}">${STRETCH_PART_MAP[st.part]?.name || ''}</span>
             <h2 class="text-lg font-bold mt-1.5">${escapeHtml(st.name)}</h2>
-            ${st.sides ? `<div class="text-xs font-bold mt-1" style="color:${isHalfSwitch ? '#d97706' : '#0284c7'}">${isHalfSwitch ? '請換邊進行（第二側）' : '第一側伸展（過半自動提示換邊）'}</div>` : ''}
+            <div id="gp-side" class="text-xs font-bold mt-1" style="color:${sideColor}">${sideLine}</div>
           </div>
           <div class="rounded-xl pose-stage border border-[var(--border)] p-3"><div id="gp-pose-box" class="w-full h-44 max-w-xs mx-auto"></div></div>
           <div class="text-center space-y-2">
             <div id="gp-clock" class="text-4xl font-bold font-mono tabular-nums" style="color:${pColor}">${formatMMSS(remaining)}</div>
-            <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div id="gp-bar" class="h-full transition-all duration-500 rounded-full" style="width:${pct}%; background:${pColor}"></div></div>
-            <div id="gp-breath" class="text-xs font-semibold text-[#059669] flex items-center justify-center gap-1.5">${ic('wind', 'w-3.5 h-3.5')}${breathPhase}</div>
+            <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div id="gp-bar" class="h-full rounded-full" style="width:0%; background:${pColor}"></div></div>
+            <div id="gp-breath" class="text-xs font-semibold text-[#059669] flex items-center justify-center gap-1.5">${ic('wind', 'w-3.5 h-3.5')}慢吸氣 (4s)</div>
           </div>
-          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">${st.cues.map(c => `<p>· ${escapeHtml(c)}</p>`).join('')}</div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">${st.cues.map(c => `<p>· ${escapeHtml(c)}</p>`).join('')}<p class="pt-1 font-semibold text-[#059669]">· ${escapeHtml(st.breathing)}</p></div>
           <div class="flex items-center justify-between gap-2">
-            <button id="gp-prev" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 ${stepIdx === 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevLeft', 'w-3.5 h-3.5')}上一個</button>
+            <button id="gp-prev" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 ${phaseIdx === 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevLeft', 'w-3.5 h-3.5')}上一個</button>
             <button id="gp-toggle" class="px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:${pColor}">${running ? ic('pause', 'w-3.5 h-3.5') + '暫停' : ic('play', 'w-3.5 h-3.5') + '繼續'}</button>
-            <button id="gp-next" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1">${stepIdx === totalSteps - 1 ? '完成' : '下一個'}${ic('chevRight', 'w-3.5 h-3.5')}</button>
+            <button id="gp-next" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1">${nextLabel}${ic('chevRight', 'w-3.5 h-3.5')}</button>
           </div>
         </div>
       </div>
     `);
-    startLivePoseAnim('gp-pose-box', st.pose, 'bodyweight', pColor);
+    requestWakeLock();
+    startLivePoseAnim('gp-pose-box', st.pose, 'bodyweight', pColor, { mirror: ph.mirror, motion: ph.flow ? 'flow' : 'hold' });
+    paintLive();
     document.getElementById('gp-close').onclick = closeModal;
-    document.getElementById('gp-prev').onclick = () => { if (stepIdx > 0) { stepIdx--; remaining = plan.steps[stepIdx].sec; elapsedInStep = 0; renderPlayer(); } };
-    document.getElementById('gp-next').onclick = advanceStep;
-    document.getElementById('gp-toggle').onclick = () => { running = !running; const b = document.getElementById('gp-toggle'); if (b) b.innerHTML = running ? ic('pause', 'w-3.5 h-3.5') + '暫停' : ic('play', 'w-3.5 h-3.5') + '繼續'; };
+    document.getElementById('gp-prev').onclick = () => {
+      if (phaseIdx <= 0) return;
+      phaseIdx--;
+      remaining = phases[phaseIdx].sec;
+      elapsedInStep = 0;
+      renderPlayer();
+    };
+    document.getElementById('gp-next').onclick = advancePhase;
+    document.getElementById('gp-toggle').onclick = () => {
+      running = !running;
+      const b = document.getElementById('gp-toggle');
+      if (b) b.innerHTML = running ? ic('pause', 'w-3.5 h-3.5') + '暫停' : ic('play', 'w-3.5 h-3.5') + '繼續';
+    };
     if (state.timerInterval) clearInterval(state.timerInterval);
     state.timerInterval = setInterval(() => {
       if (!running) return;
-      remaining--; elapsedInStep++;
+      remaining--;
+      elapsedInStep++;
       if (remaining > 0 && remaining <= 3) playCountdownBeep(false);
-      if (remaining <= 0) { playCountdownBeep(true); advanceStep(); return; }
-      const c = document.getElementById('gp-clock'), bar = document.getElementById('gp-bar'), br = document.getElementById('gp-breath');
-      if (c) c.textContent = formatMMSS(remaining);
-      if (bar) bar.style.width = Math.round(((curStep.sec - remaining) / curStep.sec) * 100) + '%';
-      if (br) { const b2 = elapsedInStep % 10; br.innerHTML = ic('wind', 'w-3.5 h-3.5') + (b2 < 4 ? `慢吸氣 (${4 - b2}s)` : `深吐氣放鬆 (${10 - b2}s)`); }
-      if (st.sides && remaining === Math.ceil(curStep.sec / 2)) { playBeep(587, 140); renderPlayer(); }
+      if (remaining <= 0) { playCountdownBeep(true); advancePhase(); return; }
+      paintLive();
     }, 1000);
   }
-  function advanceStep() {
-    if (stepIdx < plan.steps.length - 1) { stepIdx++; remaining = plan.steps[stepIdx].sec; elapsedInStep = 0; renderPlayer(); }
-    else {
+
+  function advancePhase() {
+    if (phaseIdx < phases.length - 1) {
+      const prev = phases[phaseIdx];
+      phaseIdx++;
+      const next = phases[phaseIdx];
+      remaining = next.sec;
+      elapsedInStep = 0;
+      if (prev.id === next.id && next.side === 'R') playBeep(587, 160);
+      renderPlayer();
+    } else {
       playBeep(880, 200); setTimeout(() => playBeep(1174, 280), 200); closeModal();
       if (plan.onComplete) plan.onComplete();
       else { state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: formatDateISO(new Date()), title: plan.title, minutes: plan.minutes }); savePersisted(); showToast(`已完成「${plan.title}」`, 'success'); render(); }
@@ -11884,6 +12024,9 @@ function openGuidedStretchPlayer(plan) {
 function openStretchDetailModal(stId) {
   const st = STRETCH_MAP[stId]; if (!st) return;
   const totalSec = st.sides ? st.duration * 2 : st.duration, pColor = STRETCH_PART_MAP[st.part]?.color || '#059669';
+  const doseNote = st.sides
+    ? `計時先左側 ${st.duration} 秒，再右側 ${st.duration} 秒，右側姿勢會左右鏡像。`
+    : `單次停留 ${st.duration} 秒，不用換邊。`;
   openModal(`
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl fade-in">
       <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
@@ -11892,12 +12035,12 @@ function openStretchDetailModal(stId) {
       </div>
       <div class="p-5 space-y-4">
         <div class="rounded-xl pose-stage border border-[var(--border)] p-3"><div id="sd-pose-box" class="w-full h-44 max-w-xs mx-auto"></div></div>
-        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs sm:text-sm">${st.cues.map((c, i) => `<p><strong style="color:${pColor}">${i + 1}.</strong> ${escapeHtml(c)}</p>`).join('')}<p class="pt-1 text-xs font-semibold text-[#059669] flex items-center gap-1">${ic('wind', 'w-3.5 h-3.5')}${escapeHtml(st.breathing)}</p></div>
+        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs sm:text-sm">${st.cues.map((c, i) => `<p><strong style="color:${pColor}">${i + 1}.</strong> ${escapeHtml(c)}</p>`).join('')}<p class="pt-1 text-xs font-semibold text-[#059669] flex items-center gap-1">${ic('wind', 'w-3.5 h-3.5')}${escapeHtml(st.breathing)}</p><p class="text-xs text-[var(--muted-foreground)]">${doseNote}${st.motion === 'flow' ? '這是流動動作，姿勢會來回，不要死撐。' : ''}</p></div>
         <div class="flex justify-end"><button id="sd-timer" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:${pColor}">${ic('play', 'w-3.5 h-3.5')}立即計時伸展</button></div>
       </div>
     </div>
   `);
-  startLivePoseAnim('sd-pose-box', st.pose, 'bodyweight', pColor);
+  startLivePoseAnim('sd-pose-box', st.pose, 'bodyweight', pColor, { motion: st.motion === 'flow' ? 'flow' : 'hold' });
   document.getElementById('sd-close').onclick = closeModal;
   document.getElementById('sd-timer').onclick = () => openGuidedStretchPlayer({ title: `單項伸展：${st.name}`, minutes: Math.max(1, Math.round(totalSec / 60)), steps: [{ id: st.id, sec: totalSec }] });
 }
@@ -11912,9 +12055,13 @@ function openPlanPreviewModal(planId) {
       </div>
       <div class="p-5 space-y-4">
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${escapeHtml(plan.desc)}</p>
+        <p class="text-xs text-[var(--muted-foreground)]">需換邊的動作會拆成左右兩段，第二側姿勢圖會鏡像。計劃總長不變。動作庫與練後拉筋維持每側 30 秒。</p>
         <div class="space-y-2">${plan.steps.map((step, i) => {
           const st = STRETCH_MAP[step.id], pc = STRETCH_PART_MAP[st.part]?.color || '#059669';
-          return `<div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center gap-3"><div class="w-16 h-11 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0 overflow-hidden">${renderPoseSVG(st.pose, 0.85, 'bodyweight', pc)}</div><div class="flex-1 min-w-0"><div class="text-xs sm:text-sm font-bold truncate">${i + 1}. ${escapeHtml(st.name)}</div><div class="text-xs text-[var(--muted-foreground)]">${STRETCH_PART_MAP[st.part]?.name} · ${st.sides ? '左右各半' : '雙側同步'}</div></div><span class="text-xs font-mono font-semibold" style="color:${pc}">${step.sec}s</span></div>`;
+          const left = Math.floor(step.sec / 2);
+          const dose = st.sides ? `左 ${left}s＋右 ${step.sec - left}s` : `${step.sec}s`;
+          const kind = st.sides ? '左右分段（右側鏡像）' : (st.motion === 'flow' ? '流動來回' : '雙側同步');
+          return `<div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center gap-3"><div class="w-16 h-11 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0 overflow-hidden">${renderPoseSVG(st.pose, st.motion === 'flow' ? 0.35 : 0.9, 'bodyweight', pc)}</div><div class="flex-1 min-w-0"><div class="text-xs sm:text-sm font-bold truncate">${i + 1}. ${escapeHtml(st.name)}</div><div class="text-xs text-[var(--muted-foreground)]">${STRETCH_PART_MAP[st.part]?.name} · ${kind}</div></div><span class="text-xs font-mono font-semibold shrink-0" style="color:${pc}">${dose}</span></div>`;
         }).join('')}</div>
         <button id="pp-start" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold flex items-center justify-center gap-1.5" style="background:#059669">${ic('play', 'w-4 h-4')}開始跟練計時（${plan.minutes} 分鐘）</button>
       </div>
@@ -12714,7 +12861,7 @@ function renderTrainTab() {
   const focusQueueMobile = state.queue.length > 0 && state.trainFocusMode === 'queue';
 
   return `
-    <div class="space-y-3 fade-in">
+    <div class="space-y-3">
       ${renderTrainFocusStrip()}
 
       ${state.queue.length > 0 ? `
@@ -12888,7 +13035,7 @@ function renderQueuePanelHTML(isMobileSheet = false) {
         ` : ''}
       </div>
 
-      <div class="p-3 space-y-2.5 overflow-y-auto ${isMobileSheet ? 'flex-1' : 'max-h-[58vh]'}">
+      <div data-keep-scroll="1" class="p-3 space-y-2.5 overflow-y-auto ${isMobileSheet ? 'flex-1' : 'max-h-[58vh]'}">
         ${state.queue.length === 0 ? `
           <div class="py-8 text-center space-y-2.5">
             <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background:color-mix(in srgb, var(--accent) 12%, var(--background)); color:var(--accent)">${ic('dumbbell', 'w-5 h-5')}</div>
@@ -12906,6 +13053,7 @@ function renderQueuePanelHTML(isMobileSheet = false) {
           const earlierQueue = state.queue.slice(0, qIdx);
           const seqWarn = checkWholeSessionConflict(earlierQueue, ex);
           const variants = getVariantsForExercise(ex.id);
+          const orderedVars = variants.slice().sort((a, b) => (a.gym === state.activeGym ? 0 : 1) - (b.gym === state.activeGym ? 0 : 1) || String(a.brand).localeCompare(String(b.brand), 'zh-Hant'));
           const curVar = getVariantObj(ex.id, item.variantId);
           const specsStr = formatVariantSpecs(curVar);
           const stats = getExerciseHistoryStats(ex.id, item.variantId);
@@ -12989,19 +13137,15 @@ function renderQueuePanelHTML(isMobileSheet = false) {
                 <input data-ex-cue="${ex.id}" type="text" value="${escapeHtml(cueNote)}" placeholder="${isCardio ? '加入此有氧備忘（例：坡度 10% 速度 5.0 / 阻力檔 5）...' : '加入此動作常駐口訣（例：手肘內收 45°、離心 2 秒）...'}" class="flex-1 min-w-0 bg-transparent text-xs focus:outline-none" />
               </div>
 
-              ${!isCardio ? `
-                <!-- Compact Machine Selector (merged, space-saving) -->
-                <div class="flex items-center gap-1.5 text-xs min-w-0">
+              <div class="flex items-center gap-1.5 text-xs min-w-0">
                   ${curVar?.photo ? `<img src="${curVar.photo}" alt="調校" class="w-4 h-4 rounded object-cover shrink-0" />` : `<span class="text-[var(--muted-foreground)] shrink-0">${ic('building', 'w-3.5 h-3.5')}</span>`}
                   <select data-variant-select="${qIdx}" class="flex-1 min-w-0 bg-transparent font-medium text-xs truncate border border-[var(--border)] rounded px-1.5 py-0.5 cursor-pointer">
-                    <option value="" ${!item.variantId ? 'selected' : ''}>通用／未指定機型</option>
-                    ${variants.map(v => `<option value="${v.id}" ${item.variantId === v.id ? 'selected' : ''}>${escapeHtml(v.brand)} · ${escapeHtml(v.gym || '場館')} (${v.unit})</option>`).join('')}
+                    <option value="" ${!item.variantId ? 'selected' : ''} style="color:#0f172a;background:#fff">通用／未指定機型</option>
+                    ${orderedVars.map(v => `<option value="${v.id}" ${item.variantId === v.id ? 'selected' : ''} style="color:#0f172a;background:#fff">${escapeHtml(v.brand)}${v.gym && v.gym !== state.activeGym ? ' · ' + escapeHtml(v.gym) : ''} (${v.unit})</option>`).join('')}
                   </select>
-                  ${variants.length === 0 && state.activeGym ? `<span class="text-[10px] text-[#d97706] shrink-0" title="請確認已在頂部選擇 24/7 分店並完成器械同步">需同步分店</span>` : ''}
                   <button data-open-setup="${qIdx}" class="px-1.5 py-0.5 rounded border border-[var(--border)] font-semibold flex items-center gap-0.5 shrink-0 hover:border-[var(--accent)] text-[10px]">${ic('sliders', 'w-3 h-3')}${curVar ? '調' : '+'}</button>
                 </div>
                 ${curVar && specsStr ? `<div class="text-[10px] text-[var(--muted-foreground)] truncate px-0.5">${escapeHtml(specsStr)}${curVar.note ? ' · ' + escapeHtml(curVar.note) : ''}</div>` : ''}
-              ` : ''}
 
               ${seqWarn ? `<div class="text-xs text-[#e11d48] font-semibold flex items-center gap-1">${ic('alert', 'w-3.5 h-3.5')}${escapeHtml(seqWarn.title)}</div>` : ''}
 
@@ -13113,7 +13257,7 @@ function renderStretchTab() {
       <section class="hero-panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">${ic('stretch', 'w-5 h-5 text-[#10b981]')}放鬆拉筋與身體修復中心</h2>
-          <p class="text-xs sm:text-sm opacity-80 mt-0.5">24 套依時長分類的推介拉筋計劃 ＋ 32 個分部位圖解計時動作</p>
+          <p class="text-xs sm:text-sm opacity-80 mt-0.5">24 套計劃 ＋ 32 個圖解。換邊拆成左右兩段並鏡像姿勢；動作庫與練後維持每側 30 秒。</p>
         </div>
         <div class="inline-flex p-1 rounded-xl bg-black/20 border border-white/15">
           <button data-st-tab="plans" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${state.stretchSubTab === 'plans' ? 'text-white' : 'opacity-75'}" style="${state.stretchSubTab === 'plans' ? 'background:#059669' : ''}">推介計劃 (${STRETCH_PLANS.length})</button>
@@ -13193,7 +13337,7 @@ function renderStretchTab() {
                 const pc = STRETCH_PART_MAP[st.part]?.color || '#059669';
                 return `
                   <article class="surface-card rounded-2xl p-3 flex flex-col justify-between gap-2.5 hover:shadow-md transition-shadow" style="border-left: 3.5px solid ${pc}">
-                    <div class="flex gap-2.5 items-center"><button data-st-detail="${st.id}" class="w-16 h-12 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden">${renderPoseSVG(st.pose, 0.85, 'bodyweight', pc)}</button><div class="min-w-0 flex-1"><span class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold" style="background:color-mix(in srgb, ${pc} 14%, transparent); color:${pc}">${STRETCH_PART_MAP[st.part]?.name}</span><button data-st-detail="${st.id}" class="text-sm font-bold text-left hover:underline block mt-0.5 truncate w-full">${escapeHtml(st.name)}</button><div class="text-xs text-[var(--muted-foreground)] font-mono">${st.sides ? `每側 ${st.duration}s` : `${st.duration}s`} · ${st.level}</div></div></div>
+                    <div class="flex gap-2.5 items-center"><button data-st-detail="${st.id}" class="w-16 h-12 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden">${renderPoseSVG(st.pose, st.motion === 'flow' ? 0.35 : 0.9, 'bodyweight', pc)}</button><div class="min-w-0 flex-1"><span class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold" style="background:color-mix(in srgb, ${pc} 14%, transparent); color:${pc}">${STRETCH_PART_MAP[st.part]?.name}</span><button data-st-detail="${st.id}" class="text-sm font-bold text-left hover:underline block mt-0.5 truncate w-full">${escapeHtml(st.name)}</button><div class="text-xs text-[var(--muted-foreground)] font-mono">${formatStretchDose(st)} · ${st.level}</div></div></div>
                     <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]"><span class="text-xs truncate flex items-center gap-1" style="color:${pc}">${ic('wind', 'w-3 h-3')}${escapeHtml(st.breathing)}</span><button data-st-detail="${st.id}" class="px-2.5 py-1 rounded-lg text-white text-xs font-semibold shrink-0 ml-2" style="background:${pc}">圖解計時</button></div>
                   </article>`;
               }).join('')}
@@ -14229,9 +14373,9 @@ function bindQueueEvents() {
   document.querySelectorAll('[data-set-del]').forEach(b => b.onclick = () => { const [q, s] = b.dataset.setDel.split(':').map(Number); removeSetRow(q, s); });
   document.querySelectorAll('[data-set-type]').forEach(b => b.onclick = () => { const [q, s] = b.dataset.setType.split(':').map(Number); cycleSetType(q, s); });
   document.querySelectorAll('[data-set-done]').forEach(b => b.onclick = () => { const [q, s] = b.dataset.setDone.split(':').map(Number); toggleSetDone(q, s); });
-  document.querySelectorAll('[data-set-weight]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setWeight.split(':').map(Number); updateSetWeightCascade(q, s, inp.value); });
-  document.querySelectorAll('[data-set-zone]').forEach(sel => sel.onchange = () => { const [q, s] = sel.dataset.setZone.split(':').map(Number); if (state.queue[q]?.sets?.[s]) { state.queue[q].sets[s].zone = Math.max(1, Math.min(5, Number(sel.value) || 2)); render(); } });
-  document.querySelectorAll('[data-set-reps]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setReps.split(':').map(Number); if (state.queue[q]?.sets?.[s]) { state.queue[q].sets[s].reps = Math.max(1, Number(inp.value) || 1); render(); } });
+  document.querySelectorAll('[data-set-weight]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setWeight.split(':').map(Number); updateSetWeightCascade(q, s, inp.value, true); });
+  document.querySelectorAll('[data-set-zone]').forEach(sel => sel.onchange = () => { const [q, s] = sel.dataset.setZone.split(':').map(Number); if (state.queue[q]?.sets?.[s]) { state.queue[q].sets[s].zone = Math.max(1, Math.min(5, Number(sel.value) || 2)); saveWorkoutDraft(); } });
+  document.querySelectorAll('[data-set-reps]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setReps.split(':').map(Number); if (state.queue[q]?.sets?.[s]) { state.queue[q].sets[s].reps = Math.max(1, Number(inp.value) || 1); saveWorkoutDraft(); } });
   document.querySelectorAll('[data-open-interval]').forEach(b => b.onclick = () => openIntervalTimerModal(b.dataset.openInterval || 'tabata'));
   document.querySelectorAll('[data-rest-preset]').forEach(b => b.onclick = () => startRestTimer(Number(b.dataset.restPreset)));
   document.querySelectorAll('[data-session-feel]').forEach(b => b.onclick = () => { state.sessionFeel = b.dataset.sessionFeel; render(); });
@@ -14246,20 +14390,23 @@ function bindQueueEvents() {
   document.querySelectorAll('[data-q-role="backfill-stretched"]').forEach(el => el.onchange = () => { state.sessionStretchedBackfill = el.checked; });
   document.querySelectorAll('[data-q-role="queue-open-hevy"]').forEach(b => b.onclick = () => { closeModal(); openHevyImportModal(); });
   document.querySelectorAll('[data-q-role="session-note"]').forEach(el => el.oninput = () => { state.sessionNote = el.value; });
-  document.querySelectorAll('[data-step-weight]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-step-weight]').forEach(b => b.onclick = (e) => {
+    e.preventDefault();
     const [q, s, dir] = b.dataset.stepWeight.split(':').map(Number);
     const item = state.queue[q]; const st = item?.sets?.[s]; if (!st) return;
     const u = item.weightUnit || 'kg';
     const step = u === 'lbs' ? 5 : 2.5;
     const curDisp = Number(fmtWeight(st.weight, u)) || 0;
     const nextDisp = curDisp + dir * step;
-    updateSetWeightCascade(q, s, String(nextDisp));
+    updateSetWeightCascade(q, s, String(nextDisp), true);
   });
-  document.querySelectorAll('[data-step-reps]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-step-reps]').forEach(b => b.onclick = (e) => {
+    e.preventDefault();
     const [q, s, dir] = b.dataset.stepReps.split(':').map(Number);
     const st = state.queue[q]?.sets?.[s]; if (!st) return;
     st.reps = Math.max(1, (Number(st.reps) || 1) + dir);
-    render();
+    saveWorkoutDraft();
+    syncQueueNumberInputs(q);
   });
   document.querySelectorAll('[data-q-role="save-custom-tpl"]').forEach(b => b.onclick = openSaveCustomTemplateModal);
   document.querySelectorAll('[data-q-role="clear-queue"]').forEach(b => b.onclick = abortActiveWorkout);
@@ -14303,11 +14450,14 @@ function renderHeaderGymSelector() {
   const wrap = document.getElementById('hdr-gym-wrap');
   if (!wrap) return;
   const gyms = getAllGyms();
+  const gymKey = `${state.activeGym || ''}|${gyms.length}`;
+  if (wrap.dataset.gymKey === gymKey) return;
+  wrap.dataset.gymKey = gymKey;
   const isAct = Boolean(state.activeGym);
   wrap.innerHTML = `
     <label class="flex items-center gap-1.5 h-9 px-2.5 rounded-xl border transition-colors min-w-0 w-full overflow-hidden cursor-pointer ${isAct ? 'border-[#059669]/60 text-[#059669]' : 'btn-ghost'}" style="${isAct ? 'background:color-mix(in srgb, #059669 10%, var(--card))' : ''}" title="切換目前所在分店，全站自動依分店器械推薦與篩選">
       <span class="shrink-0 ${isAct ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${ic('building', 'w-3.5 h-3.5')}</span>
-      <select id="hdr-active-gym-select" aria-label="切換訓練分店" class="w-full min-w-0 max-w-full bg-transparent font-bold text-xs truncate cursor-pointer focus:outline-none">
+      <select id="hdr-active-gym-select" data-gym-count="${gyms.length}" aria-label="切換訓練分店" class="w-full min-w-0 max-w-full bg-transparent font-bold text-xs truncate cursor-pointer focus:outline-none">
         <option value="" ${!isAct ? 'selected' : ''} style="color:#0f172a; background:#ffffff">分店：全部</option>
         ${gyms.map(g => {
           const preset = getGymPreset(g);
@@ -14383,8 +14533,8 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
         state.prevTab = state.tab || 'train';
         state.tab = 'studio';
       }
+      state._resetScroll = true;
       render();
-      window.scrollTo(0, 0);
       return;
     }
 
@@ -14402,8 +14552,8 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
       const next = mobTab.dataset.mobTab;
       if (next && next !== 'studio') state.prevTab = next;
       state.tab = next;
+      state._resetScroll = true;
       render();
-      window.scrollTo(0, 0);
       return;
     }
     const navBtn = t.closest('.nav-btn[data-tab]');
@@ -14411,8 +14561,8 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
       const next = navBtn.dataset.tab;
       if (next && next !== 'studio') state.prevTab = next;
       state.tab = next;
+      state._resetScroll = true;
       render();
-      window.scrollTo(0, 0);
       return;
     }
 
@@ -14432,15 +14582,42 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
   });
 }
 
+function captureScrollState() {
+  return {
+    y: window.scrollY || document.documentElement.scrollTop || 0,
+    panels: [...document.querySelectorAll('[data-keep-scroll]')].map(el => el.scrollTop)
+  };
+}
+function restoreScrollState(snap) {
+  if (!snap) return;
+  const token = (state._scrollToken || 0) + 1;
+  state._scrollToken = token;
+  const drop = () => { if (state._scrollToken === token) state._scrollToken = 0; };
+  window.addEventListener('touchstart', drop, { once: true, passive: true });
+  window.addEventListener('wheel', drop, { once: true, passive: true });
+  const apply = () => {
+    if (state._scrollToken !== token) return;
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    if (Math.abs(y - snap.y) > 1) window.scrollTo(0, snap.y);
+    document.querySelectorAll('[data-keep-scroll]').forEach((el, i) => {
+      if (typeof snap.panels[i] === 'number' && el.scrollTop !== snap.panels[i]) el.scrollTop = snap.panels[i];
+    });
+  };
+  apply();
+  requestAnimationFrame(apply);
+  setTimeout(apply, 0);
+  setTimeout(apply, 60);
+  setTimeout(apply, 180);
+}
 function render() {
-  // Preserve scroll position to prevent jump-to-top on machine select / set number edits
-  const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  const resetScroll = Boolean(state._resetScroll);
+  state._resetScroll = false;
+  const scrollSnap = resetScroll ? null : captureScrollState();
   let focusRestoreSel = null;
   if (typeof document !== 'undefined' && document.activeElement) {
     const ae = document.activeElement;
     if (ae.dataset?.setWeight) focusRestoreSel = `[data-set-weight="${ae.dataset.setWeight}"]`;
     else if (ae.dataset?.setReps) focusRestoreSel = `[data-set-reps="${ae.dataset.setReps}"]`;
-    else if (ae.dataset?.machineSelect) focusRestoreSel = `[data-machine-select="${ae.dataset.machineSelect}"]`;
   }
 
   applyTheme(state.theme);
@@ -14506,11 +14683,12 @@ function render() {
     const target = (state.mobileSheetOpen ? document.querySelector('#mobile-sheet-container ' + focusRestoreSel) : null) || document.querySelector(focusRestoreSel);
     if (target) target.focus({ preventScroll: true });
   }
-  // Restore scroll after DOM update (unless user navigated intentionally)
-  if (!state._suppressScrollRestore) {
-    requestAnimationFrame(() => { window.scrollTo(0, scrollY); });
+  if (resetScroll) {
+    state._scrollToken = 0;
+    window.scrollTo(0, 0);
+  } else {
+    restoreScrollState(scrollSnap);
   }
-  state._suppressScrollRestore = false;
 }
 
 function downloadJSONBackup() {
@@ -14540,7 +14718,7 @@ function bindTabEvents() {
     const heroDrawer = document.getElementById('hero-open-drawer'); if (heroDrawer) heroDrawer.onclick = openMobileQueueSheet;
     const toggleGymOnly = document.getElementById('toggle-gym-only-filter');
     if (toggleGymOnly) toggleGymOnly.onclick = () => { state.gymOnlyFilter = !state.gymOnlyFilter; render(); };
-    const goPlan = () => { state.tab = 'plan'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    const goPlan = () => { state.tab = 'plan'; state._resetScroll = true; render(); };
     const editSp = document.getElementById('hero-edit-split'); if (editSp) editSp.onclick = goPlan;
     const fDel = document.getElementById('focus-go-plan-deload'); if (fDel) fDel.onclick = goPlan;
     const fInj = document.getElementById('focus-go-plan-inj'); if (fInj) fInj.onclick = goPlan;
@@ -14624,7 +14802,7 @@ function bindTabEvents() {
     };
     document.querySelectorAll('[data-injury-toggle]').forEach(b => b.onclick = () => toggleInjuryShield(b.dataset.injuryToggle));
     const goRehab = document.getElementById('plan-go-rehab');
-    if (goRehab) goRehab.onclick = () => { state.tab = 'stretch'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    if (goRehab) goRehab.onclick = () => { state.tab = 'stretch'; state._resetScroll = true; render(); };
     const clrInj = document.getElementById('plan-clear-injuries');
     if (clrInj) clrInj.onclick = () => { state.injuryShields = []; savePersisted(); showToast('已解除全部傷痛保護'); render(); };
     document.querySelectorAll('[data-plan-select-day]').forEach(b => b.onclick = () => {
@@ -14766,8 +14944,8 @@ function bindTabEvents() {
     document.querySelectorAll('[data-sum-goto-coach]').forEach(b => b.onclick = () => {
       state.coachSubTab = b.dataset.sumGotoCoach;
       state.tab = 'coach';
+      state._resetScroll = true;
       render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     const moreLogsBtn = document.getElementById('sum-load-more');
     if (moreLogsBtn) moreLogsBtn.onclick = () => { state.summaryLogLimit = (state.summaryLogLimit || 10) + 10; render(); };
@@ -14902,23 +15080,23 @@ function bindTabEvents() {
       const [gymName, machineId, exId] = b.dataset.presetAddEx.split('||');
       if (gymName && state.activeGym !== gymName) {
         state.activeGym = gymName;
-        seedGymPresetProfiles(gymName, true);
-        savePersisted();
-      } else if (gymName) {
-        seedGymPresetProfiles(gymName, true);
+        state.gymOnlyFilter = true;
       }
+      if (gymName) seedGymPresetProfiles(gymName, true);
       const ex = EX_MAP[exId];
       if (!ex) return;
-      const v = (getVariantsForExercise(exId) || []).find(x => x.gym === gymName && x.presetMachineId === machineId);
+      const v = ensurePresetMachineVariant(gymName, machineId, exId);
       if (v) state.lastVariantByEx[exId] = v.id;
+      savePersisted();
       const existingIdx = state.queue.findIndex(q => q.id === exId);
       state.tab = 'train';
       state.trainFocusMode = 'queue';
+      state._resetScroll = true;
       if (existingIdx >= 0 && v) {
         switchQueueVariant(existingIdx, v.id);
         return;
       }
-      addToQueue(exId);
+      addToQueue(exId, false, v ? v.id : undefined);
     });
     const addMp = document.getElementById('studio-add-mp-btn');
     if (addMp) addMp.onclick = () => { const exId = document.getElementById('studio-new-mp-ex')?.value; if (exId) openMachineSetupModal(exId, null, true); };
