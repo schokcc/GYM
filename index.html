@@ -1492,12 +1492,18 @@ const A3_UTILS = {
       <path d="M -1.8,0.4 C -3.0,0.4 -3.0,2.8 -1.6,2.8" fill="none" stroke="${pal.stroke}" stroke-width="0.85" opacity="0.5" stroke-linecap="round"/>
     </g>`;
   },
-  drawSneaker(an, faceDir, isFar, pal, kn, calfT, poseKey) {
+  drawSneaker(an, faceDir, isFar, pal, kn, calfT, poseKey, head) {
     const [x, y] = an;
     const upper = isFar ? '#475569' : '#1e293b';
     const sole = isFar ? '#cbd5e1' : '#f8fafc';
     const isFlatInstep = /^(superman|st_child|st_cat_cow|bird_dog|ab_wheel|st_cobra|st_pigeon|st_90_90|st_hip_flexor|st_thread_needle|cable_crunch)$/.test(poseKey || '');
     let dir = (faceDir === -1 || faceDir === 'up') ? -1 : 1;
+    // Supine used to always point the toe left. That matches a head on the right
+    // (bench, glute bridge) but reverses hip thrust / leg press, where the head
+    // is on the left. Point the toe away from the head; sole stays on the floor.
+    if (faceDir === 'up' && head && typeof head[0] === 'number') {
+      dir = head[0] < x - 4 ? 1 : -1;
+    }
     let rot = 0;
     let yOff = 0;
     if (calfT !== null && calfT !== undefined) {
@@ -1516,8 +1522,8 @@ const A3_UTILS = {
         rot = shinAng - 90;
         if (rot > 55 && rot < 120) yOff = -4.5;
       } else if (faceDir === 'up') {
-        // Supine: planted feet on floor stay flat (rot=0); elevated/extended legs keep foot perpendicular to shin!
-        dir = -1;
+        // Supine: planted feet stay flat. Raised feet stay perpendicular to the shin
+        // (rot = shinAng-90 keeps the sole facing away from the knee for either dir).
         const planted = (y >= 112 && dy > 14);
         if (!planted && shinLen > 12) rot = shinAng - 90;
       } else if (faceDir === 1 || faceDir === -1) {
@@ -1526,6 +1532,12 @@ const A3_UTILS = {
           rot = faceDir === 1 ? (shinAng - 90) : (shinAng + 90);
         }
       }
+    }
+    if (poseKey === 'leg_press') {
+      // 45° plate is (an-8,an-14)→(an+14,an+10). Toes go to the high end; sole into the plate.
+      dir = 1;
+      rot = Math.atan2(-24, -22) * 180 / Math.PI;
+      yOff = 0;
     }
     const ay = y + yOff;
     const toe = x + dir * 10.5, heel = x - dir * 4.4;
@@ -2300,7 +2312,7 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     farLegSVG = `<g opacity="0.72">
       <path d="${fTh.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.15"/>
       <path d="${fCf.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.15"/>
-      ${isWater ? '' : A3_UTILS.drawSneaker(p.an2, tpl.faceDir || 1, true, pal, p.kn2, null, poseKey)}
+      ${isWater ? '' : A3_UTILS.drawSneaker(p.an2, tpl.faceDir || 1, true, pal, p.kn2, null, poseKey, p.head)}
     </g>`;
   }
   let farArmSVG = '';
@@ -2392,7 +2404,7 @@ function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor =
     <!-- Near Leg (Sculpted Thigh + Calf + 2-Tone Sneaker) -->
     <path d="${nTh.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>${nTh.hl ? `<path d="${nTh.hl}" fill="none" stroke="#fff" stroke-width="0.95" opacity="0.32"/>` : ''}
     <path d="${nCf.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>${nCf.hl ? `<path d="${nCf.hl}" fill="none" stroke="#fff" stroke-width="0.9" opacity="0.28"/>` : ''}
-    ${isWater ? '' : A3_UTILS.drawSneaker(p.an, tpl.faceDir || 1, false, pal, p.kn, calfT, poseKey)}
+    ${isWater ? '' : A3_UTILS.drawSneaker(p.an, tpl.faceDir || 1, false, pal, p.kn, calfT, poseKey, p.head)}
 
     <!-- Seamless Torso + Compression Tank + Performance Shorts -->
     <path d="${body.torsoPath}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35" stroke-linejoin="round"/>
@@ -7615,20 +7627,43 @@ function computeBalanceRatios() {
   });
 
   const makePair = (id, leftLabel, rightLabel, a, b, idealMin, idealMax, tipHighA, tipHighB) => {
+    const shortOf = (s) => String(s).replace(/\s*[（(].*$/, '');
+    const shortL = shortOf(leftLabel), shortR = shortOf(rightLabel);
+    const bandLeft = Math.round((idealMin / (idealMin + 1)) * 1000) / 10;
+    const bandRight = Math.round((idealMax / (idealMax + 1)) * 1000) / 10;
+    const idealText = `${idealMin.toFixed(2)}–${idealMax.toFixed(2)}`;
     const tot = a + b;
-    if (tot === 0) return { id, leftLabel, rightLabel, a, b, leftPct: 50, ratioText: '尚無數據', status: 'empty', badge: '等待紀錄', color: '#64748b', tip: '完成相關部位訓練後將自動計算 28 天張力平衡。' };
+    const base = {
+      id, leftLabel, rightLabel, shortL, shortR, a, b,
+      idealText, bandLeft, bandWidth: Math.max(0, Math.round((bandRight - bandLeft) * 10) / 10)
+    };
+    if (tot === 0) {
+      return { ...base, leftPct: 50, ratioText: '—', status: 'empty', badge: '等待紀錄', color: '#64748b', rel: 0, tip: '完成相關部位訓練後，會用近 28 天正式組比較兩側，並對照各列自己的理想區間（不是 1:1）。' };
+    }
     const ratio = b > 0 ? a / b : 99;
     const leftPct = Math.round((a / tot) * 100);
-    let status = 'balanced', badge = '張力均衡', color = '#059669', tip = `${leftLabel}與${rightLabel}比例健康，關節穩定度佳。`;
-    if (ratio > idealMax) { status = 'skew_a'; badge = `${leftLabel}偏高`; color = '#e11d48'; tip = tipHighA; }
-    else if (ratio < idealMin) { status = 'skew_b'; badge = `${rightLabel}偏高`; color = '#d97706'; tip = tipHighB; }
-    const ratioText = b > 0 ? `${(a / b).toFixed(2)} : 1` : `${a} : 0`;
-    return { id, leftLabel, rightLabel, a, b, leftPct, ratioText, status, badge, color, tip };
+    const ratioText = b > 0 ? `${ratio.toFixed(2)} : 1` : `${a} : 0`;
+    let side = 'ok', rel = 0;
+    if (b === 0 && a > 0) { side = 'a'; rel = 1; }
+    else if (ratio > idealMax) { side = 'a'; rel = (ratio - idealMax) / idealMax; }
+    else if (ratio < idealMin) { side = 'b'; rel = (idealMin - ratio) / idealMin; }
+    let status = 'balanced', badge = '在理想區間', color = '#059669';
+    let tip = `${shortL}：${shortR}＝${ratioText}，落在理想 ${idealText}。`;
+    if (side !== 'ok') {
+      const severe = rel >= 0.18;
+      const who = side === 'a' ? shortL : shortR;
+      status = side === 'a' ? 'skew_a' : 'skew_b';
+      badge = severe ? `${who}明顯偏高` : `${who}略高`;
+      color = severe ? '#e11d48' : '#d97706';
+      const deg = severe ? '偏離理想區間較多' : '只是稍微超出理想區間';
+      tip = `${deg}（現況 ${ratioText}，理想 ${idealText}）。${side === 'a' ? tipHighA : tipHighB}`;
+    }
+    return { ...base, leftPct, ratioText, status, badge, color, rel, tip };
   };
 
   return [
     makePair('horiz', '水平推 (胸)', '水平拉 (划船/後束)', c.hPush, c.hPull, 0.7, 1.25,
-      '胸推組數顯著高於水平划船，建議增加坐姿划船、臉拉預防圓肩與肩前緊繃。',
+      '胸推組數多於水平划船，建議增加坐姿划船、臉拉，減輕圓肩與肩前緊繃。',
       '水平拉組數高於胸推，對體態友善，可適度補回推胸組數維持肌力均衡。'),
     makePair('vert', '垂直推 (肩推)', '垂直拉 (引體/下拉)', c.vPush, c.vPull, 0.55, 1.15,
       '過頭推舉比例高於垂直拉，建議多安排滑輪下拉或引體平衡肩關節下壓肌群。',
@@ -7954,17 +7989,27 @@ function getExerciseProgressionSeries(exId, variantId = null) {
 
 function getFourWeekMuscleTrends() {
   const today = new Date(); today.setHours(12, 0, 0, 0);
+  const todayISO = formatDateISO(today);
   const thisMon = getStartOfWeek(today);
   const weeks = [];
+  const fmtMD = (iso) => iso.slice(5).replace('-', '/');
   for (let w = 3; w >= 0; w--) {
     const start = new Date(thisMon); start.setDate(start.getDate() - w * 7);
     const end = new Date(start); end.setDate(end.getDate() + 6);
     const sISO = formatDateISO(start), eISO = formatDateISO(end);
     const wLogs = state.history.filter(h => h.date >= sISO && h.date <= eISO);
-    const { effectiveSets, volume } = computeMuscleSets(wLogs);
+    const { effectiveSets } = computeMuscleSets(wLogs);
     const totalEff = Object.values(effectiveSets).reduce((a, b) => a + b, 0);
-    const totalVol = Object.values(volume).reduce((a, b) => a + b, 0);
-    weeks.push({ label: w === 0 ? '本週' : `${w}週前`, range: `${sISO.slice(5)}`, effectiveSets, totalEff: Math.round(totalEff), totalVol: Math.round(totalVol), workouts: wLogs.length });
+    const totalVol = wLogs.reduce((s, h) => s + (Number(h.totalVolume) || 0), 0);
+    weeks.push({
+      label: w === 0 ? '本週' : `${w}週前`,
+      range: `${fmtMD(sISO)}–${fmtMD(eISO)}`,
+      incomplete: w === 0 && todayISO < eISO,
+      effectiveSets,
+      totalEff: Math.round(totalEff),
+      totalVol: Math.round(totalVol),
+      workouts: wLogs.length
+    });
   }
   return weeks;
 }
@@ -13464,24 +13509,30 @@ function renderCoachTab() {
       <section class="surface-card rounded-2xl p-5 space-y-3.5">
         <div>
           <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('scale', 'w-4 h-4 text-[#0284c7]')}推拉與拮抗肌群平衡儀表（近 28 天）</h3>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">長期追蹤水平推拉、垂直推拉、股四頭／後側鏈與二三頭組數比例，提早預防失衡</p>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">綠＝落在理想區間、琥珀＝略高、紅＝明顯偏離。顏色看偏多少，不看是哪一側。各列理想比例不同（垂直拉本來就可以多於肩推），黑線之間才是基準，不是正中 1:1。</p>
         </div>
         <div class="grid md:grid-cols-2 gap-3">
           ${balances.map(b => `
             <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold">${b.leftLabel} vs ${b.rightLabel}</span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="font-mono font-bold text-[var(--muted-foreground)]">${b.a} : ${b.b} 組</span>
-                  <span class="px-2 py-0.5 rounded font-bold" style="background:color-mix(in srgb, ${b.color} 15%, transparent); color:${b.color}">${b.badge}</span>
-                </div>
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-bold leading-snug">${b.leftLabel} vs ${b.rightLabel}</span>
+                <span class="px-2 py-0.5 rounded font-bold shrink-0" style="background:color-mix(in srgb, ${b.color} 15%, transparent); color:${b.color}">${b.badge}</span>
               </div>
-              <div class="relative w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--secondary)]">
+              <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--muted-foreground)]">
+                <span class="font-bold text-[var(--foreground)]">${b.a} : ${b.b} 組</span>
+                <span>現況 ${b.ratioText} · 理想 ${b.idealText}</span>
+              </div>
+              <div class="relative w-full h-3 rounded-full overflow-hidden bg-[var(--secondary)]">
                 ${b.status === 'empty' ? '' : `
-                  <div style="width:${b.leftPct}%; background:var(--accent)"></div>
-                  <div style="width:${100 - b.leftPct}%; background:#059669"></div>
+                  <div class="absolute inset-y-0 left-0" style="width:${b.leftPct}%; background:var(--accent)"></div>
+                  <div class="absolute inset-y-0" style="left:${b.leftPct}%; width:${100 - b.leftPct}%; background:#059669"></div>
                 `}
-                <div class="absolute inset-y-0 left-1/2 w-0.5 bg-white/80" title="1:1 基準線"></div>
+                <div class="absolute inset-y-0 pointer-events-none" style="left:${b.bandLeft}%; width:${Math.max(b.bandWidth, 1.2)}%; background:rgba(255,255,255,0.28); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.95)" title="理想區間"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-[var(--muted-foreground)]">
+                <span>${b.shortL}</span>
+                <span>黑線之間＝理想</span>
+                <span>${b.shortR}</span>
               </div>
               <p class="text-[var(--muted-foreground)] leading-snug">${escapeHtml(b.tip)}</p>
             </div>
@@ -13719,11 +13770,33 @@ function renderCoachTab() {
               return `<div class="p-3.5 rounded-xl border border-[var(--border)] flex gap-3 items-start" style="border-left: 3px solid ${col}; background:color-mix(in srgb, ${col} 5%, var(--background))"><span class="mt-0.5 shrink-0" style="color:${col}">${ic(iconName, 'w-4 h-4')}</span><div><div class="text-xs sm:text-sm font-bold">${escapeHtml(ins.title)}</div><p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${escapeHtml(ins.detail)}</p></div></div>`;
             }).join('')}
           </div>
-          <div class="lg:col-span-7 space-y-2.5">
-            <div class="flex justify-between text-xs font-bold"><span>近 7 日各部位正式組數（排除熱身組）</span><span class="text-[var(--muted-foreground)]">已完成 / 週期目標</span></div>
-            ${deficits.map(d => {
-              const pct = Math.min(100, Math.round(d.ratio * 100)), rec = recovery[d.id], days = lastTrainedDays[d.id];
-              return `<div class="space-y-1"><div class="flex justify-between text-xs"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${d.color}"></span><span class="font-bold">${d.name}</span><span class="text-[var(--muted-foreground)]">恢復 ${rec}% (${days >= 99 ? '未練' : days === 0 ? '今日' : `${days}天前`})</span></div><span class="font-mono font-bold">${d.done} / ${d.target} 組</span></div><div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%; background:${d.color}"></div></div></div>`;
+          <div class="lg:col-span-7 space-y-2">
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">上條是本週正式組相對週期目標，滿格即達標，超出會另標。下條是恢復度，跟組數不是同一件事：近 5 日疲勞按恢復窗口消退，100% 代表目前沒有殘餘疲勞（包含還沒練過）。≥85% 可練、45–84% 恢復中、低於 45% 深度修復。部位順序固定。</p>
+            ${['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].map(id => {
+              const d = deficits.find(x => x.id === id);
+              if (!d) return '';
+              const rec = Number.isFinite(recovery[id]) ? recovery[id] : 100;
+              const days = lastTrainedDays[id];
+              const setPct = Math.round(d.ratio * 100);
+              const barW = d.done > 0 ? Math.max(4, Math.min(100, setPct)) : 0;
+              const over = d.done > d.target;
+              const recColor = rec >= 85 ? '#059669' : rec < 45 ? '#e11d48' : '#d97706';
+              const recLabel = rec >= 85 ? '可練' : rec < 45 ? '深度修復' : '恢復中';
+              const dayTxt = days >= 99 ? '近期未練' : days === 0 ? '今日練過' : `${days} 天前`;
+              return `<div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${d.color}"></span>${d.name}</span>
+                  <span class="text-[var(--muted-foreground)]">${dayTxt}</span>
+                </div>
+                <div class="space-y-0.5">
+                  <div class="flex justify-between gap-2 text-[11px]"><span class="text-[var(--muted-foreground)]">本週正式組 / 目標</span><span class="font-mono font-bold">${d.done} / ${d.target}${over ? ' · 已超出' : (setPct > 0 ? ' · ' + setPct + '%' : '')}</span></div>
+                  <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${barW}%; background:${d.color}"></div></div>
+                </div>
+                <div class="space-y-0.5">
+                  <div class="flex justify-between gap-2 text-[11px]"><span class="text-[var(--muted-foreground)]">恢復度</span><span class="font-mono font-bold" style="color:${recColor}">${rec}% ${recLabel}</span></div>
+                  <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(0, Math.min(100, rec))}%; background:${recColor}"></div></div>
+                </div>
+              </div>`;
             }).join('')}
           </div>
         </div>
@@ -13798,31 +13871,73 @@ function renderAllTimeTrend(logs) {
 
 function renderFourWeekTrendHTML() {
   const weeks = getFourWeekMuscleTrends();
-  const maxEff = Math.max(20, ...weeks.map(w => w.totalEff || 0));
-  const maxVol = Math.max(1000, ...weeks.map(w => w.totalVol || 0));
+  const maxEff = Math.max(1, ...weeks.map(w => w.totalEff || 0));
+  const maxVol = Math.max(1, ...weeks.map(w => w.totalVol || 0));
+  const plot = 108;
+  const any = weeks.some(w => (w.totalEff || 0) > 0 || (w.totalVol || 0) > 0);
+  if (!any) return `<div class="py-8 text-center text-xs text-[var(--muted-foreground)]">近 4 週尚無訓練紀錄</div>`;
   return `
-    <div class="space-y-1">
-      <div class="flex justify-between text-[10px] text-[var(--muted-foreground)] px-1"><span>正式組（柱高）</span><span>容量（底部數字）</span></div>
-      <div class="grid grid-cols-4 gap-2 items-end h-40 pt-2">
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--muted-foreground)]">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#0284c7"></span>正式組</span>
+          <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#4f46e5"></span>容量（${state.volumeUnit}）</span>
+        </div>
+        <span>兩組柱各自對比，不共用刻度</span>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5">
         ${weeks.map((w, idx) => {
-          const hPct = w.totalEff > 0 ? Math.max(12, Math.round((w.totalEff / maxEff) * 100)) : 4;
-          const isNow = idx === 3;
-          const volStr = fmtVolume(w.totalVol) + state.volumeUnit;
+          const effPx = w.totalEff > 0 ? Math.max(4, Math.round((w.totalEff / maxEff) * plot)) : 0;
+          const volPx = w.totalVol > 0 ? Math.max(4, Math.round((w.totalVol / maxVol) * plot)) : 0;
+          const isNow = idx === weeks.length - 1;
+          const volStr = fmtVolume(w.totalVol);
           return `
-            <div class="flex flex-col items-center justify-end h-full gap-0.5" title="${w.label} · ${w.workouts} 次訓練 · ${w.totalEff} 正式組 · ${volStr}">
-              <span class="text-[11px] font-mono font-bold" style="${isNow ? 'color:var(--accent)' : ''}">${w.totalEff}</span>
-              <div class="w-full max-w-[48px] rounded-t-lg transition-all relative" style="height:${hPct}%; background:${isNow ? 'var(--accent)' : '#64748b'}; opacity:${w.totalEff ? (isNow ? '0.95' : '0.55') : '0.25'}">
-                ${w.totalVol > 0 ? `<div class="absolute bottom-0 left-0 right-0 h-1 rounded-b bg-white/30"></div>` : ''}
+            <div class="min-w-0" title="${escapeHtml(`${w.label} ${w.range} · ${w.workouts} 次 · ${w.totalEff} 正式組 · ${volStr}${state.volumeUnit}${w.incomplete ? ' · 本週尚未結束' : ''}`)}">
+              <div class="flex items-end justify-center gap-1 border-b border-[var(--border)]" style="height:${plot + 18}px">
+                <div class="flex flex-col items-center justify-end w-[46%] h-full">
+                  <span class="text-[10px] font-mono font-bold leading-none mb-0.5" style="color:#0284c7">${w.totalEff}</span>
+                  <div class="w-full rounded-t-md" style="height:${effPx}px; background:#0284c7; opacity:${w.totalEff ? (isNow ? 1 : 0.62) : 0.2}"></div>
+                </div>
+                <div class="flex flex-col items-center justify-end w-[46%] h-full">
+                  <span class="text-[10px] font-mono font-bold leading-none mb-0.5 truncate max-w-full" style="color:#4f46e5">${volStr}</span>
+                  <div class="w-full rounded-t-md" style="height:${volPx}px; background:#4f46e5; opacity:${w.totalVol ? (isNow ? 1 : 0.62) : 0.2}"></div>
+                </div>
               </div>
-              <div class="text-center leading-tight">
-                <div class="text-[11px] font-semibold">${w.label}</div>
-                <div class="text-[10px] font-mono text-[var(--muted-foreground)]">${volStr}</div>
+              <div class="pt-1 text-center leading-tight">
+                <div class="text-[11px] font-semibold" style="${isNow ? 'color:var(--accent)' : ''}">${w.label}</div>
+                <div class="text-[10px] font-mono text-[var(--muted-foreground)]">${w.range}${w.incomplete ? ' 未結束' : ''}</div>
               </div>
             </div>`;
         }).join('')}
       </div>
-    </div>
-  `;
+    </div>`;
+}
+
+function renderMuscleShareHTML(mEffSets, workoutCount) {
+  const ids = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'];
+  const rows = ids.map(mid => {
+    const m = MUSCLE_MAP[mid];
+    return { id: mid, name: m.name, color: m.color, val: Math.round(mEffSets[mid] || 0) };
+  });
+  const sum = rows.reduce((s, r) => s + r.val, 0);
+  if (!workoutCount || sum <= 0) {
+    return `<div class="py-6 text-center text-xs text-[var(--muted-foreground)]">此期間尚無正式組。有紀錄後會合成一條佔比橫條。</div>`;
+  }
+  const raw = rows.map(r => (r.val / sum) * 100);
+  const pcts = raw.map(x => Math.floor(x));
+  let remain = 100 - pcts.reduce((a, b) => a + b, 0);
+  raw.map((x, i) => ({ i, frac: x - Math.floor(x) })).sort((a, b) => b.frac - a.frac).forEach(o => {
+    if (remain > 0) { pcts[o.i]++; remain--; }
+  });
+  return `
+    <div class="space-y-3">
+      <div class="flex h-9 rounded-xl overflow-hidden border border-[var(--border)]" role="img" aria-label="各部位正式組佔比">
+        ${rows.map((r, i) => r.val > 0 ? `<div class="h-full min-w-0 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden" style="width:${(r.val / sum) * 100}%; background:${r.color}" title="${escapeHtml(r.name)} ${r.val} 組 · ${pcts[i]}%">${(r.val / sum) * 100 >= 6 ? pcts[i] + '%' : ''}</div>` : '').join('')}
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        ${rows.map((r, i) => `<div class="flex items-center justify-between gap-2 text-xs px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><span class="flex items-center gap-1.5 font-semibold min-w-0"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color}"></span><span class="truncate">${r.name}</span></span><span class="font-mono text-[var(--muted-foreground)] shrink-0">${r.val} 組 · ${pcts[i]}%</span></div>`).join('')}
+      </div>
+    </div>`;
 }
 
 function renderSummaryTab() {
@@ -13950,13 +14065,11 @@ function renderSummaryTab() {
       </div>
 
       <section class="surface-card rounded-2xl p-5 space-y-3.5">
-        <h3 class="text-sm sm:text-base font-bold">期間各部位正式組數佔比</h3>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].map(mid => {
-            const m = MUSCLE_MAP[mid], val = Math.round(mEffSets[mid]), pct = workoutCount ? Math.round((mEffSets[mid] / totalM) * 100) : 0;
-            return `<div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5"><div class="flex justify-between text-xs"><span class="font-semibold flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${m.color}"></span>${m.name}</span><span class="font-mono text-[var(--muted-foreground)]">${val} 組 (${pct}%)</span></div><div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%; background:${m.color}"></div></div></div>`;
-          }).join('')}
+        <div>
+          <h3 class="text-sm sm:text-base font-bold">期間各部位正式組數佔比</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">六個部位合成同一條橫條，長度就是正式組佔比。</p>
         </div>
+        ${renderMuscleShareHTML(mEffSets, workoutCount)}
       </section>
       ` : `
       <section class="surface-card rounded-2xl p-5 space-y-3">
