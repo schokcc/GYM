@@ -24,9 +24,13 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0;
+      max-width: 100%;
+      overflow-x: clip;
       overscroll-behavior-y: none;
       touch-action: manipulation;
     }
+    .grid > * { min-width: 0; }
+    select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 
     /* ================= 3 SWITCHABLE STUDIO THEMES ================= */
     :root, [data-theme="studio"] {
@@ -93,12 +97,16 @@
       color: var(--hero-fg);
       border: 1px solid var(--hero-border);
       box-shadow: 0 10px 28px rgba(2, 6, 23, 0.16);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .surface-card {
       background: var(--card);
       border: 1px solid var(--border);
       box-shadow: var(--card-shadow);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .pose-stage {
@@ -119,9 +127,15 @@
     /* Pixel-aligned Set Logger Grid (Checkmark sits dead-center under 完成) */
     .set-grid {
       display: grid;
-      grid-template-columns: 28px minmax(42px, 1fr) minmax(82px, 1.35fr) minmax(74px, 1.15fr) 36px 20px;
+      grid-template-columns: 28px minmax(42px, 1fr) minmax(86px, 1.35fr) minmax(80px, 1.15fr) 36px 20px;
       gap: 4px;
       align-items: center;
+    }
+    @media (max-width: 639px) {
+      .set-grid {
+        grid-template-columns: 24px minmax(34px, 0.68fr) minmax(88px, 1.35fr) minmax(82px, 1.15fr) 34px 20px;
+        gap: 3px;
+      }
     }
 
     /* Fixed Header & 5-Tab Native Mobile Bottom Bar (Zero iOS Sticky Hit-Target Drift!) */
@@ -190,7 +204,7 @@
       opacity: 0.78;
       filter: grayscale(0.45);
     }
-    .pose-svg { display: block; width: 100%; height: 100%; }
+    .pose-svg { display: block; width: 100%; height: 100%; pointer-events: none; }
     .muscle-zone { transition: opacity 0.18s ease, fill 0.18s ease; }
     .muscle-zone:hover { opacity: 1 !important; }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -206,13 +220,10 @@
     <header id="app-header" class="pro-header fixed top-0 inset-x-0 z-40">
       <div class="max-w-7xl mx-auto px-3 sm:px-5">
         <div class="flex items-center justify-between gap-2 h-14">
-          <!-- Brand -->
-          <div class="flex items-center gap-2 min-w-0 shrink-0">
+          <!-- Top-Left: Compact Icon + Global Gym Branch Selector -->
+          <div class="flex items-center gap-2 min-w-0 flex-1 lg:flex-initial">
             <div class="w-8 h-8 rounded-xl text-white flex items-center justify-center shrink-0 font-bold text-xs tracking-tight shadow-sm" style="background:linear-gradient(135deg, #0f172a, var(--accent))">FL</div>
-            <div class="flex items-center gap-1.5 min-w-0">
-              <h1 class="text-sm sm:text-base font-bold tracking-tight truncate leading-tight">FitLogic</h1>
-              <span class="px-1.5 py-0.5 rounded text-xs font-semibold tracking-wide hidden sm:inline-block" style="background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent)">PRO</span>
-            </div>
+            <div id="hdr-gym-wrap" class="min-w-0 flex-1 sm:flex-initial max-w-[195px] sm:max-w-[235px]"></div>
           </div>
 
           <!-- Desktop 6-Tab Navigation (Mobile uses Fixed 5-Tab Bottom Bar — Zero Horizontal Scroll!) -->
@@ -11960,7 +11971,7 @@ function renderTrainFocusStrip() {
         </div>
       </div>
 
-      <!-- 4-Goal Scientific Prescription + Active Gym Branch Selector -->
+      <!-- 4-Goal Scientific Prescription -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-white/15">
         <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/25 border border-white/10 flex-1 sm:max-w-md">
           ${TRAINING_GOALS.map(g => {
@@ -11968,18 +11979,9 @@ function renderTrainFocusStrip() {
             return `<button data-set-goal="${g.id}" title="${escapeHtml(g.desc)}" class="py-1 px-2 rounded-lg text-xs font-bold transition-all text-center ${act ? 'text-white shadow-sm' : 'opacity-75 hover:opacity-100 hover:bg-white/10'}" style="${act ? `background:${g.color}` : ''}">${g.short}</button>`;
           }).join('')}
         </div>
-        <div class="flex items-center justify-between sm:justify-end gap-2 min-w-0">
-          <div class="text-xs opacity-85 truncate hidden md:flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${activeGoal.color}"></span>
-            <span class="truncate">${escapeHtml(activeGoal.desc)}</span>
-          </div>
-          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/30 border ${state.activeGym ? 'border-emerald-400/60' : 'border-white/15'} text-xs shrink-0 cursor-pointer" title="指定目前所在分店，自動依分店器械推薦與篩選動作">
-            <span class="${state.activeGym ? 'text-emerald-300' : 'opacity-75'}">${ic('building', 'w-3.5 h-3.5')}</span>
-            <select id="train-active-gym-select" aria-label="目前所在分店" class="bg-transparent font-bold text-xs text-white max-w-[165px] truncate cursor-pointer focus:outline-none">
-              <option value="" ${!state.activeGym ? 'selected' : ''} style="color:#0f172a; background:#ffffff">分店：自動（全部）</option>
-              ${getAllGyms().map(g => `<option value="${escapeHtml(g)}" ${state.activeGym === g ? 'selected' : ''} style="color:#0f172a; background:#ffffff">${escapeHtml(g)}</option>`).join('')}
-            </select>
-          </label>
+        <div class="text-xs opacity-85 truncate hidden md:flex items-center gap-1.5 min-w-0">
+          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${activeGoal.color}"></span>
+          <span class="truncate">${escapeHtml(activeGoal.desc)}</span>
         </div>
       </div>
 
@@ -12136,16 +12138,7 @@ function renderPlanTab() {
                   : `依肌群恢復度、久未練部位與傷痛保護為你動態推薦今日方案`}
               </p>
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <label class="flex items-center gap-1 px-2 py-1 rounded-xl bg-[var(--background)] border ${state.activeGym ? 'border-[#059669]/60' : 'border-[var(--border)]'} text-xs cursor-pointer" title="選擇今日訓練分店，推薦課表會自動替換成該分店擁有的器械">
-                <span class="${state.activeGym ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${ic('building', 'w-3.5 h-3.5')}</span>
-                <select id="plan-active-gym-select" class="bg-transparent font-bold text-xs max-w-[155px] truncate cursor-pointer focus:outline-none">
-                  <option value="" ${!state.activeGym ? 'selected' : ''}>分店：自動</option>
-                  ${getAllGyms().map(g => `<option value="${escapeHtml(g)}" ${state.activeGym === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
-                </select>
-              </label>
-              <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold text-[#059669]" style="background:color-mix(in srgb, #059669 12%, transparent)">恢復 ${activeToday.avgRec}%</span>
-            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold text-[#059669] shrink-0" style="background:color-mix(in srgb, #059669 12%, transparent)">恢復 ${activeToday.avgRec}%</span>
           </div>
           ${state.activeGym ? `
             <div class="px-3 py-1.5 rounded-xl text-xs font-semibold flex flex-wrap items-center justify-between gap-1.5 text-[#059669]" style="background:color-mix(in srgb, #059669 10%, var(--background)); border:1px solid color-mix(in srgb, #059669 30%, transparent)">
@@ -12244,7 +12237,7 @@ function renderPlanTab() {
                     const previewIds = (adapted && adapted.ids.length) ? adapted.ids : t.ids;
                     const activeGymPreset = state.activeGym ? getGymPreset(state.activeGym) : null;
                     return `
-                    <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-2" style="border-left: 3.5px solid ${t.color}">
+                    <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-2 min-w-0 overflow-hidden" style="border-left: 3.5px solid ${t.color}">
                       <div class="space-y-1">
                         <div class="flex items-center justify-between gap-1.5">
                           <div class="text-xs sm:text-sm font-bold leading-snug">${escapeHtml(t.name)}</div>
@@ -12506,7 +12499,7 @@ function renderTrainCatalogResultsHTML(data) {
             ? (gymMachines.length === 1 ? `${gymMachines[0].brand} ${gymMachines[0].name}` : `${gymMachines[0].brand} 等 ${gymMachines.length} 台機`)
             : '';
           return `
-            <article class="surface-card ex-card rounded-2xl p-2.5 flex flex-col justify-between gap-2 transition-all ${forbidden ? 'forbidden-card' : 'hover:shadow-md'}" style="border-left: 3.5px solid ${forbidden ? '#94a3b8' : m.color}">
+            <article class="surface-card ex-card rounded-2xl p-2.5 flex flex-col justify-between gap-2 min-w-0 overflow-hidden transition-all ${forbidden ? 'forbidden-card' : 'hover:shadow-md'}" style="border-left: 3.5px solid ${forbidden ? '#94a3b8' : m.color}">
               <div class="flex gap-2.5 items-center">
                 <button data-inspect="${ex.id}" class="w-16 h-14 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden hover:opacity-95" title="點擊查看教學與解剖圖">
                   ${renderPoseSVG(ex.pose, 0.72, ex.equipment, forbidden ? '#64748b' : m.color)}
@@ -12588,7 +12581,7 @@ function renderTrainTab() {
         ${focusQueueMobile ? `<div class="lg:hidden min-w-0">${renderQueuePanelHTML(false)}</div>` : ''}
 
         <!-- LEFT: COMPACT SEARCH, 2-ROW MUSCLE+EQUIP FILTER & PAGINATED CATALOG -->
-        <div class="lg:col-span-7 xl:col-span-7 space-y-3 ${focusQueueMobile ? 'hidden lg:block' : ''}">
+        <div class="lg:col-span-7 xl:col-span-7 min-w-0 space-y-3 ${focusQueueMobile ? 'hidden lg:block' : ''}">
           <section class="surface-card rounded-2xl p-3 space-y-2">
             <!-- Row 0: Search + Warmup + Fav (+ Reset) -->
             <div class="flex items-center gap-1.5">
@@ -12686,7 +12679,7 @@ function renderTrainTab() {
         </div>
 
         <!-- RIGHT (Desktop): PIXEL-ALIGNED 5-COLUMN PRO LOGGER (SUPPORTS STRENGTH + CARDIO) -->
-        <aside class="hidden lg:block lg:col-span-5 xl:col-span-5 sticky top-20">
+        <aside class="hidden lg:block lg:col-span-5 xl:col-span-5 min-w-0 sticky top-20">
           ${renderQueuePanelHTML()}
         </aside>
       </div>
@@ -12705,25 +12698,25 @@ function renderQueuePanelHTML(isMobileSheet = false) {
   }, 0);
   const todayISO = formatDateISO(new Date());
   const isBackfill = state.sessionDate && state.sessionDate !== todayISO;
-  const gyms = getAllGyms();
+  const activeGymPreset = state.activeGym ? getGymPreset(state.activeGym) : null;
   const hasAnySeqWarn = state.queue.some((item, idx) => idx > 0 && Boolean(checkWholeSessionConflict(state.queue.slice(0, idx), EX_MAP[item.id])));
   const bwKg = getLatestBodyweightKg();
 
   return `
-    <div class="surface-card rounded-2xl overflow-hidden flex flex-col ${isMobileSheet ? 'max-h-[88vh]' : ''}">
+    <div class="surface-card rounded-2xl overflow-hidden flex flex-col min-w-0 ${isMobileSheet ? 'max-h-[88vh]' : ''}">
       <div class="px-4 py-3.5 border-b border-[var(--border)] space-y-2.5" style="background:color-mix(in srgb, ${isBackfill ? '#0284c7' : 'var(--accent)'} 7%, var(--card))">
         <div class="flex items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <h2 class="text-sm font-bold flex items-center gap-2">
               ${ic(isBackfill ? 'calendar' : 'dumbbell', 'w-4 h-4')}
               <span>${isBackfill ? '補錄歷史訓練' : '今日訓練日誌'}</span>
               <span class="px-2 py-0.5 rounded-md text-xs font-mono text-white" style="background:${isBackfill ? '#0284c7' : 'var(--accent)'}">${state.queue.length}</span>
             </h2>
-            <p class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums mt-0.5">
+            <p class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums mt-0.5 truncate">
               ${isBackfill ? `補錄 ${state.sessionDate} · 正式 ${effSets} 組` : `完成 ${doneSets}/${totalSets} · 正式 ${effSets}組 · ${fmtVolume(liveVolKg)}${state.volumeUnit} · <span data-q-role="live-stopwatch" class="font-bold text-[var(--foreground)]">${formatMMSS(state.workoutElapsedSec)}</span>`}
             </p>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             ${state.queue.length ? `<button data-q-role="clear-queue" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[#e11d48]">清空</button>` : ''}
             ${isMobileSheet ? `<button data-q-role="close-mobile-drawer" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>` : ''}
           </div>
@@ -12732,14 +12725,8 @@ function renderQueuePanelHTML(isMobileSheet = false) {
         ${totalSets > 0 && !isBackfill ? `<div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${progressPct}%; background:${progressPct === 100 ? '#059669' : 'var(--accent)'}"></div></div>` : ''}
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[var(--border)]/60">
-          <div class="flex items-center gap-1.5">
-            <label class="flex items-center gap-1" title="切換目前所在場館，自動帶入對應機型、單位與椅高">
-              <span class="text-[var(--muted-foreground)]">${ic('building', 'w-3.5 h-3.5')}</span>
-              <select data-q-role="active-gym-select" class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold max-w-[145px] truncate cursor-pointer">
-                <option value="" ${!state.activeGym ? 'selected' : ''}>場館：自動</option>
-                ${gyms.map(g => `<option value="${escapeHtml(g)}" ${state.activeGym === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
-              </select>
-            </label>
+          <div class="flex items-center gap-1.5 min-w-0">
+            ${state.activeGym ? `<span class="px-2 py-1 rounded-lg text-[11px] font-bold text-[#059669] flex items-center gap-1 max-w-[140px] truncate" style="background:color-mix(in srgb, #059669 12%, var(--card)); border:1px solid color-mix(in srgb, #059669 35%, transparent)">${ic('building', 'w-3 h-3 shrink-0')}<span class="truncate">${escapeHtml(activeGymPreset?.shortName || state.activeGym)}</span></span>` : ''}
             <input data-q-role="session-date-input" type="date" max="${todayISO}" value="${state.sessionDate || todayISO}" class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
           </div>
           ${isBackfill ? `<button data-q-role="reset-today-date" class="text-xs font-semibold hover:underline" style="color:var(--accent)">切回今日</button>`
@@ -12791,7 +12778,7 @@ function renderQueuePanelHTML(isMobileSheet = false) {
           const isNewPR = !isCardio && curBest1RM > 0 && stats.best1RM > 0 && curBest1RM > stats.best1RM;
 
           return `
-            <div class="p-3 rounded-xl bg-[var(--background)] border ${seqWarn ? 'border-[#e11d48]' : (item.supersetNext || isSupersetPrev) ? 'border-[#0284c7]/60' : 'border-[var(--border)]'} space-y-2">
+            <div class="p-2.5 sm:p-3 rounded-xl bg-[var(--background)] border min-w-0 overflow-hidden ${seqWarn ? 'border-[#e11d48]' : (item.supersetNext || isSupersetPrev) ? 'border-[#0284c7]/60' : 'border-[var(--border)]'} space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
@@ -12842,11 +12829,11 @@ function renderQueuePanelHTML(isMobileSheet = false) {
 
               ${!isCardio ? `
                 <!-- Multi-Gym Machine Setup Bar -->
-                <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5 text-xs">
-                  <div class="flex items-center justify-between gap-1.5">
-                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5 text-xs min-w-0 overflow-hidden">
+                  <div class="flex items-center justify-between gap-1.5 min-w-0">
+                    <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
                       ${curVar?.photo ? `<img src="${curVar.photo}" alt="調校" class="w-5 h-5 rounded object-cover shrink-0" />` : `<span class="text-[var(--muted-foreground)] shrink-0">${ic('building', 'w-3.5 h-3.5')}</span>`}
-                      <select data-variant-select="${qIdx}" class="flex-1 min-w-0 bg-transparent font-semibold text-xs truncate cursor-pointer">
+                      <select data-variant-select="${qIdx}" class="w-full flex-1 min-w-0 max-w-full bg-transparent font-semibold text-xs truncate cursor-pointer">
                         <option value="" ${!item.variantId ? 'selected' : ''}>標準通用（未指定場館／機型）</option>
                         ${variants.map(v => `<option value="${v.id}" ${item.variantId === v.id ? 'selected' : ''}>${escapeHtml(v.brand)} · ${escapeHtml(v.gym)} (${v.unit})</option>`).join('')}
                       </select>
@@ -12860,7 +12847,7 @@ function renderQueuePanelHTML(isMobileSheet = false) {
               ${seqWarn ? `<div class="text-xs text-[#e11d48] font-semibold flex items-center gap-1">${ic('alert', 'w-3.5 h-3.5')}${escapeHtml(seqWarn.title)}</div>` : ''}
 
               <!-- PIXEL-ALIGNED 5-COL (+ DELETE) SET GRID: AUTO-ADAPTS FOR CARDIO vs STRENGTH -->
-              <div class="set-grid px-1.5 text-xs text-[var(--muted-foreground)] font-semibold">
+              <div class="set-grid px-0.5 sm:px-1.5 text-xs text-[var(--muted-foreground)] font-semibold">
                 <div class="text-center">${isCardio ? '段' : '組'}</div>
                 <div class="text-left">上次</div>
                 <div class="text-center">${isCardio ? '強度' : (isBW ? `±${u}` : u)}</div>
@@ -12879,27 +12866,27 @@ function renderQueuePanelHTML(isMobileSheet = false) {
                   const beatLast = !isCardio && prevSet && ((s.weight > prevSet.weight + 0.01 && s.reps >= prevSet.reps) || (s.weight >= prevSet.weight - 0.01 && s.reps > prevSet.reps));
                   const curZone = Number(s.zone || ex.defaultZone || 2);
                   return `
-                    <div class="set-grid px-1.5 py-1 rounded-lg items-center ${s.done ? 'opacity-90' : ''}" style="${s.done ? 'background:color-mix(in srgb, #059669 12%, transparent)' : ''}">
-                      <div class="flex justify-center"><button data-set-type="${qIdx}:${sIdx}" title="點擊切換組別標記" class="w-7 h-9 rounded-lg text-xs font-bold font-mono flex items-center justify-center" style="background:color-mix(in srgb, ${tm.c} 16%, transparent); color:${tm.c}">${tm.l}</button></div>
-                      <div class="font-mono text-xs text-[var(--muted-foreground)] truncate flex items-center gap-0.5" title="上次同組：${prevText}"><span class="truncate">${prevText}</span>${beatLast ? `<span class="text-[#059669] shrink-0">${ic('trendingUp', 'w-3 h-3')}</span>` : ''}</div>
+                    <div class="set-grid px-0.5 sm:px-1.5 py-1 rounded-lg items-center ${s.done ? 'opacity-90' : ''}" style="${s.done ? 'background:color-mix(in srgb, #059669 12%, transparent)' : ''}">
+                      <div class="flex justify-center"><button data-set-type="${qIdx}:${sIdx}" title="點擊切換組別標記" class="w-6 sm:w-7 h-9 rounded-lg text-xs font-bold font-mono flex items-center justify-center" style="background:color-mix(in srgb, ${tm.c} 16%, transparent); color:${tm.c}">${tm.l}</button></div>
+                      <div class="font-mono text-[11px] sm:text-xs text-[var(--muted-foreground)] truncate flex items-center gap-0.5" title="上次同組：${prevText}"><span class="truncate">${prevText}</span>${beatLast ? `<span class="text-[#059669] shrink-0">${ic('trendingUp', 'w-3 h-3')}</span>` : ''}</div>
                       <div>${isCardio ? `
                         <select data-set-zone="${qIdx}:${sIdx}" class="ios-num-input w-full h-9 px-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs font-bold text-center cursor-pointer leading-none" style="color:${CARDIO_ZONE_MAP[curZone]?.color || '#06b6d4'}">
                           ${CARDIO_ZONES.map(z => `<option value="${z.zone}" ${curZone === z.zone ? 'selected' : ''}>Z${z.zone}</option>`).join('')}
                         </select>
                       ` : `
                         <div class="flex items-center gap-0.5">
-                          <button data-step-weight="${qIdx}:${sIdx}:-1" aria-label="減重" class="w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">−</button>
+                          <button data-step-weight="${qIdx}:${sIdx}:-1" aria-label="減重" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">−</button>
                           <input data-set-weight="${qIdx}:${sIdx}" type="number" inputmode="decimal" ${isBW ? 'min="-120"' : 'min="0"'} max="999" step="0.5" value="${fmtWeight(s.weight, u)}" title="${isBW ? '附加負重（可填負數代表輔助機）' : '修改將同步套用至後續未完成組'}" class="ios-num-input w-full min-w-0 h-9 px-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-center leading-none" />
-                          <button data-step-weight="${qIdx}:${sIdx}:1" aria-label="加重" class="w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">＋</button>
+                          <button data-step-weight="${qIdx}:${sIdx}:1" aria-label="加重" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">＋</button>
                         </div>
                       `}</div>
                       <div class="flex items-center gap-0.5">
-                        <button data-step-reps="${qIdx}:${sIdx}:-1" aria-label="減次" class="w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">−</button>
+                        <button data-step-reps="${qIdx}:${sIdx}:-1" aria-label="減次" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">−</button>
                         <input data-set-reps="${qIdx}:${sIdx}" type="number" inputmode="numeric" min="1" max="600" value="${s.reps}" class="ios-num-input w-full min-w-0 h-9 px-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-center leading-none" />
-                        <button data-step-reps="${qIdx}:${sIdx}:1" aria-label="加次" class="w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">＋</button>
+                        <button data-step-reps="${qIdx}:${sIdx}:1" aria-label="加次" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">＋</button>
                       </div>
-                      <div class="flex justify-center"><button data-set-done="${qIdx}:${sIdx}" aria-label="標記第 ${sIdx + 1} 組完成" class="w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${s.done ? 'text-white border-[#059669]' : 'bg-[var(--card)] border-[var(--border)] hover:border-[#059669]'}" style="${s.done ? 'background:#059669' : ''}">${ic('check', 'w-4 h-4')}</button></div>
-                      <div class="flex justify-center"><button data-set-del="${qIdx}:${sIdx}" aria-label="刪除第 ${sIdx + 1} 組" class="w-6 h-9 rounded text-[var(--muted-foreground)] hover:text-[#e11d48] flex items-center justify-center">${ic('minus', 'w-3.5 h-3.5')}</button></div>
+                      <div class="flex justify-center"><button data-set-done="${qIdx}:${sIdx}" aria-label="標記第 ${sIdx + 1} 組完成" class="w-8 sm:w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${s.done ? 'text-white border-[#059669]' : 'bg-[var(--card)] border-[var(--border)] hover:border-[#059669]'}" style="${s.done ? 'background:#059669' : ''}">${ic('check', 'w-4 h-4')}</button></div>
+                      <div class="flex justify-center"><button data-set-del="${qIdx}:${sIdx}" aria-label="刪除第 ${sIdx + 1} 組" class="w-5 sm:w-6 h-9 rounded text-[var(--muted-foreground)] hover:text-[#e11d48] flex items-center justify-center">${ic('minus', 'w-3.5 h-3.5')}</button></div>
                     </div>`;
                 }).join('')}
               </div>
@@ -14072,7 +14059,6 @@ function bindQueueEvents() {
 
   document.querySelectorAll('[data-q-role="close-mobile-drawer"]').forEach(b => b.onclick = closeModal);
   document.querySelectorAll('[data-q-role="queue-load-today"]').forEach(b => b.onclick = () => { closeModal(); loadTodaySplitWorkout(); });
-  document.querySelectorAll('[data-q-role="active-gym-select"]').forEach(sel => sel.onchange = () => applyActiveGym(sel.value));
   document.querySelectorAll('[data-q-role="auto-optimize-order"]').forEach(b => b.onclick = applyAutoOptimizeOrder);
   document.querySelectorAll('[data-q-role="session-date-input"]').forEach(el => el.onchange = () => { state.sessionDate = el.value || formatDateISO(new Date()); render(); });
   document.querySelectorAll('[data-q-role="reset-today-date"]').forEach(b => b.onclick = () => { state.sessionDate = formatDateISO(new Date()); render(); });
@@ -14131,6 +14117,28 @@ function abortActiveWorkout() {
   `);
   document.getElementById('abort-keep-btn').onclick = closeModal;
   document.getElementById('abort-confirm-btn').onclick = doAbort;
+}
+
+function renderHeaderGymSelector() {
+  const wrap = document.getElementById('hdr-gym-wrap');
+  if (!wrap) return;
+  const gyms = getAllGyms();
+  const isAct = Boolean(state.activeGym);
+  wrap.innerHTML = `
+    <label class="flex items-center gap-1.5 h-9 px-2.5 rounded-xl border transition-colors min-w-0 w-full overflow-hidden cursor-pointer ${isAct ? 'border-[#059669]/60 text-[#059669]' : 'btn-ghost'}" style="${isAct ? 'background:color-mix(in srgb, #059669 10%, var(--card))' : ''}" title="切換目前所在分店，全站自動依分店器械推薦與篩選">
+      <span class="shrink-0 ${isAct ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${ic('building', 'w-3.5 h-3.5')}</span>
+      <select id="hdr-active-gym-select" aria-label="切換訓練分店" class="w-full min-w-0 max-w-full bg-transparent font-bold text-xs truncate cursor-pointer focus:outline-none">
+        <option value="" ${!isAct ? 'selected' : ''} style="color:#0f172a; background:#ffffff">分店：全部</option>
+        ${gyms.map(g => {
+          const preset = getGymPreset(g);
+          const label = preset ? preset.shortName : g;
+          return `<option value="${escapeHtml(g)}" ${state.activeGym === g ? 'selected' : ''} style="color:#0f172a; background:#ffffff">${escapeHtml(label)}</option>`;
+        }).join('')}
+      </select>
+    </label>
+  `;
+  const sel = document.getElementById('hdr-active-gym-select');
+  if (sel) sel.onchange = () => applyActiveGym(sel.value);
 }
 
 function renderThemeDropdown() {
@@ -14267,6 +14275,7 @@ function render() {
     }
   });
 
+  renderHeaderGymSelector();
   renderThemeDropdown();
 
   const unitBtn = document.getElementById('hdr-unit-btn');
@@ -14340,8 +14349,6 @@ function bindTabEvents() {
     const loadSp = document.getElementById('hero-load-split'); if (loadSp) loadSp.onclick = loadTodaySplitWorkout;
     const abortBtn = document.getElementById('hero-abort-workout'); if (abortBtn) abortBtn.onclick = abortActiveWorkout;
     const heroDrawer = document.getElementById('hero-open-drawer'); if (heroDrawer) heroDrawer.onclick = openMobileQueueSheet;
-    const trainGymSel = document.getElementById('train-active-gym-select');
-    if (trainGymSel) trainGymSel.onchange = () => applyActiveGym(trainGymSel.value);
     const toggleGymOnly = document.getElementById('toggle-gym-only-filter');
     if (toggleGymOnly) toggleGymOnly.onclick = () => { state.gymOnlyFilter = !state.gymOnlyFilter; render(); };
     const goPlan = () => { state.tab = 'plan'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -14386,8 +14393,6 @@ function bindTabEvents() {
   }
 
   if (state.tab === 'plan') {
-    const planGymSel = document.getElementById('plan-active-gym-select');
-    if (planGymSel) planGymSel.onchange = () => applyActiveGym(planGymSel.value);
     const planIv = document.getElementById('plan-open-interval'); if (planIv) planIv.onclick = () => openIntervalTimerModal('tabata');
     document.querySelectorAll('[data-open-interval]').forEach(b => b.onclick = () => openIntervalTimerModal(b.dataset.openInterval || 'tabata'));
     document.querySelectorAll('[data-plan-tpl-cat]').forEach(b => b.onclick = () => { state.planTplCat = b.dataset.planTplCat; state.planShowAllTpls = false; render(); });
@@ -14867,3 +14872,4 @@ function bindTabEvents() {
   </script>
 </body>
 </html>
+
