@@ -2449,9 +2449,9 @@ Object.assign(POSE_TEMPLATES, {
   // 7. Barbell Power Clean (mid-shin pull -> explosive hip drive & front-rack catch)
   power_clean: {
     equip: 'floor', faceDir: 1, barPos: 'wr',
-    highlight: [104, 72, 16, 18], arrow: [134, 96, 134, 42],
-    a: { head:[124,56], neck:[118,62], sh:[112,68], el:[116,86], wr:[118,102], hip:[86,86], kn:[110,102], an:[104,124], kn2:[104,102], an2:[98,124] },
-    b: { head:[106,36], neck:[106,44], sh:[106,50], el:[124,56], wr:[116,48], hip:[94,84], kn:[114,100], an:[104,124], kn2:[108,100], an2:[98,124] }
+    highlight: [102, 70, 18, 20], arrow: [120, 108, 118, 44],
+    a: { head:[128,62], neck:[120,68], sh:[112,74], el:[118,92], wr:[122,108], hip:[82,92], kn:[108,108], an:[104,124], kn2:[100,108], an2:[96,124] },
+    b: { head:[104,34], neck:[104,42], sh:[104,48], el:[122,58], wr:[112,46], hip:[96,82], kn:[112,98], an:[104,124], kn2:[106,98], an2:[98,124] }
   },
   // 8. Single-Arm Kettlebell Snatch (hip hinge swing -> overhead punch-through lockout)
   kb_snatch: {
@@ -6452,9 +6452,9 @@ const STRETCH_PARTS = [
 
 const STRETCHES = [
   // NECK (4)
-  { id: 'st_neck_side', name: '側頸上斜方伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 40, sides: true, pose: 'st_neck', level: '舒緩',
+  { id: 'st_neck_side', name: '側頸上斜方伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 30, sides: true, pose: 'st_neck', level: '舒緩',
     cues: ['坐姿或站姿挺胸，右手輕扶左側頭頂溫和往右側傾。', '左肩主動下沉遠離耳朵，切勿用力硬扳。', '每側停留 30–40 秒配合深呼吸。'], breathing: '吐氣時讓對側肩膀更放鬆下沉' },
-  { id: 'st_levator_scap', name: '提肩胛肌斜下伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 40, sides: true, pose: 'st_levator_scap', level: '舒緩',
+  { id: 'st_levator_scap', name: '提肩胛肌斜下伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 30, sides: true, pose: 'st_levator_scap', level: '舒緩',
     cues: ['頭向右轉 45° 後低頭看向右側腋下（聞腋下姿勢）。', '右手輕壓後腦勺上方，感受左後頸至肩胛上角拉伸。', '極度適合緩解肩頸僵硬與聳肩痠痛。'], breathing: '深吸 4 秒，吐氣 6 秒釋放頸後緊繃' },
   { id: 'st_chin_tuck', name: '收下巴頸後深層延展', part: 'neck', muscles: ['back'], duration: 30, sides: false, pose: 'st_chin_tuck', level: '舒緩',
     cues: ['水平向後收下巴擠出雙下巴感，同時頭頂像被繩子向上拉長。', '雙手十指交扣輕放後腦勺，溫和低頭拉長枕骨下肌群。', '有助修正烏龜頸與前引頭姿態。'], breathing: '自然平順呼吸，停留 30 秒' },
@@ -6462,33 +6462,33 @@ const STRETCHES = [
     cues: ['雙手重疊輕壓在左側鎖骨下方固定皮膚。', '頭緩慢向右後上方仰望，感受左前頸胸鎖乳突肌溫和拉長。', '切勿過度後折頸椎，保持溫和張力。'], breathing: '緩慢鼻吸口吐，每側 30 秒' },
 
   // CHEST & SHOULDERS (5)
-  { id: 'st_door_chest', name: '門框 / 扶牆胸大肌伸展', part: 'chest_shoulder', muscles: ['chest', 'shoulders'], duration: 45, sides: true, pose: 'st_door_chest', level: '基礎',
+  { id: 'st_door_chest', name: '門框 / 扶牆胸大肌伸展', part: 'chest_shoulder', muscles: ['chest', 'shoulders'], duration: 30, sides: true, pose: 'st_door_chest', level: '基礎',
     cues: ['前臂垂直靠於牆角或門框，手肘略高於肩或與肩同高。', '同側腳前跨一步，身體緩慢向前與對側微轉。', '感受胸大肌與前肩充分拉開，保持腰部不反弓。'], breathing: '吸氣擴胸，吐氣輕微增加前傾幅度' },
-  { id: 'st_open_book', name: '仰臥開書胸椎與胸肌伸展', part: 'chest_shoulder', muscles: ['chest', 'back', 'shoulders'], duration: 45, sides: true, pose: 'st_open_book', level: '基礎',
+  { id: 'st_open_book', name: '仰臥開書胸椎與胸肌伸展', part: 'chest_shoulder', muscles: ['chest', 'back', 'shoulders'], duration: 30, sides: true, pose: 'st_open_book', level: '基礎',
     cues: ['側臥屈膝併攏（膝蓋緊貼地面不浮起），雙臂向前伸直合掌。', '上方手臂像翻書般劃半圓向身後打開至貼近地面，眼神追隨手指。', '同時釋放緊繃胸肌與僵硬胸椎。'], breathing: '打開時深長吐氣，感受上背貼地' },
-  { id: 'st_cross_shoulder', name: '橫臂三角肌後束伸展', part: 'chest_shoulder', muscles: ['shoulders', 'back'], duration: 35, sides: true, pose: 'st_cross_shoulder', level: '舒緩',
+  { id: 'st_cross_shoulder', name: '橫臂三角肌後束伸展', part: 'chest_shoulder', muscles: ['shoulders', 'back'], duration: 30, sides: true, pose: 'st_cross_shoulder', level: '舒緩',
     cues: ['右手伸直橫過胸前，左手扣住右手肘外側溫和拉近胸口。', '務必保持右肩下沉，避免聳肩抵消伸展效果。', '有效放鬆練肩或划船後的後三角肌。'], breathing: '均勻吐氣，每側 35 秒' },
-  { id: 'st_sleeper_stretch', name: '側臥肩關節內旋伸展', part: 'chest_shoulder', muscles: ['shoulders'], duration: 40, sides: true, pose: 'st_sleeper', level: '進階',
+  { id: 'st_sleeper_stretch', name: '側臥肩關節內旋伸展', part: 'chest_shoulder', muscles: ['shoulders'], duration: 30, sides: true, pose: 'st_sleeper', level: '進階',
     cues: ['側臥壓住下方肩胛骨，下方手臂向前伸出 90° 並屈肘 90°。', '上方手輕輕將前臂往地面方向按壓，直到肩後側感到溫和拉扯。', '若有肩前側刺痛請立即減輕幅度。'], breathing: '輕柔吐氣，切忌猛壓' },
-  { id: 'st_wall_angel', name: '靠牆天使肩胛滑動', part: 'chest_shoulder', muscles: ['shoulders', 'chest', 'back'], duration: 45, sides: false, pose: 'st_wall_angel', level: '基礎',
+  { id: 'st_wall_angel', name: '靠牆天使肩胛滑動', part: 'chest_shoulder', muscles: ['shoulders', 'chest', 'back'], duration: 30, sides: false, pose: 'st_wall_angel', level: '基礎',
     cues: ['臀部、上背、後腦勺輕靠牆面，下背微收不留過大空隙。', '手肘與手背貼牆呈 W 字，緩慢向上滑至 Y 字再滑回。', '活化下斜方肌並打開前胸緊繃。'], breathing: '上滑吐氣 · 下滑吸氣，重複 10 次' },
 
   // BACK (5)
-  { id: 'st_child_pose', name: '嬰兒式背闊肌延展', part: 'back', muscles: ['back', 'shoulders', 'core'], duration: 50, sides: false, pose: 'st_child', level: '舒緩',
+  { id: 'st_child_pose', name: '嬰兒式背闊肌延展', part: 'back', muscles: ['back', 'shoulders', 'core'], duration: 30, sides: false, pose: 'st_child', level: '舒緩',
     cues: ['雙膝微開跪姿，臀部坐向腳跟，雙手盡量向前遠伸。', '額頭輕點瑜珈墊，腋下自然沉向地面。', '可將雙手輪流往左、右側平移 45°，深層伸展單側背闊肌。'], breathing: '吸氣感受背部膨脹，吐氣讓胸口更貼近地面' },
-  { id: 'st_cat_cow', name: '貓牛式脊椎流動放鬆', part: 'back', muscles: ['back', 'core'], duration: 45, sides: false, pose: 'st_cat_cow', level: '舒緩',
+  { id: 'st_cat_cow', name: '貓牛式脊椎流動放鬆', part: 'back', muscles: ['back', 'core'], duration: 30, sides: false, pose: 'st_cat_cow', level: '舒緩',
     cues: ['四足跪姿，手腕在肩下、膝蓋在髖下。', '吸氣抬頭塌腹開胸（牛式）；吐氣推地拱背低頭捲尾骨（貓式）。', '逐節活動整個頸椎、胸椎到腰椎。'], breathing: '吸氣牛式 · 吐氣貓式，慢速循環 10 回' },
-  { id: 'st_thread_needle', name: '穿針引線胸椎旋轉', part: 'back', muscles: ['back', 'shoulders'], duration: 40, sides: true, pose: 'st_thread_needle', level: '基礎',
+  { id: 'st_thread_needle', name: '穿針引線胸椎旋轉', part: 'back', muscles: ['back', 'shoulders'], duration: 30, sides: true, pose: 'st_thread_needle', level: '基礎',
     cues: ['四足跪姿，右手穿過左手與左膝之間滑向遠側，右肩與右臉頰輕放墊上。', '骨盆保持正中不歪斜，左手可向前伸直或輕撐地板微推。', '深度舒緩肩胛骨內側與中背緊繃。'], breathing: '吐氣時讓肩膀與上背自然放鬆下沉' },
-  { id: 'st_knee_to_chest', name: '仰臥抱膝下背減壓', part: 'back', muscles: ['back', 'legs'], duration: 45, sides: false, pose: 'st_knee_hug', level: '舒緩',
+  { id: 'st_knee_to_chest', name: '仰臥抱膝下背減壓', part: 'back', muscles: ['back', 'legs'], duration: 30, sides: false, pose: 'st_knee_hug', level: '舒緩',
     cues: ['仰躺於墊上，雙手環抱小腿將雙膝溫和拉向胸口。', '整個下背與薦骨平穩貼地，可輕微左右搖晃按摩腰部肌群。', '硬舉、深蹲或久站後的必備腰椎減壓動作。'], breathing: '深吸緩吐，感受下背完全卸力' },
-  { id: 'st_supine_twist', name: '仰臥脊柱扭轉放鬆', part: 'back', muscles: ['back', 'core', 'legs'], duration: 45, sides: true, pose: 'st_supine_twist', level: '舒緩',
+  { id: 'st_supine_twist', name: '仰臥脊柱扭轉放鬆', part: 'back', muscles: ['back', 'core', 'legs'], duration: 30, sides: true, pose: 'st_supine_twist', level: '舒緩',
     cues: ['仰躺舉起右膝，用左手輕引右膝倒向身體左側。', '右肩保持平貼地面，右手向右展開，視線看向右手指尖。', '同時釋放腰方肌、臀外側與胸椎壓力。'], breathing: '每次吐氣讓膝蓋因重力更接近地面' },
 
   // ARMS (4)
-  { id: 'st_overhead_tricep', name: '過頭三頭肌伸展', part: 'arms', muscles: ['arms', 'shoulders'], duration: 35, sides: true, pose: 'st_tricep', level: '舒緩',
+  { id: 'st_overhead_tricep', name: '過頭三頭肌伸展', part: 'arms', muscles: ['arms', 'shoulders'], duration: 30, sides: true, pose: 'st_tricep', level: '舒緩',
     cues: ['右手高舉後屈肘，手掌輕貼上背肩胛骨之間。', '左手輕拉右手肘往頭後方與對側微引，肋骨收好不駝背。', '充分拉長三頭肌長頭與肩後囊。'], breathing: '吐氣時輕柔加深伸展，每側 35 秒' },
-  { id: 'st_wall_bicep', name: '扶牆反手二頭肌伸展', part: 'arms', muscles: ['arms', 'chest'], duration: 35, sides: true, pose: 'st_wall_bicep', level: '基礎',
+  { id: 'st_wall_bicep', name: '扶牆反手二頭肌伸展', part: 'arms', muscles: ['arms', 'chest'], duration: 30, sides: true, pose: 'st_wall_bicep', level: '基礎',
     cues: ['側身靠牆，手臂向身後伸直平舉與肩同高，掌心貼牆、指尖朝後。', '固定手掌位置，身體緩慢向遠離牆壁方向微轉。', '感受二頭肌與前臂內側明顯延展。'], breathing: '保持肩膀下沉，平順深呼吸' },
   { id: 'st_wrist_flexor', name: '前臂屈肌手腕伸展', part: 'arms', muscles: ['arms'], duration: 30, sides: true, pose: 'st_wrist', level: '舒緩',
     cues: ['右手向前伸直、掌心朝前、指尖朝下。', '左手握住右手四指溫和往身體方向拉。', '大幅舒緩引體向上、硬舉與滑鼠鍵盤造成的前臂緊繃。'], breathing: '自然呼吸，手肘保持伸直但不鎖死' },
@@ -6496,39 +6496,39 @@ const STRETCHES = [
     cues: ['右手向前伸直、掌心朝向自己、指尖朝下。', '左手輕壓右手背向身體方向溫和回拉，感受前臂外側拉伸。', '預防網球肘與前臂過度疲勞。'], breathing: '均勻吐氣，力道溫和不過痛' },
 
   // HIPS & GLUTES (5)
-  { id: 'st_pigeon', name: '鴿式深層臀部伸展', part: 'hips_glutes', muscles: ['legs', 'back'], duration: 50, sides: true, pose: 'st_pigeon', level: '中階',
+  { id: 'st_pigeon', name: '鴿式深層臀部伸展', part: 'hips_glutes', muscles: ['legs', 'back'], duration: 30, sides: true, pose: 'st_pigeon', level: '中階',
     cues: ['前腳小腿斜放於身前，後腳向正後方伸直貼地。', '骨盆保持朝前水平（不向一側坐倒），緩慢俯身以手肘撐地。', '深層釋放臀大肌、臀中肌與緊繃梨狀肌。'], breathing: '深吸 4 秒，吐氣 6 秒讓骨盆沉向墊面' },
-  { id: 'st_figure4', name: '仰臥四字形臀肌放鬆', part: 'hips_glutes', muscles: ['legs', 'back'], duration: 45, sides: true, pose: 'st_figure4', level: '舒緩',
+  { id: 'st_figure4', name: '仰臥四字形臀肌放鬆', part: 'hips_glutes', muscles: ['legs', 'back'], duration: 30, sides: true, pose: 'st_figure4', level: '舒緩',
     cues: ['仰躺屈膝，將右腳踝跨放於左大腿膝蓋上方呈「4」字。', '雙手穿過抱住左大腿後側溫和拉向胸口，頭部與下背貼地。', '膝蓋不適者最安全的鴿式替代方案。'], breathing: '吐氣時輕柔拉近，感受右臀深層拉開' },
-  { id: 'st_hip_flexor_lunge', name: '跪姿弓箭步髖屈肌伸展', part: 'hips_glutes', muscles: ['legs', 'core'], duration: 45, sides: true, pose: 'st_hip_flexor', level: '基礎',
+  { id: 'st_hip_flexor_lunge', name: '跪姿弓箭步髖屈肌伸展', part: 'hips_glutes', muscles: ['legs', 'core'], duration: 30, sides: true, pose: 'st_hip_flexor', level: '基礎',
     cues: ['單膝跪於軟墊，前腳屈膝 90°。關鍵：先「夾緊後側臀部做骨盆後傾」。', '維持直立軀幹整體向前微移，同側手可高舉並微向對側側彎加深。', '徹底釋放久坐與深蹲造成的髂腰肌緊縮。'], breathing: '吐氣時維持夾臀感，勿過度折腰' },
-  { id: 'st_butterfly', name: '蝴蝶式大腿內收肌開髖', part: 'hips_glutes', muscles: ['legs'], duration: 45, sides: false, pose: 'st_butterfly', level: '舒緩',
+  { id: 'st_butterfly', name: '蝴蝶式大腿內收肌開髖', part: 'hips_glutes', muscles: ['legs'], duration: 30, sides: false, pose: 'st_butterfly', level: '舒緩',
     cues: ['坐姿雙腳腳掌相對併攏，腳跟依柔韌度拉近身體。', '脊椎打直不駝背，手肘輕抵大腿內側溫和下壓同時微前傾。', '打開腹股溝與大腿內側張力。'], breathing: '吸氣拉長脊椎，吐氣微前傾' },
-  { id: 'st_90_90_hip', name: '90/90 坐姿髖關節活動伸展', part: 'hips_glutes', muscles: ['legs'], duration: 45, sides: true, pose: 'st_90_90', level: '中階',
+  { id: 'st_90_90_hip', name: '90/90 坐姿髖關節活動伸展', part: 'hips_glutes', muscles: ['legs'], duration: 30, sides: true, pose: 'st_90_90', level: '中階',
     cues: ['坐姿前腳與後腳膝蓋皆彎曲成 90°（前腿外旋、後腿內旋）。', '挺直背部朝前腳脛骨方向緩慢前傾，感受前側臀部深層拉伸。', '全面提升髖關節內外旋活動度。'], breathing: '平穩深呼吸，保持坐骨穩定' },
 
   // LEGS (4)
-  { id: 'st_standing_quad', name: '站姿 / 側臥股四頭肌伸展', part: 'legs', muscles: ['legs'], duration: 40, sides: true, pose: 'st_quad', level: '基礎',
+  { id: 'st_standing_quad', name: '站姿 / 側臥股四頭肌伸展', part: 'legs', muscles: ['legs'], duration: 30, sides: true, pose: 'st_quad', level: '基礎',
     cues: ['一手扶牆平衡，另一手向後抓同側腳背將腳跟拉近臀部。', '雙膝保持併攏不外開，微微夾臀骨盆後傾即可倍增前側拉伸感。', '膝蓋不適可改為側臥執行。'], breathing: '保持膝蓋朝正下方，均勻吐氣' },
-  { id: 'st_seated_hamstring', name: '坐姿單腿腿後側伸展', part: 'legs', muscles: ['legs', 'back'], duration: 45, sides: true, pose: 'st_hamstring', level: '基礎',
+  { id: 'st_seated_hamstring', name: '坐姿單腿腿後側伸展', part: 'legs', muscles: ['legs', 'back'], duration: 30, sides: true, pose: 'st_hamstring', level: '基礎',
     cues: ['坐姿一腿向前伸直、腳尖勾起，另一腿屈膝腳底貼內側大腿。', '背部打直從髖關節折疊向前傾（胸口找大腿而非額頭找膝蓋）。', '避免弓背猛抓腳尖。'], breathing: '吸氣延展背脊，吐氣微加深前傾' },
-  { id: 'st_supine_hamstring', name: '仰臥抬腿腿後側伸展', part: 'legs', muscles: ['legs'], duration: 45, sides: true, pose: 'st_supine_hamstring', level: '舒緩',
+  { id: 'st_supine_hamstring', name: '仰臥抬腿腿後側伸展', part: 'legs', muscles: ['legs'], duration: 30, sides: true, pose: 'st_supine_hamstring', level: '舒緩',
     cues: ['仰躺舉起單腿，雙手或毛巾環扣大腿後側（膝蓋可微彎）。', '腳跟向天花板方向蹬出並微勾腳尖，對側腿平貼地面。', '完全零腰椎壓力的安全腿後伸展。'], breathing: '吐氣時緩慢將腿輕引向身體' },
-  { id: 'st_world_greatest', name: '世界最偉大伸展', part: 'legs', muscles: ['legs', 'back', 'chest', 'shoulders'], duration: 50, sides: true, pose: 'st_world_greatest', level: '中階',
+  { id: 'st_world_greatest', name: '世界最偉大伸展', part: 'legs', muscles: ['legs', 'back', 'chest', 'shoulders'], duration: 30, sides: true, pose: 'st_world_greatest', level: '中階',
     cues: ['高位弓箭步雙手撐於前腳內側，後腿伸直離地。', '內側手肘向下貼近腳踝深開髖，再將該手臂轉向天花板打開胸椎。', '一招串聯髖屈肌、腿後側、內收肌與胸椎。'], breathing: '開胸向上時吐氣，左右各慢速 5 次' },
 
   // CALVES (2)
-  { id: 'st_wall_calf_gastroc', name: '推牆直膝腓腸肌伸展', part: 'calves', muscles: ['legs'], duration: 40, sides: true, pose: 'st_calf_wall', level: '舒緩',
+  { id: 'st_wall_calf_gastroc', name: '推牆直膝腓腸肌伸展', part: 'calves', muscles: ['legs'], duration: 30, sides: true, pose: 'st_calf_wall', level: '舒緩',
     cues: ['雙手推牆呈前後弓步，後腳膝蓋完全打直、腳跟死死踩緊地板。', '雙腳腳尖皆朝正前方不外八，重心前移感受小腿上段拉扯。', '改善小腿緊繃與足底筋膜張力。'], breathing: '保持後腳跟不離地，均勻深呼吸' },
-  { id: 'st_soleus_bent_calf', name: '屈膝比目魚肌與足踝伸展', part: 'calves', muscles: ['legs'], duration: 40, sides: true, pose: 'st_soleus_calf', level: '舒緩',
+  { id: 'st_soleus_bent_calf', name: '屈膝比目魚肌與足踝伸展', part: 'calves', muscles: ['legs'], duration: 30, sides: true, pose: 'st_soleus_calf', level: '舒緩',
     cues: ['維持推牆站姿但縮短步距，緩慢彎曲「後腳膝蓋」向下沉。', '後腳跟始終貼地，拉伸感會下移至小腿深層近阿基里斯腱處。', '直接提升深蹲踝關節背屈角度。'], breathing: '吐氣時溫和讓膝蓋微向前送' },
 
   // CORE & FULL BODY (3)
-  { id: 'st_cobra', name: '眼鏡蛇式腹直肌伸展', part: 'core', muscles: ['core', 'chest'], duration: 40, sides: false, pose: 'st_cobra', level: '基礎',
+  { id: 'st_cobra', name: '眼鏡蛇式腹直肌伸展', part: 'core', muscles: ['core', 'chest'], duration: 30, sides: false, pose: 'st_cobra', level: '基礎',
     cues: ['俯臥雙手撐於胸側，骨盆與恥骨貼實墊面。', '吐氣溫和推起上半身開胸，肩膀下沉遠離耳朵，視線平視前方。', '若腰部有擠壓感可改為前臂撐地（人面獅身式）。'], breathing: '吸氣延展腹部前側，吐氣放鬆肩頸' },
-  { id: 'st_side_bend', name: '側腰腹斜肌與肋間延展', part: 'core', muscles: ['core', 'back'], duration: 35, sides: true, pose: 'st_side_bend', level: '舒緩',
+  { id: 'st_side_bend', name: '側腰腹斜肌與肋間延展', part: 'core', muscles: ['core', 'back'], duration: 30, sides: true, pose: 'st_side_bend', level: '舒緩',
     cues: ['站姿或跪姿，右手高舉貼耳，向左側畫弧彎曲軀幹。', '保持身體在同一個側面平面，不向前駝背也不歪臀。', '拉開整個腹斜肌、腰方肌與背闊肌外側線。'], breathing: '吸氣把空氣送入拉開的右側肋骨' },
-  { id: 'st_happy_baby', name: '快樂嬰兒式骨盆與全身減壓', part: 'core', muscles: ['legs', 'back', 'core'], duration: 50, sides: false, pose: 'st_happy_baby', level: '舒緩',
+  { id: 'st_happy_baby', name: '快樂嬰兒式骨盆與全身減壓', part: 'core', muscles: ['legs', 'back', 'core'], duration: 30, sides: false, pose: 'st_happy_baby', level: '舒緩',
     cues: ['仰躺屈膝分開，雙手抓腳掌外側或小腿，腳底朝向天花板。', '溫和將雙膝往腋下方向引導，整個尾骨與下背平貼墊面。', '睡前與大重量腿日後絕佳的深度放鬆收尾。'], breathing: '長吸慢吐，全身肌肉完全沉入地板' }
 ];
 
@@ -6623,6 +6623,8 @@ const WORKOUT_TEMPLATES = [
   // --- 混合體能（重訓＋有氧收尾）& 全民日常 (4) ---
   { id: 'tpl_hybrid_push_hiit', cat: 'hybrid', goal: 'hypertrophy', name: '上肢推拉 ＋ 戰繩 HIIT 收尾', desc: '先完成上肢複合主訓，最後接 6 分鐘戰繩間歇不干擾力量。', color: '#7c3aed', intervalPreset: 'tabata', ids: ['db_bench_press', 'cable_seated_row', 'db_lat_raise', 'cardio_battle_ropes'] },
   { id: 'tpl_hybrid_legs_z2', cat: 'hybrid', goal: 'hypertrophy', name: '下肢肌力 ＋ Zone 2 斜坡排酸', desc: '腿臀重訓後接 20 分鐘低衝擊斜坡快走，促循環兼累積有氧量。', color: '#0284c7', ids: ['machine_hack_squat', 'bb_hip_thrust', 'machine_seated_leg_curl', 'cardio_incline_walk'] },
+  { id: 'tpl_hybrid_upper_run', cat: 'hybrid', goal: 'recomp', name: '上肢推拉 ＋ Zone 2 跑步', desc: '上肢重訓後接 25–35 分鐘 Zone 2 跑步，低干擾增肌同時累積有氧基礎。建議完訓後做胸椎與髖屈肌伸展。', color: '#0ea5e9', ids: ['db_bench_press', 'cable_seated_row', 'db_lat_raise', 'cardio_zone2_run'] },
+  { id: 'tpl_hybrid_legs_row', cat: 'hybrid', goal: 'cut', name: '下肢肌力 ＋ 划船機 Zone 2', desc: '腿臀主訓後接 15–20 分鐘划船機穩定 Zone 2，低衝擊全身代謝。完訓優先放鬆髖屈肌與腿後。', color: '#0891b2', ids: ['machine_hack_squat', 'bb_hip_thrust', 'machine_leg_curl', 'cardio_rowing_erg'] },
   { id: 'tpl_everyday_home_bw', cat: 'endurance', goal: 'endurance', name: '全民居家零器材入門（20 分）', desc: '完全免器材，涵蓋深蹲、跪姿伏地挺身、臀橋、捲腹與開合跳。', color: '#059669', ids: ['bw_air_squat', 'bw_knee_pushup', 'bw_glute_bridge', 'bw_crunch', 'cardio_jumping_jacks'] },
   { id: 'tpl_everyday_run_rope', cat: 'cardio', goal: 'endurance', name: '日常輕鬆跑跳燃脂（30 分）', desc: '戶外輕鬆慢跑 ＋ 節奏跳繩 ＋ 靠牆靜蹲護膝與核心支撐。', color: '#0891b2', ids: ['cardio_zone2_run', 'cardio_jump_rope', 'bw_wall_sit', 'bw_plank'] }
 ];
@@ -6666,10 +6668,14 @@ const MUSCLES = [
 ];
 
 const TRAINING_GOALS = [
-  { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 達上限自動升重' },
-  { id: 'strength', name: '最大肌力', short: '肌力', repRange: [3, 6], restSec: 150, color: '#e11d48', desc: '目標 3–6 下 · 休 150 秒 · 高神經招募大重量' },
-  { id: 'endurance', name: '肌耐力', short: '耐力', repRange: [15, 22], restSec: 40, color: '#059669', desc: '目標 15–22 下 · 休 40 秒 · 強化乳酸耐受' },
-  { id: 'power', name: '爆發力', short: '爆發', repRange: [3, 5], restSec: 120, color: '#f97316', desc: '目標 3–5 下高速非力竭 · 休 120 秒 · 重向心極速' }
+  { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 達上限自動升重', volumeBias: 1.1, cardioBias: 0.6 },
+  { id: 'cut', name: '減脂塑形', short: '減脂', repRange: [12, 18], restSec: 45, color: '#dc2626', desc: '目標 12–18 下 · 休 45 秒 · 高密度代謝 · 配合有氧', volumeBias: 0.9, cardioBias: 1.4 },
+  { id: 'recomp', name: '體態重組', short: '重組', repRange: [8, 15], restSec: 60, color: '#7c3aed', desc: '目標 8–15 下 · 休 60 秒 · 同時增肌減脂', volumeBias: 1.0, cardioBias: 1.0 },
+  { id: 'strength', name: '最大肌力', short: '肌力', repRange: [3, 6], restSec: 150, color: '#e11d48', desc: '目標 3–6 下 · 休 150 秒 · 高神經招募大重量', volumeBias: 0.8, cardioBias: 0.4 },
+  { id: 'health', name: '健康維持', short: '健康', repRange: [10, 15], restSec: 75, color: '#059669', desc: '目標 10–15 下 · 休 75 秒 · 均衡全身 · 強調一致性', volumeBias: 0.85, cardioBias: 1.2 },
+  { id: 'endurance', name: '肌耐力', short: '耐力', repRange: [15, 25], restSec: 35, color: '#0891b2', desc: '目標 15–25 下 · 休 35 秒 · 強化乳酸耐受與肌耐力', volumeBias: 1.05, cardioBias: 1.3 },
+  { id: 'power', name: '爆發力', short: '爆發', repRange: [3, 5], restSec: 120, color: '#f97316', desc: '目標 3–5 下高速非力竭 · 休 120 秒 · 重向心極速', volumeBias: 0.7, cardioBias: 0.5 },
+  { id: 'custom', name: '自訂目標', short: '自訂', repRange: [8, 12], restSec: 90, color: '#64748b', desc: '可自訂下數範圍與休息秒數', volumeBias: 1.0, cardioBias: 1.0, isCustom: true }
 ];
 const GOAL_MAP = Object.fromEntries(TRAINING_GOALS.map(g => [g.id, g]));
 
@@ -7197,7 +7203,9 @@ function getProgressionRecommendation(exId, variantId = null) {
     }
     const lastTotMin = stats.lastSets.reduce((sum, s) => sum + (Number(s.reps) || 0), 0);
     const lastZone = Number(stats.lastSets[0]?.zone || defZone);
-    const nextMin = lastZone <= 3 ? lastTotMin + 5 : lastTotMin + 1;
+    const goal = GOAL_MAP[state.trainingGoal || 'hypertrophy'] || TRAINING_GOALS[0];
+    const bias = goal.cardioBias || 1.0;
+    const nextMin = lastZone <= 3 ? Math.round(lastTotMin + 5 * bias) : Math.round(lastTotMin + 1 * bias);
     return {
       status: 'add_reps', color: '#06b6d4', repRange: [minRep, maxRep],
       badge: `上次累計 ${lastTotMin} 分 (Z${lastZone}) · 本次可推進至 ${nextMin} 分`,
@@ -7626,10 +7634,12 @@ function computeWeeklyCardioStats(windowDays = 7) {
     });
     if (logHasCardio) sessions++;
   });
-  const target = Math.round(150 * (windowDays / 7));
+  const goal = GOAL_MAP[state.trainingGoal || 'hypertrophy'] || TRAINING_GOALS[0];
+  const bias = goal.cardioBias || 1.0;
+  const target = Math.round(150 * (windowDays / 7) * bias);
   const equivRounded = Math.round(equivMin);
   const pct = Math.min(100, Math.round((equivRounded / Math.max(1, target)) * 100));
-  return { zone1Min: Math.round(zone1Min), zone23Min: Math.round(zone23Min), hiitMin: Math.round(hiitMin), rawMin: Math.round(rawMin), equivMin: equivRounded, target, pct, sessions };
+  return { zone1Min: Math.round(zone1Min), zone23Min: Math.round(zone23Min), hiitMin: Math.round(hiitMin), rawMin: Math.round(rawMin), equivMin: equivRounded, target, pct, sessions, goalBias: bias, goalName: goal.short };
 }
 
 function computeFiveAxisFitness() {
@@ -10633,6 +10643,12 @@ function toggleSetDone(qIdx, sIdx) {
     } else if (state.autoRestOnCheck && state.sessionDate === formatDateISO(new Date())) {
       startRestTimer(state.restTotalSec || 90);
     }
+    // Auto-collapse: all sets done AND next exercise already queued → collapse to summary
+    const allDone = item.sets.every(st => st.done || st.type === 'W');
+    const hasNext = qIdx < state.queue.length - 1;
+    if (allDone && hasNext) {
+      item.collapsed = true;
+    }
   }
   render();
 }
@@ -11164,6 +11180,10 @@ function openExerciseDetailModal(exId) {
               <span class="font-mono truncate">${escapeHtml(ex.breathing || '離心吸氣 · 用力吐氣')}</span>
             </div>
             <div id="live-pose-box" class="w-full h-44 sm:h-56 max-w-sm mx-auto"></div>
+            <div class="mt-2 text-[10px]">
+              <button id="toggle-pose-debug" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-mono">[DEV] 顯示 Pose 參數</button>
+              <div id="pose-debug-panel" class="hidden mt-1 p-2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[9px] leading-tight max-h-32 overflow-y-auto"></div>
+            </div>
             <div class="grid grid-cols-3 gap-1.5 mt-2 pt-2.5 border-t border-[var(--border)]">
               <button data-phase="play" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-0.5 truncate" style="background:var(--accent)">${ic('play', 'w-3 h-3')}動態</button>
               <button data-phase="0" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">1. 起始</button>
@@ -11268,6 +11288,26 @@ function openExerciseDetailModal(exId) {
     showToast('已儲存個人動作備忘口訣', 'success');
     render();
   };
+  const dbgBtn = document.getElementById('toggle-pose-debug');
+  const dbgPanel = document.getElementById('pose-debug-panel');
+  if (dbgBtn && dbgPanel) {
+    dbgBtn.onclick = () => {
+      const show = dbgPanel.classList.toggle('hidden') === false;
+      if (show) {
+        const tpl = POSE_TEMPLATES[ex.pose] || {};
+        const info = {
+          pose: ex.pose,
+          mode: tpl.mode || 'side',
+          equip: tpl.equip,
+          barPos: tpl.barPos,
+          a: tpl.a,
+          b: tpl.b,
+          frames: tpl.frames ? tpl.frames.length : 0
+        };
+        dbgPanel.textContent = JSON.stringify(info, null, 1).slice(0, 800);
+      }
+    };
+  }
   document.getElementById('modal-close-btn').onclick = closeModal;
   document.getElementById('modal-fav-btn').onclick = () => { toggleFavorite(ex.id); openExerciseDetailModal(ex.id); };
   const highlightGuide = (idx) => {
@@ -12884,11 +12924,26 @@ function renderQueuePanelHTML(isMobileSheet = false) {
           }
           const isNewPR = !isCardio && curBest1RM > 0 && stats.best1RM > 0 && curBest1RM > stats.best1RM;
 
+          const doneSets = item.sets.filter(s => s.done).length;
+          const totalSets = item.sets.length;
+          if (item.collapsed) {
+            return `
+              <div class="p-2 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <button data-q-toggle-collapse="${qIdx}" class="p-0.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] shrink-0">${ic('chevRight', 'w-3.5 h-3.5')}</button>
+                  <span class="w-4 h-4 rounded text-[10px] font-bold font-mono text-white flex items-center justify-center shrink-0" style="background:${m.color}">${qIdx + 1}</span>
+                  <span class="font-semibold truncate">${escapeHtml(ex.name)}</span>
+                  <span class="text-[var(--muted-foreground)] shrink-0">${doneSets}/${totalSets} 組</span>
+                </div>
+                <button data-q-del="${qIdx}" class="p-1 rounded hover:text-[#e11d48] text-[var(--muted-foreground)] shrink-0">${ic('x', 'w-3 h-3')}</button>
+              </div>`;
+          }
           return `
             <div class="p-2.5 sm:p-3 rounded-xl bg-[var(--background)] border min-w-0 overflow-hidden ${seqWarn ? 'border-[#e11d48]' : (item.supersetNext || isSupersetPrev) ? 'border-[#0284c7]/60' : 'border-[var(--border)]'} space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
+                    <button data-q-toggle-collapse="${qIdx}" class="p-0.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] shrink-0" title="摺疊">${ic('chevDown', 'w-3.5 h-3.5')}</button>
                     <span class="w-5 h-5 rounded-md text-xs font-bold font-mono text-white flex items-center justify-center shrink-0" style="background:${m.color}">${qIdx + 1}</span>
                     ${(item.supersetNext || isSupersetPrev) ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold font-mono text-[#0284c7]" style="background:color-mix(in srgb, #0284c7 14%, transparent)">SS</span>` : ''}
                     <button data-inspect="${ex.id}" class="text-xs sm:text-sm font-bold truncate text-left hover:underline">${escapeHtml(ex.name)}</button>
@@ -12935,20 +12990,17 @@ function renderQueuePanelHTML(isMobileSheet = false) {
               </div>
 
               ${!isCardio ? `
-                <!-- Multi-Gym Machine Setup Bar -->
-                <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5 text-xs min-w-0 overflow-hidden">
-                  <div class="flex items-center justify-between gap-1.5 min-w-0">
-                    <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-                      ${curVar?.photo ? `<img src="${curVar.photo}" alt="調校" class="w-5 h-5 rounded object-cover shrink-0" />` : `<span class="text-[var(--muted-foreground)] shrink-0">${ic('building', 'w-3.5 h-3.5')}</span>`}
-                      <select data-variant-select="${qIdx}" class="w-full flex-1 min-w-0 max-w-full bg-transparent font-semibold text-xs truncate cursor-pointer">
-                        <option value="" ${!item.variantId ? 'selected' : ''}>標準通用（未指定場館／機型）</option>
-                        ${variants.map(v => `<option value="${v.id}" ${item.variantId === v.id ? 'selected' : ''}>${escapeHtml(v.brand)} · ${escapeHtml(v.gym)} (${v.unit})</option>`).join('')}
-                      </select>
-                    </div>
-                    <button data-open-setup="${qIdx}" class="px-2 py-0.5 rounded-md border border-[var(--border)] font-semibold flex items-center gap-1 shrink-0 hover:border-[var(--accent)]">${ic('sliders', 'w-3 h-3')}${curVar ? '調校' : '+ 椅高'}</button>
-                  </div>
-                  ${curVar ? `<div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--border)]/60">${specsStr ? `<span class="px-2 py-0.5 rounded text-xs font-semibold" style="background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--accent)">${escapeHtml(specsStr)}</span>` : ''}${curVar.note ? `<span class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(curVar.note)}</span>` : ''}</div>` : ''}
+                <!-- Compact Machine Selector (merged, space-saving) -->
+                <div class="flex items-center gap-1.5 text-xs min-w-0">
+                  ${curVar?.photo ? `<img src="${curVar.photo}" alt="調校" class="w-4 h-4 rounded object-cover shrink-0" />` : `<span class="text-[var(--muted-foreground)] shrink-0">${ic('building', 'w-3.5 h-3.5')}</span>`}
+                  <select data-variant-select="${qIdx}" class="flex-1 min-w-0 bg-transparent font-medium text-xs truncate border border-[var(--border)] rounded px-1.5 py-0.5 cursor-pointer">
+                    <option value="" ${!item.variantId ? 'selected' : ''}>通用／未指定機型</option>
+                    ${variants.map(v => `<option value="${v.id}" ${item.variantId === v.id ? 'selected' : ''}>${escapeHtml(v.brand)} · ${escapeHtml(v.gym || '場館')} (${v.unit})</option>`).join('')}
+                  </select>
+                  ${variants.length === 0 && state.activeGym ? `<span class="text-[10px] text-[#d97706] shrink-0" title="請確認已在頂部選擇 24/7 分店並完成器械同步">需同步分店</span>` : ''}
+                  <button data-open-setup="${qIdx}" class="px-1.5 py-0.5 rounded border border-[var(--border)] font-semibold flex items-center gap-0.5 shrink-0 hover:border-[var(--accent)] text-[10px]">${ic('sliders', 'w-3 h-3')}${curVar ? '調' : '+'}</button>
                 </div>
+                ${curVar && specsStr ? `<div class="text-[10px] text-[var(--muted-foreground)] truncate px-0.5">${escapeHtml(specsStr)}${curVar.note ? ' · ' + escapeHtml(curVar.note) : ''}</div>` : ''}
               ` : ''}
 
               ${seqWarn ? `<div class="text-xs text-[#e11d48] font-semibold flex items-center gap-1">${ic('alert', 'w-3.5 h-3.5')}${escapeHtml(seqWarn.title)}</div>` : ''}
@@ -13602,19 +13654,29 @@ function renderAllTimeTrend(logs) {
 
 function renderFourWeekTrendHTML() {
   const weeks = getFourWeekMuscleTrends();
-  const maxEff = Math.max(20, ...weeks.map(w => w.totalEff));
+  const maxEff = Math.max(20, ...weeks.map(w => w.totalEff || 0));
+  const maxVol = Math.max(1000, ...weeks.map(w => w.totalVol || 0));
   return `
-    <div class="grid grid-cols-4 gap-3 items-end h-36 pt-4">
-      ${weeks.map((w, idx) => {
-        const hPct = w.totalEff > 0 ? Math.max(16, Math.round((w.totalEff / maxEff) * 100)) : 5;
-        const isNow = idx === 3;
-        return `
-          <div class="flex flex-col items-center justify-end h-full gap-1">
-            <span class="text-xs font-mono font-bold" style="${isNow ? 'color:var(--accent)' : ''}">${w.totalEff} 組</span>
-            <div class="w-full max-w-[52px] rounded-t-xl transition-all" style="height:${hPct}%; background:${isNow ? 'var(--accent)' : '#64748b'}; opacity:${w.totalEff ? (isNow ? '0.92' : '0.5') : '0.2'}"></div>
-            <div class="text-center"><div class="text-xs font-semibold">${w.label}</div><div class="text-xs font-mono text-[var(--muted-foreground)]">${fmtVolume(w.totalVol)}${state.volumeUnit}</div></div>
-          </div>`;
-      }).join('')}
+    <div class="space-y-1">
+      <div class="flex justify-between text-[10px] text-[var(--muted-foreground)] px-1"><span>正式組（柱高）</span><span>容量（底部數字）</span></div>
+      <div class="grid grid-cols-4 gap-2 items-end h-40 pt-2">
+        ${weeks.map((w, idx) => {
+          const hPct = w.totalEff > 0 ? Math.max(12, Math.round((w.totalEff / maxEff) * 100)) : 4;
+          const isNow = idx === 3;
+          const volStr = fmtVolume(w.totalVol) + state.volumeUnit;
+          return `
+            <div class="flex flex-col items-center justify-end h-full gap-0.5" title="${w.label} · ${w.workouts} 次訓練 · ${w.totalEff} 正式組 · ${volStr}">
+              <span class="text-[11px] font-mono font-bold" style="${isNow ? 'color:var(--accent)' : ''}">${w.totalEff}</span>
+              <div class="w-full max-w-[48px] rounded-t-lg transition-all relative" style="height:${hPct}%; background:${isNow ? 'var(--accent)' : '#64748b'}; opacity:${w.totalEff ? (isNow ? '0.95' : '0.55') : '0.25'}">
+                ${w.totalVol > 0 ? `<div class="absolute bottom-0 left-0 right-0 h-1 rounded-b bg-white/30"></div>` : ''}
+              </div>
+              <div class="text-center leading-tight">
+                <div class="text-[11px] font-semibold">${w.label}</div>
+                <div class="text-[10px] font-mono text-[var(--muted-foreground)]">${volStr}</div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
     </div>
   `;
 }
@@ -14144,6 +14206,13 @@ function openMobileQueueSheet() {
 }
 
 function bindQueueEvents() {
+  document.querySelectorAll('[data-q-toggle-collapse]').forEach(b => b.onclick = () => {
+    const idx = Number(b.dataset.qToggleCollapse);
+    if (state.queue[idx]) {
+      state.queue[idx].collapsed = !state.queue[idx].collapsed;
+      render();
+    }
+  });
   document.querySelectorAll('[data-q-del]').forEach(b => b.onclick = () => removeFromQueue(Number(b.dataset.qDel)));
   document.querySelectorAll('[data-q-up]').forEach(b => b.onclick = () => moveQueueItem(Number(b.dataset.qUp), -1));
   document.querySelectorAll('[data-q-down]').forEach(b => b.onclick = () => moveQueueItem(Number(b.dataset.qDown), 1));
@@ -14364,11 +14433,14 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
 }
 
 function render() {
+  // Preserve scroll position to prevent jump-to-top on machine select / set number edits
+  const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
   let focusRestoreSel = null;
   if (typeof document !== 'undefined' && document.activeElement) {
     const ae = document.activeElement;
     if (ae.dataset?.setWeight) focusRestoreSel = `[data-set-weight="${ae.dataset.setWeight}"]`;
     else if (ae.dataset?.setReps) focusRestoreSel = `[data-set-reps="${ae.dataset.setReps}"]`;
+    else if (ae.dataset?.machineSelect) focusRestoreSel = `[data-machine-select="${ae.dataset.machineSelect}"]`;
   }
 
   applyTheme(state.theme);
@@ -14432,8 +14504,13 @@ function render() {
 
   if (focusRestoreSel) {
     const target = (state.mobileSheetOpen ? document.querySelector('#mobile-sheet-container ' + focusRestoreSel) : null) || document.querySelector(focusRestoreSel);
-    if (target) target.focus();
+    if (target) target.focus({ preventScroll: true });
   }
+  // Restore scroll after DOM update (unless user navigated intentionally)
+  if (!state._suppressScrollRestore) {
+    requestAnimationFrame(() => { window.scrollTo(0, scrollY); });
+  }
+  state._suppressScrollRestore = false;
 }
 
 function downloadJSONBackup() {
@@ -14446,7 +14523,8 @@ function downloadJSONBackup() {
     bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [], exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
     machineProfiles: state.machineProfiles, exerciseUnits: state.exerciseUnits, lastVariantByEx: state.lastVariantByEx || {},
     customExercises: state.customExercises, customTemplates: state.customTemplates || [], activeGym: state.activeGym,
-    mesocycle: state.mesocycle, injuryShields: state.injuryShields, repRanges: state.repRanges
+    mesocycle: state.mesocycle, injuryShields: state.injuryShields, repRanges: state.repRanges,
+    lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
   }, null, 2)], { type: 'application/json' });
   const u = URL.createObjectURL(blob); const a = document.createElement('a');
   a.href = u; a.download = `fitlogic_pro_backup_${formatDateISO(new Date())}.json`; a.click(); URL.revokeObjectURL(u);
@@ -14792,7 +14870,11 @@ function bindTabEvents() {
           if (data.theme && THEME_MAP[data.theme]) state.theme = applyTheme(data.theme);
           if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
           if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
+          if (data.lastBackupAt) state.lastBackupAt = Number(data.lastBackupAt);
+          if (data.lastBackupCount != null) state.lastBackupCount = Number(data.lastBackupCount);
+          else state.lastBackupCount = (state.history || []).length;
           repairLegacyHevyData();
+          markBackupCompleted(); // reset reminder after successful restore
           savePersisted(); showToast(`成功還原 ${state.history.length} 筆紀錄`, 'success'); render();
         } catch { showToast('JSON 格式無效', 'error'); }
       };
