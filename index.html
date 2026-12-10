@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <title>FitLogic Pro — 全能混合體能百科、恢復熱力圖與週期系統</title>
-  <meta name="description" content="170個入門至進階肌力/爆發/心肺動作、186組SVG 3.0旗艦動圖、24套百科課表、4大目標模式、課前5分鐘動態暖身、HIIT/Tabata/EMOM計時器、6軸全能體能雷達、Karvonen心率區間、體態與相對肌力追蹤、PR榮譽牆、18區肌群恢復熱力圖與iOS主畫面PWA優化。" />
+  <meta name="description" content="177個入門至進階肌力/爆發/心肺動作、186組SVG 3.0旗艦動圖、24套百科課表、4大目標模式、課前5分鐘動態暖身、HIIT/Tabata/EMOM計時器、6軸全能體能雷達、Karvonen心率區間、體態與相對肌力追蹤、PR榮譽牆、18區肌群恢復熱力圖、24/7分店器械聯動與Hevy/Strong匯出。" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -328,24 +328,24 @@ function ic(name, cls = 'w-3.5 h-3.5', fill = 'none') {
 
 // Map Chinese anatomical muscle names to 18 precise Front/Back SVG zone IDs
 const MUSCLE_ZONE_RULES = [
-  { zone: 'chest', kw: ['胸大肌', '上胸', '下胸', '胸肌'] },
-  { zone: 'front_delt', kw: ['前束三角', '前三角', '肩前'] },
-  { zone: 'side_delt', kw: ['中束三角', '中三角', '岡上肌'] },
-  { zone: 'rear_delt', kw: ['後束三角', '後三角', '肩袖', '岡下肌', '小圓肌', '旋轉肌袖'] },
+  { zone: 'chest', kw: ['胸大肌', '上胸', '下胸', '胸肌', '胸背'] },
+  { zone: 'front_delt', kw: ['前束三角', '三角肌前束', '前三角', '肩前', '三角肌', '肩部三角'] },
+  { zone: 'side_delt', kw: ['中束三角', '三角肌中束', '中三角', '岡上肌', '肩部三角', '肩帶穩定'] },
+  { zone: 'rear_delt', kw: ['後束三角', '三角肌後束', '後三角', '肩袖', '岡下肌', '小圓肌', '旋轉肌', '肩部穩定', '肩帶穩定'] },
   { zone: 'traps', kw: ['斜方肌', '上斜方', '提肩胛'] },
-  { zone: 'lats', kw: ['背闊肌', '大圓肌'] },
+  { zone: 'lats', kw: ['背闊肌', '大圓肌', '胸背'] },
   { zone: 'mid_back', kw: ['菱形肌', '中背', '胸椎伸肌', '中下斜方', '上背', '肩胛穩定'] },
   { zone: 'lower_back', kw: ['豎脊肌', '下背', '多裂肌', '腰方肌'] },
   { zone: 'biceps', kw: ['肱二頭', '肱肌', '二頭'] },
   { zone: 'triceps', kw: ['肱三頭', '三頭'] },
   { zone: 'forearms', kw: ['前臂', '肱橈肌', '握力'] },
   { zone: 'abs', kw: ['腹直肌', '腹橫肌', '前側核心', '核心', '前鋸肌', '骨盆底'] },
-  { zone: 'obliques', kw: ['腹斜肌', '腹外斜', '腹內斜', '抗旋轉', '抗側屈'] },
-  { zone: 'glutes', kw: ['臀大肌', '臀中肌', '臀小肌', '臀肌', '臀部', '闊筋膜張肌', '臀外展'] },
-  { zone: 'quads', kw: ['股四頭', '股直肌', '髖屈肌', '髂腰肌'] },
-  { zone: 'adductors', kw: ['內收肌'] },
-  { zone: 'hamstrings', kw: ['腿後側', '膕繩肌', '股二頭'] },
-  { zone: 'calves', kw: ['腓腸肌', '比目魚', '小腿', '足底'] }
+  { zone: 'obliques', kw: ['腹斜肌', '腹外斜', '腹內斜', '腹內外斜', '抗旋轉', '抗側屈'] },
+  { zone: 'glutes', kw: ['臀大肌', '臀中肌', '臀小肌', '臀肌', '臀部', '闊筋膜張肌', '臀外展', '外展肌', '髖伸', '臀腿'] },
+  { zone: 'quads', kw: ['股四頭', '股直肌', '髖屈肌', '髂腰肌', '臀腿'] },
+  { zone: 'adductors', kw: ['內收肌', '內收'] },
+  { zone: 'hamstrings', kw: ['腿後側', '膕繩肌', '股二頭', '髖伸'] },
+  { zone: 'calves', kw: ['腓腸肌', '比目魚', '小腿', '足底', '脛前肌', '踝'] }
 ];
 
 const ZONE_META = {
@@ -6314,6 +6314,111 @@ const EXERCISES_PART4_EVERYDAY = [
     ],
     concepts: { antagonist: ['bw_back_extension', 'bw_bird_dog'], surrounding: ['bw_side_plank', 'cable_pallof_press'], multiAngle: ['db_farmer_walk', 'bw_plank'] },
     stretches: ['st_child_pose', 'st_wrist_flexor', 'st_open_book']
+  },
+  {
+    id: 'machine_decline_press', name: '固定機械下斜推胸', en: 'Decline Chest Press (Machine)',
+    muscle: 'chest', secondary: ['shoulders', 'arms'], equipment: 'machine', type: 'compound', difficulty: '基礎', pose: 'machine_chest_press',
+    defaultSets: 3, defaultReps: 10, defaultWeight: 45, unit: '下',
+    primaryMuscles: ['胸大肌下束（下胸）'], secondaryMuscles: ['肱三頭肌', '三角肌前束'],
+    tags: ['push', 'chestCompound'], breathing: '下放吸氣 · 推出吐氣',
+    guide: {
+      setup: '調整座椅高度使握把對準胸下緣，肩胛收緊平貼背墊，雙腳穩踩地面。',
+      concentric: '沿器械軌跡向下前方推出至手臂微彎不鎖死，頂端感受下胸夾緊收縮。',
+      eccentric: '控制 2–3 秒緩慢回放，手肘不超過身體後方過多以免壓迫肩前側。'
+    },
+    mistakes: ['聳肩代償導致上斜方緊繃。', '推到底手肘完全鎖死造成關節受力。', '回放過快失去離心張力。'],
+    concepts: { antagonist: ['machine_row', 'cable_seated_row'], surrounding: ['cable_face_pull', 'reverse_pec_deck'], multiAngle: ['machine_incline_press', 'pec_deck_fly'] },
+    stretches: ['st_door_chest', 'st_open_book', 'st_overhead_tricep']
+  },
+  {
+    id: 'machine_lat_pulldown', name: '固定機械高拉背／下拉機', en: 'Lat Pulldown (Machine)',
+    muscle: 'back', secondary: ['arms', 'shoulders'], equipment: 'machine', type: 'compound', difficulty: '基礎', pose: 'lat_pulldown',
+    defaultSets: 4, defaultReps: 10, defaultWeight: 50, unit: '下',
+    primaryMuscles: ['背闊肌', '大圓肌'], secondaryMuscles: ['肱二頭肌', '菱形肌', '下斜方肌'],
+    tags: ['pull', 'backCompound', 'verticalPull'], breathing: '回放吸氣 · 下拉吐氣',
+    guide: {
+      setup: '調整腿墊鎖緊大腿，握住上方獨立分動或連動握把，先沉肩啟動肩胛下壓。',
+      concentric: '想像手肘朝肋骨兩側向下拉動，挺胸將握把拉至胸上緣高度停留 1 秒。',
+      eccentric: '有控制地向上伸展回放，讓背闊肌充分拉長但不聳肩脫位。'
+    },
+    mistakes: ['身體過度後仰借力變成划船。', '只用手臂二頭肌硬拉未先沉肩。', '回放瞬間直接讓配重片撞擊失去張力。'],
+    concepts: { antagonist: ['machine_shoulder_press', 'machine_incline_press'], surrounding: ['cable_face_pull', 'reverse_pec_deck'], multiAngle: ['machine_row', 'machine_tbar_row'] },
+    stretches: ['st_child_pose', 'st_thread_needle', 'st_wall_bicep']
+  },
+  {
+    id: 'machine_belt_squat', name: '皮帶式深蹲機（零脊壓）', en: 'Belt Squat (Machine)',
+    muscle: 'legs', secondary: ['core'], equipment: 'machine', type: 'compound', difficulty: '中階', pose: 'back_squat',
+    defaultSets: 4, defaultReps: 10, defaultWeight: 60, unit: '下',
+    primaryMuscles: ['股四頭肌', '臀大肌'], secondaryMuscles: ['大腿內收肌', '膕繩肌'],
+    tags: ['legCompound', 'quadDominant'], breathing: '下蹲吸氣 · 蹬起吐氣',
+    guide: {
+      setup: '將負重皮帶固定於骨盆髖部位置並掛上連桿，雙腳踏穩防滑平台、雙手輕扶前方雙槓把手保持軀幹直立。',
+      concentric: '核心微收、膝蓋對準腳尖方向穩定下蹲至大腿平行地面，發力蹬穿踏板站起。',
+      eccentric: '全程免去肩背與腰椎壓力，可專注股四頭與臀部離心控制 2–3 秒。'
+    },
+    mistakes: ['雙手死拉把手代償腿部發力。', '下蹲時膝蓋內扣或腳跟離地。', '皮帶位置過高壓迫腰部而非骨盆。'],
+    concepts: { antagonist: ['machine_leg_curl', 'machine_hip_thrust'], surrounding: ['machine_hip_abduction', 'machine_seated_calf'], multiAngle: ['machine_hack_squat', 'machine_leg_press'] },
+    stretches: ['st_standing_quad', 'st_pigeon', 'st_hip_flexor_lunge']
+  },
+  {
+    id: 'machine_v_squat', name: 'V 字深蹲機', en: 'V-Squat (Machine)',
+    muscle: 'legs', secondary: ['core'], equipment: 'machine', type: 'compound', difficulty: '中階', pose: 'hack_squat',
+    defaultSets: 4, defaultReps: 10, defaultWeight: 60, unit: '下',
+    primaryMuscles: ['股四頭肌', '臀大肌'], secondaryMuscles: ['膕繩肌', '小腿穩定肌'],
+    tags: ['legCompound', 'quadDominant'], breathing: '下蹲吸氣 · 蹬起吐氣',
+    guide: {
+      setup: '背部平貼背墊（面朝外偏股四頭；面朝內可偏臀腿），肩墊靠實、解除安全鎖扣，雙腳與肩同寬踩穩踏板。',
+      concentric: '沿弧形軌道控制下蹲至髖低於膝或平行，腳掌全腳發力蹬起至膝蓋微彎不鎖死。',
+      eccentric: '下放保持 2–3 秒節奏，骨盆緊貼背墊不翻起（避免屁股眨眼）。'
+    },
+    mistakes: ['頂端膝蓋完全鎖死承受剪力。', '下蹲過深導致下背離開靠墊。', '雙腳站位過高或過低未對齊個人活動度。'],
+    concepts: { antagonist: ['machine_leg_curl', 'machine_hip_thrust'], surrounding: ['machine_hip_abduction', 'machine_seated_calf'], multiAngle: ['machine_belt_squat', 'machine_leg_press'] },
+    stretches: ['st_standing_quad', 'st_pigeon', 'st_seated_hamstring']
+  },
+  {
+    id: 'machine_hip_thrust', name: '固定機械臀推／臀橋機', en: 'Hip Thrust (Machine)',
+    muscle: 'legs', secondary: ['core'], equipment: 'machine', type: 'compound', difficulty: '基礎', pose: 'hip_thrust',
+    defaultSets: 4, defaultReps: 12, defaultWeight: 60, unit: '下',
+    primaryMuscles: ['臀大肌（最高孤立活化）'], secondaryMuscles: ['膕繩肌', '股四頭肌', '核心肌群'],
+    tags: ['glute', 'hinge'], breathing: '下放吸氣 · 頂推夾臀吐氣',
+    guide: {
+      setup: '上背肩胛下緣靠穩靠墊，將安全帶或軟墊固定於骨盆髖摺線處，雙腳踩穩踏板使頂端小腿呈 90°。',
+      concentric: '腳跟發力垂直上推骨盆至軀幹與大腿呈一直線，頂端主動夾臀並微骨盆後傾停留 1 秒。',
+      eccentric: '保持視線看向前方、肋骨下壓不折腰，有控制地折髖下放回起始位。'
+    },
+    mistakes: ['頂端過度反弓下背導致腰椎痠痛。', '仰頭看天花板使肋骨外翻失去核心張力。', '雙腳離臀過遠變成膕繩肌抽筋主導。'],
+    concepts: { antagonist: ['machine_leg_ext', 'bw_dead_bug'], surrounding: ['machine_hip_abduction', 'bw_plank'], multiAngle: ['machine_glute_kickback', 'db_bulgarian_split'] },
+    stretches: ['st_pigeon', 'st_figure4', 'st_hip_flexor_lunge']
+  },
+  {
+    id: 'machine_glute_kickback', name: '固定機械腿後踢機（臀大肌）', en: 'Glute Kickback (Machine)',
+    muscle: 'legs', secondary: ['core'], equipment: 'machine', type: 'isolation', difficulty: '基礎', pose: 'cable_glute_kickback',
+    defaultSets: 3, defaultReps: 12, defaultWeight: 30, unit: '下',
+    primaryMuscles: ['臀大肌（單側孤立雕塑）'], secondaryMuscles: ['膕繩肌', '臀中肌（支撐側穩定）'],
+    tags: ['glute'], breathing: '收回吸氣 · 後蹬夾臀吐氣',
+    guide: {
+      setup: '雙手握穩前方把手、上身前傾穩定骨盆，單腳踩實踏板或靠緊阻力墊。',
+      concentric: '以臀大肌發力將工作腳向後上方蹬出至髖部完全伸展，頂端停留 1 秒收縮臀部。',
+      eccentric: '緩慢有控制地收回踏板，全程保持骨盆水平不翻轉、下背不反弓代償。'
+    },
+    mistakes: ['後踢過高導致腰椎反弓代償。', '靠慣性猛甩踏板而非臀肌主動發力。', '骨盆向工作側大幅翻開。'],
+    concepts: { antagonist: ['machine_leg_ext', 'bw_dead_bug'], surrounding: ['machine_hip_abduction', 'bw_side_plank'], multiAngle: ['machine_hip_thrust', 'db_rdl'] },
+    stretches: ['st_pigeon', 'st_figure4', 'st_90_90_hip']
+  },
+  {
+    id: 'machine_torso_rotation', name: '軀幹旋轉腹斜肌訓練機', en: 'Torso Rotation (Machine)',
+    muscle: 'core', secondary: ['back'], equipment: 'machine', type: 'isolation', difficulty: '基礎', pose: 'russian_twist',
+    defaultSets: 3, defaultReps: 12, defaultWeight: 25, unit: '下',
+    primaryMuscles: ['腹內外斜肌'], secondaryMuscles: ['腹直肌', '深層核心穩定肌'],
+    tags: ['coreFatigue', 'coreStability'], breathing: '回正吸氣 · 旋轉吐氣',
+    guide: {
+      setup: '設定起始旋轉角度（先左後右對稱訓練），坐穩或跪穩固定下半身，雙手握穩前方把手並保持胸椎挺直。',
+      concentric: '收緊腹斜肌帶動軀幹平穩旋轉至中線略過位置，避免僅用手臂或頸部甩動。',
+      eccentric: '控制 2 秒緩慢回放至起始張力點，切忌讓配重片重摔回彈。'
+    },
+    mistakes: ['負荷過重導致下背扭轉拉傷。', '雙手硬拉把手而非核心腹斜肌發力。', '動作過快利用慣性甩動。'],
+    concepts: { antagonist: ['bw_back_extension', 'bw_bird_dog'], surrounding: ['bw_plank', 'cable_pallof_press'], multiAngle: ['machine_ab_crunch', 'cable_woodchop'] },
+    stretches: ['st_supine_twist', 'st_cat_cow', 'st_child_pose']
   }
 ];
 
@@ -6757,12 +6862,219 @@ function compressImageToDataURL(file, maxDim = 260) {
 }
 
 // =========================================================================
-// 1. MULTI-GYM / MACHINE PROFILES & EXERCISE MEMORY NOTES
+// 1. MULTI-GYM / BUILT-IN BRANCH PRESETS (24/7 FITNESS) & MACHINE PROFILES
 // =========================================================================
+const GYM_PRESETS = [
+  {
+    id: '247_wanchai',
+    name: '24/7 Fitness 灣仔分店',
+    shortName: '24/7 灣仔',
+    chain: '24/7 Fitness',
+    region: '香港島 · 灣仔',
+    notes: '涵蓋 Hammer Strength 分動／MTS 插片系列、TechnoGym Selection／Pure Strength、Booty Builder 臀腿專區、Life Fitness、Cybex V系列有氧及 Concept2 划船機。',
+    availableEquipTypes: ['barbell', 'dumbbell', 'bodyweight', 'cable', 'pullup_bar'],
+    unavailableExerciseIds: [
+      'machine_assisted_pullup', 'machine_tricep_dip', 'machine_hip_adduction',
+      'cardio_assault_bike', 'cardio_battle_ropes', 'cardio_sled_drag', 'sled_power_push',
+      'plyo_box_jump', 'medball_slam', 'medball_rot_throw', 'medball_chest_pass'
+    ],
+    substitutes: {
+      machine_assisted_pullup: 'machine_lat_pulldown',
+      machine_tricep_dip: 'dip_tricep',
+      machine_hip_adduction: 'machine_hip_abduction',
+      cardio_assault_bike: 'cardio_spin_bike',
+      cardio_battle_ropes: 'cardio_rowing_erg',
+      cardio_sled_drag: 'cardio_stair_climber',
+      sled_power_push: 'cardio_stair_climber',
+      plyo_box_jump: 'bw_jump_squat',
+      medball_slam: 'cable_crunch',
+      medball_rot_throw: 'machine_torso_rotation',
+      medball_chest_pass: 'plyo_clap_pushup',
+      bb_hip_thrust: 'machine_hip_thrust'
+    },
+    machines: [
+      // 胸肌
+      { id: 'wc_hs_mts_chest', brand: 'HAMMER STRENGTH', name: '分動插片配重式推胸訓練器', cat: '胸肌', exIds: ['machine_chest_press'], unit: 'kg' },
+      { id: 'wc_hs_mts_incline', brand: 'HAMMER STRENGTH', name: '分動插片配重式上斜推胸訓練器', cat: '胸肌', exIds: ['machine_incline_press'], unit: 'kg' },
+      { id: 'wc_hs_mts_decline', brand: 'HAMMER STRENGTH', name: '分動插片配重式下斜推胸訓練器', cat: '胸肌', exIds: ['machine_decline_press'], unit: 'kg' },
+      { id: 'wc_hs_pec_fly', brand: 'HAMMER STRENGTH', name: '蝴蝶式胸肌訓練器', cat: '胸肌', exIds: ['pec_deck_fly', 'reverse_pec_deck'], unit: 'kg' },
+      { id: 'wc_tg_chest', brand: 'TechnoGym', name: '推胸機', cat: '胸肌', exIds: ['machine_chest_press'], unit: 'kg' },
+      { id: 'wc_xm_bench_rack', brand: 'XMASTER', name: '多角度臥推架', cat: '胸肌', exIds: ['bb_bench_press', 'bb_incline_press', 'bb_decline_press'], unit: 'kg' },
+      // 背肌
+      { id: 'wc_hs_pl_high_row', brand: 'HAMMER STRENGTH', name: '分動式划艇高拉背訓練器', cat: '背肌', exIds: ['machine_lat_pulldown', 'machine_row'], unit: 'kg' },
+      { id: 'wc_hs_mts_high_row', brand: 'HAMMER STRENGTH', name: '分動插片配重式划艇高拉背訓練器', cat: '背肌', exIds: ['machine_lat_pulldown', 'machine_row'], unit: 'kg' },
+      { id: 'wc_hs_pl_wide_pull', brand: 'HAMMER STRENGTH', name: '分動式闊角度高拉背訓練器', cat: '背肌', exIds: ['machine_lat_pulldown'], unit: 'kg' },
+      { id: 'wc_hs_mts_front_pull', brand: 'HAMMER STRENGTH', name: '分動插片配重式前高拉背訓練器', cat: '背肌', exIds: ['machine_lat_pulldown'], unit: 'kg' },
+      { id: 'wc_hs_pl_row', brand: 'HAMMER STRENGTH', name: '分動式划艇拉背訓練器', cat: '背肌', exIds: ['machine_row'], unit: 'kg' },
+      { id: 'wc_hs_dy_row', brand: 'HAMMER STRENGTH', name: '分動式 DY 划艇拉背訓練器', cat: '背肌', exIds: ['machine_row'], unit: 'kg' },
+      { id: 'wc_hs_mts_row', brand: 'HAMMER STRENGTH', name: 'MTS Row', cat: '背肌', exIds: ['machine_row'], unit: 'kg' },
+      { id: 'wc_hs_tbar', brand: 'HAMMER STRENGTH', name: 'T型杆划船器', cat: '背肌', exIds: ['machine_tbar_row'], unit: 'kg' },
+      { id: 'wc_tg_pulldown', brand: 'TechnoGym', name: '坐式下拉練習器', cat: '背肌', exIds: ['machine_lat_pulldown', 'cable_lat_pulldown'], unit: 'kg' },
+      { id: 'wc_tg_seated_row', brand: 'TechnoGym', name: '坐式划船練習器', cat: '背肌', exIds: ['machine_row', 'cable_seated_row'], unit: 'kg' },
+      { id: 'wc_lf_roman_chair', brand: 'Life Fitness', name: '羅馬椅', cat: '背肌', exIds: ['bw_back_extension'], unit: 'kg' },
+      // 肩部
+      { id: 'wc_hs_mts_shoulder', brand: 'HAMMER STRENGTH', name: '分動插片配重式推肩訓練器', cat: '肩部', exIds: ['machine_shoulder_press'], unit: 'kg' },
+      { id: 'wc_hs_pl_shoulder', brand: 'HAMMER STRENGTH', name: '分動式推肩訓練器', cat: '肩部', exIds: ['machine_shoulder_press'], unit: 'kg' },
+      { id: 'wc_tg_shoulder', brand: 'TechnoGym', name: '坐式肩上推舉練習器', cat: '肩部', exIds: ['machine_shoulder_press'], unit: 'kg' },
+      { id: 'wc_tg_rear_delt', brand: 'TechnoGym', name: '坐式肩後展練習器', cat: '肩部', exIds: ['reverse_pec_deck'], unit: 'kg' },
+      // 手臂
+      { id: 'wc_hs_mts_bicep', brand: 'HAMMER STRENGTH', name: '分動插片配重式二頭肌訓練器', cat: '手臂', exIds: ['machine_preacher_curl'], unit: 'kg' },
+      { id: 'wc_lf_preacher', brand: 'Life Fitness', name: 'Life系列二頭彎舉機', cat: '手臂', exIds: ['machine_preacher_curl'], unit: 'kg' },
+      // 腿部
+      { id: 'wc_tg_hack', brand: 'TechnoGym', name: '哈克深蹲練習器', cat: '腿部', exIds: ['machine_hack_squat'], unit: 'kg' },
+      { id: 'wc_bb_hack', brand: 'BOOTY BUILDER', name: '哈克深蹲機', cat: '腿部', exIds: ['machine_hack_squat'], unit: 'kg' },
+      { id: 'wc_hs_belt_squat', brand: 'HAMMER STRENGTH', name: '雙槓把手皮帶式下蹲訓練器', cat: '腿部', exIds: ['machine_belt_squat'], unit: 'kg' },
+      { id: 'wc_hs_v_squat', brand: 'HAMMER STRENGTH', name: 'V字下蹲訓練器', cat: '腿部', exIds: ['machine_v_squat'], unit: 'kg' },
+      { id: 'wc_hs_45_legpress', brand: 'HAMMER STRENGTH', name: '45度角坐式大腿訓練器', cat: '腿部', exIds: ['machine_leg_press'], unit: 'kg' },
+      { id: 'wc_hs_iso_legpress', brand: 'HAMMER STRENGTH', name: '分動式蹬腿訓練器', cat: '腿部', exIds: ['machine_leg_press'], unit: 'kg' },
+      { id: 'wc_tg_legpress', brand: 'TechnoGym', name: '調節式蹬腿練習器', cat: '腿部', exIds: ['machine_leg_press'], unit: 'kg' },
+      { id: 'wc_tg_leg_ext', brand: 'TechnoGym', name: '坐式大腿伸展練習器', cat: '腿部', exIds: ['machine_leg_ext'], unit: 'kg' },
+      { id: 'wc_hs_iso_leg_ext', brand: 'HAMMER STRENGTH', name: '分動式腿部伸展訓練器', cat: '腿部', exIds: ['machine_leg_ext'], unit: 'kg' },
+      { id: 'wc_tg_prone_curl', brand: 'TechnoGym', name: '俯臥坐式大腿屈伸練習器', cat: '腿部', exIds: ['machine_leg_curl', 'machine_seated_leg_curl'], unit: 'kg' },
+      { id: 'wc_tg_stand_curl', brand: 'TechnoGym', name: '站姿腿部彎舉練習器', cat: '腿部', exIds: ['machine_leg_curl'], unit: 'kg' },
+      { id: 'wc_hs_iso_stand_leg', brand: 'HAMMER STRENGTH', name: '分動式直立式大腿肌訓練器', cat: '腿部', exIds: ['machine_leg_curl'], unit: 'kg' },
+      { id: 'wc_hs_seated_calf', brand: 'HAMMER STRENGTH', name: '坐式提小腿訓練器', cat: '腿部', exIds: ['machine_seated_calf'], unit: 'kg' },
+      // 臀肌
+      { id: 'wc_tg_glute_thrust', brand: 'TechnoGym', name: '臀大肌練習器', cat: '臀肌', exIds: ['machine_hip_thrust'], unit: 'kg' },
+      { id: 'wc_bb_hip_thrust', brand: 'BOOTY BUILDER', name: '臥姿臀推器', cat: '臀肌', exIds: ['machine_hip_thrust'], unit: 'kg' },
+      { id: 'wc_bb_stand_thrust', brand: 'BOOTY BUILDER', name: '站姿臀推器', cat: '臀肌', exIds: ['machine_hip_thrust'], unit: 'kg' },
+      { id: 'wc_lf_glute_bridge', brand: 'Life Fitness', name: '臀橋訓練器', cat: '臀肌', exIds: ['machine_hip_thrust'], unit: 'kg' },
+      { id: 'wc_bb_back_glute', brand: 'BOOTY BUILDER', name: '下背肌/臀上肌訓練器', cat: '臀肌', exIds: ['bw_back_extension', 'machine_hip_thrust'], unit: 'kg' },
+      { id: 'wc_tg_abductor', brand: 'TechnoGym', name: '外展肌', cat: '臀肌', exIds: ['machine_hip_abduction'], unit: 'kg' },
+      { id: 'wc_tg_stand_abductor', brand: 'TechnoGym', name: '站姿外展練習器', cat: '臀肌', exIds: ['machine_hip_abduction'], unit: 'kg' },
+      { id: 'wc_tg_kickback', brand: 'TechnoGym', name: '俯臥腿後踢練習器', cat: '臀肌', exIds: ['machine_glute_kickback'], unit: 'kg' },
+      { id: 'wc_lf_glute_kick', brand: 'Life Fitness', name: '臀部訓練器', cat: '臀肌', exIds: ['machine_glute_kickback'], unit: 'kg' },
+      { id: 'wc_hs_hip_rotator', brand: 'HAMMER STRENGTH', name: '臀部轉體訓練器', cat: '臀肌', exIds: ['machine_glute_kickback', 'machine_hip_abduction'], unit: 'kg' },
+      // 腹肌
+      { id: 'wc_hs_oblique_crunch', brand: 'HAMMER STRENGTH', name: '斜腹肌捲曲訓練器', cat: '腹肌', exIds: ['machine_ab_crunch'], unit: 'kg' },
+      { id: 'wc_tg_torso_rot', brand: 'TechnoGym', name: '軀幹旋轉訓練機(Selection 900)', cat: '腹肌', exIds: ['machine_torso_rotation'], unit: 'kg' },
+      { id: 'wc_lf_vkr_dip', brand: 'Life Fitness', name: '抬腿訓練器', cat: '腹肌', exIds: ['pullup_hanging_leg_raise', 'pullup_hanging_knee_raise', 'dip_chest', 'dip_tricep'], unit: 'kg' },
+      // 有氧器械
+      { id: 'wc_lf_stair', brand: 'Life Fitness', name: '樓梯機', cat: '有氧器械', exIds: ['cardio_stair_climber'], unit: 'kg' },
+      { id: 'wc_cy_treadmill', brand: 'CYBEX', name: '跑步機(V系列 LED屏)', cat: '有氧器械', exIds: ['cardio_treadmill_run', 'cardio_incline_walk', 'cardio_sprint_intervals'], unit: 'kg' },
+      { id: 'wc_cy_upright_bike', brand: 'CYBEX', name: '立式健身車(V系列 LED屏)', cat: '有氧器械', exIds: ['cardio_spin_bike'], unit: 'kg' },
+      { id: 'wc_cy_recumbent_bike', brand: 'CYBEX', name: '臥式健身車(V系列 LED屏)', cat: '有氧器械', exIds: ['cardio_spin_bike'], unit: 'kg' },
+      { id: 'wc_cy_elliptical', brand: 'CYBEX', name: '交叉訓練機(V系列 LED屏)', cat: '有氧器械', exIds: ['cardio_elliptical'], unit: 'kg' },
+      { id: 'wc_c2_row', brand: 'Concept 2', name: '划船機', cat: '有氧器械', exIds: ['cardio_rowing_erg'], unit: 'kg' },
+      // 多功能 / 訓練架 / 史密斯 / 訓練凳
+      { id: 'wc_hs_power_rack', brand: 'HAMMER STRENGTH', name: '訓練架', cat: '多功能', exIds: ['bb_back_squat', 'bb_front_squat', 'bb_deadlift', 'bb_sumo_deadlift', 'bb_rdl', 'bb_ohp', 'bb_bent_row', 'bw_pullup', 'bw_chinup'], unit: 'kg' },
+      { id: 'wc_hs_smith_red', brand: 'HAMMER STRENGTH', name: '史密斯訓練架（紅架）', cat: '多功能', exIds: ['smith_incline_press', 'smith_squat'], unit: 'kg' },
+      { id: 'wc_hs_smith_black', brand: 'HAMMER STRENGTH', name: '史密斯訓練架（黑架）', cat: '多功能', exIds: ['smith_incline_press', 'smith_squat'], unit: 'kg' },
+      { id: 'wc_lf_cable_dap', brand: 'Life Fitness', name: '小飛鳥（多功能滑輪架）', cat: '多功能', exIds: ['cable_fly_high', 'cable_fly_low', 'cable_fly_mid', 'cable_lat_pulldown', 'cable_close_pulldown', 'cable_straight_arm_pulldown', 'cable_seated_row', 'cable_single_arm_row', 'cable_lat_raise', 'cable_face_pull', 'cable_rear_cross', 'cable_bicep_curl', 'cable_hammer_curl', 'cable_tricep_pushdown', 'cable_overhead_tricep', 'cable_crunch', 'cable_woodchop', 'cable_pallof_press', 'cable_glute_kickback'], unit: 'kg' },
+      { id: 'wc_hs_adj_bench', brand: 'HAMMER STRENGTH', name: '多角度可調訓練凳 / 75度上斜椅 / 練習椅', cat: '多功能', exIds: ['db_bench_press', 'db_incline_press', 'db_ohp', 'db_incline_curl', 'db_chest_supported_row'], unit: 'kg' },
+      { id: 'wc_lf_stretch', brand: 'Life Fitness', name: '柔韌性訓練器', cat: '多功能', exIds: [], unit: 'kg' }
+    ]
+  }
+];
+
+function getGymPreset(gymName) {
+  if (!gymName) return null;
+  return GYM_PRESETS.find(g => g.name === gymName || g.shortName === gymName || g.id === gymName) || null;
+}
+function getGymMachinesForExercise(exId, gymName = state.activeGym) {
+  const preset = getGymPreset(gymName);
+  if (!preset) return [];
+  return (preset.machines || []).filter(m => (m.exIds || []).includes(exId));
+}
+function isExerciseAvailableAtGym(ex, gymName = state.activeGym) {
+  if (!gymName || !ex) return true;
+  const preset = getGymPreset(gymName);
+  if (preset) {
+    if ((preset.unavailableExerciseIds || []).includes(ex.id)) return false;
+    if (getGymMachinesForExercise(ex.id, gymName).length > 0) return true;
+    if ((preset.availableEquipTypes || []).includes(ex.equipment)) return true;
+    return false;
+  }
+  // Custom user gym: if user has saved machines for this gym, free weights + saved machine exercises are available
+  const savedForGym = Object.entries(state.machineProfiles || {})
+    .filter(([, arr]) => (arr || []).some(v => v.gym === gymName)).map(([id]) => id);
+  if (savedForGym.length === 0) return true;
+  if (savedForGym.includes(ex.id)) return true;
+  return ['barbell', 'dumbbell', 'bodyweight', 'cable', 'pullup_bar'].includes(ex.equipment);
+}
+function findGymSubstitute(exId, gymName = state.activeGym, usedIds = new Set()) {
+  const ex = EX_MAP[exId];
+  if (!ex || !gymName) return exId;
+  if (isExerciseAvailableAtGym(ex, gymName)) return exId;
+  const preset = getGymPreset(gymName);
+  const directSub = preset?.substitutes?.[exId];
+  if (directSub && EX_MAP[directSub] && !usedIds.has(directSub) && isExerciseAvailableAtGym(EX_MAP[directSub], gymName) && !checkInjuryConflict(EX_MAP[directSub])) {
+    return directSub;
+  }
+  const cand = EXERCISES.filter(e =>
+    e.id !== exId && !usedIds.has(e.id) && e.muscle === ex.muscle &&
+    isExerciseAvailableAtGym(e, gymName) && !checkInjuryConflict(e)
+  ).map(e => {
+    let sc = (e.type === ex.type ? 4 : 0) + (getGymMachinesForExercise(e.id, gymName).length > 0 ? 3 : 0);
+    sc += (e.tags || []).filter(t => (ex.tags || []).includes(t)).length * 2;
+    return { e, sc };
+  }).sort((a, b) => b.sc - a.sc)[0];
+  return cand ? cand.e.id : null;
+}
+function adaptTemplateForGym(tpl, gymName = state.activeGym) {
+  const rawIds = (tpl?.ids || []).filter(id => EX_MAP[id]);
+  if (!gymName) return { ids: rawIds, adaptedCount: 0, replacements: [], compatPct: 100 };
+  const preset = getGymPreset(gymName);
+  const used = new Set();
+  const out = [];
+  const replacements = [];
+  let nativeHit = 0;
+  rawIds.forEach(id => {
+    const ex = EX_MAP[id];
+    if (!ex) return;
+    // Special upgrade: at Wan Chai, prefer dedicated machine_hip_thrust when template has bb_hip_thrust? Keep bb_hip_thrust available too, or substitute only unavailable exercises unless preferred!
+    if (isExerciseAvailableAtGym(ex, gymName)) {
+      nativeHit++;
+      if (!used.has(id)) { used.add(id); out.push(id); }
+    } else {
+      const subId = findGymSubstitute(id, gymName, used);
+      if (subId && !used.has(subId)) {
+        used.add(subId); out.push(subId);
+        replacements.push({ from: ex.name, to: EX_MAP[subId]?.name || subId });
+      }
+    }
+  });
+  const compatPct = rawIds.length ? Math.round((nativeHit / rawIds.length) * 100) : 100;
+  return { ids: out, adaptedCount: replacements.length, replacements, compatPct, gymShort: preset?.shortName || gymName };
+}
+function seedGymPresetProfiles(gymName, silent = true) {
+  const preset = getGymPreset(gymName);
+  if (!preset) return 0;
+  if (!state.machineProfiles) state.machineProfiles = {};
+  let added = 0;
+  (preset.machines || []).forEach(m => {
+    // Only seed dedicated machine / cardio_eq / specialty exercises (avoid cluttering every barbell/dumbbell exercise with rack variants)
+    (m.exIds || []).forEach(exId => {
+      const ex = EX_MAP[exId];
+      if (!ex || !['machine', 'cardio_eq', 'pullup_bar'].includes(ex.equipment) && exId !== 'bw_back_extension') return;
+      if (!state.machineProfiles[exId]) state.machineProfiles[exId] = [];
+      const brandLabel = `${m.brand} ${m.name}`;
+      const exists = state.machineProfiles[exId].some(v => v.gym === preset.name && (v.presetMachineId === m.id || v.brand === brandLabel));
+      if (!exists) {
+        state.machineProfiles[exId].push({
+          id: `mp_${m.id}_${exId}`,
+          presetMachineId: m.id,
+          gym: preset.name,
+          brand: brandLabel,
+          unit: m.unit || 'kg',
+          sticker: '', seat: '', back: '', pulley: '', grip: '',
+          note: `${preset.shortName} · ${m.cat}`,
+          photo: ''
+        });
+        added++;
+      }
+    });
+  });
+  if (added > 0) savePersisted();
+  if (!silent && added > 0) showToast(`已載入「${preset.name}」${added} 項分店器械檔案`, 'success');
+  return added;
+}
+
 function getVariantsForExercise(exId) { return state.machineProfiles[exId] || []; }
 function getVariantObj(exId, variantId) { return variantId ? (getVariantsForExercise(exId).find(v => v.id === variantId) || null) : null; }
 function getAllGyms() {
   const set = new Set();
+  GYM_PRESETS.forEach(g => set.add(g.name));
   Object.values(state.machineProfiles || {}).forEach(arr => (arr || []).forEach(v => { if (v.gym) set.add(v.gym); }));
   return Array.from(set);
 }
@@ -7882,15 +8194,22 @@ function getSwapAlternatives(queue, qIdx) {
   const curEx = EX_MAP[curItem.id]; if (!curEx) return [];
   const queueIds = new Set(queue.map(q => q.id));
   const earlier = queue.slice(0, qIdx);
-  return EXERCISES.filter(ex => {
+  const gymName = state.activeGym || '';
+  const all = EXERCISES.filter(ex => {
     if (ex.id === curEx.id || queueIds.has(ex.id) || ex.muscle !== curEx.muscle) return false;
     if (checkWholeSessionConflict(earlier, ex)) return false;
     return true;
-  }).map(ex => {
-    let score = (ex.type === curEx.type ? 3 : 0) + (ex.equipment !== curEx.equipment ? 2 : 0);
+  });
+  const gymFiltered = gymName ? all.filter(ex => isExerciseAvailableAtGym(ex, gymName)) : all;
+  const pool = gymFiltered.length >= 2 ? gymFiltered : all;
+  return pool.map(ex => {
+    const inGym = gymName ? isExerciseAvailableAtGym(ex, gymName) : true;
+    const gymMachines = gymName ? getGymMachinesForExercise(ex.id, gymName) : [];
+    let score = (ex.type === curEx.type ? 3 : 0) + (ex.equipment !== curEx.equipment ? 2 : 0) + (inGym ? 5 : 0) + (gymMachines.length > 0 ? 2.5 : 0);
     const sharedPrimary = (ex.primaryMuscles || []).filter(pm => (curEx.primaryMuscles || []).some(cm => pm.slice(0, 3) === cm.slice(0, 3))).length;
     score += sharedPrimary * 2 + (ex.tags || []).filter(t => (curEx.tags || []).includes(t)).length;
-    return { ex, score, diffEquip: ex.equipment !== curEx.equipment };
+    const gymMachineLabel = gymMachines.length ? `${gymMachines[0].brand} ${gymMachines[0].name}` : '';
+    return { ex, score, diffEquip: ex.equipment !== curEx.equipment, inGym, gymMachineLabel };
   }).sort((a, b) => b.score - a.score).slice(0, 6);
 }
 
@@ -7928,6 +8247,7 @@ function getWholeSessionSuggestions(queue, fallbackAnchor, activeEquip) {
   const queueIds = (queue || []).map(q => q.id);
   const anchorEx = queue.length > 0 ? EX_MAP[queue[queue.length - 1].id] : fallbackAnchor;
   const prof = computeSessionProfile(queue);
+  const gymName = state.activeGym || '';
 
   const forbidden = [];
   EXERCISES.forEach(ex => {
@@ -7944,12 +8264,20 @@ function getWholeSessionSuggestions(queue, fallbackAnchor, activeEquip) {
     sourceExercises.forEach((src, idx) => {
       const weight = idx === sourceExercises.length - 1 ? 2 : 1;
       (src.concepts?.[key] || []).forEach(cid => {
-        const ex = EX_MAP[cid];
-        if (!ex || queueIds.includes(ex.id) || ex.id === anchorEx.id) return;
+        let targetId = cid;
+        let ex = EX_MAP[targetId];
+        if (!ex) return;
+        if (gymName && !isExerciseAvailableAtGym(ex, gymName)) {
+          const subId = findGymSubstitute(targetId, gymName, new Set([...queueIds, anchorEx.id]));
+          if (subId && EX_MAP[subId]) { targetId = subId; ex = EX_MAP[subId]; }
+          else return;
+        }
+        if (queueIds.includes(ex.id) || ex.id === anchorEx.id) return;
         if (checkWholeSessionConflict(queue, ex, fallbackAnchor)) return;
         const eqBonus = (activeEquip !== 'all' && ex.equipment === activeEquip) ? 1.5 : 0;
+        const gymBonus = (gymName && getGymMachinesForExercise(ex.id, gymName).length > 0) ? 1.5 : 0;
         const prev = map.get(ex.id);
-        map.set(ex.id, { ex, score: (prev ? prev.score : 0) + weight + eqBonus, reason: labelFn(src, ex) });
+        map.set(ex.id, { ex, score: (prev ? prev.score : 0) + weight + eqBonus + gymBonus, reason: labelFn(src, ex) });
       });
     });
     return Array.from(map.values()).sort((a, b) => b.score - a.score).slice(0, 5);
@@ -8023,14 +8351,14 @@ const HEVY_SYNONYMS = {
   'bench press (smith machine)': 'smith_incline_press', 'incline bench press (smith machine)': 'smith_incline_press',
   'cable fly crossovers': 'cable_fly_mid', 'chest fly (cable)': 'cable_fly_mid', 'cable crossover': 'cable_fly_mid',
   'low to high cable fly': 'cable_fly_low', 'high to low cable fly': 'cable_fly_high',
-  'chest press (machine)': 'machine_chest_press', 'incline chest press (machine)': 'machine_incline_press', 'iso-lateral chest press (machine)': 'machine_chest_press',
+  'chest press (machine)': 'machine_chest_press', 'incline chest press (machine)': 'machine_incline_press', 'decline chest press (machine)': 'machine_decline_press', 'iso-lateral chest press (machine)': 'machine_chest_press',
   'butterfly (pec deck)': 'pec_deck_fly', 'pec deck': 'pec_deck_fly', 'chest fly (machine)': 'pec_deck_fly',
   'push up': 'bw_pushup', 'push-up': 'bw_pushup', 'push ups': 'bw_pushup', 'incline push up': 'bw_incline_pushup', 'knee push up': 'bw_knee_pushup',
   'chest dip': 'dip_chest', 'chest dip (assisted)': 'dip_chest', 'chest dip (weighted)': 'dip_chest', 'dips': 'dip_chest',
   // Back
   'pull up': 'bw_pullup', 'pull-up': 'bw_pullup', 'pull up (assisted)': 'bw_pullup', 'pull up (weighted)': 'bw_pullup',
   'chin up': 'bw_chinup', 'chin-up': 'bw_chinup', 'chin up (assisted)': 'bw_chinup', 'chin up (weighted)': 'bw_chinup',
-  'lat pulldown (cable)': 'cable_lat_pulldown', 'lat pulldown (machine)': 'cable_lat_pulldown', 'lat pulldown - close grip (cable)': 'cable_lat_pulldown',
+  'lat pulldown (cable)': 'cable_lat_pulldown', 'lat pulldown (machine)': 'machine_lat_pulldown', 'lat pulldown - close grip (cable)': 'cable_close_pulldown',
   'lat pulldown - wide grip (cable)': 'cable_lat_pulldown', 'reverse grip lat pulldown (cable)': 'cable_lat_pulldown',
   'seated cable row': 'cable_seated_row', 'seated cable row - v grip (cable)': 'cable_seated_row', 'seated cable row - bar grip': 'cable_seated_row', 'seated row (cable)': 'cable_seated_row',
   'single arm cable row': 'cable_single_arm_row', 'seated cable row - single arm': 'cable_single_arm_row',
@@ -8040,15 +8368,15 @@ const HEVY_SYNONYMS = {
   'seated row (machine)': 'machine_row', 'iso-lateral row (machine)': 'machine_row', 'iso-lateral high row (machine)': 'machine_row',
   't bar row': 'machine_tbar_row', 'chest supported t bar row': 'machine_tbar_row', 't bar row (machine)': 'machine_tbar_row',
   'straight arm lat pulldown (cable)': 'cable_straight_arm_pulldown', 'pullover (dumbbell)': 'db_pullover', 'pullover (machine)': 'db_pullover',
-  'shrug (dumbbell)': 'db_shrug', 'shrug (barbell)': 'bb_shrug', 'shrug (smith machine)': 'bb_shrug',
-  'back extension': 'bw_back_ext', 'back extension (hyperextension)': 'bw_back_ext', 'back extension (weighted hyperextension)': 'bw_back_ext',
+  'shrug (dumbbell)': 'db_shrug', 'shrug (barbell)': 'db_shrug', 'shrug (smith machine)': 'db_shrug',
+  'back extension': 'bw_back_extension', 'back extension (hyperextension)': 'bw_back_extension', 'back extension (weighted hyperextension)': 'bw_back_extension',
   'band pullaparts': 'band_pull_apart', 'superman': 'bw_superman',
   // Shoulders
   'shoulder press (dumbbell)': 'db_ohp', 'seated shoulder press (dumbbell)': 'db_ohp', 'overhead press (dumbbell)': 'db_ohp', 'seated overhead press (dumbbell)': 'db_ohp',
   'arnold press (dumbbell)': 'db_arnold_press', 'overhead press (barbell)': 'bb_ohp', 'military press (barbell)': 'bb_ohp', 'seated overhead press (barbell)': 'bb_ohp',
   'overhead press (smith machine)': 'bb_ohp', 'push press': 'bb_push_press',
   'shoulder press (machine)': 'machine_shoulder_press', 'seated shoulder press (machine)': 'machine_shoulder_press',
-  'lateral raise (dumbbell)': 'db_lat_raise', 'lateral raise (cable)': 'cable_lat_raise', 'lateral raise (machine)': 'machine_lat_raise', 'single arm lateral raise (cable)': 'cable_lat_raise',
+  'lateral raise (dumbbell)': 'db_lat_raise', 'lateral raise (cable)': 'cable_lat_raise', 'lateral raise (machine)': 'cable_lat_raise', 'single arm lateral raise (cable)': 'cable_lat_raise',
   'front raise (dumbbell)': 'db_front_raise', 'front raise (cable)': 'db_front_raise', 'front raise (barbell)': 'db_front_raise',
   'rear delt reverse fly (dumbbell)': 'db_rear_fly', 'reverse fly (dumbbell)': 'db_rear_fly',
   'reverse fly single arm (cable)': 'cable_rear_cross', 'rear delt reverse fly (cable)': 'cable_rear_cross',
@@ -8067,26 +8395,27 @@ const HEVY_SYNONYMS = {
   'close grip bench press (barbell)': 'bb_close_bench',
   'triceps pushdown': 'cable_tricep_pushdown', 'triceps pushdown (cable)': 'cable_tricep_pushdown', 'triceps rope pushdown': 'cable_tricep_pushdown', 'triceps rope pushdown (cable)': 'cable_tricep_pushdown',
   'triceps extension (cable)': 'cable_overhead_tricep', 'overhead triceps extension (cable)': 'cable_overhead_tricep', 'single arm triceps extension (cable)': 'cable_overhead_tricep',
-  'triceps dip': 'machine_tricep_dip', 'triceps dip (assisted)': 'machine_tricep_dip', 'seated dip machine': 'machine_tricep_dip', 'bench dip': 'bw_bench_dip',
+  'triceps dip': 'dip_tricep', 'triceps dip (assisted)': 'machine_tricep_dip', 'seated dip machine': 'machine_tricep_dip', 'bench dip': 'bw_bench_dip',
   'farmer walk': 'db_farmer_walk', 'farmers walk': 'db_farmer_walk', 'wrist curl (dumbbell)': 'db_wrist_curl',
   // Legs & Glutes
-  'squat (barbell)': 'bb_back_squat', 'back squat (barbell)': 'bb_back_squat', 'squat (smith machine)': 'bb_back_squat',
+  'squat (barbell)': 'bb_back_squat', 'back squat (barbell)': 'bb_back_squat', 'squat (smith machine)': 'smith_squat',
   'front squat': 'bb_front_squat', 'front squat (barbell)': 'bb_front_squat', 'goblet squat': 'db_goblet_squat', 'goblet squat (dumbbell)': 'db_goblet_squat',
   'squat (bodyweight)': 'bw_air_squat', 'air squat': 'bw_air_squat',
-  'deadlift (barbell)': 'bb_deadlift', 'trap bar deadlift': 'bb_trap_deadlift', 'sumo deadlift': 'bb_sumo_deadlift', 'sumo deadlift (barbell)': 'bb_sumo_deadlift',
+  'deadlift (barbell)': 'bb_deadlift', 'trap bar deadlift': 'bb_trap_bar_deadlift', 'sumo deadlift': 'bb_sumo_deadlift', 'sumo deadlift (barbell)': 'bb_sumo_deadlift',
   'romanian deadlift (dumbbell)': 'db_rdl', 'romanian deadlift (barbell)': 'bb_rdl', 'stiff leg deadlift (barbell)': 'bb_rdl',
   'bulgarian split squat': 'db_bulgarian_split', 'bulgarian split squat (dumbbell)': 'db_bulgarian_split', 'split squat (dumbbell)': 'db_bulgarian_split',
   'lunge (dumbbell)': 'db_walking_lunge', 'walking lunge (dumbbell)': 'db_walking_lunge', 'reverse lunge (dumbbell)': 'db_walking_lunge', 'lunge (barbell)': 'db_walking_lunge',
   'sumo squat': 'db_sumo_squat', 'sumo squat (dumbbell)': 'db_sumo_squat', 'step up': 'db_step_up', 'step up (dumbbell)': 'db_step_up',
-  'hip thrust (barbell)': 'bb_hip_thrust', 'hip thrust (machine)': 'bb_hip_thrust', 'hip thrust (smith machine)': 'bb_hip_thrust',
+  'hip thrust (barbell)': 'bb_hip_thrust', 'hip thrust (machine)': 'machine_hip_thrust', 'hip thrust (smith machine)': 'bb_hip_thrust',
   'good morning (barbell)': 'bb_good_morning',
   'leg press (machine)': 'machine_leg_press', 'leg press horizontal (machine)': 'machine_leg_press', 'single leg press (machine)': 'machine_leg_press',
   'leg extension (machine)': 'machine_leg_ext', 'hack squat (machine)': 'machine_hack_squat', 'pendulum squat (machine)': 'machine_hack_squat',
-  'lying leg curl (machine)': 'machine_leg_curl', 'seated leg curl (machine)': 'machine_leg_curl', 'standing leg curl (machine)': 'machine_leg_curl',
+  'belt squat (machine)': 'machine_belt_squat', 'v squat (machine)': 'machine_v_squat',
+  'lying leg curl (machine)': 'machine_leg_curl', 'seated leg curl (machine)': 'machine_seated_leg_curl', 'standing leg curl (machine)': 'machine_leg_curl',
   'standing calf raise (dumbbell)': 'db_calf_raise', 'standing calf raise (machine)': 'db_calf_raise', 'calf press (machine)': 'db_calf_raise',
   'seated calf raise': 'machine_seated_calf', 'seated calf raise (machine)': 'machine_seated_calf',
   'hip abduction (machine)': 'machine_hip_abduction', 'hip adduction (machine)': 'machine_hip_adduction',
-  'glute kickback (cable)': 'cable_glute_kickback', 'glute kickback (machine)': 'cable_glute_kickback',
+  'glute kickback (cable)': 'cable_glute_kickback', 'glute kickback (machine)': 'machine_glute_kickback',
   'kettlebell swing': 'kb_swing', 'glute bridge': 'bw_glute_bridge', 'jump squat': 'bw_jump_squat',
   // Core
   'plank': 'bw_plank', 'side plank': 'bw_side_plank', 'dead bug': 'bw_dead_bug', 'bird dog': 'bw_bird_dog',
@@ -8094,13 +8423,14 @@ const HEVY_SYNONYMS = {
   'v up': 'bw_v_up', 'hollow body hold': 'bw_hollow_hold', 'mountain climber': 'bw_mountain_climber',
   'ab wheel': 'bw_ab_wheel', 'hanging leg raise': 'pullup_hanging_leg_raise', 'hanging knee raise': 'pullup_hanging_knee_raise',
   'cable crunch': 'cable_crunch', 'crunch (machine)': 'machine_ab_crunch', 'ab crunch (machine)': 'machine_ab_crunch',
+  'torso rotation (machine)': 'machine_torso_rotation',
   'crunch': 'bw_crunch', 'sit up': 'bw_crunch', 'woodchopper': 'cable_woodchop', 'pallof press': 'cable_pallof_press',
   // Cardio & Hybrid
   'treadmill': 'cardio_treadmill_run', 'running': 'cardio_zone2_run', 'outdoor run': 'cardio_zone2_run', 'jogging': 'cardio_zone2_run',
   'walking': 'cardio_brisk_walk', 'hiking': 'cardio_hiking', 'cycling': 'cardio_spin_bike', 'spinning': 'cardio_spin_bike', 'stationary bike': 'cardio_spin_bike',
   'rowing machine': 'cardio_rowing_erg', 'rowing': 'cardio_rowing_erg', 'elliptical trainer': 'cardio_elliptical', 'elliptical': 'cardio_elliptical',
   'stair machine (floors)': 'cardio_stair_climber', 'stair machine (steps)': 'cardio_stair_climber', 'stairmaster': 'cardio_stair_climber',
-  'jump rope': 'cardio_jump_rope', 'swimming': 'cardio_swimming', 'burpee': 'cardio_burpee', 'battle ropes': 'cardio_battle_ropes', 'sled push': 'cardio_sled_drag', 'sled pull': 'cardio_sled_drag'
+  'jump rope': 'cardio_jump_rope', 'swimming': 'cardio_swimming_free', 'burpee': 'cardio_burpee', 'battle ropes': 'cardio_battle_ropes', 'sled push': 'sled_power_push', 'sled pull': 'cardio_sled_drag'
 };
 
 function inferMuscleFromTitle(title) {
@@ -8345,14 +8675,37 @@ function parseHevyCSV(csvText) {
 function registerUnmatchedHevyExercises(logs) {
   if (!Array.isArray(state.customExercises)) state.customExercises = [];
   const existing = new Set(state.customExercises.map(c => c.id));
+  const poseByMuscle = {
+    chest: 'bench_flat_press', back: 'machine_row', shoulders: 'ohp_seated',
+    arms: 'bicep_curl', legs: 'air_squat', core: 'plank', power: 'plyo_box_jump', cardio: 'cardio_run'
+  };
   let added = 0;
   (logs || []).forEach(l => (l.items || []).forEach(it => {
     if (!EX_MAP[it.id] && it.customName && !existing.has(it.id)) {
+      const mId = MUSCLE_MAP[it.customMuscle] ? it.customMuscle : 'core';
+      const eqId = EQUIP_MAP[it.customEquip] ? it.customEquip : 'bodyweight';
+      const isCardioNew = mId === 'cardio';
       state.customExercises.push({
         id: it.id, name: it.customName, en: it.customName,
-        muscle: it.customMuscle || 'core', equipment: it.customEquip || 'bodyweight',
-        type: 'compound', defaultSets: 3, defaultReps: 10, unit: '下',
-        pose: it.customMuscle === 'legs' ? 'air_squat' : it.customMuscle === 'back' ? 'db_one_arm_row' : it.customMuscle === 'chest' ? 'bench_flat_press' : 'bw_plank',
+        muscle: mId, secondary: [], equipment: eqId,
+        type: isCardioNew ? 'cardio' : (mId === 'power' ? 'power' : 'compound'),
+        mode: isCardioNew ? 'cardio' : undefined,
+        defaultZone: isCardioNew ? 2 : undefined,
+        difficulty: 'Hevy 導入',
+        defaultSets: 3, defaultReps: 10, defaultWeight: 0, unit: isCardioNew ? '分' : '下',
+        pose: poseByMuscle[mId] || 'plank',
+        primaryMuscles: [MUSCLE_MAP[mId]?.name || '核心'],
+        secondaryMuscles: ['核心穩定'],
+        tags: [mId === 'back' ? 'pull' : 'push'],
+        breathing: '離心吸氣 · 用力吐氣',
+        guide: {
+          setup: '由 Hevy 紀錄自動導入之自訂動作，請維持核心穩定與關節自然對位。',
+          concentric: '穩定發力至頂峰收縮停留 1 秒。',
+          eccentric: '控制 2–3 秒慢放回起始位置。'
+        },
+        mistakes: ['避免重量過重導致身體代償借力。', '維持穩定呼吸節奏切勿憋氣過久。'],
+        concepts: { antagonist: [], surrounding: ['cable_face_pull', 'bw_plank'], multiAngle: [] },
+        stretches: ['st_child_pose'],
         isCustom: true
       });
       existing.add(it.id);
@@ -8419,6 +8772,140 @@ function exportWorkoutsCSV() {
   showToast(`已匯出 ${state.history.length} 筆訓練至標準 CSV`, 'success');
 }
 
+// Canonical Strong / Hevy English Exercise Names (for Hevy "Import Strong CSV")
+const STRONG_EX_NAME_MAP = {
+  db_bench_press: 'Bench Press (Dumbbell)', db_incline_press: 'Incline Bench Press (Dumbbell)', db_decline_press: 'Decline Bench Press (Dumbbell)',
+  db_fly: 'Chest Fly (Dumbbell)', db_incline_fly: 'Incline Chest Fly (Dumbbell)', db_floor_press: 'Floor Press (Dumbbell)',
+  bb_bench_press: 'Bench Press (Barbell)', bb_incline_press: 'Incline Bench Press (Barbell)', bb_decline_press: 'Decline Bench Press (Barbell)',
+  smith_incline_press: 'Incline Bench Press (Smith Machine)', smith_squat: 'Squat (Smith Machine)',
+  cable_fly_mid: 'Cable Crossover', cable_fly_low: 'Low to High Cable Fly', cable_fly_high: 'High to Low Cable Fly',
+  machine_chest_press: 'Chest Press (Machine)', machine_incline_press: 'Incline Chest Press (Machine)', machine_decline_press: 'Decline Chest Press (Machine)',
+  pec_deck_fly: 'Butterfly (Pec Deck)', bw_pushup: 'Push Up', bw_incline_pushup: 'Incline Push Up', bw_knee_pushup: 'Knee Push Up',
+  dip_chest: 'Chest Dip', dip_tricep: 'Triceps Dip',
+  bw_pullup: 'Pull Up', bw_chinup: 'Chin Up', bw_inverted_row: 'Inverted Row',
+  cable_lat_pulldown: 'Lat Pulldown (Cable)', cable_close_pulldown: 'Lat Pulldown - Close Grip (Cable)', machine_lat_pulldown: 'Lat Pulldown (Machine)',
+  cable_seated_row: 'Seated Row (Cable)', cable_single_arm_row: 'Single Arm Cable Row', cable_straight_arm_pulldown: 'Straight Arm Lat Pulldown (Cable)',
+  bb_bent_row: 'Bent Over Row (Barbell)', bb_pendlay_row: 'Pendlay Row (Barbell)',
+  db_one_arm_row: 'Bent Over One Arm Row (Dumbbell)', db_bent_row: 'Bent Over Row (Dumbbell)', db_chest_supported_row: 'Chest Supported Incline Row (Dumbbell)',
+  db_pullover: 'Pullover (Dumbbell)', db_shrug: 'Shrug (Dumbbell)',
+  machine_row: 'Seated Row (Machine)', machine_tbar_row: 'T Bar Row', machine_assisted_pullup: 'Pull Up (Assisted)',
+  bw_back_extension: 'Back Extension', band_pull_apart: 'Band Pullaparts', bw_superman: 'Superman',
+  db_ohp: 'Shoulder Press (Dumbbell)', db_arnold_press: 'Arnold Press (Dumbbell)', bb_ohp: 'Overhead Press (Barbell)', bb_push_press: 'Push Press',
+  machine_shoulder_press: 'Shoulder Press (Machine)', db_lat_raise: 'Lateral Raise (Dumbbell)', cable_lat_raise: 'Lateral Raise (Cable)',
+  db_front_raise: 'Front Raise (Dumbbell)', db_rear_fly: 'Reverse Fly (Dumbbell)', cable_rear_cross: 'Reverse Fly (Cable)',
+  reverse_pec_deck: 'Reverse Fly (Machine)', cable_face_pull: 'Face Pull (Cable)', db_upright_row: 'Upright Row (Dumbbell)',
+  db_bicep_curl: 'Bicep Curl (Dumbbell)', db_hammer_curl: 'Hammer Curl (Dumbbell)', db_incline_curl: 'Incline Curl (Dumbbell)',
+  db_concentration_curl: 'Concentration Curl (Dumbbell)', bb_bicep_curl: 'Bicep Curl (Barbell)', bb_ez_curl: 'EZ Bar Biceps Curl',
+  cable_bicep_curl: 'Bicep Curl (Cable)', cable_hammer_curl: 'Hammer Curl (Cable)', machine_preacher_curl: 'Preacher Curl (Machine)',
+  db_tricep_ext: 'Triceps Extension (Dumbbell)', db_skullcrusher: 'Skullcrusher (Dumbbell)', db_tricep_kickback: 'Triceps Kickback (Dumbbell)',
+  bb_close_bench: 'Close Grip Bench Press (Barbell)', cable_tricep_pushdown: 'Triceps Pushdown (Cable - Straight Bar)',
+  cable_overhead_tricep: 'Triceps Extension (Cable)', machine_tricep_dip: 'Seated Dip Machine', bw_bench_dip: 'Bench Dip',
+  db_farmer_walk: 'Farmers Walk', db_wrist_curl: 'Wrist Curl (Dumbbell)',
+  bb_back_squat: 'Squat (Barbell)', bb_front_squat: 'Front Squat (Barbell)', db_goblet_squat: 'Goblet Squat (Kettlebell)',
+  bw_air_squat: 'Squat (Bodyweight)', bb_deadlift: 'Deadlift (Barbell)', bb_trap_bar_deadlift: 'Trap Bar Deadlift',
+  bb_sumo_deadlift: 'Sumo Deadlift (Barbell)', db_rdl: 'Romanian Deadlift (Dumbbell)', bb_rdl: 'Romanian Deadlift (Barbell)',
+  db_single_leg_rdl: 'Single Leg Romanian Deadlift (Dumbbell)', db_bulgarian_split: 'Bulgarian Split Squat',
+  db_walking_lunge: 'Lunge (Dumbbell)', db_sumo_squat: 'Sumo Squat (Dumbbell)', db_step_up: 'Step Up',
+  bb_hip_thrust: 'Hip Thrust (Barbell)', machine_hip_thrust: 'Hip Thrust (Machine)', bb_good_morning: 'Good Morning (Barbell)',
+  machine_leg_press: 'Leg Press', machine_leg_ext: 'Leg Extension (Machine)', machine_hack_squat: 'Hack Squat (Machine)',
+  machine_belt_squat: 'Belt Squat (Machine)', machine_v_squat: 'V Squat (Machine)',
+  machine_leg_curl: 'Lying Leg Curl (Machine)', machine_seated_leg_curl: 'Seated Leg Curl (Machine)',
+  db_calf_raise: 'Standing Calf Raise (Dumbbell)', machine_seated_calf: 'Seated Calf Raise (Plate Loaded)',
+  machine_hip_abduction: 'Hip Abduction (Machine)', machine_hip_adduction: 'Hip Adduction (Machine)',
+  cable_glute_kickback: 'Glute Kickback (Cable)', machine_glute_kickback: 'Glute Kickback (Machine)',
+  kb_swing: 'Kettlebell Swing', bw_glute_bridge: 'Glute Bridge', bw_jump_squat: 'Jump Squat',
+  bw_plank: 'Plank', bw_side_plank: 'Side Plank', bw_dead_bug: 'Dead Bug', bw_bird_dog: 'Bird Dog',
+  bw_bicycle_crunch: 'Bicycle Crunch', bw_reverse_crunch: 'Reverse Crunch', bw_russian_twist: 'Russian Twist',
+  bw_v_up: 'V Up', bw_hollow_hold: 'Hollow Body Hold', bw_mountain_climber: 'Mountain Climber', bw_ab_wheel: 'Ab Wheel',
+  pullup_hanging_leg_raise: 'Hanging Leg Raise', pullup_hanging_knee_raise: 'Hanging Knee Raise',
+  cable_crunch: 'Cable Crunch', machine_ab_crunch: 'Crunch (Machine)', machine_torso_rotation: 'Torso Rotation (Machine)',
+  bw_crunch: 'Crunch', cable_woodchop: 'Cable Twist', cable_pallof_press: 'Pallof Press',
+  cardio_treadmill_run: 'Running (Treadmill)', cardio_incline_walk: 'Walking (Treadmill)', cardio_zone2_run: 'Running',
+  cardio_brisk_walk: 'Walking', cardio_hiking: 'Hiking', cardio_spin_bike: 'Cycling (Indoor)',
+  cardio_outdoor_bike: 'Cycling', cardio_rowing_erg: 'Rowing (Machine)', cardio_elliptical: 'Elliptical Machine',
+  cardio_stair_climber: 'Stairmaster', cardio_jump_rope: 'Jump Rope', cardio_swimming_free: 'Swimming',
+  cardio_burpee: 'Burpee', cardio_battle_ropes: 'Battle Ropes', cardio_sled_drag: 'Sled Pull', sled_power_push: 'Sled Push'
+};
+
+function getStrongExerciseName(ex, customName) {
+  if (ex && STRONG_EX_NAME_MAP[ex.id]) return STRONG_EX_NAME_MAP[ex.id];
+  const fallback = (ex?.en || customName || ex?.name || 'Custom Exercise').trim();
+  return fallback;
+}
+
+function buildStrongCSV() {
+  const esc = (v) => {
+    const s = String(v ?? '');
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const fmtStrongDate = (log) => {
+    const d = log.completedAt ? new Date(log.completedAt) : parseLocalISO(log.date);
+    if (!d || Number.isNaN(d.getTime())) return `${log.date || formatDateISO(new Date())} 12:00:00`;
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  };
+  const fmtStrongDur = (mins) => {
+    const m = Math.max(1, Math.round(Number(mins) || 45));
+    if (m < 60) return `${m}m`;
+    const h = Math.floor(m / 60), rem = m % 60;
+    return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+  };
+  // Exact Strong App English CSV header (required by Hevy Import Strong CSV, weights MUST be in kg, no BOM)
+  const header = ['Date', 'Workout Name', 'Duration', 'Exercise Name', 'Set Order', 'Weight', 'Reps', 'Distance', 'Seconds', 'Notes', 'Workout Notes', 'RPE'];
+  const lines = [header.join(',')];
+  const sortedLogs = [...(state.history || [])].sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0) || String(a.date).localeCompare(String(b.date)));
+  sortedLogs.forEach(log => {
+    const dateStr = fmtStrongDate(log);
+    const workoutName = log.title || 'FitLogic Workout';
+    const durStr = fmtStrongDur(log.durationMin);
+    const workoutNotes = (log.note || '').replace(/\r?\n/g, ' ');
+    (log.items || []).forEach(it => {
+      const ex = EX_MAP[it.id];
+      const exName = getStrongExerciseName(ex, it.customName);
+      const isCardio = isCardioEx(ex);
+      const itemNote = (it.variantLabel || '').replace(/\r?\n/g, ' ');
+      let normalOrder = 0;
+      (it.sets || []).forEach(s => {
+        const stType = s.type || 'N';
+        let setOrder;
+        if (stType === 'W') setOrder = 'W';
+        else if (stType === 'D') setOrder = 'D';
+        else if (stType === 'F') setOrder = 'F';
+        else { normalOrder++; setOrder = String(normalOrder); }
+        // Strong CSV imported by Hevy MUST have weights in kg (internal s.weight is already stored in kg)
+        const rawKg = Number(s.weight) || 0;
+        const isAssistedNeg = !isCardio && rawKg < 0;
+        const kgVal = isCardio ? 0 : Math.round(Math.abs(rawKg) * 100) / 100;
+        const setNote = isAssistedNeg
+          ? [itemNote, `輔助減重 ${kgVal}kg`].filter(Boolean).join(' · ')
+          : itemNote;
+        const isTimedSec = !isCardio && s.unit === '秒';
+        const repsVal = (isCardio || isTimedSec) ? 0 : Math.max(0, Math.round(Number(s.reps) || 0));
+        const secVal = isCardio
+          ? Math.max(0, Math.round((Number(s.reps) || 0) * 60))
+          : (isTimedSec ? Math.max(0, Math.round(Number(s.reps) || 0)) : 0);
+        lines.push([
+          dateStr, workoutName, durStr, exName, setOrder,
+          kgVal, repsVal, 0, secVal, setNote, workoutNotes, ''
+        ].map(esc).join(','));
+      });
+    });
+  });
+  return lines.join('\n');
+}
+
+function exportHevyStrongCSV() {
+  if (!state.history.length) { showToast('尚無訓練紀錄可匯出至 Hevy', 'error'); return; }
+  const csv = buildStrongCSV();
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `fitlogic_strong_for_hevy_${formatDateISO(new Date())}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  markBackupCompleted();
+  showToast(`已匯出 ${state.history.length} 筆訓練（Strong CSV / kg），請至 Hevy → Import Strong CSV 匯入`, 'success');
+}
+
 // Cross-Device Sync Code (FL7: UTF-8 safe Base64 snapshot with Smart Merge, compatible with FL6!)
 function exportSyncCode() {
   const payload = {
@@ -8453,6 +8940,11 @@ function importSyncCode(codeStr, mode = 'merge') {
     state.bodyweightLogs = data.bodyweightLogs || [];
     state.healthLogs = Array.isArray(data.healthLogs) ? data.healthLogs : [];
     state.exerciseNotes = data.exerciseNotes || {};
+    state.favorites = Array.isArray(data.favorites) ? data.favorites : [];
+    state.exerciseUnits = data.exerciseUnits || {};
+    state.lastVariantByEx = data.lastVariantByEx || {};
+    state.repRanges = data.repRanges || {};
+    state.activeGym = typeof data.activeGym === 'string' ? data.activeGym : '';
     if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
     mergedLogs = state.history.length;
   } else {
@@ -8496,16 +8988,20 @@ function importSyncCode(codeStr, mode = 'merge') {
     });
     state.healthLogs.sort((a, b) => a.date.localeCompare(b.date));
     if (data.exerciseNotes) state.exerciseNotes = { ...state.exerciseNotes, ...data.exerciseNotes };
+    if (data.lastVariantByEx) state.lastVariantByEx = { ...state.lastVariantByEx, ...data.lastVariantByEx };
+    if (typeof data.activeGym === 'string' && data.activeGym) state.activeGym = data.activeGym;
     if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
+    if (Array.isArray(data.favorites)) state.favorites = Array.from(new Set([...state.favorites, ...data.favorites]));
+    if (data.exerciseUnits) state.exerciseUnits = { ...state.exerciseUnits, ...data.exerciseUnits };
+    if (data.repRanges) state.repRanges = { ...state.repRanges, ...data.repRanges };
   }
-  if (Array.isArray(data.favorites)) state.favorites = Array.from(new Set([...state.favorites, ...data.favorites]));
-  if (data.exerciseUnits) state.exerciseUnits = { ...state.exerciseUnits, ...data.exerciseUnits };
-  if (data.repRanges) state.repRanges = { ...state.repRanges, ...data.repRanges };
+  if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
   if (data.mesocycle) state.mesocycle = data.mesocycle;
   if (Array.isArray(data.injuryShields)) state.injuryShields = data.injuryShields;
   if (data.theme && THEME_MAP[data.theme]) { state.theme = applyTheme(data.theme); }
   if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
   if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
+  if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
   syncExerciseRegistry();
   savePersisted();
   return { mergedLogs, totalHistory: state.history.length };
@@ -9247,6 +9743,9 @@ const state = {
   summaryPeriod: 'week',
   summaryOffset: 0,
   studioSubTab: 'gyms',
+  gymOnlyFilter: true,
+  studioGymCat: 'all',
+  studioGymBrand: 'all',
 
   history: persisted.history,
   stretchLogs: persisted.stretchLogs,
@@ -9271,6 +9770,7 @@ const state = {
   timerInterval: null
 };
 syncExerciseRegistry();
+if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
 
 function setTrainingGoal(goalId) {
   const g = GOAL_MAP[goalId];
@@ -9300,10 +9800,10 @@ if (typeof document !== 'undefined') {
 setInterval(() => {
   if (state.workoutStartTs) {
     state.workoutElapsedSec = Math.floor((Date.now() - state.workoutStartTs) / 1000);
-    const sw = document.getElementById('live-stopwatch');
-    if (sw) sw.textContent = formatMMSS(state.workoutElapsedSec);
+    const fmt = formatMMSS(state.workoutElapsedSec);
+    document.querySelectorAll('[data-q-role="live-stopwatch"]').forEach(sw => { sw.textContent = fmt; });
     const hsw = document.getElementById('hero-stopwatch');
-    if (hsw) hsw.textContent = formatMMSS(state.workoutElapsedSec);
+    if (hsw) hsw.textContent = fmt;
   }
   if (state.restRunning && state.restRemainSec > 0) {
     state.restRemainSec--;
@@ -9471,14 +9971,18 @@ function getSmartDayRecommendations(selectedTodayTplId) {
     ? `${MUSCLE_MAP[topNeglected]?.name || topNeglected}已 ${daysSinceMuscle[topNeglected] >= 99 ? '超過 30 天' : `${daysSinceMuscle[topNeglected]} 天`}未練 · 系統已自動加權優先推薦`
     : '';
 
-  // Helper to score all templates given fatigued muscles & recovery map
+  // Helper to score all templates given fatigued muscles & recovery map (Gym-Aware!)
+  const activeGymName = state.activeGym || '';
   function scoreTemplates(fatiguedSet, recByGroup, preferredSplitCode, excludeIds = []) {
     return WORKOUT_TEMPLATES.filter(t => !excludeIds.includes(t.id)).map(tpl => {
-      const mCounts = _tplMuscles(tpl);
+      const gymAdapt = adaptTemplateForGym(tpl, activeGymName);
+      const effIds = gymAdapt.ids.length ? gymAdapt.ids : (tpl.ids || []);
+      const effTpl = { ...tpl, ids: effIds };
+      const mCounts = _tplMuscles(effTpl);
       const mKeys = Object.keys(mCounts);
-      const totalEx = (tpl.ids || []).length || 1;
+      const totalEx = effIds.length || 1;
       let injuredCnt = 0;
-      (tpl.ids || []).forEach(id => { const ex = EX_MAP[id]; if (ex && checkInjuryConflict(ex)) injuredCnt++; });
+      effIds.forEach(id => { const ex = EX_MAP[id]; if (ex && checkInjuryConflict(ex)) injuredCnt++; });
       let overlapEx = 0;
       mKeys.forEach(m => { if (fatiguedSet.has(m) && m !== 'core' && m !== 'cardio') overlapEx += mCounts[m]; });
       const overlapRatio = overlapEx / totalEx;
@@ -9496,8 +10000,9 @@ function getSmartDayRecommendations(selectedTodayTplId) {
       const tSplit = _tplSplitCode(tpl);
       const splitBonus = (!isFreeform && preferredSplitCode !== 'rest' && tSplit === preferredSplitCode && overlapRatio < 0.35) ? 18 : 0;
       const goalBonus = tpl.goal === goal ? 8 : 0;
-      const score = avgRec * 0.72 - overlapRatio * 55 - injuredCnt * 35 + splitBonus + goalBonus + neglectedPts;
-      return { tpl, score, avgRec, overlapRatio, injuredCnt, mKeys, tSplit, hitNeglected, neglectedPts };
+      const gymBonus = activeGymName ? ((gymAdapt.compatPct >= 100 ? 6 : 0) - gymAdapt.adaptedCount * 3) : 0;
+      const score = avgRec * 0.72 - overlapRatio * 55 - injuredCnt * 35 + splitBonus + goalBonus + neglectedPts + gymBonus;
+      return { tpl, adaptedIds: effIds, gymAdapt, score, avgRec, overlapRatio, injuredCnt, mKeys, tSplit, hitNeglected, neglectedPts };
     }).sort((a, b) => b.score - a.score);
   }
 
@@ -9883,6 +10388,13 @@ function applyProgressionSuggestion(qIdx) {
 
 function applyActiveGym(gymName) {
   state.activeGym = gymName || '';
+  let seeded = 0;
+  if (state.activeGym && getGymPreset(state.activeGym)) {
+    seeded = seedGymPresetProfiles(state.activeGym, true);
+    state.gymOnlyFilter = true;
+  } else if (!state.activeGym) {
+    state.gymOnlyFilter = false;
+  }
   let switched = 0;
   if (state.activeGym) {
     state.queue.forEach((item) => {
@@ -9901,7 +10413,8 @@ function applyActiveGym(gymName) {
     });
   }
   savePersisted();
-  showToast(state.activeGym ? `已切換所在場館：${state.activeGym}${switched ? `（同步 ${switched} 項器械）` : ''}` : '已切換為自動場館模式', 'success');
+  const extra = [seeded ? `載入 ${seeded} 台分店器械` : '', switched ? `同步 ${switched} 項課表器械` : ''].filter(Boolean).join('、');
+  showToast(state.activeGym ? `已切換所在場館：${state.activeGym}${extra ? `（${extra}）` : ''}` : '已切換為自動場館模式（顯示全部動作）', 'success');
   render();
 }
 
@@ -10062,11 +10575,15 @@ function toggleFavorite(exId) {
 function loadTemplate(tplId) {
   const tpl = WORKOUT_TEMPLATES.find(t => t.id === tplId); if (!tpl) return;
   if (tpl.goal && GOAL_MAP[tpl.goal]) setTrainingGoal(tpl.goal);
-  const filtered = tpl.ids.map(id => EX_MAP[id]).filter(ex => ex && !checkInjuryConflict(ex));
-  const skipped = tpl.ids.length - filtered.length;
+  const gymName = state.activeGym || '';
+  if (gymName && getGymPreset(gymName)) seedGymPresetProfiles(gymName, true);
+  const adapted = adaptTemplateForGym(tpl, gymName);
+  const filtered = adapted.ids.map(id => EX_MAP[id]).filter(ex => ex && !checkInjuryConflict(ex));
+  const skipped = adapted.ids.length - filtered.length;
   state.queue = filtered.map(ex => createQueueEntry(ex));
   if (state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
-  showToast(`已載入「${tpl.name}」（${filtered.length} 項動作${skipped ? `，自動略過 ${skipped} 項傷痛鎖定` : ''}）`, 'success');
+  const gymMsg = adapted.adaptedCount > 0 ? `，已依「${adapted.gymShort}」器械替換 ${adapted.adaptedCount} 項` : (gymName ? `（已套用 ${adapted.gymShort} 器械）` : '');
+  showToast(`已載入「${tpl.name}」（${filtered.length} 項動作${gymMsg}${skipped ? `，略過 ${skipped} 項傷痛鎖定` : ''}）`, 'success');
   render();
 }
 
@@ -10078,15 +10595,32 @@ function loadTodaySplitWorkout() {
     render();
     return;
   }
+  const gymName = state.activeGym || '';
+  if (gymName && getGymPreset(gymName)) seedGymPresetProfiles(gymName, true);
   const targetMuscles = today.meta.muscles || [];
   const prevMatch = state.history.find(h => h.muscles && targetMuscles.some(m => h.muscles.includes(m)));
   if (prevMatch && prevMatch.items?.length) {
-    const validItems = prevMatch.items.filter(it => EX_MAP[it.id] && !checkInjuryConflict(EX_MAP[it.id]));
-    if (validItems.length >= 2) {
-      state.queue = validItems.map(it => createQueueEntry(EX_MAP[it.id], it.variantId || undefined));
+    const used = new Set();
+    const resolvedItems = [];
+    let replaced = 0;
+    prevMatch.items.forEach(it => {
+      const ex = EX_MAP[it.id];
+      if (!ex || checkInjuryConflict(ex)) return;
+      if (!gymName || isExerciseAvailableAtGym(ex, gymName)) {
+        if (!used.has(ex.id)) { used.add(ex.id); resolvedItems.push({ ex, variantId: gymName ? undefined : (it.variantId || undefined) }); }
+      } else {
+        const subId = findGymSubstitute(ex.id, gymName, used);
+        if (subId && EX_MAP[subId] && !used.has(subId)) {
+          used.add(subId); resolvedItems.push({ ex: EX_MAP[subId], variantId: undefined }); replaced++;
+        }
+      }
+    });
+    if (resolvedItems.length >= 2) {
+      state.queue = resolvedItems.map(r => createQueueEntry(r.ex, r.variantId));
       state.sessionDate = formatDateISO(new Date());
       state.workoutStartTs = Date.now();
-      showToast(`已載入上次同分化課表（${prevMatch.date} · ${validItems.length} 項動作）`, 'success');
+      const preset = getGymPreset(gymName);
+      showToast(`已載入上次同分化課表（${prevMatch.date} · ${resolvedItems.length} 項${replaced ? `，依${preset?.shortName || gymName}替換 ${replaced} 項` : ''}）`, 'success');
       render();
       return;
     }
@@ -10161,9 +10695,13 @@ function finishWorkout() {
     : (state.workoutElapsedSec > 120 ? Math.round(state.workoutElapsedSec / 60) : estDur);
 
   const completedAt = isBackfill ? parseLocalISO(targetDate).getTime() : Date.now();
+  const logSummary = summarizeLogItems(items);
+  const titleMuscles = (logSummary.muscles || []).slice(0, 2).map(mid => MUSCLE_MAP[mid]?.name || mid).join('＋');
   const log = {
     id: 'w_' + Date.now(),
     source: isBackfill ? 'backfill' : 'live',
+    title: titleMuscles ? `${titleMuscles} 訓練` : 'FitLogic 訓練',
+    gym: state.activeGym || '',
     date: targetDate,
     completedAt,
     durationMin: durMin,
@@ -10172,7 +10710,7 @@ function finishWorkout() {
     stretched: isBackfill ? Boolean(state.sessionStretchedBackfill) : false,
     stretchMins: isBackfill && state.sessionStretchedBackfill ? 10 : 0,
     items,
-    ...summarizeLogItems(items)
+    ...logSummary
   };
 
   state.history.unshift(log);
@@ -10187,6 +10725,7 @@ function finishWorkout() {
   state.workoutElapsedSec = 0;
   state.restRunning = false;
   state.restRemainSec = 0;
+  state.trainFocusMode = 'catalog';
   savePersisted();
 
   if (isBackfill) {
@@ -10327,7 +10866,9 @@ function openMachineSetupModal(qIdxOrExId, editVariantId = null, fromStudio = fa
       pulley: document.getElementById('ms-pulley').value.trim(),
       grip: document.getElementById('ms-grip').value.trim(),
       note: document.getElementById('ms-note').value.trim(),
-      photo: tempPhoto
+      photo: tempPhoto,
+      ...(existing?.presetMachineId ? { presetMachineId: existing.presetMachineId } : {}),
+      ...(existing?.isPreset ? { isPreset: true } : {})
     };
     if (!state.machineProfiles[ex.id]) state.machineProfiles[ex.id] = [];
     if (existing) { const idx = state.machineProfiles[ex.id].findIndex(v => v.id === existing.id); if (idx >= 0) state.machineProfiles[ex.id][idx] = obj; }
@@ -10343,26 +10884,28 @@ function openSwapExerciseModal(qIdx) {
   const item = state.queue[qIdx]; if (!item) return;
   const ex = EX_MAP[item.id]; if (!ex) return;
   const alts = getSwapAlternatives(state.queue, qIdx);
+  const gymPreset = getGymPreset(state.activeGym);
   openModal(`
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto shadow-2xl fade-in">
       <div class="sticky top-0 z-10 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-5 py-4 flex items-center justify-between gap-2">
-        <div><div class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">SAFE EXERCISE SWAP</div><h2 class="text-base font-bold mt-0.5">安全替換「${escapeHtml(ex.name)}」</h2></div>
+        <div><div class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">SAFE EXERCISE SWAP${state.activeGym ? ` · ${escapeHtml(gymPreset?.shortName || state.activeGym)}` : ''}</div><h2 class="text-base font-bold mt-0.5">安全替換「${escapeHtml(ex.name)}」</h2></div>
         <button id="sw-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
       </div>
       <div class="p-5 space-y-3">
-        <p class="text-xs text-[var(--muted-foreground)]">已自動過濾目前課表衝突與已開啟之傷痛保護，優先推薦免等原器材之同部位替代動作：</p>
+        <p class="text-xs text-[var(--muted-foreground)]">${state.activeGym ? `已依「<strong>${escapeHtml(state.activeGym)}</strong>」器械清單、課表衝突與傷痛保護，優先推薦該分店可用的同部位替代動作：` : '已自動過濾目前課表衝突與已開啟之傷痛保護，優先推薦免等原器材之同部位替代動作：'}</p>
         ${alts.length === 0 ? `<div class="p-4 text-center text-xs text-[var(--muted-foreground)]">目前無其他無衝突之同部位動作可替換。</div>` : `
           <div class="space-y-2">
-            ${alts.map(({ ex: alt, diffEquip }) => {
+            ${alts.map(({ ex: alt, diffEquip, gymMachineLabel }) => {
               const eq = EQUIP_MAP[alt.equipment], mc = MUSCLE_MAP[alt.muscle].color;
               return `
                 <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center gap-3">
                   <div class="w-16 h-12 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0 overflow-hidden">${renderPoseSVG(alt.pose, 0.72, alt.equipment, mc)}</div>
                   <div class="min-w-0 flex-1">
                     <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(alt.name)}</div>
+                    ${gymMachineLabel ? `<div class="text-[11px] font-semibold truncate mt-0.5" style="color:var(--accent)">${ic('building', 'w-3 h-3')} ${escapeHtml(gymMachineLabel)}</div>` : ''}
                     <div class="flex items-center gap-1.5 flex-wrap mt-0.5 text-xs">
                       <span class="px-1.5 py-0.5 rounded font-semibold" style="background:color-mix(in srgb, ${eq.color} 14%, transparent); color:${eq.color}">${eq.name}</span>
-                      <span class="text-[var(--muted-foreground)] truncate">${escapeHtml(alt.primaryMuscles[0])}</span>
+                      <span class="text-[var(--muted-foreground)] truncate">${escapeHtml((alt.primaryMuscles || [])[0] || '')}</span>
                       ${diffEquip ? `<span class="text-[#059669] font-semibold">免等原器材</span>` : ''}
                     </div>
                   </div>
@@ -10428,7 +10971,11 @@ function openBarbellPlateModal(qIdx) {
 
 function openExerciseDetailModal(exId) {
   const ex = EX_MAP[exId]; if (!ex) return;
-  const m = MUSCLE_MAP[ex.muscle], eq = EQUIP_MAP[ex.equipment];
+  const m = MUSCLE_MAP[ex.muscle] || MUSCLE_MAP.core, eq = EQUIP_MAP[ex.equipment] || EQUIP_MAP.bodyweight;
+  const primaryList = Array.isArray(ex.primaryMuscles) && ex.primaryMuscles.length ? ex.primaryMuscles : [m.name];
+  const secondaryList = Array.isArray(ex.secondaryMuscles) ? ex.secondaryMuscles : [];
+  const guideObj = ex.guide || { setup: '維持核心穩定與關節自然對位。', concentric: '穩定發力至頂峰收縮停留 1 秒。', eccentric: '控制 2–3 秒慢放回起始位置。' };
+  const mistakesList = Array.isArray(ex.mistakes) && ex.mistakes.length ? ex.mistakes : ['避免重量過重導致身體代償借力。', '維持穩定呼吸節奏切勿憋氣過久。'];
   const queueIds = state.queue.map(q => q.id), inQueue = queueIds.includes(ex.id);
   const isFav = state.favorites.includes(ex.id);
   const conflict = checkWholeSessionConflict(state.queue, ex, getAnchorExercise());
@@ -10439,8 +10986,8 @@ function openExerciseDetailModal(exId) {
   const prefUnit = getPreferredUnit(ex.id, vId);
   const savedVars = getVariantsForExercise(ex.id);
   const cueNote = getExerciseNote(ex.id);
-  const primaryZones = mapMuscleNamesToZones(ex.primaryMuscles);
-  const secondaryZones = mapMuscleNamesToZones(ex.secondaryMuscles).filter(z => !primaryZones.includes(z));
+  const primaryZones = mapMuscleNamesToZones(primaryList);
+  const secondaryZones = mapMuscleNamesToZones(secondaryList).filter(z => !primaryZones.includes(z));
   let focusedZone = null;
 
   openModal(`
@@ -10450,7 +10997,7 @@ function openExerciseDetailModal(exId) {
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white" style="background:${m.color}">${m.name}</span>
             <span class="px-2 py-0.5 rounded-md text-xs font-semibold" style="background:color-mix(in srgb, ${eq.color} 14%, transparent); color:${eq.color}">${eq.name}</span>
-            <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">${ex.type === 'compound' ? '複合多關節' : ex.type === 'power' ? '爆發速率輸出' : ex.type === 'cardio' ? '心肺代謝體能' : '孤立單關節'} · ${ex.difficulty}</span>
+            <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">${ex.type === 'compound' ? '複合多關節' : ex.type === 'power' ? '爆發速率輸出' : ex.type === 'cardio' ? '心肺代謝體能' : '孤立單關節'} · ${escapeHtml(ex.difficulty || '自訂')}</span>
             ${ex.impactLevel ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold" style="background:color-mix(in srgb, ${ex.impactLevel === 'low' ? '#059669' : ex.impactLevel === 'medium' ? '#d97706' : '#e11d48'} 13%, transparent); color:${ex.impactLevel === 'low' ? '#059669' : ex.impactLevel === 'medium' ? '#d97706' : '#e11d48'}">${ex.impactLevel === 'low' ? '低衝擊護關節' : ex.impactLevel === 'medium' ? '中衝擊' : '高衝擊爆發'}</span>` : ''}
             ${ex.isCustom ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold text-[#4f46e5]" style="background:color-mix(in srgb, #4f46e5 14%, transparent)">自訂</span>` : ''}
             ${stats.bestSet ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold font-mono flex items-center gap-1" style="background:color-mix(in srgb, #d97706 14%, transparent); color:#d97706">${ic('trophy', 'w-3 h-3')}PR ${fmtWeight(stats.bestSet.effectiveLoadKg || stats.bestSet.weight, prefUnit)}${prefUnit}×${stats.bestSet.reps}</span>` : ''}
@@ -10500,7 +11047,7 @@ function openExerciseDetailModal(exId) {
           <div class="md:col-span-6 rounded-2xl border border-[var(--border)] pose-stage p-3.5 sm:p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] mb-1">
               <span class="font-semibold shrink-0">${POSE_TEMPLATES[ex.pose]?.mode === 'sym' ? (POSE_TEMPLATES[ex.pose]?.view === 'back' ? '標準背面視角' : '標準正面視角') : '標準側面視角'}</span>
-              <span class="font-mono truncate">${escapeHtml(ex.breathing)}</span>
+              <span class="font-mono truncate">${escapeHtml(ex.breathing || '離心吸氣 · 用力吐氣')}</span>
             </div>
             <div id="live-pose-box" class="w-full h-44 sm:h-56 max-w-sm mx-auto"></div>
             <div class="grid grid-cols-3 gap-1.5 mt-2 pt-2.5 border-t border-[var(--border)]">
@@ -10514,11 +11061,11 @@ function openExerciseDetailModal(exId) {
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 text-xs"><span class="font-bold">目標肌群解剖標示（點選點亮）</span><span id="zone-focus-label" class="font-medium text-[var(--muted-foreground)]">自動標示前後分布</span></div>
               <div class="flex flex-wrap gap-1.5">
-                ${ex.primaryMuscles.map(pm => {
+                ${primaryList.map(pm => {
                   const z = mapMuscleNamesToZones([pm])[0] || '';
                   return `<button data-hl-zone="${z}" data-hl-name="${escapeHtml(pm)}" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-transform hover:scale-105 cursor-pointer" style="background:color-mix(in srgb, #f43f5e 16%, transparent); color:#e11d48">${escapeHtml(pm)}</button>`;
                 }).join('')}
-                ${ex.secondaryMuscles.map(sm => {
+                ${secondaryList.map(sm => {
                   const z = mapMuscleNamesToZones([sm])[0] || '';
                   return `<button data-hl-zone="${z}" data-hl-name="${escapeHtml(sm)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-transform hover:scale-105 cursor-pointer" style="background:color-mix(in srgb, #f59e0b 16%, transparent); color:#b45309">${escapeHtml(sm)}</button>`;
                 }).join('')}
@@ -10549,9 +11096,9 @@ function openExerciseDetailModal(exId) {
 
         <div class="grid md:grid-cols-3 gap-3">
           ${[
-            { idx: 0, title: '1. 起始位置', color: '#0284c7', text: ex.guide.setup },
-            { idx: 1, title: '2. 用力發力（向心）', color: '#e11d48', text: ex.guide.concentric },
-            { idx: 2, title: '3. 放鬆還原（離心）', color: '#059669', text: ex.guide.eccentric }
+            { idx: 0, title: '1. 起始位置', color: '#0284c7', text: guideObj.setup || '' },
+            { idx: 1, title: '2. 用力發力（向心）', color: '#e11d48', text: guideObj.concentric || '' },
+            { idx: 2, title: '3. 放鬆還原（離心）', color: '#059669', text: guideObj.eccentric || '' }
           ].map(g => `
             <div id="guide-card-${g.idx}" class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1.5 transition-all" style="border-top: 3px solid ${g.color}">
               <div class="text-xs font-bold" style="color:${g.color}">${g.title}</div>
@@ -10560,9 +11107,9 @@ function openExerciseDetailModal(exId) {
         </div>
 
         <div class="p-4 rounded-xl border border-[#e11d48]/30 space-y-2" style="background:color-mix(in srgb, #e11d48 5%, var(--background))">
-          <div class="text-xs sm:text-sm font-bold text-[#e11d48] flex items-center gap-1.5">${ic('alert', 'w-4 h-4')}常見錯誤與修正（必讀 ${ex.mistakes.length} 點）</div>
+          <div class="text-xs sm:text-sm font-bold text-[#e11d48] flex items-center gap-1.5">${ic('alert', 'w-4 h-4')}常見錯誤與修正（必讀 ${mistakesList.length} 點）</div>
           <ol class="space-y-1.5 text-xs sm:text-sm leading-relaxed">
-            ${ex.mistakes.map((mk, idx) => `<li class="flex gap-2"><span class="w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" style="background:#e11d48">${idx + 1}</span><span>${escapeHtml(mk)}</span></li>`).join('')}
+            ${mistakesList.map((mk, idx) => `<li class="flex gap-2"><span class="w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" style="background:#e11d48">${idx + 1}</span><span>${escapeHtml(mk)}</span></li>`).join('')}
           </ol>
         </div>
 
@@ -10629,7 +11176,12 @@ function openExerciseDetailModal(exId) {
   document.getElementById('modal-set-anchor').onclick = () => { state.selectedAnchorId = ex.id; closeModal(); showToast(`已以「${ex.name}」為基準`); render(); };
   const addBtn = document.getElementById('modal-add-btn'); if (addBtn) addBtn.onclick = () => { closeModal(); addToQueue(ex.id); };
   const forceBtn = document.getElementById('modal-force-add'); if (forceBtn) forceBtn.onclick = () => { closeModal(); addToQueue(ex.id, true); };
-  document.querySelectorAll('[data-quick-pair]').forEach(b => b.onclick = () => { if (!state.queue.some(q => q.id === ex.id)) addToQueue(ex.id, true); addToQueue(b.dataset.quickPair); closeModal(); });
+  document.querySelectorAll('[data-quick-pair]').forEach(b => b.onclick = () => {
+    const pairId = b.dataset.quickPair;
+    closeModal();
+    if (!state.queue.some(q => q.id === ex.id)) addToQueue(ex.id, true);
+    addToQueue(pairId);
+  });
 }
 
 function openDynamicWarmupModal() {
@@ -10967,12 +11519,21 @@ function openHevyImportModal() {
     openModal(`
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in">
         <div class="sticky top-0 z-10 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-5 py-4 flex items-center justify-between gap-2">
-          <div><div class="text-xs font-bold uppercase tracking-wider text-[#0284c7]">HEVY DATA IMPORT</div><h2 class="text-base sm:text-lg font-bold mt-0.5">導入 Hevy 訓練紀錄（workouts.csv）</h2></div>
+          <div><div class="text-xs font-bold uppercase tracking-wider text-[#0284c7]">HEVY DATA SYNC (IMPORT / EXPORT)</div><h2 class="text-base sm:text-lg font-bold mt-0.5">Hevy 雙向互通（導入 CSV ／ 匯出 Strong CSV）</h2></div>
           <button id="hv-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
         </div>
         <div class="p-5 space-y-4">
+          <div class="p-3.5 rounded-xl border border-[#0284c7]/40 space-y-2 text-xs" style="background:color-mix(in srgb, #0284c7 7%, var(--card))">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-[#0284c7] flex items-center gap-1.5">${ic('download', 'w-4 h-4')}匯出至 Hevy（Strong CSV 標準英文格式 · kg）</div>
+                <p class="text-[var(--muted-foreground)] mt-0.5">下載後於 Hevy App 前往 Profile → Settings → Export &amp; Import Data → Import Data → <strong>Import Strong CSV</strong> 選取即可（重量已自動轉為 kg；Hevy 同時僅支援保留一次 CSV 匯入）。</p>
+              </div>
+              <button id="hv-export-strong" class="px-3.5 py-2 rounded-xl text-white font-semibold shrink-0 flex items-center gap-1.5 hover:opacity-90" style="background:#0284c7">${ic('download', 'w-3.5 h-3.5')}匯出 Strong CSV (${state.history.length} 筆)</button>
+            </div>
+          </div>
           <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
-            <div class="font-bold">從 Hevy 匯出步驟</div>
+            <div class="font-bold">從 Hevy 導入至 FitLogic 步驟</div>
             <p class="text-[var(--muted-foreground)]">於 Hevy App 前往 Profile → Settings → Export &amp; Import Data → Export Data 下載 <code>workouts.csv</code>，上傳或貼上內容即可自動對應動作與重量單位。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -11003,6 +11564,8 @@ function openHevyImportModal() {
       </div>
     `);
     document.getElementById('hv-close').onclick = closeModal;
+    const expStrongBtn = document.getElementById('hv-export-strong');
+    if (expStrongBtn) expStrongBtn.onclick = exportHevyStrongCSV;
     document.getElementById('hv-file-input').onchange = (e) => {
       const f = e.target.files?.[0]; if (!f) return;
       const rd = new FileReader();
@@ -11397,7 +11960,7 @@ function renderTrainFocusStrip() {
         </div>
       </div>
 
-      <!-- 4-Goal Scientific Prescription Segmented Control (Syncs Rep Ranges + Auto Rest Timer!) -->
+      <!-- 4-Goal Scientific Prescription + Active Gym Branch Selector -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-white/15">
         <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/25 border border-white/10 flex-1 sm:max-w-md">
           ${TRAINING_GOALS.map(g => {
@@ -11405,9 +11968,18 @@ function renderTrainFocusStrip() {
             return `<button data-set-goal="${g.id}" title="${escapeHtml(g.desc)}" class="py-1 px-2 rounded-lg text-xs font-bold transition-all text-center ${act ? 'text-white shadow-sm' : 'opacity-75 hover:opacity-100 hover:bg-white/10'}" style="${act ? `background:${g.color}` : ''}">${g.short}</button>`;
           }).join('')}
         </div>
-        <div class="text-xs opacity-85 truncate flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${activeGoal.color}"></span>
-          <span class="truncate">${escapeHtml(activeGoal.desc)}</span>
+        <div class="flex items-center justify-between sm:justify-end gap-2 min-w-0">
+          <div class="text-xs opacity-85 truncate hidden md:flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${activeGoal.color}"></span>
+            <span class="truncate">${escapeHtml(activeGoal.desc)}</span>
+          </div>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/30 border ${state.activeGym ? 'border-emerald-400/60' : 'border-white/15'} text-xs shrink-0 cursor-pointer" title="指定目前所在分店，自動依分店器械推薦與篩選動作">
+            <span class="${state.activeGym ? 'text-emerald-300' : 'opacity-75'}">${ic('building', 'w-3.5 h-3.5')}</span>
+            <select id="train-active-gym-select" aria-label="目前所在分店" class="bg-transparent font-bold text-xs text-white max-w-[165px] truncate cursor-pointer focus:outline-none">
+              <option value="" ${!state.activeGym ? 'selected' : ''} style="color:#0f172a; background:#ffffff">分店：自動（全部）</option>
+              ${getAllGyms().map(g => `<option value="${escapeHtml(g)}" ${state.activeGym === g ? 'selected' : ''} style="color:#0f172a; background:#ffffff">${escapeHtml(g)}</option>`).join('')}
+            </select>
+          </label>
         </div>
       </div>
 
@@ -11542,11 +12114,17 @@ function renderPlanTab() {
         ` : `<div class="text-[11px] opacity-75 text-center">點擊上方任一日方塊即可檢視當天實練紀錄或 30 秒快速補錄</div>`}
       </section>
 
-      <!-- 2. Today Smart Recommendation (Compact + Neglected Muscle Alert) -->
+      <!-- 2. Today Smart Recommendation (Compact + Neglected Muscle Alert + Gym-Aware Adaptation) -->
       ${(() => {
         const rec = getSmartDayRecommendations(state.smartPickTodayId || null);
         const activeToday = rec.todayChoices.find(c => c.tpl.id === rec.chosenTodayId) || rec.todayChoices[0];
-        const previewNames = (tpl) => (tpl.ids || []).slice(0, 4).map(id => EX_MAP[id]?.name).filter(Boolean);
+        const effIds = activeToday.adaptedIds || activeToday.tpl.ids || [];
+        const activePreset = getGymPreset(state.activeGym);
+        const previewItems = effIds.slice(0, 5).map(id => {
+          const ex = EX_MAP[id]; if (!ex) return null;
+          const gm = state.activeGym ? getGymMachinesForExercise(id, state.activeGym) : [];
+          return { name: ex.name, brand: gm.length ? gm[0].brand : '' };
+        }).filter(Boolean);
         return `
         <section class="surface-card rounded-2xl p-4 space-y-3" style="border-top: 3px solid var(--accent)">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -11558,8 +12136,23 @@ function renderPlanTab() {
                   : `依肌群恢復度、久未練部位與傷痛保護為你動態推薦今日方案`}
               </p>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold text-[#059669]" style="background:color-mix(in srgb, #059669 12%, transparent)">恢復 ${activeToday.avgRec}%</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <label class="flex items-center gap-1 px-2 py-1 rounded-xl bg-[var(--background)] border ${state.activeGym ? 'border-[#059669]/60' : 'border-[var(--border)]'} text-xs cursor-pointer" title="選擇今日訓練分店，推薦課表會自動替換成該分店擁有的器械">
+                <span class="${state.activeGym ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${ic('building', 'w-3.5 h-3.5')}</span>
+                <select id="plan-active-gym-select" class="bg-transparent font-bold text-xs max-w-[155px] truncate cursor-pointer focus:outline-none">
+                  <option value="" ${!state.activeGym ? 'selected' : ''}>分店：自動</option>
+                  ${getAllGyms().map(g => `<option value="${escapeHtml(g)}" ${state.activeGym === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
+                </select>
+              </label>
+              <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold text-[#059669]" style="background:color-mix(in srgb, #059669 12%, transparent)">恢復 ${activeToday.avgRec}%</span>
+            </div>
           </div>
+          ${state.activeGym ? `
+            <div class="px-3 py-1.5 rounded-xl text-xs font-semibold flex flex-wrap items-center justify-between gap-1.5 text-[#059669]" style="background:color-mix(in srgb, #059669 10%, var(--background)); border:1px solid color-mix(in srgb, #059669 30%, transparent)">
+              <span class="flex items-center gap-1.5">${ic('building', 'w-3.5 h-3.5 shrink-0')}已鎖定「${escapeHtml(activePreset?.name || state.activeGym)}」器械清單推薦</span>
+              ${activeToday.gymAdapt?.adaptedCount ? `<span class="text-[11px] opacity-90">已自動替換 ${activeToday.gymAdapt.adaptedCount} 項分店未配備動作</span>` : `<span class="text-[11px] opacity-90">100% 符合分店器械</span>`}
+            </div>
+          ` : ''}
           ${rec.neglectedBanner ? `
             <div class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-[#b45309]" style="background:color-mix(in srgb, #f59e0b 14%, var(--background)); border:1px solid color-mix(in srgb, #f59e0b 35%, transparent)">
               ${ic('alert', 'w-3.5 h-3.5 shrink-0')}<span>${escapeHtml(rec.neglectedBanner)}</span>
@@ -11589,8 +12182,8 @@ function renderPlanTab() {
             }).join('')}
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
-            ${previewNames(activeToday.tpl).map(n => `<span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">${escapeHtml(n)}</span>`).join('')}
-            ${(activeToday.tpl.ids || []).length > 4 ? `<span>＋${activeToday.tpl.ids.length - 4} 項</span>` : ''}
+            ${previewItems.map(p => `<span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">${escapeHtml(p.name)}${p.brand ? ` <span class="text-[10px] font-semibold" style="color:var(--accent)">· ${escapeHtml(p.brand)}</span>` : ''}</span>`).join('')}
+            ${effIds.length > 5 ? `<span>＋${effIds.length - 5} 項</span>` : ''}
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button data-smart-load-today="${activeToday.tpl.id}" class="flex-1 py-2 px-3 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 hover:opacity-95 shadow-sm" style="background:var(--accent)">${ic('play', 'w-4 h-4')}套用今日課表：${escapeHtml(activeToday.tpl.name)}</button>
@@ -11646,20 +12239,26 @@ function renderPlanTab() {
               const visTpls = shownTpls.slice(0, lim);
               return `
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                  ${visTpls.map(t => `
+                  ${visTpls.map(t => {
+                    const adapted = state.activeGym ? adaptTemplateForGym(t, state.activeGym) : null;
+                    const previewIds = (adapted && adapted.ids.length) ? adapted.ids : t.ids;
+                    const activeGymPreset = state.activeGym ? getGymPreset(state.activeGym) : null;
+                    return `
                     <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-2" style="border-left: 3.5px solid ${t.color}">
                       <div class="space-y-1">
                         <div class="flex items-center justify-between gap-1.5">
                           <div class="text-xs sm:text-sm font-bold leading-snug">${escapeHtml(t.name)}</div>
                           ${t.goal && GOAL_MAP[t.goal] ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold shrink-0" style="background:color-mix(in srgb, ${GOAL_MAP[t.goal].color} 14%, transparent); color:${GOAL_MAP[t.goal].color}">${GOAL_MAP[t.goal].short}</span>` : ''}
                         </div>
-                        <div class="text-xs text-[var(--muted-foreground)] leading-snug line-clamp-2">${t.ids.map(id => EX_MAP[id]?.name || id).join(' · ')}</div>
+                        <div class="text-xs text-[var(--muted-foreground)] leading-snug line-clamp-2">${previewIds.map(id => EX_MAP[id]?.name || id).join(' · ')}</div>
+                        ${adapted && adapted.replacements.length > 0 ? `<div class="text-[11px] font-semibold text-[#059669] truncate">${ic('building', 'w-3 h-3 inline')} 已依 ${escapeHtml(activeGymPreset?.shortName || state.activeGym)} 適配 ${adapted.replacements.length} 項</div>` : ''}
                       </div>
                       <div class="flex items-center gap-1.5">
                         <button data-plan-load-tpl="${t.id}" class="flex-1 py-1.5 rounded-lg text-xs font-bold border transition-colors" style="background:color-mix(in srgb, ${t.color} 12%, var(--card)); color:${t.color}; border-color:color-mix(in srgb, ${t.color} 35%, transparent)">套用課表</button>
                         ${t.intervalPreset ? `<button data-open-interval="${t.intervalPreset}" class="btn-ghost px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 shrink-0">${ic('flame', 'w-3.5 h-3.5 text-[#f97316]')}計時</button>` : ''}
                       </div>
-                    </div>`).join('')}
+                    </div>`;
+                  }).join('')}
                 </div>
                 ${shownTpls.length > 6 ? `<button id="plan-toggle-all-tpls" class="w-full py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${state.planShowAllTpls ? '收起課表庫（只看精選 6 套）' : `展開全部課表（剩餘 ${shownTpls.length - 6} 套）`}</button>` : ''}
               `;
@@ -11749,12 +12348,26 @@ const SEARCH_SYNONYM_GROUPS = [
   ['掌上壓', '伏地挺身', '俯臥撐', 'pushup', 'push-up'],
   ['行山', '爬山', '遠足', '健行', '登山', 'hiking', 'hike', 'trail'],
   ['健走', '快走', '散步', '步行', 'walking', 'walk'],
-  ['單車', '腳踏車', '踩單車', '騎車', '公路車', '飛輪', 'bike', 'cycling'],
+  ['單車', '腳踏車', '踩單車', '騎車', '公路車', '飛輪', '健身車', 'bike', 'cycling'],
   ['游泳', '游水', '自由式', '蛙式', '蛙泳', 'swim', 'swimming'],
   ['平板支撐', '棒式', '平板', 'plank'],
-  ['硬拉', '硬舉', '六角槓', 'deadlift', 'rdl'],
-  ['卧推', '臥推', '推胸', '胸推', 'bench'],
+  ['硬拉', '硬舉', '六角槓', 'deadlift', 'rdl', 'dl'],
+  ['卧推', '臥推', '推胸', '胸推', 'bench', 'chest press'],
   ['深蹲', '蹲舉', '空氣深蹲', '靠牆蹲', 'squat'],
+  ['哈克', 'hack', 'v字下蹲', '皮帶深蹲', 'belt squat'],
+  ['臀推', '臀橋', 'hip thrust', 'glute bridge', 'booty'],
+  ['蹬腿', '腿推', 'leg press'],
+  ['腿伸展', '踢腿', 'leg extension'],
+  ['腿屈伸', '腿後勾', 'leg curl', 'hamstring'],
+  ['外展', 'abduction', 'abductor'],
+  ['樓梯機', '登階機', 'stairmaster', 'stair'],
+  ['蝴蝶機', '夾胸', 'pec deck', 'fly'],
+  ['史密斯', 'smith'],
+  ['划船', '划艇', 't型杆', 't-bar', 'row'],
+  ['下拉', '高拉', 'pulldown', 'lat'],
+  ['推肩', '肩推', 'shoulder press', 'ohp'],
+  ['二頭', '彎舉', 'bicep', 'curl'],
+  ['三頭', '下壓', 'tricep', 'pushdown'],
   ['捲腹', '仰臥起坐', '腹肌', '馬甲線', 'crunch', 'abs'],
   ['山羊挺身', '羅馬椅', '背部伸展', 'hyperextension', 'back extension'],
   ['開合跳', 'jumping jack'],
@@ -11766,16 +12379,22 @@ function matchSearchTokens(hay, qRaw) {
   const tokens = qRaw.split(/\s+/).filter(Boolean);
   return tokens.every(tok => {
     if (hay.includes(tok)) return true;
+    const isAscii = /^[\x00-\x7F]+$/.test(tok);
+    // Avoid 1-char ASCII tokens exploding across unrelated synonym groups (e.g. "d" matching "deadlift" & "treadmill")
+    if (isAscii && tok.length < 2) return false;
     for (const grp of SEARCH_SYNONYM_GROUPS) {
-      if (grp.some(w => w.includes(tok) || tok.includes(w))) {
-        if (grp.some(w => hay.includes(w))) return true;
-      }
+      const hitGrp = grp.some(w => {
+        if (w === tok) return true;
+        if (tok.length >= 2 && (w.includes(tok) || tok.includes(w))) return true;
+        return false;
+      });
+      if (hitGrp && grp.some(w => hay.includes(w))) return true;
     }
     return false;
   });
 }
 
-function renderTrainTab() {
+function computeTrainCatalogData() {
   const anchor = getAnchorExercise();
   const queueIds = state.queue.map(q => q.id);
   const wholeSug = getWholeSessionSuggestions(state.queue, anchor, state.filterEquip);
@@ -11784,25 +12403,50 @@ function renderTrainTab() {
   const mulIds = new Set(wholeSug.multiAngle.map(a => a.ex.id));
   const forbIds = new Set(wholeSug.forbidden.map(f => f.ex.id));
 
-  const qRaw = state.searchQuery.trim().toLowerCase();
-  const useGlobal = (qRaw.length > 0 && state.globalSearch) || (state.conceptFilter && state.conceptFilter !== 'all');
+  const qRaw = (state.searchQuery || '').trim().toLowerCase();
+  const isSearching = qRaw.length > 0;
+  const useGlobal = (isSearching && state.globalSearch) || (state.conceptFilter && state.conceptFilter !== 'all');
+  const activeGymName = state.activeGym || '';
+  const activeGymPreset = getGymPreset(activeGymName);
+  const applyGymFilter = Boolean(activeGymName && state.gymOnlyFilter);
 
-  const filtered = EXERCISES.filter(ex => {
-    if (state.onlyFavorites && !state.favorites.includes(ex.id)) return false;
-    if (state.conceptFilter === 'antagonist' && !antIds.has(ex.id)) return false;
-    if (state.conceptFilter === 'surrounding' && !surIds.has(ex.id)) return false;
-    if (state.conceptFilter === 'multiAngle' && !mulIds.has(ex.id)) return false;
-    if (state.conceptFilter === 'forbidden' && !forbIds.has(ex.id)) return false;
+  const matchExercise = (ex, respectGymFilter) => {
+    // When actively searching, bypass hidden favorites/concept filters so queries like "deadlift" are never silently hidden
+    if (!isSearching) {
+      if (state.onlyFavorites && !state.favorites.includes(ex.id)) return false;
+      if (state.conceptFilter === 'antagonist' && !antIds.has(ex.id)) return false;
+      if (state.conceptFilter === 'surrounding' && !surIds.has(ex.id)) return false;
+      if (state.conceptFilter === 'multiAngle' && !mulIds.has(ex.id)) return false;
+      if (state.conceptFilter === 'forbidden' && !forbIds.has(ex.id)) return false;
+    }
+    if (respectGymFilter && !isExerciseAvailableAtGym(ex, activeGymName)) return false;
     if (!useGlobal) {
       if (state.filterEquip !== 'all' && ex.equipment !== state.filterEquip) return false;
       if (state.filterMuscle !== 'all' && ex.muscle !== state.filterMuscle) return false;
     }
     if (qRaw) {
-      const hay = [ex.name, ex.en, ex.energySystem || '', MUSCLE_MAP[ex.muscle]?.name || '', EQUIP_MAP[ex.equipment]?.name || '', EQUIP_MAP[ex.equipment]?.en || '', ...(ex.primaryMuscles || []), ...(ex.secondaryMuscles || []), getExerciseNote(ex.id)].join(' ').toLowerCase();
+      const gymMachines = activeGymName ? getGymMachinesForExercise(ex.id, activeGymName) : [];
+      const savedVars = getVariantsForExercise(ex.id);
+      const hay = [
+        ex.name, ex.en, ex.id, ex.energySystem || '',
+        MUSCLE_MAP[ex.muscle]?.name || '',
+        EQUIP_MAP[ex.equipment]?.name || '', EQUIP_MAP[ex.equipment]?.en || '',
+        ...(ex.primaryMuscles || []), ...(ex.secondaryMuscles || []),
+        ...gymMachines.map(m => `${m.brand} ${m.name} ${m.cat}`),
+        ...savedVars.map(v => `${v.gym} ${v.brand}`),
+        getExerciseNote(ex.id)
+      ].join(' ').toLowerCase();
       return matchSearchTokens(hay, qRaw);
     }
     return true;
-  });
+  };
+
+  let filtered = EXERCISES.filter(ex => matchExercise(ex, applyGymFilter));
+  let hiddenByGymCount = 0;
+  if (applyGymFilter && isSearching) {
+    const allMatches = EXERCISES.filter(ex => matchExercise(ex, false));
+    hiddenByGymCount = Math.max(0, allMatches.length - filtered.length);
+  }
 
   const annotated = filtered.map(ex => {
     const inQueue = queueIds.includes(ex.id);
@@ -11813,15 +12457,120 @@ function renderTrainTab() {
         : surIds.has(ex.id) ? { label: '周圍肌穩定', icon: 'shield', color: '#059669' }
         : mulIds.has(ex.id) ? { label: '多角度強化', icon: 'layers', color: '#4f46e5' } : null)
       : null;
-    return { ex, inQueue, forbidden, caution, conceptBadge };
-  }).filter(x => state.showForbidden || state.conceptFilter === 'forbidden' || !x.forbidden)
-    .sort((a, b) => ((a.forbidden ? 3 : a.conceptBadge ? 0 : 1) - (b.forbidden ? 3 : b.conceptBadge ? 0 : 1)));
+    const gymMachines = activeGymName ? getGymMachinesForExercise(ex.id, activeGymName) : [];
+    // Direct name/en match priority when searching
+    const directHit = qRaw ? (String(ex.name || '').toLowerCase().includes(qRaw) || String(ex.en || '').toLowerCase().includes(qRaw)) : false;
+    return { ex, inQueue, forbidden, caution, conceptBadge, gymMachines, directHit };
+  }).filter(x => isSearching || state.showForbidden || state.conceptFilter === 'forbidden' || !x.forbidden)
+    .sort((a, b) => {
+      if (qRaw && a.directHit !== b.directHit) return a.directHit ? -1 : 1;
+      const sa = a.forbidden ? 3 : a.conceptBadge ? 0 : (a.gymMachines.length > 0 ? 0.5 : 1);
+      const sb = b.forbidden ? 3 : b.conceptBadge ? 0 : (b.gymMachines.length > 0 ? 0.5 : 1);
+      return sa - sb;
+    });
 
-  const prof = wholeSug.profile;
-  const hasFilterActive = state.filterEquip !== 'all' || state.filterMuscle !== 'all' || state.searchQuery || state.onlyFavorites || state.conceptFilter !== 'all';
-  const recentFavs = getRecentFrequentExercises(6);
-  const trainLim = qRaw ? annotated.length : (state.trainShowLimit || 10);
+  const trainLim = isSearching ? Math.max(24, state.trainShowLimit || 24) : (state.trainShowLimit || 10);
   const shownAnnotated = annotated.slice(0, trainLim);
+  return { anchor, queueIds, wholeSug, qRaw, isSearching, useGlobal, activeGymName, activeGymPreset, applyGymFilter, hiddenByGymCount, annotated, trainLim, shownAnnotated };
+}
+
+function renderTrainCatalogResultsHTML(data) {
+  const { annotated, trainLim, shownAnnotated, qRaw, activeGymName, activeGymPreset, applyGymFilter, hiddenByGymCount } = data;
+  return `
+    <div class="flex items-center justify-between px-1 text-xs text-[var(--muted-foreground)]">
+      <span>顯示 <strong class="text-[var(--foreground)] font-mono">${shownAnnotated.length}</strong> / ${annotated.length} 個動作${applyGymFilter ? `（${escapeHtml(activeGymPreset?.shortName || activeGymName)}）` : ''}</span>
+      <label class="flex items-center gap-1.5 cursor-pointer select-none"><input id="toggle-forbidden" type="checkbox" ${state.showForbidden ? 'checked' : ''} class="accent-[#2563eb]" /><span>顯示禁止動作</span></label>
+    </div>
+
+    ${annotated.length === 0 ? `
+      <div class="surface-card rounded-2xl p-8 text-center space-y-2.5">
+        <div class="font-bold text-sm">找不到符合「${escapeHtml(qRaw || '目前篩選')}」的動作</div>
+        ${hiddenByGymCount > 0 ? `<p class="text-xs text-[var(--muted-foreground)]">全部場館共有 ${hiddenByGymCount} 個相關動作，但「${escapeHtml(activeGymPreset?.shortName || activeGymName)}」未配備該器械。</p>` : ''}
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          ${hiddenByGymCount > 0 ? `<button id="show-all-gym-search-btn" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:#059669">搜尋全部場館 (${hiddenByGymCount})</button>` : ''}
+          <button id="reset-filters-btn" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--accent)">顯示全部動作</button>
+        </div>
+      </div>
+    ` : `
+      ${hiddenByGymCount > 0 ? `
+        <div class="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] flex items-center justify-between gap-2 text-xs">
+          <span class="text-[var(--muted-foreground)]">已隱藏 ${hiddenByGymCount} 個「${escapeHtml(activeGymPreset?.shortName || activeGymName)}」未配備之動作</span>
+          <button id="show-all-gym-search-btn" class="font-bold hover:underline shrink-0" style="color:var(--accent)">顯示全部</button>
+        </div>
+      ` : ''}
+      <div class="grid sm:grid-cols-2 gap-2.5">
+        ${shownAnnotated.map(({ ex, inQueue, forbidden, caution, conceptBadge, gymMachines }) => {
+          const m = MUSCLE_MAP[ex.muscle], eq = EQUIP_MAP[ex.equipment];
+          const isFav = state.favorites.includes(ex.id);
+          const machineLabel = gymMachines.length
+            ? (gymMachines.length === 1 ? `${gymMachines[0].brand} ${gymMachines[0].name}` : `${gymMachines[0].brand} 等 ${gymMachines.length} 台機`)
+            : '';
+          return `
+            <article class="surface-card ex-card rounded-2xl p-2.5 flex flex-col justify-between gap-2 transition-all ${forbidden ? 'forbidden-card' : 'hover:shadow-md'}" style="border-left: 3.5px solid ${forbidden ? '#94a3b8' : m.color}">
+              <div class="flex gap-2.5 items-center">
+                <button data-inspect="${ex.id}" class="w-16 h-14 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden hover:opacity-95" title="點擊查看教學與解剖圖">
+                  ${renderPoseSVG(ex.pose, 0.72, ex.equipment, forbidden ? '#64748b' : m.color)}
+                </button>
+                <div class="min-w-0 flex-1 space-y-0.5">
+                  <div class="flex items-start justify-between gap-1">
+                    <button data-inspect="${ex.id}" class="text-xs sm:text-sm font-bold text-left leading-snug line-clamp-1 hover:underline">${escapeHtml(ex.name)}</button>
+                    <button data-fav="${ex.id}" class="p-0.5 shrink-0 ${isFav ? 'text-[#d97706]' : 'text-[var(--muted-foreground)] hover:text-[#d97706]'}">${ic('star', 'w-3.5 h-3.5', isFav ? 'currentColor' : 'none')}</button>
+                  </div>
+                  ${ex.en ? `<div class="text-[11px] text-[var(--muted-foreground)] truncate leading-tight">${escapeHtml(ex.en)}</div>` : ''}
+                  <div class="flex items-center gap-1 flex-wrap pt-0.5">
+                    <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold" style="background:color-mix(in srgb, ${m.color} 14%, transparent); color:${m.color}">${m.name}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[11px] font-medium" style="background:color-mix(in srgb, ${eq.color} 13%, transparent); color:${eq.color}">${eq.name}</span>
+                    ${conceptBadge ? `<span class="text-[11px] font-semibold" style="color:${conceptBadge.color}">· ${conceptBadge.label}</span>` : ''}
+                  </div>
+                  ${machineLabel ? `<div class="text-[11px] font-semibold truncate text-[#059669] flex items-center gap-1">${ic('building', 'w-3 h-3 shrink-0')}<span class="truncate">${escapeHtml(machineLabel)}</span></div>` : ''}
+                </div>
+                ${forbidden ? `<button data-add="${ex.id}" class="px-2 py-1.5 rounded-lg border border-[#e11d48]/50 text-[#e11d48] text-xs font-semibold shrink-0">原因</button>`
+                  : inQueue ? `<span class="px-2 py-1.5 rounded-lg text-xs font-semibold text-[#059669] shrink-0" style="background:color-mix(in srgb, #059669 12%, transparent)">${ic('check', 'w-3.5 h-3.5')}</span>`
+                  : `<button data-add="${ex.id}" class="px-2.5 py-1.5 rounded-lg text-white text-xs font-semibold shrink-0 flex items-center gap-0.5 hover:opacity-90" style="background:var(--accent)">${ic('plus', 'w-3.5 h-3.5')}加入</button>`}
+              </div>
+              ${forbidden ? `<div class="px-2 py-1 rounded-lg text-[11px] text-[#e11d48] leading-snug" style="background:color-mix(in srgb, #e11d48 8%, transparent)"><strong>${escapeHtml(forbidden.title)}：</strong>${escapeHtml(forbidden.reason)}</div>`
+                : caution ? `<div class="px-2 py-1 rounded-lg text-[11px] text-[#b45309] truncate" style="background:color-mix(in srgb, #d97706 9%, transparent)">${escapeHtml(caution)}</div>` : ''}
+            </article>`;
+        }).join('')}
+      </div>
+      ${annotated.length > trainLim ? `<button id="train-load-more" class="w-full py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">顯示更多動作（還有 ${annotated.length - trainLim} 個）</button>` : ''}
+    `}
+  `;
+}
+
+function bindTrainCatalogResultEvents() {
+  const box = document.getElementById('train-catalog-results');
+  if (!box) return;
+  const moreExBtn = box.querySelector('#train-load-more');
+  if (moreExBtn) moreExBtn.onclick = () => { state.trainShowLimit = (state.trainShowLimit || 10) + 16; updateTrainCatalogResultsOnly(); };
+  const tForb = box.querySelector('#toggle-forbidden');
+  if (tForb) tForb.onchange = (e) => { state.showForbidden = e.target.checked; updateTrainCatalogResultsOnly(); };
+  const rst = box.querySelector('#reset-filters-btn');
+  if (rst) rst.onclick = () => { state.filterEquip = 'all'; state.filterMuscle = 'all'; state.searchQuery = ''; state.onlyFavorites = false; state.conceptFilter = 'all'; state.trainShowLimit = 10; render(); };
+  const showAllGym = box.querySelector('#show-all-gym-search-btn');
+  if (showAllGym) showAllGym.onclick = () => { state.gymOnlyFilter = false; render(); };
+  box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addToQueue(b.dataset.add));
+  box.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => toggleFavorite(b.dataset.fav));
+  box.querySelectorAll('[data-inspect]').forEach(b => b.onclick = () => openExerciseDetailModal(b.dataset.inspect));
+}
+
+function updateTrainCatalogResultsOnly() {
+  const box = document.getElementById('train-catalog-results');
+  if (!box) return;
+  const data = computeTrainCatalogData();
+  box.innerHTML = renderTrainCatalogResultsHTML(data);
+  bindTrainCatalogResultEvents();
+  const clearBtn = document.getElementById('quick-clear-filters');
+  const hasAny = state.filterEquip !== 'all' || state.filterMuscle !== 'all' || (state.searchQuery || '').trim() || state.onlyFavorites || state.conceptFilter !== 'all';
+  if (clearBtn) clearBtn.classList.toggle('hidden', !hasAny);
+}
+
+function renderTrainTab() {
+  const data = computeTrainCatalogData();
+  const { anchor, queueIds, wholeSug, qRaw, useGlobal, activeGymName, activeGymPreset } = data;
+  const prof = wholeSug.profile;
+  const hasFilterActive = state.filterEquip !== 'all' || state.filterMuscle !== 'all' || qRaw || state.onlyFavorites || state.conceptFilter !== 'all';
+  const recentFavs = getRecentFrequentExercises(6);
   const focusQueueMobile = state.queue.length > 0 && state.trainFocusMode === 'queue';
 
   return `
@@ -11845,12 +12594,19 @@ function renderTrainTab() {
             <div class="flex items-center gap-1.5">
               <div class="relative flex-1 min-w-0">
                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]">${ic('search', 'w-4 h-4')}</span>
-                <input id="ex-search" type="search" value="${escapeHtml(state.searchQuery)}" placeholder="搜尋 ${EXERCISES.length} 個動作或口訣..." class="w-full h-9 pl-8 pr-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
+                <input id="ex-search" type="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" value="${escapeHtml(state.searchQuery)}" placeholder="搜尋中英動作、器械品牌（如 deadlift / TechnoGym）..." class="w-full h-9 pl-8 pr-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
               </div>
               <button data-open-warmup="1" title="課前 5 分鐘動態暖身" class="h-9 px-2.5 rounded-xl text-xs font-bold border shrink-0 flex items-center gap-1 ${hasWarmupToday() ? 'text-white border-[#059669]' : 'text-[#0d9488]'}" style="${hasWarmupToday() ? 'background:#059669' : 'background:color-mix(in srgb, #0d9488 10%, var(--card)); border-color:color-mix(in srgb, #0d9488 45%, var(--border))'}">${ic(hasWarmupToday() ? 'check' : 'sparkles', 'w-3.5 h-3.5')}${hasWarmupToday() ? '已暖身' : '暖身'}</button>
               <button id="toggle-fav-only" title="只看收藏動作" class="h-9 px-2.5 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-1 shrink-0 ${state.onlyFavorites ? 'border-[#d97706] text-[#d97706]' : 'btn-ghost'}" style="${state.onlyFavorites ? 'background:color-mix(in srgb, #d97706 12%, transparent)' : ''}">${ic('star', 'w-3.5 h-3.5', state.onlyFavorites ? 'currentColor' : 'none')}</button>
-              ${hasFilterActive ? `<button id="quick-clear-filters" title="重設所有篩選" class="h-9 px-2 rounded-xl text-xs font-semibold btn-ghost shrink-0">重設</button>` : ''}
+              <button id="quick-clear-filters" title="重設所有篩選" class="h-9 px-2 rounded-xl text-xs font-semibold btn-ghost shrink-0 ${hasFilterActive ? '' : 'hidden'}">重設</button>
             </div>
+
+            ${activeGymName ? `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs border ${state.gymOnlyFilter ? 'border-[#059669]/45 text-[#059669]' : 'border-[var(--border)] text-[var(--muted-foreground)]'}" style="${state.gymOnlyFilter ? 'background:color-mix(in srgb, #059669 8%, var(--background))' : 'background:var(--background)'}">
+                <span class="font-semibold flex items-center gap-1.5 truncate">${ic('building', 'w-3.5 h-3.5 shrink-0')}<span class="truncate">所在場館：${escapeHtml(activeGymPreset?.name || activeGymName)}</span></span>
+                <button id="toggle-gym-only-filter" class="px-2 py-0.5 rounded-lg text-[11px] font-bold border shrink-0 transition-colors ${state.gymOnlyFilter ? 'text-white border-[#059669]' : 'btn-ghost'}" style="${state.gymOnlyFilter ? 'background:#059669' : ''}">${state.gymOnlyFilter ? '僅看分店器械：開' : '僅看分店器械：關'}</button>
+              </div>
+            ` : ''}
 
             <!-- Filter Row 1 (6 cols, uniform h-9): 全部 / 胸 / 背 / 肩 / 手臂 / 腿臀 -->
             <div class="grid grid-cols-6 gap-1.5">
@@ -11924,49 +12680,9 @@ function renderTrainTab() {
             </section>
           ` : ''}
 
-          <div class="flex items-center justify-between px-1 text-xs text-[var(--muted-foreground)]">
-            <span>顯示 <strong class="text-[var(--foreground)] font-mono">${shownAnnotated.length}</strong> / ${annotated.length} 個動作</span>
-            <label class="flex items-center gap-1.5 cursor-pointer select-none"><input id="toggle-forbidden" type="checkbox" ${state.showForbidden ? 'checked' : ''} class="accent-[#2563eb]" /><span>顯示禁止動作</span></label>
+          <div id="train-catalog-results" class="space-y-3">
+            ${renderTrainCatalogResultsHTML(data)}
           </div>
-
-          ${annotated.length === 0 ? `
-            <div class="surface-card rounded-2xl p-8 text-center space-y-2.5">
-              <div class="font-bold text-sm">找不到符合篩選條件的動作</div>
-              <button id="reset-filters-btn" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--accent)">顯示全部動作</button>
-            </div>
-          ` : `
-            <div class="grid sm:grid-cols-2 gap-2.5">
-              ${shownAnnotated.map(({ ex, inQueue, forbidden, caution, conceptBadge }) => {
-                const m = MUSCLE_MAP[ex.muscle], eq = EQUIP_MAP[ex.equipment];
-                const isFav = state.favorites.includes(ex.id);
-                return `
-                  <article class="surface-card ex-card rounded-2xl p-2.5 flex flex-col justify-between gap-2 transition-all ${forbidden ? 'forbidden-card' : 'hover:shadow-md'}" style="border-left: 3.5px solid ${forbidden ? '#94a3b8' : m.color}">
-                    <div class="flex gap-2.5 items-center">
-                      <button data-inspect="${ex.id}" class="w-16 h-14 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden hover:opacity-95" title="點擊查看教學與解剖圖">
-                        ${renderPoseSVG(ex.pose, 0.72, ex.equipment, forbidden ? '#64748b' : m.color)}
-                      </button>
-                      <div class="min-w-0 flex-1 space-y-0.5">
-                        <div class="flex items-start justify-between gap-1">
-                          <button data-inspect="${ex.id}" class="text-xs sm:text-sm font-bold text-left leading-snug line-clamp-1 hover:underline">${escapeHtml(ex.name)}</button>
-                          <button data-fav="${ex.id}" class="p-0.5 shrink-0 ${isFav ? 'text-[#d97706]' : 'text-[var(--muted-foreground)] hover:text-[#d97706]'}">${ic('star', 'w-3.5 h-3.5', isFav ? 'currentColor' : 'none')}</button>
-                        </div>
-                        <div class="flex items-center gap-1 flex-wrap">
-                          <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold" style="background:color-mix(in srgb, ${m.color} 14%, transparent); color:${m.color}">${m.name}</span>
-                          <span class="px-1.5 py-0.5 rounded text-[11px] font-medium" style="background:color-mix(in srgb, ${eq.color} 13%, transparent); color:${eq.color}">${eq.name}</span>
-                          ${conceptBadge ? `<span class="text-[11px] font-semibold" style="color:${conceptBadge.color}">· ${conceptBadge.label}</span>` : ''}
-                        </div>
-                      </div>
-                      ${forbidden ? `<button data-add="${ex.id}" class="px-2 py-1.5 rounded-lg border border-[#e11d48]/50 text-[#e11d48] text-xs font-semibold shrink-0">原因</button>`
-                        : inQueue ? `<span class="px-2 py-1.5 rounded-lg text-xs font-semibold text-[#059669] shrink-0" style="background:color-mix(in srgb, #059669 12%, transparent)">${ic('check', 'w-3.5 h-3.5')}</span>`
-                        : `<button data-add="${ex.id}" class="px-2.5 py-1.5 rounded-lg text-white text-xs font-semibold shrink-0 flex items-center gap-0.5 hover:opacity-90" style="background:var(--accent)">${ic('plus', 'w-3.5 h-3.5')}加入</button>`}
-                    </div>
-                    ${forbidden ? `<div class="px-2 py-1 rounded-lg text-[11px] text-[#e11d48] leading-snug" style="background:color-mix(in srgb, #e11d48 8%, transparent)"><strong>${escapeHtml(forbidden.title)}：</strong>${escapeHtml(forbidden.reason)}</div>`
-                      : caution ? `<div class="px-2 py-1 rounded-lg text-[11px] text-[#b45309] truncate" style="background:color-mix(in srgb, #d97706 9%, transparent)">${escapeHtml(caution)}</div>` : ''}
-                  </article>`;
-              }).join('')}
-            </div>
-            ${annotated.length > trainLim ? `<button id="train-load-more" class="w-full py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">顯示更多動作（還有 ${annotated.length - trainLim} 個）</button>` : ''}
-          `}
         </div>
 
         <!-- RIGHT (Desktop): PIXEL-ALIGNED 5-COLUMN PRO LOGGER (SUPPORTS STRENGTH + CARDIO) -->
@@ -12004,12 +12720,12 @@ function renderQueuePanelHTML(isMobileSheet = false) {
               <span class="px-2 py-0.5 rounded-md text-xs font-mono text-white" style="background:${isBackfill ? '#0284c7' : 'var(--accent)'}">${state.queue.length}</span>
             </h2>
             <p class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums mt-0.5">
-              ${isBackfill ? `補錄 ${state.sessionDate} · 正式 ${effSets} 組` : `完成 ${doneSets}/${totalSets} · 正式 ${effSets}組 · ${fmtVolume(liveVolKg)}${state.volumeUnit} · <span id="live-stopwatch" class="font-bold text-[var(--foreground)]">${formatMMSS(state.workoutElapsedSec)}</span>`}
+              ${isBackfill ? `補錄 ${state.sessionDate} · 正式 ${effSets} 組` : `完成 ${doneSets}/${totalSets} · 正式 ${effSets}組 · ${fmtVolume(liveVolKg)}${state.volumeUnit} · <span data-q-role="live-stopwatch" class="font-bold text-[var(--foreground)]">${formatMMSS(state.workoutElapsedSec)}</span>`}
             </p>
           </div>
           <div class="flex items-center gap-1.5">
-            ${state.queue.length ? `<button id="clear-queue-btn" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[#e11d48]">清空</button>` : ''}
-            ${isMobileSheet ? `<button id="close-mobile-drawer" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>` : ''}
+            ${state.queue.length ? `<button data-q-role="clear-queue" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[#e11d48]">清空</button>` : ''}
+            ${isMobileSheet ? `<button data-q-role="close-mobile-drawer" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>` : ''}
           </div>
         </div>
 
@@ -12019,21 +12735,21 @@ function renderQueuePanelHTML(isMobileSheet = false) {
           <div class="flex items-center gap-1.5">
             <label class="flex items-center gap-1" title="切換目前所在場館，自動帶入對應機型、單位與椅高">
               <span class="text-[var(--muted-foreground)]">${ic('building', 'w-3.5 h-3.5')}</span>
-              <select id="active-gym-select" class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold max-w-[125px] truncate cursor-pointer">
+              <select data-q-role="active-gym-select" class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold max-w-[145px] truncate cursor-pointer">
                 <option value="" ${!state.activeGym ? 'selected' : ''}>場館：自動</option>
                 ${gyms.map(g => `<option value="${escapeHtml(g)}" ${state.activeGym === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}
               </select>
             </label>
-            <input id="session-date-input" type="date" max="${todayISO}" value="${state.sessionDate || todayISO}" class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+            <input data-q-role="session-date-input" type="date" max="${todayISO}" value="${state.sessionDate || todayISO}" class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
           </div>
-          ${isBackfill ? `<button id="reset-today-date" class="text-xs font-semibold hover:underline" style="color:var(--accent)">切回今日</button>`
+          ${isBackfill ? `<button data-q-role="reset-today-date" class="text-xs font-semibold hover:underline" style="color:var(--accent)">切回今日</button>`
             : `<div class="flex items-center gap-1">${[60, 90, 120].map(sec => `<button data-rest-preset="${sec}" class="px-1.5 py-0.5 rounded-md font-mono font-semibold border ${state.restTotalSec === sec ? 'text-white border-[#0284c7]' : 'bg-[var(--card)] border-[var(--border)]'}" style="${state.restTotalSec === sec ? 'background:#0284c7' : ''}">${sec}s</button>`).join('')}</div>`}
         </div>
 
         ${hasAnySeqWarn ? `
           <div class="p-2 rounded-xl border border-[#e11d48]/45 flex items-center justify-between gap-2 text-xs" style="background:color-mix(in srgb, #e11d48 8%, var(--card))">
             <span class="text-[#e11d48] font-semibold flex items-center gap-1">${ic('alert', 'w-3.5 h-3.5')}偵測到課表順序或傷痛衝突</span>
-            <button id="auto-optimize-order" class="px-2.5 py-1 rounded-lg text-white font-semibold flex items-center gap-1 shrink-0" style="background:var(--accent)">${ic('sparkles', 'w-3 h-3')}智慧重排</button>
+            <button data-q-role="auto-optimize-order" class="px-2.5 py-1 rounded-lg text-white font-semibold flex items-center gap-1 shrink-0" style="background:var(--accent)">${ic('sparkles', 'w-3 h-3')}智慧重排</button>
           </div>
         ` : ''}
       </div>
@@ -12045,8 +12761,8 @@ function renderQueuePanelHTML(isMobileSheet = false) {
             <div class="text-sm font-bold">${isBackfill ? `正在補錄 ${state.sessionDate} 的紀錄` : '準備開始今日訓練'}</div>
             <p class="text-xs text-[var(--muted-foreground)] px-4 leading-relaxed">從左側挑選動作或套用今日排程課表；系統將自動帶入上次同機型數據、椅高與雙重漸進升重建議。</p>
             <div class="flex flex-wrap justify-center gap-2 pt-1">
-              <button id="queue-load-today" class="px-3.5 py-2 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5" style="background:var(--accent)">${ic('calendarCheck', 'w-3.5 h-3.5')}載入今日排定課表</button>
-              <button id="queue-open-hevy" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('upload', 'w-3.5 h-3.5')}導入 Hevy CSV</button>
+              <button data-q-role="queue-load-today" class="px-3.5 py-2 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5" style="background:var(--accent)">${ic('calendarCheck', 'w-3.5 h-3.5')}載入今日排定課表</button>
+              <button data-q-role="queue-open-hevy" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('upload', 'w-3.5 h-3.5')}導入 Hevy CSV</button>
             </div>
           </div>
         ` : state.queue.map((item, qIdx) => {
@@ -12198,7 +12914,7 @@ function renderQueuePanelHTML(isMobileSheet = false) {
 
       ${state.queue.length > 0 ? `
         <div class="p-3.5 border-t border-[var(--border)] bg-[var(--background)]/80 space-y-2.5">
-          ${isBackfill ? `<div class="grid grid-cols-2 gap-2 text-xs"><label class="flex items-center gap-1.5 bg-[var(--card)] px-2.5 py-1.5 rounded-lg border border-[var(--border)]"><span class="shrink-0 text-[var(--muted-foreground)]">時長(分)</span><input id="backfill-dur" type="number" inputmode="numeric" min="5" max="240" value="${escapeHtml(state.sessionDurationOverride || '45')}" class="w-full bg-transparent font-mono font-bold text-right" /></label><label class="flex items-center justify-center gap-1.5 bg-[var(--card)] px-2.5 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer"><input id="backfill-stretched" type="checkbox" ${state.sessionStretchedBackfill ? 'checked' : ''} class="accent-[#059669]" /><span>當天已拉筋</span></label></div>` : ''}
+          ${isBackfill ? `<div class="grid grid-cols-2 gap-2 text-xs"><label class="flex items-center gap-1.5 bg-[var(--card)] px-2.5 py-1.5 rounded-lg border border-[var(--border)]"><span class="shrink-0 text-[var(--muted-foreground)]">時長(分)</span><input data-q-role="backfill-dur" type="number" inputmode="numeric" min="5" max="240" value="${escapeHtml(state.sessionDurationOverride || '45')}" class="w-full bg-transparent font-mono font-bold text-right" /></label><label class="flex items-center justify-center gap-1.5 bg-[var(--card)] px-2.5 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer"><input data-q-role="backfill-stretched" type="checkbox" ${state.sessionStretchedBackfill ? 'checked' : ''} class="accent-[#059669]" /><span>當天已拉筋</span></label></div>` : ''}
           <div class="flex items-center justify-between gap-2 text-xs">
             <span class="font-semibold text-[var(--muted-foreground)] shrink-0">整體體感</span>
             <div class="grid grid-cols-3 gap-1 flex-1">
@@ -12209,10 +12925,10 @@ function renderQueuePanelHTML(isMobileSheet = false) {
               ].map(f => `<button data-session-feel="${f.id}" class="py-1 rounded-lg border font-semibold transition-all ${state.sessionFeel === f.id ? 'text-white' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${state.sessionFeel === f.id ? `background:${f.col}; border-color:${f.col}` : ''}">${f.label}</button>`).join('')}
             </div>
           </div>
-          <input id="session-note" type="text" value="${escapeHtml(state.sessionNote)}" placeholder="訓練筆記（選填）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+          <input data-q-role="session-note" type="text" value="${escapeHtml(state.sessionNote)}" placeholder="訓練筆記（選填）" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
           <div class="flex items-center gap-2">
-            <button id="save-custom-tpl-btn" title="將此隊列存成常用課表" class="px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold hover:border-[#d97706] hover:text-[#d97706] shrink-0 flex items-center gap-1">${ic('star', 'w-3.5 h-3.5')}存常用</button>
-            <button id="finish-workout-btn" class="flex-1 py-2.5 px-4 rounded-xl text-white text-sm font-semibold shadow-sm hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5" style="background:${isBackfill ? '#0284c7' : 'var(--accent)'}">${ic('check', 'w-4 h-4')}${isBackfill ? `儲存補錄（${state.sessionDate}）` : '完成訓練並拉筋'}</button>
+            <button data-q-role="save-custom-tpl" title="將此隊列存成常用課表" class="px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold hover:border-[#d97706] hover:text-[#d97706] shrink-0 flex items-center gap-1">${ic('star', 'w-3.5 h-3.5')}存常用</button>
+            <button data-q-role="finish-workout" class="flex-1 py-2.5 px-4 rounded-xl text-white text-sm font-semibold shadow-sm hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5" style="background:${isBackfill ? '#0284c7' : 'var(--accent)'}">${ic('check', 'w-4 h-4')}${isBackfill ? `儲存補錄（${state.sessionDate}）` : '完成訓練並拉筋'}</button>
           </div>
         </div>
       ` : ''}
@@ -12858,7 +13574,8 @@ function renderSummaryTab() {
         <div class="flex items-center gap-1.5 flex-wrap text-xs">
           <button id="sum-backfill-btn" class="px-3 py-1.5 rounded-xl text-white font-semibold flex items-center gap-1.5 shadow-sm" style="background:var(--accent)">${ic('calendar', 'w-3.5 h-3.5')}30秒快錄</button>
           <button data-open-health="1" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #e11d48 11%, var(--card)); color:#e11d48; border-color:color-mix(in srgb, #e11d48 35%, transparent)">${ic('heartPulse', 'w-3.5 h-3.5')}健康同步</button>
-          <button id="sum-hevy-btn" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #0284c7 11%, var(--card)); color:#0284c7; border-color:color-mix(in srgb, #0284c7 35%, transparent)">${ic('upload', 'w-3.5 h-3.5')}導入 Hevy</button>
+          <button id="sum-hevy-btn" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #0284c7 11%, var(--card)); color:#0284c7; border-color:color-mix(in srgb, #0284c7 35%, transparent)">${ic('upload', 'w-3.5 h-3.5')}Hevy 互通</button>
+          <button id="export-hevy-strong-btn" title="匯出 Strong 格式英文 CSV (kg)，供 Hevy Import Strong CSV 匯入" class="btn-ghost px-2.5 py-1.5 rounded-xl font-semibold flex items-center gap-1">${ic('download', 'w-3.5 h-3.5')}匯出 Hevy</button>
           <button id="export-csv-btn" class="btn-ghost px-2.5 py-1.5 rounded-xl font-semibold flex items-center gap-1">${ic('fileSpreadsheet', 'w-3.5 h-3.5')}CSV</button>
           <button id="export-json-btn" class="btn-ghost px-2.5 py-1.5 rounded-xl font-semibold flex items-center gap-1">${ic('download', 'w-3.5 h-3.5')}備份</button>
           <label class="btn-ghost px-2.5 py-1.5 rounded-xl font-semibold cursor-pointer flex items-center gap-1">${ic('upload', 'w-3.5 h-3.5')}還原<input id="import-json-input" type="file" accept="application/json" class="hidden" /></label>
@@ -12958,6 +13675,7 @@ function renderSummaryTab() {
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-xs font-mono font-bold">${log.date}</span>
+                      ${log.gym ? `<span class="px-2 py-0.5 rounded text-xs font-semibold text-[#059669] flex items-center gap-1" style="background:color-mix(in srgb, #059669 12%, transparent)">${ic('building', 'w-3 h-3')}${escapeHtml(getGymPreset(log.gym)?.shortName || log.gym)}</span>` : ''}
                       ${log.source === 'hevy' ? `<span class="px-2 py-0.5 rounded text-xs font-bold text-white" style="background:#0284c7">Hevy</span>` : ''}
                       ${log.source === 'quick' ? `<span class="px-2 py-0.5 rounded text-xs font-semibold text-[#059669]" style="background:color-mix(in srgb, #059669 14%, transparent)">快錄</span>` : ''}
                       ${log.source === 'backfill' ? `<span class="px-2 py-0.5 rounded text-xs font-semibold text-[#4f46e5]" style="background:color-mix(in srgb, #4f46e5 14%, transparent)">補錄</span>` : ''}
@@ -13028,8 +13746,72 @@ function renderStudioTab() {
       </section>
 
       ${sub === 'gyms' ? `
+        <!-- Built-in 24/7 Fitness Branch Equipment Directory -->
+        ${GYM_PRESETS.map(preset => {
+          const isAct = state.activeGym === preset.name;
+          const cats = ['全部', '胸肌', '背肌', '肩部', '手臂', '腿部', '臀肌', '腹肌', '有氧器械', '多功能'];
+          const brands = ['全部品牌', ...Array.from(new Set(preset.machines.map(m => m.brand)))];
+          const curCat = state.studioGymCat || '全部';
+          const curBrand = state.studioGymBrand || '全部品牌';
+          const visMachines = preset.machines.filter(m =>
+            (curCat === '全部' || curCat === 'all' || m.cat === curCat) &&
+            (curBrand === '全部品牌' || curBrand === 'all' || m.brand === curBrand)
+          );
+          return `
+            <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5" style="border-top: 3px solid #059669">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background:#059669">內建分店器械庫</span>
+                    <h3 class="text-sm sm:text-base font-bold">${escapeHtml(preset.name)}</h3>
+                    <span class="px-2 py-0.5 rounded-md text-xs font-mono bg-[var(--secondary)]">${preset.machines.length} 台器械</span>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(preset.notes)}</p>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                  <button data-set-active-gym="${escapeHtml(preset.name)}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors ${isAct ? 'text-white border-[#059669]' : 'text-[#059669] border-[#059669]/50 hover:bg-[#059669]/10'}" style="${isAct ? 'background:#059669' : ''}">${isAct ? '✓ 目前使用中分店' : '設為目前訓練分店'}</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]/70">
+                <div class="flex flex-wrap gap-1">
+                  ${cats.map(c => {
+                    const active = (curCat === 'all' && c === '全部') || curCat === c;
+                    return `<button data-studio-gym-cat="${c}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${active ? 'text-white border-[#059669]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${active ? 'background:#059669' : ''}">${c}</button>`;
+                  }).join('')}
+                </div>
+                <select id="studio-gym-brand-sel" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
+                  ${brands.map(b => `<option value="${escapeHtml(b)}" ${((curBrand === 'all' && b === '全部品牌') || curBrand === b) ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-0.5">
+                ${visMachines.map(m => {
+                  const primaryExId = (m.exIds || [])[0] || '';
+                  const primaryEx = primaryExId ? EX_MAP[primaryExId] : null;
+                  return `
+                    <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-2 text-xs">
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-1.5">
+                          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold font-mono" style="background:color-mix(in srgb, #0284c7 14%, transparent); color:#0284c7">${escapeHtml(m.brand)}</span>
+                          <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">${escapeHtml(m.cat)}</span>
+                        </div>
+                        <div class="font-bold text-[var(--foreground)] leading-snug">${escapeHtml(m.name)}</div>
+                        ${primaryEx ? `<div class="text-[11px] text-[var(--muted-foreground)] truncate">對應動作：${escapeHtml(primaryEx.name)}${m.exIds.length > 1 ? ` 等 ${m.exIds.length} 項` : ''}</div>` : `<div class="text-[11px] text-[var(--muted-foreground)]">伸展／輔助器材</div>`}
+                      </div>
+                      ${primaryEx ? `
+                        <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-[var(--border)]/60">
+                          <button data-preset-add-ex="${preset.name}||${m.id}||${primaryEx.id}" class="px-2.5 py-1 rounded-lg text-white font-semibold flex items-center gap-1 hover:opacity-90" style="background:var(--accent)">${ic('plus', 'w-3 h-3')}加入今日訓練</button>
+                        </div>
+                      ` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+            </section>`;
+        }).join('')}
+
         <section class="surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs sm:text-sm font-bold flex items-center gap-2">${ic('building', 'w-4 h-4')}為任意動作新增場館器械／椅高與照片</div>
+          <div class="text-xs sm:text-sm font-bold flex items-center gap-2">${ic('building', 'w-4 h-4')}為任意動作新增自訂場館器械／椅高與照片</div>
           <div class="flex items-center gap-2 flex-wrap">
             <select id="studio-new-mp-ex" class="px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold max-w-xs">
               ${EXERCISES.filter(e => ['machine', 'cable', 'barbell', 'dumbbell'].includes(e.equipment)).map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${EQUIP_MAP[e.equipment].name})</option>`).join('')}
@@ -13040,8 +13822,8 @@ function renderStudioTab() {
 
         ${allMachineEntries.length === 0 ? `
           <div class="surface-card rounded-2xl p-10 text-center space-y-2 text-xs">
-            <div class="text-sm font-bold">尚未建立任何場館器械設定</div>
-            <p class="text-[var(--muted-foreground)] max-w-md mx-auto leading-relaxed">不同訓練中心的器械阻力、單位與椅高皆不相同。選擇上方動作點擊「新增器械調校」，即可記錄分館名稱、品牌、格數並上傳實拍插銷縮圖。</p>
+            <div class="text-sm font-bold">尚未建立任何個人器械椅高調校</div>
+            <p class="text-[var(--muted-foreground)] max-w-md mx-auto leading-relaxed">切換上方「24/7 Fitness 灣仔分店」為目前訓練分店，或選擇任意動作點擊「新增器械調校」，即可記錄專屬椅高格數與實拍插銷照片。</p>
           </div>
         ` : `
           <div class="space-y-4">
@@ -13051,11 +13833,16 @@ function renderStudioTab() {
                   <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('building', 'w-4 h-4 text-[#4f46e5]')}${escapeHtml(gymName)} <span class="px-2 py-0.5 rounded-md text-xs font-mono bg-[var(--secondary)]">${list.length} 台器械</span></h3>
                   <button data-set-active-gym="${escapeHtml(gymName)}" class="px-3 py-1 rounded-lg text-xs font-semibold border ${state.activeGym === gymName ? 'text-white border-[#059669]' : 'btn-ghost'}" style="${state.activeGym === gymName ? 'background:#059669' : ''}">${state.activeGym === gymName ? '目前使用中場館' : '設為目前所在場館'}</button>
                 </div>
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  ${list.map(({ ex, v }) => `
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[460px] overflow-y-auto pr-0.5">
+                  ${[...list].sort((a, b) => (Boolean(formatVariantSpecs(b.v) || b.v.photo) ? 1 : 0) - (Boolean(formatVariantSpecs(a.v) || a.v.photo) ? 1 : 0)).map(({ ex, v }) => {
+                    const mc = MUSCLE_MAP[ex.muscle]?.color || '#4f46e5';
+                    const useCompactIcon = list.length > 12 && !v.photo;
+                    return `
                     <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-2.5 text-xs">
                       <div class="flex items-start gap-2.5">
-                        ${v.photo ? `<img src="${v.photo}" alt="調校照片" class="w-12 h-12 rounded-lg object-cover border border-[var(--border)] shrink-0" />` : `<div class="w-12 h-12 rounded-lg pose-stage border border-[var(--border)] shrink-0 overflow-hidden">${renderPoseSVG(ex.pose, 0.72, ex.equipment, MUSCLE_MAP[ex.muscle].color)}</div>`}
+                        ${v.photo ? `<img src="${v.photo}" alt="調校照片" class="w-12 h-12 rounded-lg object-cover border border-[var(--border)] shrink-0" />`
+                          : useCompactIcon ? `<div class="w-10 h-10 rounded-lg border border-[var(--border)] shrink-0 flex items-center justify-center" style="background:color-mix(in srgb, ${mc} 12%, var(--card)); color:${mc}">${ic('sliders', 'w-4 h-4')}</div>`
+                          : `<div class="w-12 h-12 rounded-lg pose-stage border border-[var(--border)] shrink-0 overflow-hidden">${renderPoseSVG(ex.pose, 0.72, ex.equipment, mc)}</div>`}
                         <div class="min-w-0 flex-1">
                           <div class="font-bold truncate">${escapeHtml(ex.name)}</div>
                           <div class="font-semibold truncate" style="color:var(--accent)">${escapeHtml(v.brand)} · <span class="font-mono">${v.unit}</span></div>
@@ -13064,8 +13851,8 @@ function renderStudioTab() {
                       </div>
                       ${v.note ? `<div class="text-[var(--muted-foreground)] bg-[var(--card)] p-2 rounded-lg border border-[var(--border)]">${escapeHtml(v.note)}</div>` : ''}
                       <div class="flex justify-end"><button data-studio-edit-mp="${ex.id}:${v.id}" class="btn-ghost px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1">${ic('sliders', 'w-3 h-3')}編輯調校／照片</button></div>
-                    </div>
-                  `).join('')}
+                    </div>`;
+                  }).join('')}
                 </div>
               </section>
             `).join('')}
@@ -13114,11 +13901,11 @@ function renderStudioTab() {
             ${state.customExercises.length === 0 ? `<div class="p-8 text-center text-xs text-[var(--muted-foreground)] bg-[var(--background)] rounded-xl border border-[var(--border)]">尚未建立自訂動作。你可以在左側快速新增健身房特殊器械（如鐘擺深蹲、坐姿划船機變體等）。</div>` : `
               <div class="space-y-2.5">
                 ${state.customExercises.map(ce => {
-                  const m = MUSCLE_MAP[ce.muscle], eq = EQUIP_MAP[ce.equipment];
+                  const m = MUSCLE_MAP[ce.muscle] || MUSCLES[0], eq = EQUIP_MAP[ce.equipment] || EQUIPMENT[0];
                   return `<div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
                       <div class="font-bold truncate">${escapeHtml(ce.name)} <span class="font-normal text-[var(--muted-foreground)]">${escapeHtml(ce.en)}</span></div>
-                      <div class="flex items-center gap-1.5 mt-1"><span class="px-1.5 py-0.5 rounded font-semibold" style="background:color-mix(in srgb, ${m.color} 14%, transparent); color:${m.color}">${m.name}</span><span class="px-1.5 py-0.5 rounded bg-[var(--secondary)]">${eq.name}</span><span class="text-[var(--muted-foreground)]">${escapeHtml(ce.primaryMuscles.join('、'))}</span></div>
+                      <div class="flex items-center gap-1.5 mt-1"><span class="px-1.5 py-0.5 rounded font-semibold" style="background:color-mix(in srgb, ${m.color} 14%, transparent); color:${m.color}">${m.name}</span><span class="px-1.5 py-0.5 rounded bg-[var(--secondary)]">${eq.name}</span><span class="text-[var(--muted-foreground)]">${escapeHtml((ce.primaryMuscles || []).join('、'))}</span></div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                       <button data-ce-add="${ce.id}" class="px-2.5 py-1 rounded-lg text-white font-semibold" style="background:var(--accent)">加入日誌</button>
@@ -13164,9 +13951,10 @@ function renderStudioTab() {
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="sync-copy-btn" class="px-4 py-2 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5" style="background:var(--accent)">${ic('copy', 'w-3.5 h-3.5')}產生並複製同步碼</button>
+                <button id="sync-dl-hevy-strong" class="px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #0284c7 11%, var(--card)); color:#0284c7; border-color:color-mix(in srgb, #0284c7 35%, transparent)">${ic('download', 'w-3.5 h-3.5')}匯出 Hevy (Strong CSV)</button>
                 <button id="sync-dl-csv" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('fileSpreadsheet', 'w-3.5 h-3.5')}匯出標準 CSV</button>
                 <button id="sync-dl-json" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('download', 'w-3.5 h-3.5')}下載 JSON 備份</button>
-                <button id="sync-open-hevy" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('upload', 'w-3.5 h-3.5')}導入 Hevy CSV</button>
+                <button id="sync-open-hevy" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('upload', 'w-3.5 h-3.5')}Hevy 雙向互通</button>
                 <button data-open-health="1" class="px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #e11d48 11%, var(--card)); color:#e11d48; border-color:color-mix(in srgb, #e11d48 35%, transparent)">${ic('heartPulse', 'w-3.5 h-3.5')}同步 iOS 健康 / Garmin</button>
               </div>
               <textarea id="sync-code-box" rows="4" placeholder="在此貼上另一台裝置產生的 FL7:... 同步碼" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-xs"></textarea>
@@ -13255,7 +14043,6 @@ function renderMobileQueueBar() {
 function openMobileQueueSheet() {
   openModal(`<div id="mobile-sheet-container" class="w-full max-w-md mx-auto fade-in">${renderQueuePanelHTML(true)}</div>`, true);
   bindQueueEvents();
-  const c = document.getElementById('close-mobile-drawer'); if (c) c.onclick = closeModal;
 }
 
 function bindQueueEvents() {
@@ -13280,19 +14067,19 @@ function bindQueueEvents() {
   document.querySelectorAll('[data-set-reps]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setReps.split(':').map(Number); if (state.queue[q]?.sets?.[s]) { state.queue[q].sets[s].reps = Math.max(1, Number(inp.value) || 1); render(); } });
   document.querySelectorAll('[data-open-interval]').forEach(b => b.onclick = () => openIntervalTimerModal(b.dataset.openInterval || 'tabata'));
   document.querySelectorAll('[data-rest-preset]').forEach(b => b.onclick = () => startRestTimer(Number(b.dataset.restPreset)));
-  document.querySelectorAll('[data-load-tpl]').forEach(b => b.onclick = () => { closeModal(); loadTemplate(b.dataset.loadTpl); });
   document.querySelectorAll('[data-session-feel]').forEach(b => b.onclick = () => { state.sessionFeel = b.dataset.sessionFeel; render(); });
   document.querySelectorAll('[data-inspect]').forEach(b => b.onclick = () => openExerciseDetailModal(b.dataset.inspect));
 
-  const qLoadToday = document.getElementById('queue-load-today'); if (qLoadToday) qLoadToday.onclick = () => { closeModal(); loadTodaySplitWorkout(); };
-  const gymSel = document.getElementById('active-gym-select'); if (gymSel) gymSel.onchange = () => applyActiveGym(gymSel.value);
-  const optBtn = document.getElementById('auto-optimize-order'); if (optBtn) optBtn.onclick = applyAutoOptimizeOrder;
-  const dateEl = document.getElementById('session-date-input'); if (dateEl) dateEl.onchange = () => { state.sessionDate = dateEl.value || formatDateISO(new Date()); render(); };
-  const rstToday = document.getElementById('reset-today-date'); if (rstToday) rstToday.onclick = () => { state.sessionDate = formatDateISO(new Date()); render(); };
-  const bfDur = document.getElementById('backfill-dur'); if (bfDur) bfDur.oninput = () => { state.sessionDurationOverride = bfDur.value; };
-  const bfSt = document.getElementById('backfill-stretched'); if (bfSt) bfSt.onchange = () => { state.sessionStretchedBackfill = bfSt.checked; };
-  const qHevy = document.getElementById('queue-open-hevy'); if (qHevy) qHevy.onclick = () => { closeModal(); openHevyImportModal(); };
-  const noteEl = document.getElementById('session-note'); if (noteEl) noteEl.oninput = () => { state.sessionNote = noteEl.value; };
+  document.querySelectorAll('[data-q-role="close-mobile-drawer"]').forEach(b => b.onclick = closeModal);
+  document.querySelectorAll('[data-q-role="queue-load-today"]').forEach(b => b.onclick = () => { closeModal(); loadTodaySplitWorkout(); });
+  document.querySelectorAll('[data-q-role="active-gym-select"]').forEach(sel => sel.onchange = () => applyActiveGym(sel.value));
+  document.querySelectorAll('[data-q-role="auto-optimize-order"]').forEach(b => b.onclick = applyAutoOptimizeOrder);
+  document.querySelectorAll('[data-q-role="session-date-input"]').forEach(el => el.onchange = () => { state.sessionDate = el.value || formatDateISO(new Date()); render(); });
+  document.querySelectorAll('[data-q-role="reset-today-date"]').forEach(b => b.onclick = () => { state.sessionDate = formatDateISO(new Date()); render(); });
+  document.querySelectorAll('[data-q-role="backfill-dur"]').forEach(el => el.oninput = () => { state.sessionDurationOverride = el.value; });
+  document.querySelectorAll('[data-q-role="backfill-stretched"]').forEach(el => el.onchange = () => { state.sessionStretchedBackfill = el.checked; });
+  document.querySelectorAll('[data-q-role="queue-open-hevy"]').forEach(b => b.onclick = () => { closeModal(); openHevyImportModal(); });
+  document.querySelectorAll('[data-q-role="session-note"]').forEach(el => el.oninput = () => { state.sessionNote = el.value; });
   document.querySelectorAll('[data-step-weight]').forEach(b => b.onclick = () => {
     const [q, s, dir] = b.dataset.stepWeight.split(':').map(Number);
     const item = state.queue[q]; const st = item?.sets?.[s]; if (!st) return;
@@ -13301,7 +14088,6 @@ function bindQueueEvents() {
     const curDisp = Number(fmtWeight(st.weight, u)) || 0;
     const nextDisp = curDisp + dir * step;
     updateSetWeightCascade(q, s, String(nextDisp));
-    render();
   });
   document.querySelectorAll('[data-step-reps]').forEach(b => b.onclick = () => {
     const [q, s, dir] = b.dataset.stepReps.split(':').map(Number);
@@ -13309,10 +14095,9 @@ function bindQueueEvents() {
     st.reps = Math.max(1, (Number(st.reps) || 1) + dir);
     render();
   });
-  const saveTplBtn = document.getElementById('save-custom-tpl-btn');
-  if (saveTplBtn) saveTplBtn.onclick = openSaveCustomTemplateModal;
-  const clr = document.getElementById('clear-queue-btn'); if (clr) clr.onclick = abortActiveWorkout;
-  const fin = document.getElementById('finish-workout-btn'); if (fin) fin.onclick = finishWorkout;
+  document.querySelectorAll('[data-q-role="save-custom-tpl"]').forEach(b => b.onclick = openSaveCustomTemplateModal);
+  document.querySelectorAll('[data-q-role="clear-queue"]').forEach(b => b.onclick = abortActiveWorkout);
+  document.querySelectorAll('[data-q-role="finish-workout"]').forEach(b => b.onclick = finishWorkout);
 }
 
 function abortActiveWorkout() {
@@ -13517,15 +14302,16 @@ function render() {
 
   if (state.mobileSheetOpen) {
     const ms = document.getElementById('mobile-sheet-container');
-    if (ms) { ms.innerHTML = renderQueuePanelHTML(true); const c = document.getElementById('close-mobile-drawer'); if (c) c.onclick = closeModal; }
+    if (ms) { ms.innerHTML = renderQueuePanelHTML(true); }
   }
 
   renderMobileBottomNav();
   renderMobileQueueBar();
   bindTabEvents();
+  if (state.mobileSheetOpen && state.tab !== 'train') bindQueueEvents();
 
   if (focusRestoreSel) {
-    const target = document.querySelector(focusRestoreSel);
+    const target = (state.mobileSheetOpen ? document.querySelector('#mobile-sheet-container ' + focusRestoreSel) : null) || document.querySelector(focusRestoreSel);
     if (target) target.focus();
   }
 }
@@ -13533,9 +14319,12 @@ function render() {
 function downloadJSONBackup() {
   const blob = new Blob([JSON.stringify({
     v: 8, theme: state.theme,
+    trainingGoal: state.trainingGoal || 'hypertrophy',
+    hrProfile: state.hrProfile || { age: 30, restHR: 60 },
+    volumeUnit: state.volumeUnit || 'kg',
     history: state.history, stretchLogs: state.stretchLogs, favorites: state.favorites,
     bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [], exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
-    machineProfiles: state.machineProfiles, exerciseUnits: state.exerciseUnits,
+    machineProfiles: state.machineProfiles, exerciseUnits: state.exerciseUnits, lastVariantByEx: state.lastVariantByEx || {},
     customExercises: state.customExercises, customTemplates: state.customTemplates || [], activeGym: state.activeGym,
     mesocycle: state.mesocycle, injuryShields: state.injuryShields, repRanges: state.repRanges
   }, null, 2)], { type: 'application/json' });
@@ -13551,13 +14340,15 @@ function bindTabEvents() {
     const loadSp = document.getElementById('hero-load-split'); if (loadSp) loadSp.onclick = loadTodaySplitWorkout;
     const abortBtn = document.getElementById('hero-abort-workout'); if (abortBtn) abortBtn.onclick = abortActiveWorkout;
     const heroDrawer = document.getElementById('hero-open-drawer'); if (heroDrawer) heroDrawer.onclick = openMobileQueueSheet;
+    const trainGymSel = document.getElementById('train-active-gym-select');
+    if (trainGymSel) trainGymSel.onchange = () => applyActiveGym(trainGymSel.value);
+    const toggleGymOnly = document.getElementById('toggle-gym-only-filter');
+    if (toggleGymOnly) toggleGymOnly.onclick = () => { state.gymOnlyFilter = !state.gymOnlyFilter; render(); };
     const goPlan = () => { state.tab = 'plan'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const editSp = document.getElementById('hero-edit-split'); if (editSp) editSp.onclick = goPlan;
     const fDel = document.getElementById('focus-go-plan-deload'); if (fDel) fDel.onclick = goPlan;
     const fInj = document.getElementById('focus-go-plan-inj'); if (fInj) fInj.onclick = goPlan;
     document.querySelectorAll('[data-train-focus]').forEach(b => b.onclick = () => { state.trainFocusMode = b.dataset.trainFocus; render(); });
-    const moreExBtn = document.getElementById('train-load-more');
-    if (moreExBtn) moreExBtn.onclick = () => { state.trainShowLimit = (state.trainShowLimit || 10) + 12; render(); };
     document.querySelectorAll('[data-set-goal]').forEach(b => b.onclick = () => {
       setTrainingGoal(b.dataset.setGoal);
       const gm = GOAL_MAP[state.trainingGoal];
@@ -13571,18 +14362,32 @@ function bindTabEvents() {
     document.querySelectorAll('[data-concept-filter]').forEach(b => b.onclick = () => { state.conceptFilter = b.dataset.conceptFilter; render(); });
     const favOnly = document.getElementById('toggle-fav-only'); if (favOnly) favOnly.onclick = () => { state.onlyFavorites = !state.onlyFavorites; render(); };
     const searchEl = document.getElementById('ex-search');
-    if (searchEl) searchEl.oninput = (e) => { state.searchQuery = e.target.value; const pos = e.target.selectionStart; render(); const ni = document.getElementById('ex-search'); if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); } };
-    const tForb = document.getElementById('toggle-forbidden'); if (tForb) tForb.onchange = (e) => { state.showForbidden = e.target.checked; render(); };
+    if (searchEl) {
+      let isComposing = false;
+      searchEl.addEventListener('compositionstart', () => { isComposing = true; });
+      searchEl.addEventListener('compositionend', (e) => {
+        isComposing = false;
+        state.searchQuery = e.target.value;
+        updateTrainCatalogResultsOnly();
+      });
+      searchEl.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        if (isComposing || e.isComposing) return;
+        updateTrainCatalogResultsOnly();
+      });
+    }
     const clrAnc = document.getElementById('clear-anchor-btn'); if (clrAnc) clrAnc.onclick = () => { state.selectedAnchorId = null; state.conceptFilter = 'all'; render(); };
     const resetAllFilters = () => { state.filterEquip = 'all'; state.filterMuscle = 'all'; state.searchQuery = ''; state.onlyFavorites = false; state.conceptFilter = 'all'; state.trainShowLimit = 10; render(); };
-    const rst = document.getElementById('reset-filters-btn'); if (rst) rst.onclick = resetAllFilters;
     const qRst = document.getElementById('quick-clear-filters'); if (qRst) qRst.onclick = resetAllFilters;
     document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addToQueue(b.dataset.add));
     document.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => toggleFavorite(b.dataset.fav));
+    bindTrainCatalogResultEvents();
     bindQueueEvents();
   }
 
   if (state.tab === 'plan') {
+    const planGymSel = document.getElementById('plan-active-gym-select');
+    if (planGymSel) planGymSel.onchange = () => applyActiveGym(planGymSel.value);
     const planIv = document.getElementById('plan-open-interval'); if (planIv) planIv.onclick = () => openIntervalTimerModal('tabata');
     document.querySelectorAll('[data-open-interval]').forEach(b => b.onclick = () => openIntervalTimerModal(b.dataset.openInterval || 'tabata'));
     document.querySelectorAll('[data-plan-tpl-cat]').forEach(b => b.onclick = () => { state.planTplCat = b.dataset.planTplCat; state.planShowAllTpls = false; render(); });
@@ -13747,14 +14552,6 @@ function bindTabEvents() {
       }
     });
     document.querySelectorAll('[data-pr-inspect]').forEach(b => b.onclick = () => openExerciseDetailModal(b.dataset.prInspect));
-    const loadBtn = document.getElementById('load-next-plan-btn');
-    if (loadBtn) loadBtn.onclick = () => {
-      const { nextPlan } = analyzeCoachFeedback();
-      state.queue = nextPlan.exercises.map(ex => createQueueEntry(ex));
-      state.sessionDate = formatDateISO(new Date()); state.workoutStartTs = Date.now();
-      state.filterEquip = 'all'; state.filterMuscle = nextPlan.primary.id; state.conceptFilter = 'all';
-      state.tab = 'train'; showToast(`已載入推薦課表（${nextPlan.primary.name}＋${nextPlan.secondary.name}）`, 'success'); render();
-    };
     const chartSel = document.getElementById('coach-chart-select');
     if (chartSel) chartSel.onchange = () => { state.coachChartKey = chartSel.value; render(); };
     const mesoLen = document.getElementById('meso-len-select');
@@ -13846,6 +14643,7 @@ function bindTabEvents() {
       document.getElementById('delm-all').onclick = () => { clearAllUserData(); closeModal(); showToast('已清空本機全部資料', 'success'); render(); };
     };
     document.querySelectorAll('[data-cal-backfill]').forEach(b => b.onclick = () => { const d = b.dataset.calBackfill; if (d <= formatDateISO(new Date())) startBackfillMode(d); });
+    const hvStrongBtn = document.getElementById('export-hevy-strong-btn'); if (hvStrongBtn) hvStrongBtn.onclick = exportHevyStrongCSV;
     const csvBtn = document.getElementById('export-csv-btn'); if (csvBtn) csvBtn.onclick = exportWorkoutsCSV;
     const expBtn = document.getElementById('export-json-btn'); if (expBtn) expBtn.onclick = downloadJSONBackup;
     const impIn = document.getElementById('import-json-input');
@@ -13864,9 +14662,15 @@ function bindTabEvents() {
           if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
           if (data.machineProfiles) state.machineProfiles = data.machineProfiles;
           if (data.exerciseUnits) state.exerciseUnits = data.exerciseUnits;
+          if (data.lastVariantByEx) state.lastVariantByEx = data.lastVariantByEx;
+          if (data.repRanges) state.repRanges = data.repRanges;
+          if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
           if (Array.isArray(data.customExercises)) { state.customExercises = data.customExercises; syncExerciseRegistry(); }
           if (Array.isArray(data.customTemplates)) state.customTemplates = data.customTemplates;
-          if (typeof data.activeGym === 'string') state.activeGym = data.activeGym;
+          if (typeof data.activeGym === 'string') {
+            state.activeGym = data.activeGym;
+            if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
+          }
           if (data.mesocycle) state.mesocycle = data.mesocycle;
           if (Array.isArray(data.injuryShields)) state.injuryShields = data.injuryShields;
           if (data.theme && THEME_MAP[data.theme]) state.theme = applyTheme(data.theme);
@@ -13885,18 +14689,44 @@ function bindTabEvents() {
         sets: (it.sets || []).map(s => ({ weight: s.weight, reps: s.reps, zone: s.zone, type: s.type || 'N', done: false }))
       }));
       state.sessionDate = formatDateISO(new Date()); state.workoutStartTs = Date.now();
-      state.tab = 'train'; showToast('已載入歷史課表至今日日誌', 'success'); render();
+      state.tab = 'train'; state.trainFocusMode = 'queue'; showToast('已載入歷史課表至今日日誌', 'success'); render();
     });
     document.querySelectorAll('[data-del-log]').forEach(b => b.onclick = () => { state.history = state.history.filter(h => h.id !== b.dataset.delLog); savePersisted(); showToast('已刪除該筆紀錄'); render(); });
   }
 
   if (state.tab === 'studio') {
     document.querySelectorAll('[data-studio-sub]').forEach(b => b.onclick = () => { state.studioSubTab = b.dataset.studioSub; render(); });
+    document.querySelectorAll('[data-studio-gym-cat]').forEach(b => b.onclick = () => { state.studioGymCat = b.dataset.studioGymCat; render(); });
+    const brandSel = document.getElementById('studio-gym-brand-sel');
+    if (brandSel) brandSel.onchange = () => { state.studioGymBrand = brandSel.value; render(); };
+    document.querySelectorAll('[data-preset-add-ex]').forEach(b => b.onclick = () => {
+      const [gymName, machineId, exId] = b.dataset.presetAddEx.split('||');
+      if (gymName && state.activeGym !== gymName) {
+        state.activeGym = gymName;
+        seedGymPresetProfiles(gymName, true);
+        savePersisted();
+      } else if (gymName) {
+        seedGymPresetProfiles(gymName, true);
+      }
+      const ex = EX_MAP[exId];
+      if (!ex) return;
+      const v = (getVariantsForExercise(exId) || []).find(x => x.gym === gymName && x.presetMachineId === machineId);
+      if (v) state.lastVariantByEx[exId] = v.id;
+      const existingIdx = state.queue.findIndex(q => q.id === exId);
+      state.tab = 'train';
+      state.trainFocusMode = 'queue';
+      if (existingIdx >= 0 && v) {
+        switchQueueVariant(existingIdx, v.id);
+        return;
+      }
+      addToQueue(exId);
+    });
     const addMp = document.getElementById('studio-add-mp-btn');
     if (addMp) addMp.onclick = () => { const exId = document.getElementById('studio-new-mp-ex')?.value; if (exId) openMachineSetupModal(exId, null, true); };
     document.querySelectorAll('[data-studio-edit-mp]').forEach(b => b.onclick = () => { const [exId, vId] = b.dataset.studioEditMp.split(':'); openMachineSetupModal(exId, vId, true); });
     document.querySelectorAll('[data-set-active-gym]').forEach(b => b.onclick = () => applyActiveGym(state.activeGym === b.dataset.setActiveGym ? '' : b.dataset.setActiveGym));
     const sHevy = document.getElementById('sync-open-hevy'); if (sHevy) sHevy.onclick = openHevyImportModal;
+    const dlHevyStrong = document.getElementById('sync-dl-hevy-strong'); if (dlHevyStrong) dlHevyStrong.onclick = exportHevyStrongCSV;
 
     // Custom Exercise Creator
     const ceBtn = document.getElementById('ce-create-btn');
@@ -13914,7 +14744,7 @@ function bindTabEvents() {
       const secondary = document.getElementById('ce-secondary').value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
       const tags = Array.from(document.querySelectorAll('.ce-tag:checked')).map(c => c.value);
       const cue = document.getElementById('ce-cue').value.trim() || '保持核心收緊與動作軌道平穩，離心控制 2–3 秒。';
-      const defaultPoseByMuscle = { chest: 'machine_press', back: 'machine_row', shoulders: 'ohp_seated', arms: 'bicep_curl', legs: 'hack_squat', core: 'cable_crunch', power: 'plyo_box_jump', cardio: 'cardio_run' };
+      const defaultPoseByMuscle = { chest: 'machine_chest_press', back: 'machine_row', shoulders: 'ohp_seated', arms: 'bicep_curl', legs: 'hack_squat', core: 'cable_crunch', power: 'plyo_box_jump', cardio: 'cardio_run' };
       const isCardioNew = muscle === 'cardio';
       const id = 'custom_' + Date.now();
       const newEx = {
