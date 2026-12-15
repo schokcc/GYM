@@ -3711,3 +3711,209 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_world_greatest', 'st_wrist_flexor', 'st_hip_flexor_lunge']
   }
 ];
+
+
+// =========================================================================
+// EXERCISE DATABASE PART 6: 12 HIGH-UTILITY ESSENTIALS (NEW IN v9.4)
+// =========================================================================
+const EXERCISES_PART6_ESSENTIALS = [
+  // --- 腿臀與護膝激活 (5) ---
+  {
+    id: 'db_reverse_lunge', name: '後跨步弓箭步（護膝練臀首選）', en: 'Reverse Lunge',
+    muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'lunge',
+    defaultSets: 3, defaultReps: '10-12', defaultWeight: 12, unit: 'kg',
+    primaryMuscles: ['臀大肌', '股四頭肌'], secondaryMuscles: ['膕繩肌', '臀中肌（骨盆穩定）', '核心'],
+    tags: ['lunge', 'unilateral', 'knee_friendly', 'glute'],
+    breathing: '後跨下蹲吸氣 · 前腳蹬起呼氣',
+    guide: {
+      setup: '雙手持啞鈴垂於身體兩側，雙腳與髖同寬站穩，核心微收挺胸。',
+      concentric: '前腳全腳掌踩實發力垂直蹬起，將後腳收回起始位（切勿靠後腳彈跳借力）。',
+      eccentric: '單腳向後大步跨出並受控下蹲至雙膝約 90°，前小腿接近垂直地面。'
+    },
+    mistakes: ['前腳膝蓋明顯內扣或腳跟浮起。', '步距太窄像走鋼索導致重心不穩。', '起身時過度靠後腳尖蹬地而非前腳臀腿發力。'],
+    concepts: ['相較前跨弓箭步大幅降低膝關節剪力，更適合膝蓋敏感者與強化臀大肌。'],
+    stretches: ['st_hip_flexor_lunge', 'st_pigeon', 'st_standing_quad']
+  },
+  {
+    id: 'bw_cossack_squat', name: '哥薩克側蹲（開髖＋內收肌＋單腿）', en: 'Cossack Squat',
+    muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'squat',
+    defaultSets: 3, defaultReps: '8-10', defaultWeight: 0, unit: 'kg',
+    primaryMuscles: ['大腿內收肌群', '股四頭肌', '臀大肌'], secondaryMuscles: ['髖關節活動度', '踝背屈', '核心'],
+    tags: ['squat', 'frontal_plane', 'mobility', 'unilateral'],
+    breathing: '側蹲下沉吸氣 · 蹬地換邊呼氣',
+    guide: {
+      setup: '雙腳大幅張開約兩倍肩寬，腳尖微向外展約 30°，雙手前舉維持平衡。',
+      concentric: '蹲側全腳掌踩緊發力推回正中（或貼地低重心直接平移換另一側）。',
+      eccentric: '重心平移至一側深蹲到底，另一腿保持完全伸直、腳尖可自然朝天勾起。'
+    },
+    mistakes: ['下蹲側腳跟離地（可先縮小幅度或腳跟墊高）。', '上半身過度前趴駝背。', '蹲側膝蓋往內塌陷沒有對準腳尖方向。'],
+    concepts: ['少數同時鍛鍊額狀面側向力量、內收肌柔韌度與深層開髖的黃金單腿動作。'],
+    stretches: ['st_butterfly', 'st_90_90_hip', 'st_smr_adductor']
+  },
+  {
+    id: 'db_heel_elevated_goblet', name: '墊高腳跟高腳杯深蹲（股四頭專攻）', en: 'Heel-Elevated Goblet Squat',
+    muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'squat',
+    defaultSets: 4, defaultReps: '10-12', defaultWeight: 16, unit: 'kg',
+    primaryMuscles: ['股四頭肌（全行程拉伸）'], secondaryMuscles: ['臀大肌', '上背核心穩定'],
+    tags: ['squat', 'quad', 'ankle_friendly'],
+    breathing: '深蹲到底吸氣 · 垂直蹬起呼氣',
+    guide: {
+      setup: '雙腳腳跟踩在 2.5–5 kg 槓片或深蹲斜板上，雙手於胸前捧穩啞鈴，手肘自然下垂。',
+      concentric: '維持極度直立軀幹，股四頭主導發力垂直推起至膝蓋微留彈性不鎖死。',
+      eccentric: '膝蓋順腳尖方向充分前移深蹲至大腿後側貼近小腿，全程不翹尾骨。'
+    },
+    mistakes: ['腳跟墊高後重心過前導致腳跟滑落。', '啞鈴離胸口太遠造成下背痠痛。', '底部速度過快用關節彈起。'],
+    concepts: ['透過墊高腳跟解放踝關節限制，讓股四頭肌獲得接近哈克深蹲的極致張力。'],
+    stretches: ['st_standing_quad', 'st_soleus_bent_calf', 'st_smr_quad']
+  },
+  {
+    id: 'band_monster_walk', name: '彈力帶側走／怪獸走（臀中肌激活）', en: 'Monster Walk',
+    muscle: 'legs', secondary: ['core'], equipment: 'band', type: 'isolation', difficulty: '入門', pose: 'squat',
+    defaultSets: 3, defaultReps: '15-20', defaultWeight: 0, unit: 'kg',
+    primaryMuscles: ['臀中肌', '臀小肌'], secondaryMuscles: ['髖外旋肌群', '核心穩定'],
+    tags: ['glute', 'activation', 'knee_friendly', 'band'],
+    breathing: '保持平順自然呼吸，維持髖部穩定',
+    guide: {
+      setup: '將迷你彈力帶套於膝蓋上方或腳踝處，呈四分之一半蹲運動員預備姿，雙腳張開拉出張力。',
+      concentric: '維持膝蓋對準腳尖，向側面（或斜前方）一小步一小步穩定邁出，感受臀部外側明顯灼熱。',
+      eccentric: '跟進腳受控收回但仍保留彈力帶張力，切勿讓雙腳併攏失去阻力。'
+    },
+    mistakes: ['上半身左右大幅搖擺代償而非用臀外側推開。', '站得太直沒微蹲導致只用到大腿前側。', '腳尖過度外八讓闊筋膜張肌搶功。'],
+    concepts: ['深蹲與跑步前最有效的臀中肌喚醒動作，大幅預防膝內扣與跑步膝不適。'],
+    stretches: ['st_figure4', 'st_pigeon', 'st_smr_piriformis']
+  },
+  {
+    id: 'band_clamshell', name: '彈力帶蚌殼式（臀中肌與骨盆穩定）', en: 'Banded Clamshell',
+    muscle: 'legs', secondary: ['core'], equipment: 'band', type: 'isolation', difficulty: '入門', pose: 'glute_bridge',
+    defaultSets: 3, defaultReps: '15-20', defaultWeight: 0, unit: 'kg',
+    primaryMuscles: ['臀中肌', '臀大肌上束'], secondaryMuscles: ['髖深層外旋肌群'],
+    tags: ['glute', 'activation', 'rehab', 'band'],
+    breathing: '開膝呼氣 · 慢放回原位吸氣',
+    guide: {
+      setup: '彈力帶套於雙膝上方，側臥屈膝約 45–60°，雙腳腳踝併攏，骨盆垂直地面不向後倒。',
+      concentric: '維持雙腳腳掌相貼，用上方臀部外側發力將上方膝蓋像開蚌殼般向上打開，頂峰停留 1 秒。',
+      eccentric: '控制 2 秒緩慢合回，在張力完全消失前即進行下一次。'
+    },
+    mistakes: ['為了把膝蓋打得更高而讓整個骨盆往後翻轉（最重要禁區）。', '下背用力代償扭動。', '速度過快沒有頂峰收縮感。'],
+    concepts: ['零關節衝擊的臀中肌孤立與復健王牌，新手與久坐族必練。'],
+    stretches: ['st_figure4', 'st_smr_piriformis']
+  },
+
+  // --- 肩袖護肩與引體基礎 (2) ---
+  {
+    id: 'cable_external_rotation', name: '纜繩肩外旋（肩袖護肩必練）', en: 'Cable External Rotation',
+    muscle: 'shoulders', secondary: ['back'], equipment: 'cable', type: 'isolation', difficulty: '入門', pose: 'face_pull',
+    defaultSets: 3, defaultReps: '15-20', defaultWeight: 5, unit: 'kg',
+    primaryMuscles: ['棘下肌', '小圓肌（肩袖外旋）'], secondaryMuscles: ['三角肌後束', '中下斜方肌'],
+    tags: ['shoulder_health', 'rotator_cuff', 'rehab', 'cable'],
+    breathing: '向外旋轉呼氣 · 慢放還原吸氣',
+    guide: {
+      setup: '滑輪調至手肘高度，側身站立以外側手握把手，手肘屈曲 90° 並夾緊身側（可夾捲毛巾防外開）。',
+      concentric: '以上臂為固定軸心，將前臂平順向外側旋轉拉開至舒適極限，感受肩胛骨後方深層收縮。',
+      eccentric: '控制 2–3 秒慢放回腹部前方，全程維持低重量高精準度。'
+    },
+    mistakes: ['重量太重導致手肘離開身體或靠轉動軀幹硬拉。', '聳肩用上斜方肌代償。', '手腕彎折借力。'],
+    concepts: ['平衡臥推造成的肩內旋緊繃，預防肩峰夾擠與旋轉肌袖發炎的第一道防線。'],
+    stretches: ['st_cross_shoulder', 'st_sleeper_stretch', 'st_door_chest']
+  },
+  {
+    id: 'bw_scapular_pullup', name: '肩胛引體向上（下斜方啟動／引體基石）', en: 'Scapular Pull-Up',
+    muscle: 'back', secondary: ['shoulders', 'arms'], equipment: 'pullup_bar', type: 'isolation', difficulty: '入門', pose: 'pullup',
+    defaultSets: 3, defaultReps: '10-15', defaultWeight: 0, unit: 'kg',
+    primaryMuscles: ['下斜方肌', '背闊肌起始啟動'], secondaryMuscles: ['菱形肌', '前臂握力'],
+    tags: ['vertical_pull', 'scapular', 'calisthenics', 'shoulder_health'],
+    breathing: '沉肩上提呼氣 · 放鬆回懸垂吸氣',
+    guide: {
+      setup: '雙手正握單槓略寬於肩，雙臂完全伸直自然懸垂，讓肩膀輕微上提靠近耳朵。',
+      concentric: '全程保持雙肘完全打直不彎曲，純靠肩胛骨用力「下壓與微內收」將身體向上提拉數公分，停留 1 秒。',
+      eccentric: '受控緩慢放鬆回完全伸展懸垂位，感受背闊與肩胛滑動。'
+    },
+    mistakes: ['彎曲手肘變成半程引體向上。', '過度後仰甩動身體借力。', '動作太快沒有在頂峰停頓感受下壓感。'],
+    concepts: ['所有引體向上與下拉動作的第一步啟動機制，徹底告別聳肩練背問題。'],
+    stretches: ['st_child_pose', 'st_wall_angel', 'st_smr_lats']
+  },
+
+  // --- 手臂精雕 (3) ---
+  {
+    id: 'db_spider_curl', name: '蜘蛛彎舉（俯臥斜凳極致孤立二頭）', en: 'Spider Curl',
+    muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'bicep_curl',
+    defaultSets: 3, defaultReps: '10-12', defaultWeight: 8, unit: 'kg',
+    primaryMuscles: ['肱二頭肌（短頭頂峰收縮）'], secondaryMuscles: ['肱肌', '前臂屈肌'],
+    tags: ['bicep', 'isolation', 'strict'],
+    breathing: '彎舉擠壓呼氣 · 慢放伸直吸氣',
+    guide: {
+      setup: '將上斜凳調至約 45°，胸口俯貼靠墊，雙手持啞鈴自然垂直向下垂落於身體前方。',
+      concentric: '固定上臂垂直不動，純靠屈肘將啞鈴彎舉至最高點，頂峰用力擠壓二頭肌 1 秒。',
+      eccentric: '控制 2–3 秒慢放至手臂幾乎完全伸直，不靠慣性甩動。'
+    },
+    mistakes: ['上臂跟著向後擺動變成划船借力。', '胸口離開靠墊用腰背發力。', '重量過重無法在頂峰停留。'],
+    concepts: ['俯臥支撐完全鎖死身體擺動，在二頭肌縮短位提供最高張力，與上斜啞鈴彎舉互補。'],
+    stretches: ['st_wall_bicep', 'st_wrist_flexor']
+  },
+  {
+    id: 'db_zottman_curl', name: '佐特曼彎舉（二頭向心＋前臂離心）', en: 'Zottman Curl',
+    muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'bicep_curl',
+    defaultSets: 3, defaultReps: '10-12', defaultWeight: 10, unit: 'kg',
+    primaryMuscles: ['肱二頭肌', '肱橈肌（前臂厚實）'], secondaryMuscles: ['肱肌', '前臂伸肌群'],
+    tags: ['bicep', 'forearm', 'eccentric'],
+    breathing: '正手舉起呼氣 · 翻掌反手慢放吸氣',
+    guide: {
+      setup: '站姿雙手掌心朝前握啞鈴垂於身側，手肘緊貼軀幹兩側。',
+      concentric: '以標準掌心朝上（旋後）姿勢將啞鈴彎舉至肩前頂峰，接著在最高點將雙手翻轉為掌心朝下（旋前）。',
+      eccentric: '維持反手（掌心朝下）極慢速 3 秒控制下放回大腿前側，底端再翻回掌心朝上。'
+    },
+    mistakes: ['反手下放太快浪費了最強的肱橈肌離心刺激。', '手肘在翻腕時大幅前移或外開。', '選用過大重量導致反手階段失控砸下。'],
+    concepts: ['一動作同時搞定二頭肌向心爆發與前臂／肱橈肌超負荷離心訓練的高效經典。'],
+    stretches: ['st_wall_bicep', 'st_wrist_flexor', 'st_wrist_extensor']
+  },
+  {
+    id: 'bb_reverse_curl', name: '反手槓鈴彎舉（前臂與肱橈肌）', en: 'Reverse Barbell Curl',
+    muscle: 'arms', secondary: [], equipment: 'barbell', type: 'isolation', difficulty: '入門', pose: 'bicep_curl',
+    defaultSets: 3, defaultReps: '10-15', defaultWeight: 15, unit: 'kg',
+    primaryMuscles: ['肱橈肌', '前臂伸肌群'], secondaryMuscles: ['肱肌', '肱二頭肌'],
+    tags: ['forearm', 'bicep', 'grip'],
+    breathing: '反手舉起呼氣 · 控制下放吸氣',
+    guide: {
+      setup: '雙手與肩同寬、掌心朝下（反握）握住直槓或 W 曲桿，手肘貼近身側、手腕保持中立不折腕。',
+      concentric: '保持手背與前臂成一直線，屈肘將槓鈴穩定彎舉至胸前高度，感受前臂外側與上臂交界處飽滿發力。',
+      eccentric: '慢放 2–3 秒回大腿前側，切勿甩腰借力。'
+    },
+    mistakes: ['舉起時手腕向後折曲或向下垂。', '手肘大幅向前抬起借用前三角肌。', '過度追求大重量導致動作變形。'],
+    concepts: ['打造厚實立體前臂與強化硬舉、引體握力耐力的必備手臂收尾動作。'],
+    stretches: ['st_wrist_extensor', 'st_wrist_flexor']
+  },
+
+  // --- 核心抗旋與體能 (2) ---
+  {
+    id: 'bw_plank_shoulder_tap', name: '棒式交替摸肩（抗旋轉核心）', en: 'Plank Shoulder Tap',
+    muscle: 'core', secondary: ['shoulders'], equipment: 'bodyweight', type: 'compound', difficulty: '入門', pose: 'plank',
+    defaultSets: 3, defaultReps: '16-20', defaultWeight: 0, unit: 'kg',
+    primaryMuscles: ['腹橫肌', '腹斜肌（抗旋轉）'], secondaryMuscles: ['前鋸肌', '肩胛穩定肌群'],
+    tags: ['core', 'anti_rotation', 'bodyweight'],
+    breathing: '抬手輕觸時短呼氣 · 落掌時吸氣',
+    guide: {
+      setup: '高位伏地挺身棒式支撐，雙手在肩正下方，雙腳略寬於肩增加骨盆抗旋轉底座。',
+      concentric: '繃緊核心與臀部，緩慢抬起右手輕觸左肩並停留半秒，全程假想下背放了一杯水不可晃動。',
+      eccentric: '受控將右手放回地面，再平穩換左手輕觸右肩交替進行。'
+    },
+    mistakes: ['每摸一次肩屁股就劇烈左右扭動（請把雙腳站寬並放慢速度）。', '腰部塌陷或臀部撅得太高。', '動作過快靠甩動完成。'],
+    concepts: ['零器材即可高效率建立中段抗旋轉剛性與單臂支撐肩穩定。'],
+    stretches: ['st_child_pose', 'st_wrist_flexor', 'st_cobra']
+  },
+  {
+    id: 'bw_bear_crawl', name: '熊爬（全身核心協調與肩穩）', en: 'Bear Crawl',
+    muscle: 'core', secondary: ['shoulders', 'legs'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'plank',
+    defaultSets: 3, defaultReps: '20-30s', defaultWeight: 0, unit: 'kg',
+    primaryMuscles: ['全核心抗旋轉穩定', '前鋸肌與肩胛控制'], secondaryMuscles: ['股四頭肌等長耐力', '髖膝協調'],
+    tags: ['core', 'full_body', 'conditioning', 'locomotion'],
+    breathing: '維持穩定節奏呼吸，核心全程微繃',
+    guide: {
+      setup: '四足跪姿，手腕在肩下、膝蓋在髖下，核心收緊將雙膝微微抬離地面約 3–5 公分，背部完全平直。',
+      concentric: '以「對側手腳同步」小步向前爬行（右手配左腳、左手配右腳），全程保持膝蓋貼近地面不抬高。',
+      eccentric: '到達距離後可反向倒退熊爬回到起點，維持骨盆與下背像桌面般平穩。'
+    },
+    mistakes: ['臀部越爬越高變成倒 V 字。', '同手同腳爬行失去交叉鏈核心整合效果。', '步幅太大導致腰部劇烈晃動。'],
+    concepts: ['結合原始移動模式、全身代謝燃脂與極致肩核心穩定的功能性神技。'],
+    stretches: ['st_child_pose', 'st_wrist_flexor', 'st_hip_flexor_lunge']
+  }
+];
