@@ -24,7 +24,9 @@ function renderItemThumbHTML(itemId, poseKey, t = 0.72, equip = 'bodyweight', co
 function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 sm:h-56', extraRightHtml = '') {
   const m = getMediaEntry(itemId);
   if (!m) {
-    return renderDualPoseStageHTML(prefix, poseKey, heightCls, extraRightHtml);
+    return typeof window.renderDualPoseStageHTML === 'function'
+      ? window.renderDualPoseStageHTML(prefix, poseKey, heightCls, extraRightHtml)
+      : `<div id="${prefix}-box" class="w-full ${heightCls} max-w-sm mx-auto"></div>`;
   }
   const isDual = m.frames.length >= 2;
   const srcBadge = m.src === 'rp'
@@ -56,7 +58,9 @@ function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 s
 function startMediaOrPoseAnim(containerId, itemId, poseKey, equip, color, animOpts) {
   const m = getMediaEntry(itemId);
   if (!m) {
-    return startLivePoseAnim(containerId, poseKey, equip, color, animOpts);
+    return typeof window.startLivePoseAnim === 'function'
+      ? window.startLivePoseAnim(containerId, poseKey, equip, color, animOpts)
+      : { setPhase() {}, setPaused() {}, setViewMode() {} };
   }
   // Cancel any previous SVG animation frame
   if (typeof window.__flStopMediaTimer === 'function') window.__flStopMediaTimer();

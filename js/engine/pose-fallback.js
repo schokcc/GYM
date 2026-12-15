@@ -4,6 +4,15 @@
 // =========================================================================
 'use strict';
 
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 
 // =========================================================================
 // FITLOGIC PRO VECTOR ICON SYSTEM (ZERO EMOJI — 100% CRISP SVG ICONS)

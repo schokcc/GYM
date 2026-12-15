@@ -1,1516 +1,1523 @@
-// Auto-generated verified exercise & stretch media map (v9.0)
+// FitLogic Pro v9.2 — Verified jsDelivr CDN Exercise & Stretch Media Map
 // Primary: yuhonas/free-exercise-db (Unlicense / Public Domain)
-// Gap-filler & select illustrations: RepDB (repdb.co) — Exercise data by RepDB (repdb.co)
+// Gap-filler & select illustrations: Exercise data by RepDB (repdb.co)
 const EXERCISE_MEDIA_MAP = {
   "db_bench_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dumbbell_bench_press_0.webp",
-      "assets/exercises/fe_dumbbell_bench_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press/1.jpg"
     ]
   },
   "db_incline_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_incline_dumbbell_press_0.webp",
-      "assets/exercises/fe_incline_dumbbell_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Press/1.jpg"
     ]
   },
   "db_decline_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_decline_dumbbell_bench_press_0.webp",
-      "assets/exercises/fe_decline_dumbbell_bench_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Bench_Press/1.jpg"
     ]
   },
   "db_fly": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dumbbell_flyes_0.webp",
-      "assets/exercises/fe_dumbbell_flyes_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Flyes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Flyes/1.jpg"
     ]
   },
   "db_incline_fly": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_incline_dumbbell_flyes_0.webp",
-      "assets/exercises/fe_incline_dumbbell_flyes_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Flyes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Flyes/1.jpg"
     ]
   },
   "db_squeeze_press": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_db-svend-press_0.webp",
-      "assets/exercises/rp_db-svend-press_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/db-svend-press-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/db-svend-press-peak.webp"
     ]
   },
   "bb_bench_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_barbell_bench_press_-_medium_grip_0.webp",
-      "assets/exercises/fe_barbell_bench_press_-_medium_grip_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg"
     ]
   },
   "bb_incline_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_barbell_incline_bench_press_-_medium_grip_0.webp",
-      "assets/exercises/fe_barbell_incline_bench_press_-_medium_grip_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/1.jpg"
     ]
   },
   "bb_decline_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_decline_barbell_bench_press_0.webp",
-      "assets/exercises/fe_decline_barbell_bench_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Barbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Barbell_Bench_Press/1.jpg"
     ]
   },
   "smith_bench_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_smith_machine_bench_press_0.webp",
-      "assets/exercises/fe_smith_machine_bench_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Bench_Press/1.jpg"
     ]
   },
   "cable_fly_high": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_cable_crossover_0.webp",
-      "assets/exercises/fe_cable_crossover_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crossover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crossover/1.jpg"
     ]
   },
   "cable_fly_low": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_low_cable_crossover_0.webp",
-      "assets/exercises/fe_low_cable_crossover_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Low_Cable_Crossover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Low_Cable_Crossover/1.jpg"
     ]
   },
   "cable_fly_mid": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_cable-fly_0.webp",
-      "assets/exercises/rp_cable-fly_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cable-fly-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cable-fly-peak.webp"
     ]
   },
   "machine_chest_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_machine_bench_press_0.webp",
-      "assets/exercises/fe_machine_bench_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Bench_Press/1.jpg"
     ]
   },
   "pec_deck_fly": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_butterfly_0.webp",
-      "assets/exercises/fe_butterfly_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/1.jpg"
     ]
   },
   "bw_pushup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_pushups_0.webp",
-      "assets/exercises/fe_pushups_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/1.jpg"
     ]
   },
   "bw_incline_pushup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_incline_push-up_0.webp",
-      "assets/exercises/fe_incline_push-up_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Push-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Push-Up/1.jpg"
     ]
   },
   "bw_decline_pushup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_decline_push-up_0.webp",
-      "assets/exercises/fe_decline_push-up_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Push-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Push-Up/1.jpg"
     ]
   },
   "dip_chest": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dips_-_chest_version_0.webp",
-      "assets/exercises/fe_dips_-_chest_version_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Chest_Version/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Chest_Version/1.jpg"
     ]
   },
   "db_one_arm_row": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_one-arm_dumbbell_row_0.webp",
-      "assets/exercises/fe_one-arm_dumbbell_row_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/1.jpg"
     ]
   },
   "db_bent_row": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_bent_over_two-dumbbell_row_0.webp",
-      "assets/exercises/fe_bent_over_two-dumbbell_row_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Dumbbell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Dumbbell_Row/1.jpg"
     ]
   },
   "db_chest_supported_row": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dumbbell_incline_row_0.webp",
-      "assets/exercises/fe_dumbbell_incline_row_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Incline_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Incline_Row/1.jpg"
     ]
   },
   "db_pullover": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_bent-arm_dumbbell_pullover_0.webp",
-      "assets/exercises/fe_bent-arm_dumbbell_pullover_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Dumbbell_Pullover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Dumbbell_Pullover/1.jpg"
     ]
   },
   "db_shrug": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dumbbell_shrug_0.webp",
-      "assets/exercises/fe_dumbbell_shrug_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shrug/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shrug/1.jpg"
     ]
   },
   "bb_bent_row": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_bent_over_barbell_row_0.webp",
-      "assets/exercises/fe_bent_over_barbell_row_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Barbell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Barbell_Row/1.jpg"
     ]
   },
   "bb_pendlay_row": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_pendlay-row_0.webp",
-      "assets/exercises/rp_pendlay-row_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pendlay-row-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pendlay-row-peak.webp"
     ]
   },
   "bw_pullup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_pullups_0.webp",
-      "assets/exercises/fe_pullups_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/1.jpg"
     ]
   },
   "bw_chinup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_chin-up_0.webp",
-      "assets/exercises/fe_chin-up_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chin-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chin-Up/1.jpg"
     ]
   },
   "bw_inverted_row": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_inverted_row_0.webp",
-      "assets/exercises/fe_inverted_row_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row/1.jpg"
     ]
   },
   "cable_lat_pulldown": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_wide-grip_lat_pulldown_0.webp",
-      "assets/exercises/fe_wide-grip_lat_pulldown_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Lat_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
     ]
   },
   "cable_close_pulldown": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_close-grip_front_lat_pulldown_0.webp",
-      "assets/exercises/fe_close-grip_front_lat_pulldown_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Front_Lat_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Front_Lat_Pulldown/1.jpg"
     ]
   },
   "cable_straight_arm_pulldown": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_straight-arm_pulldown_0.webp",
-      "assets/exercises/fe_straight-arm_pulldown_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Straight-Arm_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Straight-Arm_Pulldown/1.jpg"
     ]
   },
   "cable_seated_row": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_seated_cable_rows_0.webp",
-      "assets/exercises/fe_seated_cable_rows_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Rows/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Rows/1.jpg"
     ]
   },
   "machine_row": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_chest-supported-machine-row_0.webp",
-      "assets/exercises/rp_chest-supported-machine-row_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/chest-supported-machine-row-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/chest-supported-machine-row-peak.webp"
     ]
   },
   "kb_gorilla_row": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_alternating_kettlebell_row_0.webp",
-      "assets/exercises/fe_alternating_kettlebell_row_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternating_Kettlebell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternating_Kettlebell_Row/1.jpg"
     ]
   },
   "band_pull_apart": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_band_pull_apart_0.webp",
-      "assets/exercises/fe_band_pull_apart_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Pull_Apart/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Pull_Apart/1.jpg"
     ]
   },
   "bw_superman": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_superman_0.webp",
-      "assets/exercises/fe_superman_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Superman/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Superman/1.jpg"
     ]
   },
   "db_ohp": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dumbbell_shoulder_press_0.webp",
-      "assets/exercises/fe_dumbbell_shoulder_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shoulder_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shoulder_Press/1.jpg"
     ]
   },
   "db_arnold_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_arnold_dumbbell_press_0.webp",
-      "assets/exercises/fe_arnold_dumbbell_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Arnold_Dumbbell_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Arnold_Dumbbell_Press/1.jpg"
     ]
   },
   "db_lat_raise": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_side_lateral_raise_0.webp",
-      "assets/exercises/fe_side_lateral_raise_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/1.jpg"
     ]
   },
   "db_front_raise": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_front_dumbbell_raise_0.webp",
-      "assets/exercises/fe_front_dumbbell_raise_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Dumbbell_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Dumbbell_Raise/1.jpg"
     ]
   },
   "db_rear_fly": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_seated_bent-over_rear_delt_raise_0.webp",
-      "assets/exercises/fe_seated_bent-over_rear_delt_raise_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Bent-Over_Rear_Delt_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Bent-Over_Rear_Delt_Raise/1.jpg"
     ]
   },
   "db_upright_row": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_standing_dumbbell_upright_row_0.webp",
-      "assets/exercises/fe_standing_dumbbell_upright_row_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Upright_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Upright_Row/1.jpg"
     ]
   },
   "bb_ohp": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_barbell_shoulder_press_0.webp",
-      "assets/exercises/fe_barbell_shoulder_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shoulder_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shoulder_Press/1.jpg"
     ]
   },
   "bb_push_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_push_press_0.webp",
-      "assets/exercises/fe_push_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push_Press/1.jpg"
     ]
   },
   "cable_lat_raise": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_cable_seated_lateral_raise_0.webp",
-      "assets/exercises/fe_cable_seated_lateral_raise_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Seated_Lateral_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Seated_Lateral_Raise/1.jpg"
     ]
   },
   "cable_face_pull": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_face_pull_0.webp",
-      "assets/exercises/fe_face_pull_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Face_Pull/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Face_Pull/1.jpg"
     ]
   },
   "cable_rear_cross": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_cable_rear_delt_fly_0.webp",
-      "assets/exercises/fe_cable_rear_delt_fly_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rear_Delt_Fly/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rear_Delt_Fly/1.jpg"
     ]
   },
   "machine_shoulder_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_machine_shoulder_military_press_0.webp",
-      "assets/exercises/fe_machine_shoulder_military_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Shoulder_Military_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Shoulder_Military_Press/1.jpg"
     ]
   },
   "reverse_pec_deck": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_reverse_machine_flyes_0.webp",
-      "assets/exercises/fe_reverse_machine_flyes_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Machine_Flyes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Machine_Flyes/1.jpg"
     ]
   },
   "kb_clean_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_one-arm_kettlebell_clean_0.webp",
-      "assets/exercises/fe_one-arm_kettlebell_clean_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Clean/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Clean/1.jpg"
     ]
   },
   "band_lat_raise": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_side_lateral_raise_0.webp",
-      "assets/exercises/fe_side_lateral_raise_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/1.jpg"
     ]
   },
   "bw_pike_pushup": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_pike-push-ups_0.webp",
-      "assets/exercises/rp_pike-push-ups_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pike-push-ups-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pike-push-ups-peak.webp"
     ]
   },
   "smith_incline_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_smith_machine_incline_bench_press_0.webp",
-      "assets/exercises/fe_smith_machine_incline_bench_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Incline_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Incline_Bench_Press/1.jpg"
     ]
   },
   "cable_single_arm_row": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_one-arm-seated-cable-row_0.webp",
-      "assets/exercises/rp_one-arm-seated-cable-row_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/one-arm-seated-cable-row-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/one-arm-seated-cable-row-peak.webp"
     ]
   },
   "machine_tbar_row": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_lying_t-bar_row_0.webp",
-      "assets/exercises/fe_lying_t-bar_row_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_T-Bar_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_T-Bar_Row/1.jpg"
     ]
   },
   "db_bicep_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dumbbell_bicep_curl_0.webp",
-      "assets/exercises/fe_dumbbell_bicep_curl_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bicep_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bicep_Curl/1.jpg"
     ]
   },
   "db_hammer_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_hammer_curls_0.webp",
-      "assets/exercises/fe_hammer_curls_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hammer_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hammer_Curls/1.jpg"
     ]
   },
   "db_incline_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_incline_dumbbell_curl_0.webp",
-      "assets/exercises/fe_incline_dumbbell_curl_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Curl/1.jpg"
     ]
   },
   "db_concentration_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_concentration_curls_0.webp",
-      "assets/exercises/fe_concentration_curls_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Concentration_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Concentration_Curls/1.jpg"
     ]
   },
   "bb_bicep_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_barbell_curl_0.webp",
-      "assets/exercises/fe_barbell_curl_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Curl/1.jpg"
     ]
   },
   "cable_bicep_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_standing_biceps_cable_curl_0.webp",
-      "assets/exercises/fe_standing_biceps_cable_curl_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Cable_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Cable_Curl/1.jpg"
     ]
   },
   "cable_hammer_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_cable_hammer_curls_-_rope_attachment_0.webp",
-      "assets/exercises/fe_cable_hammer_curls_-_rope_attachment_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Hammer_Curls_-_Rope_Attachment/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Hammer_Curls_-_Rope_Attachment/1.jpg"
     ]
   },
   "machine_preacher_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_machine_preacher_curls_0.webp",
-      "assets/exercises/fe_machine_preacher_curls_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Preacher_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Preacher_Curls/1.jpg"
     ]
   },
   "db_tricep_ext": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_standing_dumbbell_triceps_extension_0.webp",
-      "assets/exercises/fe_standing_dumbbell_triceps_extension_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Triceps_Extension/1.jpg"
     ]
   },
   "db_skullcrusher": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_db-skull-crusher_0.webp",
-      "assets/exercises/rp_db-skull-crusher_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/db-skull-crusher-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/db-skull-crusher-peak.webp"
     ]
   },
   "db_tricep_kickback": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_tricep_dumbbell_kickback_0.webp",
-      "assets/exercises/fe_tricep_dumbbell_kickback_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Tricep_Dumbbell_Kickback/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Tricep_Dumbbell_Kickback/1.jpg"
     ]
   },
   "bb_close_bench": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_close-grip_barbell_bench_press_0.webp",
-      "assets/exercises/fe_close-grip_barbell_bench_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Barbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Barbell_Bench_Press/1.jpg"
     ]
   },
   "cable_tricep_pushdown": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_triceps_pushdown_-_rope_attachment_0.webp",
-      "assets/exercises/fe_triceps_pushdown_-_rope_attachment_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown_-_Rope_Attachment/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown_-_Rope_Attachment/1.jpg"
     ]
   },
   "cable_overhead_tricep": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_cable_rope_overhead_triceps_extension_0.webp",
-      "assets/exercises/fe_cable_rope_overhead_triceps_extension_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rope_Overhead_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rope_Overhead_Triceps_Extension/1.jpg"
     ]
   },
   "bw_bench_dip": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_bench_dips_0.webp",
-      "assets/exercises/fe_bench_dips_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bench_Dips/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bench_Dips/1.jpg"
     ]
   },
   "bw_diamond_pushup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_push-ups_-_close_triceps_position_0.webp",
-      "assets/exercises/fe_push-ups_-_close_triceps_position_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push-Ups_-_Close_Triceps_Position/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push-Ups_-_Close_Triceps_Position/1.jpg"
     ]
   },
   "db_farmer_walk": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_farmers_walk_0.webp",
-      "assets/exercises/fe_farmers_walk_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Farmers_Walk/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Farmers_Walk/1.jpg"
     ]
   },
   "db_goblet_squat": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_db-goblet-squat_0.webp",
-      "assets/exercises/rp_db-goblet-squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/db-goblet-squat-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/db-goblet-squat-peak.webp"
     ]
   },
   "db_rdl": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_dumbbell-romanian-deadlift_0.webp",
-      "assets/exercises/rp_dumbbell-romanian-deadlift_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/dumbbell-romanian-deadlift-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/dumbbell-romanian-deadlift-peak.webp"
     ]
   },
   "db_bulgarian_split": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_bulgarian-split-squat_0.webp",
-      "assets/exercises/rp_bulgarian-split-squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bulgarian-split-squat-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bulgarian-split-squat-peak.webp"
     ]
   },
   "db_walking_lunge": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dumbbell_lunges_0.webp",
-      "assets/exercises/fe_dumbbell_lunges_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lunges/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lunges/1.jpg"
     ]
   },
   "db_sumo_squat": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_db-sumo-squat_0.webp",
-      "assets/exercises/rp_db-sumo-squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/db-sumo-squat-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/db-sumo-squat-peak.webp"
     ]
   },
   "db_step_up": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dumbbell_step_ups_0.webp",
-      "assets/exercises/fe_dumbbell_step_ups_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Step_Ups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Step_Ups/1.jpg"
     ]
   },
   "db_calf_raise": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_standing_dumbbell_calf_raise_0.webp",
-      "assets/exercises/fe_standing_dumbbell_calf_raise_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Calf_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Calf_Raise/1.jpg"
     ]
   },
   "bb_back_squat": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_barbell_full_squat_0.webp",
-      "assets/exercises/fe_barbell_full_squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Full_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Full_Squat/1.jpg"
     ]
   },
   "bb_front_squat": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_front_barbell_squat_0.webp",
-      "assets/exercises/fe_front_barbell_squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Barbell_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Barbell_Squat/1.jpg"
     ]
   },
   "bb_deadlift": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_barbell_deadlift_0.webp",
-      "assets/exercises/fe_barbell_deadlift_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Deadlift/1.jpg"
     ]
   },
   "bb_sumo_deadlift": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_sumo_deadlift_0.webp",
-      "assets/exercises/fe_sumo_deadlift_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sumo_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sumo_Deadlift/1.jpg"
     ]
   },
   "bb_hip_thrust": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_barbell_hip_thrust_0.webp",
-      "assets/exercises/fe_barbell_hip_thrust_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Hip_Thrust/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Hip_Thrust/1.jpg"
     ]
   },
   "bb_good_morning": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_good_morning_0.webp",
-      "assets/exercises/fe_good_morning_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Good_Morning/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Good_Morning/1.jpg"
     ]
   },
   "machine_leg_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_leg_press_0.webp",
-      "assets/exercises/fe_leg_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/1.jpg"
     ]
   },
   "machine_leg_ext": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_leg_extensions_0.webp",
-      "assets/exercises/fe_leg_extensions_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Extensions/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Extensions/1.jpg"
     ]
   },
   "machine_leg_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_lying_leg_curls_0.webp",
-      "assets/exercises/fe_lying_leg_curls_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Leg_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Leg_Curls/1.jpg"
     ]
   },
   "machine_seated_calf": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_seated_calf_raise_0.webp",
-      "assets/exercises/fe_seated_calf_raise_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Calf_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Calf_Raise/1.jpg"
     ]
   },
   "machine_hip_abduction": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_thigh_abductor_0.webp",
-      "assets/exercises/fe_thigh_abductor_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Abductor/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Abductor/1.jpg"
     ]
   },
   "kb_swing": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_kettlebell-swing_0.webp",
-      "assets/exercises/rp_kettlebell-swing_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/kettlebell-swing-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/kettlebell-swing-peak.webp"
     ]
   },
   "kb_goblet_squat": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_goblet_squat_0.webp",
-      "assets/exercises/fe_goblet_squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Goblet_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Goblet_Squat/1.jpg"
     ]
   },
   "bw_glute_bridge": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_glute-bridge_0.webp",
-      "assets/exercises/rp_glute-bridge_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/glute-bridge-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/glute-bridge-peak.webp"
     ]
   },
   "bw_jump_squat": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_freehand_jump_squat_0.webp",
-      "assets/exercises/fe_freehand_jump_squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Freehand_Jump_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Freehand_Jump_Squat/1.jpg"
     ]
   },
   "bw_plank": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_plank_0.webp",
-      "assets/exercises/fe_plank_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plank/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plank/1.jpg"
     ]
   },
   "bw_side_plank": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_side-plank_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/side-plank-main.webp"
     ]
   },
   "bw_dead_bug": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dead_bug_0.webp",
-      "assets/exercises/fe_dead_bug_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dead_Bug/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dead_Bug/1.jpg"
     ]
   },
   "bw_bird_dog": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_bird-dog_0.webp",
-      "assets/exercises/rp_bird-dog_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bird-dog-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bird-dog-peak.webp"
     ]
   },
   "bw_bicycle_crunch": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_bicycle-crunch_0.webp",
-      "assets/exercises/rp_bicycle-crunch_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bicycle-crunch-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bicycle-crunch-peak.webp"
     ]
   },
   "bw_reverse_crunch": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_reverse_crunch_0.webp",
-      "assets/exercises/fe_reverse_crunch_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Crunch/1.jpg"
     ]
   },
   "bw_russian_twist": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_russian_twist_0.webp",
-      "assets/exercises/fe_russian_twist_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Russian_Twist/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Russian_Twist/1.jpg"
     ]
   },
   "bw_v_up": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_jackknife_sit-up_0.webp",
-      "assets/exercises/fe_jackknife_sit-up_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jackknife_Sit-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jackknife_Sit-Up/1.jpg"
     ]
   },
   "bw_hollow_hold": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_hollow-body-hold_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/hollow-body-hold-main.webp"
     ]
   },
   "bw_mountain_climber": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_mountain_climbers_0.webp",
-      "assets/exercises/fe_mountain_climbers_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Mountain_Climbers/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Mountain_Climbers/1.jpg"
     ]
   },
   "bw_ab_wheel": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_ab_roller_0.webp",
-      "assets/exercises/fe_ab_roller_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Roller/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Roller/1.jpg"
     ]
   },
   "pullup_hanging_leg_raise": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_hanging_leg_raise_0.webp",
-      "assets/exercises/fe_hanging_leg_raise_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Leg_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Leg_Raise/1.jpg"
     ]
   },
   "pullup_hanging_knee_raise": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_hanging-knee-raise_0.webp",
-      "assets/exercises/rp_hanging-knee-raise_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/hanging-knee-raise-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/hanging-knee-raise-peak.webp"
     ]
   },
   "cable_crunch": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_cable_crunch_0.webp",
-      "assets/exercises/fe_cable_crunch_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crunch/1.jpg"
     ]
   },
   "cable_woodchop": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_standing_cable_wood_chop_0.webp",
-      "assets/exercises/fe_standing_cable_wood_chop_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Wood_Chop/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Wood_Chop/1.jpg"
     ]
   },
   "cable_pallof_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_pallof_press_0.webp",
-      "assets/exercises/fe_pallof_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pallof_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pallof_Press/1.jpg"
     ]
   },
   "bb_ez_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_ez-bar_curl_0.webp",
-      "assets/exercises/fe_ez-bar_curl_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/EZ-Bar_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/EZ-Bar_Curl/1.jpg"
     ]
   },
   "machine_tricep_dip": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dip_machine_0.webp",
-      "assets/exercises/fe_dip_machine_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dip_Machine/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dip_Machine/1.jpg"
     ]
   },
   "bb_rdl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_romanian_deadlift_0.webp",
-      "assets/exercises/fe_romanian_deadlift_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift/1.jpg"
     ]
   },
   "machine_hack_squat": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_hack_squat_0.webp",
-      "assets/exercises/fe_hack_squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hack_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hack_Squat/1.jpg"
     ]
   },
   "cable_glute_kickback": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_glute_kickback_0.webp",
-      "assets/exercises/fe_glute_kickback_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/1.jpg"
     ]
   },
   "machine_ab_crunch": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_ab_crunch_machine_0.webp",
-      "assets/exercises/fe_ab_crunch_machine_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Crunch_Machine/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Crunch_Machine/1.jpg"
     ]
   },
   "plyo_box_jump": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_front_box_jump_0.webp",
-      "assets/exercises/fe_front_box_jump_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Box_Jump/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Box_Jump/1.jpg"
     ]
   },
   "plyo_broad_jump": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_standing_long_jump_0.webp",
-      "assets/exercises/fe_standing_long_jump_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Long_Jump/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Long_Jump/1.jpg"
     ]
   },
   "plyo_lateral_bound": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_lateral_bound_0.webp",
-      "assets/exercises/fe_lateral_bound_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lateral_Bound/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lateral_Bound/1.jpg"
     ]
   },
   "plyo_depth_drop": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_depth_jump_leap_0.webp",
-      "assets/exercises/fe_depth_jump_leap_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Depth_Jump_Leap/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Depth_Jump_Leap/1.jpg"
     ]
   },
   "plyo_clap_pushup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_plyo_push-up_0.webp",
-      "assets/exercises/fe_plyo_push-up_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plyo_Push-up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plyo_Push-up/1.jpg"
     ]
   },
   "medball_slam": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_medicine-ball-slam_0.webp",
-      "assets/exercises/rp_medicine-ball-slam_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/medicine-ball-slam-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/medicine-ball-slam-peak.webp"
     ]
   },
   "medball_rot_throw": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_medicine-ball-side-throw_0.webp",
-      "assets/exercises/rp_medicine-ball-side-throw_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/medicine-ball-side-throw-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/medicine-ball-side-throw-peak.webp"
     ]
   },
   "medball_chest_pass": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_medicine_ball_chest_pass_0.webp",
-      "assets/exercises/fe_medicine_ball_chest_pass_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Medicine_Ball_Chest_Pass/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Medicine_Ball_Chest_Pass/1.jpg"
     ]
   },
   "bb_power_clean": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_power_clean_0.webp",
-      "assets/exercises/fe_power_clean_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Power_Clean/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Power_Clean/1.jpg"
     ]
   },
   "kb_snatch": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_one-arm_kettlebell_snatch_0.webp",
-      "assets/exercises/fe_one-arm_kettlebell_snatch_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Snatch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Snatch/1.jpg"
     ]
   },
   "db_hang_high_pull": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_kettlebell_sumo_high_pull_0.webp",
-      "assets/exercises/fe_kettlebell_sumo_high_pull_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_Sumo_High_Pull/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_Sumo_High_Pull/1.jpg"
     ]
   },
   "sled_power_push": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_sled_push_0.webp",
-      "assets/exercises/fe_sled_push_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sled_Push/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sled_Push/1.jpg"
     ]
   },
   "cardio_incline_walk": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_incline-treadmill-walk_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/incline-treadmill-walk-main.webp"
     ]
   },
   "cardio_zone2_run": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_jogging_treadmill_0.webp",
-      "assets/exercises/fe_jogging_treadmill_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/1.jpg"
     ]
   },
   "cardio_sprint_intervals": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_running_treadmill_0.webp",
-      "assets/exercises/fe_running_treadmill_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/1.jpg"
     ]
   },
   "cardio_rowing_erg": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_rowing_stationary_0.webp",
-      "assets/exercises/fe_rowing_stationary_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rowing_Stationary/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rowing_Stationary/1.jpg"
     ]
   },
   "cardio_assault_bike": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_air_bike_0.webp",
-      "assets/exercises/fe_air_bike_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Air_Bike/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Air_Bike/1.jpg"
     ]
   },
   "cardio_spin_bike": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_bicycling_stationary_0.webp",
-      "assets/exercises/fe_bicycling_stationary_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/1.jpg"
     ]
   },
   "cardio_stair_climber": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_stair-climber_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/stair-climber-main.webp"
     ]
   },
   "cardio_elliptical": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_elliptical_trainer_0.webp",
-      "assets/exercises/fe_elliptical_trainer_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elliptical_Trainer/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elliptical_Trainer/1.jpg"
     ]
   },
   "cardio_jump_rope": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_rope_jumping_0.webp",
-      "assets/exercises/fe_rope_jumping_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rope_Jumping/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rope_Jumping/1.jpg"
     ]
   },
   "cardio_battle_ropes": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_battle-rope-double-slam_0.webp",
-      "assets/exercises/rp_battle-rope-double-slam_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/battle-rope-double-slam-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/battle-rope-double-slam-peak.webp"
     ]
   },
   "cardio_burpee": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_burpees_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/burpees-main.webp"
     ]
   },
   "cardio_sled_drag": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_backward_drag_0.webp",
-      "assets/exercises/fe_backward_drag_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Backward_Drag/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Backward_Drag/1.jpg"
     ]
   },
   "cardio_treadmill_run": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_jogging_treadmill_0.webp",
-      "assets/exercises/fe_jogging_treadmill_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/1.jpg"
     ]
   },
   "cardio_brisk_walk": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_walking_treadmill_0.webp",
-      "assets/exercises/fe_walking_treadmill_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/1.jpg"
     ]
   },
   "cardio_hiking": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_trail_running_walking_0.webp",
-      "assets/exercises/fe_trail_running_walking_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Trail_Running_Walking/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Trail_Running_Walking/1.jpg"
     ]
   },
   "cardio_jumping_jacks": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_jumping-jacks_0.webp",
-      "assets/exercises/rp_jumping-jacks_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/jumping-jacks-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/jumping-jacks-peak.webp"
     ]
   },
   "cardio_high_knees": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_high-knees_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/high-knees-main.webp"
     ]
   },
   "cardio_outdoor_bike": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_bicycling_0.webp",
-      "assets/exercises/fe_bicycling_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling/1.jpg"
     ]
   },
   "bw_knee_pushup": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_knee-push-ups_0.webp",
-      "assets/exercises/rp_knee-push-ups_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/knee-push-ups-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/knee-push-ups-peak.webp"
     ]
   },
   "machine_incline_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_leverage_incline_chest_press_0.webp",
-      "assets/exercises/fe_leverage_incline_chest_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Incline_Chest_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Incline_Chest_Press/1.jpg"
     ]
   },
   "machine_assisted_pullup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_band_assisted_pull-up_0.webp",
-      "assets/exercises/fe_band_assisted_pull-up_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Assisted_Pull-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Assisted_Pull-Up/1.jpg"
     ]
   },
   "bw_back_extension": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_hyperextensions_back_extensions_0.webp",
-      "assets/exercises/fe_hyperextensions_back_extensions_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hyperextensions_Back_Extensions/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hyperextensions_Back_Extensions/1.jpg"
     ]
   },
   "bb_landmine_press": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_one-arm-landmine-press_0.webp",
-      "assets/exercises/rp_one-arm-landmine-press_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/one-arm-landmine-press-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/one-arm-landmine-press-peak.webp"
     ]
   },
   "dip_tricep": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_dips_-_triceps_version_0.webp",
-      "assets/exercises/fe_dips_-_triceps_version_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Triceps_Version/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Triceps_Version/1.jpg"
     ]
   },
   "db_wrist_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_palms-up_dumbbell_wrist_curl_over_a_bench_0.webp",
-      "assets/exercises/fe_palms-up_dumbbell_wrist_curl_over_a_bench_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench/1.jpg"
     ]
   },
   "bw_air_squat": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_bodyweight_squat_0.webp",
-      "assets/exercises/fe_bodyweight_squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Squat/1.jpg"
     ]
   },
   "bw_wall_sit": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_wall-sit_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/wall-sit-main.webp"
     ]
   },
   "smith_squat": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_smith_machine_squat_0.webp",
-      "assets/exercises/fe_smith_machine_squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Squat/1.jpg"
     ]
   },
   "machine_seated_leg_curl": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_seated_leg_curl_0.webp",
-      "assets/exercises/fe_seated_leg_curl_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Leg_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Leg_Curl/1.jpg"
     ]
   },
   "machine_hip_adduction": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_thigh_adductor_0.webp",
-      "assets/exercises/fe_thigh_adductor_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Adductor/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Adductor/1.jpg"
     ]
   },
   "bb_trap_bar_deadlift": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_hex-bar-deadlift_0.webp",
-      "assets/exercises/rp_hex-bar-deadlift_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/hex-bar-deadlift-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/hex-bar-deadlift-peak.webp"
     ]
   },
   "db_single_leg_rdl": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_one-arm-single-leg-dumbbell-romanian-deadlift_0.webp",
-      "assets/exercises/rp_one-arm-single-leg-dumbbell-romanian-deadlift_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/one-arm-single-leg-dumbbell-romanian-deadlift-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/one-arm-single-leg-dumbbell-romanian-deadlift-peak.webp"
     ]
   },
   "bw_crunch": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_crunches_0.webp",
-      "assets/exercises/fe_crunches_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Crunches/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Crunches/1.jpg"
     ]
   },
   "db_suitcase_carry": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_suitcase-carry_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/suitcase-carry-main.webp"
     ]
   },
   "machine_decline_press": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_leverage_decline_chest_press_0.webp",
-      "assets/exercises/fe_leverage_decline_chest_press_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Decline_Chest_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Decline_Chest_Press/1.jpg"
     ]
   },
   "machine_lat_pulldown": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_wide-grip_lat_pulldown_0.webp",
-      "assets/exercises/fe_wide-grip_lat_pulldown_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Lat_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
     ]
   },
   "machine_hip_thrust": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_barbell_hip_thrust_0.webp",
-      "assets/exercises/fe_barbell_hip_thrust_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Hip_Thrust/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Hip_Thrust/1.jpg"
     ]
   },
   "machine_glute_kickback": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_glute_kickback_0.webp",
-      "assets/exercises/fe_glute_kickback_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/1.jpg"
     ]
   },
   "machine_torso_rotation": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_pallof_press_with_rotation_0.webp",
-      "assets/exercises/fe_pallof_press_with_rotation_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pallof_Press_With_Rotation/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pallof_Press_With_Rotation/1.jpg"
     ]
   },
   "bw_nordic_curl": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_nordic-hamstring-curl_0.webp",
-      "assets/exercises/rp_nordic-hamstring-curl_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/nordic-hamstring-curl-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/nordic-hamstring-curl-peak.webp"
     ]
   },
   "bw_pistol_squat": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_pistol-squat_0.webp",
-      "assets/exercises/rp_pistol-squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pistol-squat-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pistol-squat-peak.webp"
     ]
   },
   "bw_sissy_squat": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_weighted_sissy_squat_0.webp",
-      "assets/exercises/fe_weighted_sissy_squat_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Sissy_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Sissy_Squat/1.jpg"
     ]
   },
   "bb_zercher_squat": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_zercher_squats_0.webp",
-      "assets/exercises/fe_zercher_squats_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zercher_Squats/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zercher_Squats/1.jpg"
     ]
   },
   "cable_pull_through": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_pull_through_0.webp",
-      "assets/exercises/fe_pull_through_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pull_Through/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pull_Through/1.jpg"
     ]
   },
   "bw_copenhagen_plank": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_copenhagen-plank_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/copenhagen-plank-main.webp"
     ]
   },
   "bw_dragon_flag": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_dragon-flag_0.webp",
-      "assets/exercises/rp_dragon-flag_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/dragon-flag-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/dragon-flag-peak.webp"
     ]
   },
   "bw_l_sit": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_hanging-l-sit_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/hanging-l-sit-main.webp"
     ]
   },
   "bb_jefferson_curl": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_jefferson-curl_0.webp",
-      "assets/exercises/rp_jefferson-curl_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/jefferson-curl-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/jefferson-curl-peak.webp"
     ]
   },
   "kb_turkish_getup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_kettlebell_turkish_get-up_lunge_style_0.webp",
-      "assets/exercises/fe_kettlebell_turkish_get-up_lunge_style_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_Turkish_Get-Up_Lunge_style/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_Turkish_Get-Up_Lunge_style/1.jpg"
     ]
   },
   "bw_handstand_pushup": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_handstand_push-ups_0.webp",
-      "assets/exercises/fe_handstand_push-ups_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Handstand_Push-Ups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Handstand_Push-Ups/1.jpg"
     ]
   },
   "bw_muscle_up": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_muscle_up_0.webp",
-      "assets/exercises/fe_muscle_up_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Muscle_Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Muscle_Up/1.jpg"
     ]
   },
   "bb_clean_and_jerk": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_clean_and_jerk_0.webp",
-      "assets/exercises/fe_clean_and_jerk_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Clean_and_Jerk/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Clean_and_Jerk/1.jpg"
     ]
   },
   "st_neck_side": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_side_neck_stretch_0.webp",
-      "assets/exercises/fe_side_neck_stretch_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Neck_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Neck_Stretch/1.jpg"
     ]
   },
   "st_chin_tuck": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_chin-tuck-hold_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/chin-tuck-hold-main.webp"
     ]
   },
   "st_door_chest": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_doorway-chest-stretch_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/doorway-chest-stretch-main.webp"
     ]
   },
   "st_cross_shoulder": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_cross-body-shoulder-stretch_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cross-body-shoulder-stretch-main.webp"
     ]
   },
   "st_child_pose": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_childs_pose_0.webp",
-      "assets/exercises/fe_childs_pose_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Childs_Pose/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Childs_Pose/1.jpg"
     ]
   },
   "st_cat_cow": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_cat-cow_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cat-cow-main.webp"
     ]
   },
   "st_thread_needle": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_thread-the-needle_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/thread-the-needle-main.webp"
     ]
   },
   "st_knee_to_chest": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_one_knee_to_chest_0.webp",
-      "assets/exercises/fe_one_knee_to_chest_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Knee_To_Chest/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Knee_To_Chest/1.jpg"
     ]
   },
   "st_supine_twist": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_supine-spinal-twist_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/supine-spinal-twist-main.webp"
     ]
   },
   "st_overhead_tricep": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_overhead_triceps_0.webp",
-      "assets/exercises/fe_overhead_triceps_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Triceps/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Triceps/1.jpg"
     ]
   },
   "st_wall_bicep": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_standing_biceps_stretch_0.webp",
-      "assets/exercises/fe_standing_biceps_stretch_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Stretch/1.jpg"
     ]
   },
   "st_wrist_flexor": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_kneeling-wrist-stretch_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/kneeling-wrist-stretch-main.webp"
     ]
   },
   "st_pigeon": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_pigeon-stretch_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pigeon-stretch-main.webp"
     ]
   },
   "st_figure4": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_bench-figure-4-glute-stretch_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bench-figure-4-glute-stretch-main.webp"
     ]
   },
   "st_hip_flexor_lunge": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_kneeling_hip_flexor_0.webp",
-      "assets/exercises/fe_kneeling_hip_flexor_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_Hip_Flexor/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_Hip_Flexor/1.jpg"
     ]
   },
   "st_butterfly": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_butterfly_0.webp",
-      "assets/exercises/fe_butterfly_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/1.jpg"
     ]
   },
   "st_90_90_hip": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_90-90-hold_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/90-90-hold-main.webp"
     ]
   },
   "st_standing_quad": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_standing_elevated_quad_stretch_0.webp",
-      "assets/exercises/fe_standing_elevated_quad_stretch_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Elevated_Quad_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Elevated_Quad_Stretch/1.jpg"
     ]
   },
   "st_seated_hamstring": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_seated_hamstring_0.webp",
-      "assets/exercises/fe_seated_hamstring_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Hamstring/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Hamstring/1.jpg"
     ]
   },
   "st_supine_hamstring": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_lying_hamstring_0.webp",
-      "assets/exercises/fe_lying_hamstring_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Hamstring/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Hamstring/1.jpg"
     ]
   },
   "st_world_greatest": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_worlds_greatest_stretch_0.webp",
-      "assets/exercises/fe_worlds_greatest_stretch_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Worlds_Greatest_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Worlds_Greatest_Stretch/1.jpg"
     ]
   },
   "st_wall_calf_gastroc": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_calf_stretch_hands_against_wall_0.webp",
-      "assets/exercises/fe_calf_stretch_hands_against_wall_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Calf_Stretch_Hands_Against_Wall/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Calf_Stretch_Hands_Against_Wall/1.jpg"
     ]
   },
   "st_soleus_bent_calf": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_standing_soleus_and_achilles_stretch_0.webp",
-      "assets/exercises/fe_standing_soleus_and_achilles_stretch_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Soleus_And_Achilles_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Soleus_And_Achilles_Stretch/1.jpg"
     ]
   },
   "st_cobra": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_cobra-stretch_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cobra-stretch-main.webp"
     ]
   },
   "st_side_bend": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_pilates-side-bend_0.webp",
-      "assets/exercises/rp_pilates-side-bend_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pilates-side-bend-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pilates-side-bend-peak.webp"
     ]
   },
   "st_happy_baby": {
     "src": "rp",
     "frames": [
-      "assets/exercises/rp_happy-baby_0.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/happy-baby-main.webp"
     ]
   },
   "st_smr_quad": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_quadriceps-smr_0.webp",
-      "assets/exercises/fe_quadriceps-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Quadriceps-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Quadriceps-SMR/1.jpg"
     ]
   },
   "st_smr_itband": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_iliotibial_tract-smr_0.webp",
-      "assets/exercises/fe_iliotibial_tract-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Iliotibial_Tract-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Iliotibial_Tract-SMR/1.jpg"
     ]
   },
   "st_smr_hamstring": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_hamstring-smr_0.webp",
-      "assets/exercises/fe_hamstring-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hamstring-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hamstring-SMR/1.jpg"
     ]
   },
   "st_smr_piriformis": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_piriformis-smr_0.webp",
-      "assets/exercises/fe_piriformis-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Piriformis-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Piriformis-SMR/1.jpg"
     ]
   },
   "st_smr_adductor": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_adductor_0.webp",
-      "assets/exercises/fe_adductor_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Adductor/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Adductor/1.jpg"
     ]
   },
   "st_smr_calves": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_calves-smr_0.webp",
-      "assets/exercises/fe_calves-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Calves-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Calves-SMR/1.jpg"
     ]
   },
   "st_smr_tibialis": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_anterior_tibialis-smr_0.webp",
-      "assets/exercises/fe_anterior_tibialis-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Anterior_Tibialis-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Anterior_Tibialis-SMR/1.jpg"
     ]
   },
   "st_smr_peroneals": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_peroneals-smr_0.webp",
-      "assets/exercises/fe_peroneals-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Peroneals-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Peroneals-SMR/1.jpg"
     ]
   },
   "st_smr_lats": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_latissimus_dorsi-smr_0.webp",
-      "assets/exercises/fe_latissimus_dorsi-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Latissimus_Dorsi-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Latissimus_Dorsi-SMR/1.jpg"
     ]
   },
   "st_smr_rhomboids": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_rhomboids-smr_0.webp",
-      "assets/exercises/fe_rhomboids-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rhomboids-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rhomboids-SMR/1.jpg"
     ]
   },
   "st_smr_lower_back": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_lower_back-smr_0.webp",
-      "assets/exercises/fe_lower_back-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lower_Back-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lower_Back-SMR/1.jpg"
     ]
   },
   "st_smr_foot": {
     "src": "fe",
     "frames": [
-      "assets/exercises/fe_foot-smr_0.webp",
-      "assets/exercises/fe_foot-smr_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Foot-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Foot-SMR/1.jpg"
+    ]
+  },
+  "db_floor_press": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Floor_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Floor_Press/1.jpg"
     ]
   }
 };

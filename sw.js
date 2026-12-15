@@ -1,5 +1,5 @@
-const APP_VERSION = '9.0';
-const CACHE_NAME = 'fitlogic-pro-v9-cache-01';
+const APP_VERSION = '9.2';
+const CACHE_NAME = 'fitlogic-pro-v9-cache-03';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -59,13 +59,17 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request)));
     return;
   }
-  // Immutable exercise media assets: pure Cache-First with lazy caching
-  if (url.pathname.includes('/assets/exercises/')) {
+  // Immutable exercise media assets (jsDelivr CDN or local): pure Cache-First with offline caching
+  const isExerciseMedia =
+    url.pathname.includes('/assets/exercises/') ||
+    (url.hostname === 'cdn.jsdelivr.net' &&
+      (url.pathname.includes('/gh/yuhonas/free-exercise-db') || url.pathname.includes('/gh/RepDB/exercise-dataset')));
+  if (isExerciseMedia) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
         return fetch(event.request).then((res) => {
-          if (res && res.status === 200) {
+          if (res && (res.status === 200 || res.type === 'opaque')) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
