@@ -1,5 +1,5 @@
-const APP_VERSION = '9.2';
-const CACHE_NAME = 'fitlogic-pro-v9-cache-03';
+const APP_VERSION = '9.3';
+const CACHE_NAME = 'fitlogic-pro-v9-cache-04';
 const CORE_ASSETS = [
   './',
   './index.html',

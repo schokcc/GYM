@@ -1,4 +1,4 @@
-// FitLogic Pro v9.2 — Verified jsDelivr CDN Exercise & Stretch Media Map
+// FitLogic Pro v9.3 — Verified jsDelivr CDN Exercise & Stretch Media Map
 // Primary: yuhonas/free-exercise-db (Unlicense / Public Domain)
 // Gap-filler & select illustrations: Exercise data by RepDB (repdb.co)
 const EXERCISE_MEDIA_MAP = {
@@ -362,8 +362,8 @@ const EXERCISE_MEDIA_MAP = {
   "band_lat_raise": {
     "src": "fe",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/1.jpg"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lateral_Raise_-_With_Bands/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lateral_Raise_-_With_Bands/1.jpg"
     ]
   },
   "bw_pike_pushup": {
@@ -1518,6 +1518,48 @@ const EXERCISE_MEDIA_MAP = {
     "frames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Floor_Press/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Floor_Press/1.jpg"
+    ]
+  },
+  "band_bicep_curl": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/banded-standing-curl-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/banded-standing-curl-peak.webp"
+    ]
+  },
+  "band_tricep_pushdown": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Speed_Band_Overhead_Triceps/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Speed_Band_Overhead_Triceps/1.jpg"
+    ]
+  },
+  "band_chest_press": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross_Over_-_With_Bands/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross_Over_-_With_Bands/1.jpg"
+    ]
+  },
+  "cardio_shuttle_run": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wind_Sprints/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wind_Sprints/1.jpg"
+    ]
+  },
+  "st_neck_chest_open": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chest_And_Front_Of_Shoulder_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chest_And_Front_Of_Shoulder_Stretch/1.jpg"
+    ]
+  },
+  "st_wrist_extensor": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Wrist_Pull/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Wrist_Pull/1.jpg"
     ]
   }
 };

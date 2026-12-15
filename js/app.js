@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '9.2';
+const APP_VERSION = '9.3';
 const DEFAULT_CUSTOM_GOAL = { name: '自訂目標', repMin: 8, repMax: 12, restSec: 90, setsMult: 1.0, weeklyScale: 1.0, cardioBias: 1.0 };
 const TRAINING_GOALS = [
   { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, setsMult: 1.15, weeklyScale: 1.15, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 高容量組數 · 達上限自動升重', volumeBias: 1.15, cardioBias: 0.6 },
@@ -4818,7 +4818,7 @@ function openExerciseDetailModal(exId) {
             </div>
           ` : ''}
           <div class="grid grid-cols-3 gap-1.5 mt-2.5 pt-2.5 border-t border-[var(--border)]">
-            <button data-phase="play" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-0.5 truncate" style="background:var(--accent)">${ic('play', 'w-3 h-3')}動態</button>
+            <button data-phase="play" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1 truncate" style="background:var(--accent)">${ic('pause', 'w-3 h-3')}暫停</button>
             <button data-phase="0" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">1. 起始</button>
             <button data-phase="1" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">2. 頂峰</button>
           </div>
@@ -4990,13 +4990,42 @@ function openExerciseDetailModal(exId) {
       card.style.borderColor = i === idx ? 'var(--accent)' : '';
     });
   };
+  let isPlaying = true;
+  const playBtnEl = document.querySelector('.pose-phase-btn[data-phase="play"]');
+  const setPlayBtnUI = (playing) => {
+    if (!playBtnEl) return;
+    playBtnEl.innerHTML = playing ? `${ic('pause', 'w-3 h-3')}暫停` : `${ic('play', 'w-3 h-3')}動態`;
+    if (playing) {
+      playBtnEl.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1 text-center truncate';
+      playBtnEl.style.background = 'var(--accent)';
+    } else {
+      playBtnEl.style.background = '';
+      playBtnEl.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center gap-1 text-center truncate';
+    }
+  };
   document.querySelectorAll('.pose-phase-btn').forEach(btn => {
     btn.onclick = () => {
-      document.querySelectorAll('.pose-phase-btn').forEach(b => { b.style.background = ''; b.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center gap-0.5 text-center truncate'; });
-      btn.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-0.5 text-center truncate'; btn.style.background = 'var(--accent)';
       const ph = btn.dataset.phase;
-      if (ph === 'play') { anim.setPhase('play'); highlightGuide(-1); }
-      else { anim.setPhase(Number(ph)); highlightGuide(Number(ph)); }
+      document.querySelectorAll('.pose-phase-btn').forEach(b => { b.style.background = ''; b.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center gap-1 text-center truncate'; });
+      if (ph === 'play') {
+        if (isPlaying) {
+          isPlaying = false;
+          anim.setPaused(true);
+          setPlayBtnUI(false);
+        } else {
+          isPlaying = true;
+          anim.setPhase('play');
+          highlightGuide(-1);
+          setPlayBtnUI(true);
+        }
+      } else {
+        isPlaying = false;
+        setPlayBtnUI(false);
+        btn.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1 text-center truncate';
+        btn.style.background = 'var(--accent)';
+        anim.setPhase(Number(ph));
+        highlightGuide(Number(ph));
+      }
     };
   });
   document.getElementById('modal-set-anchor').onclick = () => { state.selectedAnchorId = ex.id; closeModal(); showToast(`已以「${ex.name}」為基準`); render(); };
@@ -6030,22 +6059,31 @@ function renderTrainFocusStrip() {
         </div>
       </div>
 
-      <!-- 7 Presets + 1 Editable Custom Personal Goal Prescription -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-1.5 pt-2 border-t border-white/15">
-        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/25 border border-white/10 flex-1 md:max-w-md">
-          ${TRAINING_GOALS.map(g => {
-            const gm = g.id === 'custom' ? getActiveGoalMeta('custom') : g;
-            const act = activeGoal.id === g.id;
-            return `<button data-set-goal="${g.id}" title="${escapeHtml(gm.desc)}" class="py-1 px-1.5 rounded-lg text-xs font-bold transition-all text-center truncate ${act ? 'text-white shadow-sm' : 'opacity-75 hover:opacity-100 hover:bg-white/10'}" style="${act ? `background:${g.color}` : ''}">${g.short}</button>`;
-          }).join('')}
-        </div>
-        <div class="text-[11px] sm:text-xs opacity-90 flex items-center justify-between md:justify-end gap-2 min-w-0">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${activeGoal.color}"></span>
-            <span class="truncate">${escapeHtml(activeGoal.name)}：${escapeHtml(activeGoal.desc)}</span>
+      <!-- Compact Collapsible Personal Goal Prescription (7 Presets + 1 Custom) -->
+      <div class="pt-1.5 border-t border-white/15 space-y-2">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <button id="hero-toggle-goals" class="flex items-center gap-1.5 min-w-0 px-2.5 py-1 rounded-lg bg-black/25 hover:bg-black/35 border border-white/15 transition-colors text-left">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${activeGoal.color}"></span>
+            <span class="font-bold shrink-0">${escapeHtml(activeGoal.name)}</span>
+            <span class="opacity-80 text-[11px] truncate">${activeGoal.repRange[0]}–${activeGoal.repRange[1]}下 · 休${activeGoal.restSec}s</span>
+            <span class="opacity-75 shrink-0 transition-transform ${state.goalDrawerOpen ? 'rotate-180' : ''}">${ic('chevDown', 'w-3 h-3')}</span>
+          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${activeGoal.id === 'custom' ? `<button id="hero-edit-custom-goal" class="px-2 py-1 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 text-[11px] font-bold">參數</button>` : ''}
           </div>
-          ${activeGoal.id === 'custom' ? `<button id="hero-edit-custom-goal" class="px-2 py-0.5 rounded-md border border-white/30 bg-white/10 hover:bg-white/20 text-[11px] font-bold shrink-0">調整參數</button>` : ''}
         </div>
+        ${state.goalDrawerOpen ? `
+          <div class="space-y-1.5 fade-in">
+            <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/25 border border-white/10">
+              ${TRAINING_GOALS.map(g => {
+                const gm = g.id === 'custom' ? getActiveGoalMeta('custom') : g;
+                const act = activeGoal.id === g.id;
+                return `<button data-set-goal="${g.id}" title="${escapeHtml(gm.desc)}" class="py-1.5 px-1.5 rounded-lg text-xs font-bold transition-all text-center truncate ${act ? 'text-white shadow-sm' : 'opacity-75 hover:opacity-100 hover:bg-white/10'}" style="${act ? `background:${g.color}` : ''}">${g.short}</button>`;
+              }).join('')}
+            </div>
+            <div class="text-[11px] opacity-85 truncate px-0.5">${escapeHtml(activeGoal.name)}：${escapeHtml(activeGoal.desc)}</div>
+          </div>
+        ` : ''}
       </div>
 
       ${hasHealthAlert ? `
@@ -6684,12 +6722,16 @@ function renderTrainTab() {
                 return `<button data-muscle="${m.id}" class="muscle-btn h-9 px-1 rounded-xl text-xs font-semibold border flex items-center justify-center transition-all truncate ${act ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${act ? `background:${m.color}; border-color:${m.color}` : isHybridCat ? `border-color:color-mix(in srgb, ${m.color} 45%, var(--border)); color:${m.color}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
               }).join('')}
               <button id="train-open-interval" title="間歇計時器" class="h-9 px-1 rounded-xl text-xs font-bold border flex items-center justify-center gap-0.5 transition-all truncate text-[#f97316]" style="background:color-mix(in srgb, #f97316 10%, var(--card)); border-color:color-mix(in srgb, #f97316 45%, var(--border))">${ic('flame', 'w-3 h-3 shrink-0')}間歇</button>
-              <label class="col-span-2 h-9 flex items-center gap-1 px-2 rounded-xl border text-xs transition-all min-w-0 ${state.filterEquip !== 'all' ? 'font-bold' : 'bg-[var(--background)] border-[var(--border)]'}" style="${state.filterEquip !== 'all' ? 'background:color-mix(in srgb, var(--accent) 11%, var(--card)); border-color:var(--accent); color:var(--accent)' : ''}">
-                <span class="text-[11px] font-semibold shrink-0 ${state.filterEquip !== 'all' ? '' : 'text-[var(--muted-foreground)]'}">器材</span>
-                <select id="equip-select" aria-label="器材篩選" class="flex-1 min-w-0 h-full bg-transparent font-bold text-xs cursor-pointer truncate focus:outline-none">
+              <div class="col-span-2 relative h-9 flex items-center justify-between gap-1 px-2.5 rounded-xl border text-xs font-semibold transition-all min-w-0 ${state.filterEquip !== 'all' ? '' : 'bg-[var(--background)] border-[var(--border)]'}" style="${state.filterEquip !== 'all' ? 'background:color-mix(in srgb, var(--accent) 11%, var(--card)); border-color:var(--accent); color:var(--accent)' : ''}">
+                <span class="truncate flex items-center gap-1 min-w-0">
+                  <span class="${state.filterEquip !== 'all' ? 'opacity-80' : 'text-[var(--muted-foreground)]'} shrink-0">器材</span>
+                  <span class="truncate">${escapeHtml(state.filterEquip === 'all' ? '全部' : (EQUIP_MAP[state.filterEquip]?.name || '全部'))}</span>
+                </span>
+                <span class="shrink-0 opacity-70">${ic('chevDown', 'w-3 h-3')}</span>
+                <select id="equip-select" aria-label="器材篩選" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                   ${EQUIPMENT.map(eq => `<option value="${eq.id}" ${state.filterEquip === eq.id ? 'selected' : ''} style="color:#0f172a; background:#ffffff">${eq.id === 'all' ? '全部' : eq.name}</option>`).join('')}
                 </select>
-              </label>
+              </div>
             </div>
 
             <!-- Recent Frequent / Favorites Quick Strip -->
@@ -8725,8 +8767,11 @@ function bindTabEvents() {
     const fDel = document.getElementById('focus-go-plan-deload'); if (fDel) fDel.onclick = goPlan;
     const fInj = document.getElementById('focus-go-plan-inj'); if (fInj) fInj.onclick = goPlan;
     document.querySelectorAll('[data-train-focus]').forEach(b => b.onclick = () => { state.trainFocusMode = b.dataset.trainFocus; render(); });
+    const toggleGoalsBtn = document.getElementById('hero-toggle-goals');
+    if (toggleGoalsBtn) toggleGoalsBtn.onclick = () => { state.goalDrawerOpen = !state.goalDrawerOpen; render(); };
     document.querySelectorAll('[data-set-goal]').forEach(b => b.onclick = () => {
       const gid = b.dataset.setGoal;
+      state.goalDrawerOpen = false;
       if (gid === 'custom') {
         openCustomGoalModal();
         return;
