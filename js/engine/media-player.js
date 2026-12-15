@@ -1,8 +1,11 @@
 // =========================================================================
-// FITLOGIC PRO v9.0 — UNIFIED REAL-MEDIA & FALLBACK POSE PLAYER
-// Primary: yuhonas/free-exercise-db (real human dual-frame photos, Unlicense)
-// Gap-filler: RepDB (repdb.co) flat WebP illustrations
-// Fallback (~14 unmatched items): existing SVG / RIG3D pose renderer
+// FITLOGIC PRO v9.4 — UNIFIED REAL-MEDIA & CUSTOM-NO-MEDIA RENDERER
+// Sources:
+//  - free-exercise-db (Unlicense / Public Domain)
+//  - RepDB (repdb.co — Exercise data by RepDB)
+//  - workout-guide & Open-Exercise-Art (CC BY-SA 4.0)
+//  - Wikimedia Commons (CC BY-SA)
+//  - 4 Verified Custom Flat Illustrations (assets/custom/*.webp)
 // =========================================================================
 
 function getMediaEntry(itemId) {
@@ -11,12 +14,26 @@ function getMediaEntry(itemId) {
   return (entry && Array.isArray(entry.frames) && entry.frames.length > 0) ? entry : null;
 }
 
-function renderItemThumbHTML(itemId, poseKey, t = 0.72, equip = 'bodyweight', color = '#2563eb') {
+function isFlatLightMedia(src) {
+  return src === 'rp' || src === 'wg' || src === 'custom' || src === 'wm';
+}
+
+function renderCustomNoMediaThumbHTML(color = '#4f46e5') {
+  return `<div class="w-full h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold select-none" style="background:color-mix(in srgb, ${color} 11%, var(--card)); color:${color}">
+    ${typeof ic === 'function' ? ic('dumbbell', 'w-4 h-4') : ''}
+    <span>自訂</span>
+  </div>`;
+}
+
+function renderItemThumbHTML(itemId, poseKey, t = 0.72, equip = 'bodyweight', color = '#2563eb', isCustom = false) {
   const m = getMediaEntry(itemId);
   if (m) {
     const imgSrc = m.frames[0];
-    const fitCls = m.src === 'rp' ? 'object-contain bg-white p-0.5' : 'object-cover';
+    const fitCls = isFlatLightMedia(m.src) ? 'object-contain bg-white p-0.5' : 'object-cover';
     return `<img src="${imgSrc}" alt="" loading="lazy" decoding="async" class="w-full h-full ${fitCls} block" />`;
+  }
+  if (isCustom) {
+    return renderCustomNoMediaThumbHTML(color);
   }
   return renderPoseSVG(poseKey, t, equip, color);
 }
@@ -29,14 +46,14 @@ function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 s
       : `<div id="${prefix}-box" class="w-full ${heightCls} max-w-sm mx-auto"></div>`;
   }
   const isDual = m.frames.length >= 2;
-  const srcBadge = m.src === 'rp'
-    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">插畫示範</span>`
-    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">實拍示範</span>`;
+  const srcLabel = m.src === 'fe' ? '實拍示範' : (m.src === 'wm' ? '動畫示範' : '插畫示範');
+  const srcBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">${srcLabel}</span>`;
   const phaseBadge = isDual
     ? `<span id="${prefix}-phase-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white transition-colors" style="background:var(--accent)">1. 起始姿勢</span>`
     : `<span id="${prefix}-phase-badge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">標準姿勢</span>`;
-  const bgStyle = m.src === 'rp' ? 'background:#ffffff' : 'background:#0f172a';
-  const fitCls = m.src === 'rp' ? 'object-contain p-2' : 'object-contain';
+  const lightBg = isFlatLightMedia(m.src);
+  const bgStyle = lightBg ? 'background:#ffffff' : 'background:#0f172a';
+  const fitCls = lightBg ? 'object-contain p-2' : 'object-contain';
 
   return `
     <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs mb-2">
@@ -62,7 +79,6 @@ function startMediaOrPoseAnim(containerId, itemId, poseKey, equip, color, animOp
       ? window.startLivePoseAnim(containerId, poseKey, equip, color, animOpts)
       : { setPhase() {}, setPaused() {}, setViewMode() {} };
   }
-  // Cancel any previous SVG animation frame
   if (typeof window.__flStopMediaTimer === 'function') window.__flStopMediaTimer();
 
   const prefix = containerId.replace(/-box$/, '');
@@ -118,7 +134,6 @@ function startMediaOrPoseAnim(containerId, itemId, poseKey, equip, color, animOp
     if (timerId) { clearInterval(timerId); timerId = null; }
   };
 
-  // Allow tapping the image to toggle frame manually
   const box = document.getElementById(containerId);
   if (box && isDual) {
     box.style.cursor = 'pointer';
