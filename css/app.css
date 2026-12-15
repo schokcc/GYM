@@ -1,0 +1,198 @@
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      max-width: 100%;
+      overflow-x: clip;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
+    }
+    .grid > * { min-width: 0; }
+    select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+
+    /* ================= 3 SWITCHABLE STUDIO THEMES ================= */
+    :root, [data-theme="studio"] {
+      --background: #eef2f7;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #52627a;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --border: #d5dee9;
+      --accent: #2563eb;
+      --hero-bg: linear-gradient(135deg, #0f172a 0%, #172554 55%, #0c4a6e 100%);
+      --hero-fg: #f8fafc;
+      --hero-border: rgba(148, 163, 184, 0.25);
+      --stage-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #eaf1f9 100%);
+      --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="titanium"] {
+      --background: #090d16;
+      --card: #121a2a;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --border: #25344d;
+      --accent: #0ea5e9;
+      --hero-bg: linear-gradient(135deg, #111b30 0%, #172844 52%, #0c3d59 100%);
+      --hero-fg: #f8fafc;
+      --hero-border: rgba(56, 189, 248, 0.30);
+      --stage-bg: radial-gradient(circle at 50% 42%, #24344d 0%, #162033 100%);
+      --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    [data-theme="editorial"] {
+      --background: #f5f1e8;
+      --card: #fcfbf7;
+      --foreground: #141414;
+      --muted-foreground: #5c574f;
+      --secondary: #eae3d5;
+      --secondary-foreground: #1c1917;
+      --border: #d4cbb9;
+      --accent: #ea580c;
+      --hero-bg: linear-gradient(135deg, #161412 0%, #292524 100%);
+      --hero-fg: #faf7f2;
+      --hero-border: rgba(234, 88, 12, 0.45);
+      --stage-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #efe9dc 100%);
+      --card-shadow: 0 1px 0 rgba(20, 20, 20, 0.08), 0 4px 14px rgba(20, 20, 20, 0.04);
+    }
+
+    body.pro-canvas {
+      background: var(--background);
+      color: var(--foreground);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pro-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-panel {
+      background: var(--hero-bg);
+      color: var(--hero-fg);
+      border: 1px solid var(--hero-border);
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.16);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .surface-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .pose-stage {
+      background: var(--stage-bg);
+    }
+
+    .btn-ghost {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background: var(--secondary);
+      border-color: color-mix(in srgb, var(--foreground) 25%, var(--border));
+    }
+
+    /* Pixel-aligned Set Logger Grid (Checkmark sits dead-center under 完成) */
+    .set-grid {
+      display: grid;
+      grid-template-columns: 28px minmax(42px, 1fr) minmax(86px, 1.35fr) minmax(80px, 1.15fr) 36px 20px;
+      gap: 4px;
+      align-items: center;
+    }
+    @media (max-width: 639px) {
+      .set-grid {
+        grid-template-columns: 24px minmax(34px, 0.68fr) minmax(88px, 1.35fr) minmax(82px, 1.15fr) 34px 20px;
+        gap: 3px;
+      }
+    }
+
+    /* Fixed Header & 5-Tab Native Mobile Bottom Bar (Zero iOS Sticky Hit-Target Drift!) */
+    #app-header {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #main-content {
+      padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    }
+    button, a, select, label {
+      touch-action: manipulation;
+    }
+    #mobile-bottom-nav {
+      padding-top: 2px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    }
+    #mobile-queue-bar {
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* iOS Home Screen Standalone Mode: Clear the Bottom Home Indicator / Siri Swipe Bar */
+    @media (display-mode: standalone) {
+      #mobile-bottom-nav {
+        padding-top: 4px;
+        padding-bottom: max(30px, env(safe-area-inset-bottom, 30px));
+      }
+      #mobile-queue-bar {
+        bottom: max(96px, calc(66px + env(safe-area-inset-bottom, 30px)));
+      }
+      #modal-root {
+        padding-bottom: max(28px, env(safe-area-inset-bottom, 28px));
+      }
+    }
+    html[data-standalone="1"] #mobile-bottom-nav {
+      padding-top: 4px;
+      padding-bottom: max(30px, env(safe-area-inset-bottom, 30px));
+    }
+    html[data-standalone="1"] #mobile-queue-bar {
+      bottom: max(96px, calc(66px + env(safe-area-inset-bottom, 30px)));
+    }
+    html[data-standalone="1"] #modal-root {
+      padding-bottom: max(28px, env(safe-area-inset-bottom, 28px));
+    }
+
+    /* iOS Safari Anti-Auto-Zoom (16px floor on mobile/touch inputs) */
+    @media (pointer: coarse), (max-width: 1024px) {
+      input[type="number"], input[type="text"], input[type="search"], input[type="date"], select, textarea {
+        font-size: 16px !important;
+      }
+      .ios-num-input {
+        font-size: 16px !important;
+      }
+    }
+
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .forbidden-card {
+      opacity: 0.45;
+      filter: grayscale(0.88);
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+    .forbidden-card:hover {
+      opacity: 0.78;
+      filter: grayscale(0.45);
+    }
+    .pose-svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+    .muscle-zone { transition: opacity 0.18s ease, fill 0.18s ease; }
+    .muscle-zone:hover { opacity: 1 !important; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+/* ================= v9.0 REAL MEDIA VIEWER ================= */
+.fl-media-stage {
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.14);
+}
+.fl-media-frame {
+  will-change: opacity, transform;
+}

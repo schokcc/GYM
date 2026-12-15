@@ -1,9 +1,17 @@
-const APP_VERSION = '8.33';
-const CACHE_NAME = 'fitlogic-pro-v8-cache-33';
+const APP_VERSION = '9.0';
+const CACHE_NAME = 'fitlogic-pro-v9-cache-01';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './css/app.css',
+  './js/data/media-map.js',
+  './js/data/exercises.js',
+  './js/data/stretches.js',
+  './js/engine/pose-fallback.js',
+  './js/engine/media-player.js',
+  './js/app.js',
+  './js/pwa-update.js',
   './icons/apple-touch-icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -22,7 +30,7 @@ self.addEventListener('install', (event) => {
       ))
       .then(() => self.clients.matchAll({ includeUncontrolled: false }))
       .then((clients) => {
-        // Fresh install (no controlled tabs yet) activates immediately; updates wait so the app can prompt the user!
+        // Fresh install activates immediately; updates wait so the app can prompt the user!
         if (!clients || clients.length === 0) return self.skipWaiting();
       })
   );
@@ -51,9 +59,24 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request)));
     return;
   }
+  // Immutable exercise media assets: pure Cache-First with lazy caching
+  if (url.pathname.includes('/assets/exercises/')) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
   const isNav = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isNav) {
-    // Network-First for HTML so GitHub Pages updates take effect immediately when online
     event.respondWith(
       fetch(event.request).then((res) => {
         if (res && res.status === 200) {
@@ -78,4 +101,3 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
-

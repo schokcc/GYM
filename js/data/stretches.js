@@ -1,0 +1,228 @@
+// =========================================================================
+// STRETCH LIBRARY (32) + RECOMMENDED STRETCH PLANS (24) + WORKOUT TEMPLATES (6)
+// =========================================================================
+const STRETCH_PARTS = [
+  { id: 'all', name: '全部部位', color: '#10b981' },
+  { id: 'neck', name: '頸部 / 上斜方', color: '#0ea5e9' },
+  { id: 'chest_shoulder', name: '胸部 / 肩部', color: '#f43f5e' },
+  { id: 'back', name: '上背 / 下背', color: '#3b82f6' },
+  { id: 'arms', name: '手臂 / 前臂', color: '#6366f1' },
+  { id: 'hips_glutes', name: '髖部 / 臀部', color: '#f59e0b' },
+  { id: 'legs', name: '大腿前後側', color: '#10b981' },
+  { id: 'calves', name: '小腿 / 足踝', color: '#14b8a6' },
+  { id: 'core', name: '核心 / 全身', color: '#ec4899' },
+  { id: 'foam_roll', name: '滾筒筋膜放鬆', color: '#8b5cf6' }
+];
+
+const STRETCHES = [
+  // NECK (4)
+  { id: 'st_neck_side', name: '側頸上斜方伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 30, sides: true, pose: 'st_neck', level: '舒緩',
+    cues: ['坐姿或站姿挺胸，右手輕扶左側頭頂溫和往右側傾。', '左肩主動下沉遠離耳朵，切勿用力硬扳。', '每側停留到換邊提示再換，配合深呼吸，不要硬扳。'], breathing: '呼氣時讓對側肩膀更放鬆下沉' },
+  { id: 'st_levator_scap', name: '提肩胛肌斜下伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 30, sides: true, pose: 'st_levator_scap', level: '舒緩',
+    cues: ['頭向右轉 45° 後低頭看向右側腋下（聞腋下姿勢）。', '右手輕壓後腦勺上方，感受左後頸至肩胛上角拉伸。', '極度適合緩解肩頸僵硬與聳肩痠痛。'], breathing: '深吸 4 秒，呼氣 6 秒釋放頸後緊繃' },
+  { id: 'st_chin_tuck', name: '收下巴頸後深層延展', part: 'neck', muscles: ['back'], duration: 30, sides: false, pose: 'st_chin_tuck', level: '舒緩',
+    cues: ['水平向後收下巴擠出雙下巴感，同時頭頂像被繩子向上拉長。', '雙手十指交扣輕放後腦勺，溫和低頭拉長枕骨下肌群。', '有助修正烏龜頸與前引頭姿態。'], breathing: '自然平順呼吸，穩定停留到提示音結束' },
+  { id: 'st_neck_chest_open', name: '鎖骨與頸前肌開展', part: 'neck', muscles: ['chest', 'shoulders'], duration: 30, sides: true, pose: 'st_neck_chest_open', level: '舒緩',
+    cues: ['雙手重疊輕壓在左側鎖骨下方固定皮膚。', '頭緩慢向右後上方仰望，感受左前頸胸鎖乳突肌溫和拉長。', '切勿過度後折頸椎，保持溫和張力。'], breathing: '緩慢鼻吸口吐，每側停留到換邊提示' },
+
+  // CHEST & SHOULDERS (5)
+  { id: 'st_door_chest', name: '門框 / 扶牆胸大肌伸展', part: 'chest_shoulder', muscles: ['chest', 'shoulders'], duration: 30, sides: true, pose: 'st_door_chest', level: '基礎',
+    cues: ['前臂垂直靠於牆角或門框，手肘略高於肩或與肩同高。', '同側腳前跨一步，身體緩慢向前與對側微轉。', '感受胸大肌與前肩充分拉開，保持腰部不反弓。'], breathing: '吸氣擴胸，呼氣輕微增加前傾幅度' },
+  { id: 'st_open_book', name: '仰臥開書胸椎與胸肌伸展', part: 'chest_shoulder', muscles: ['chest', 'back', 'shoulders'], duration: 30, sides: true, pose: 'st_open_book', level: '基礎',
+    cues: ['側臥屈膝併攏（膝蓋緊貼地面不浮起），雙臂向前伸直合掌。', '上方手臂像翻書般劃半圓向身後打開至貼近地面，眼神追隨手指。', '同時釋放緊繃胸肌與僵硬胸椎。'], breathing: '打開時深長呼氣，感受上背貼地' },
+  { id: 'st_cross_shoulder', name: '橫臂三角肌後束伸展', part: 'chest_shoulder', muscles: ['shoulders', 'back'], duration: 30, sides: true, pose: 'st_cross_shoulder', level: '舒緩',
+    cues: ['右手伸直橫過胸前，左手扣住右手肘外側溫和拉近胸口。', '務必保持右肩下沉，避免聳肩抵消伸展效果。', '有效放鬆練肩或划船後的後三角肌。'], breathing: '均勻呼氣，每側停留到換邊提示' },
+  { id: 'st_sleeper_stretch', name: '側臥肩關節內旋伸展', part: 'chest_shoulder', muscles: ['shoulders'], duration: 30, sides: true, pose: 'st_sleeper', level: '進階',
+    cues: ['側臥壓住下方肩胛骨，下方手臂向前伸出 90° 並屈肘 90°。', '上方手輕輕將前臂往地面方向按壓，直到肩後側感到溫和拉扯。', '若有肩前側刺痛請立即減輕幅度。'], breathing: '輕柔呼氣，切忌猛壓' },
+  { id: 'st_wall_angel', name: '靠牆天使肩胛滑動', part: 'chest_shoulder', muscles: ['shoulders', 'chest', 'back'], duration: 30, sides: false, motion: 'flow', pose: 'st_wall_angel', level: '基礎',
+    cues: ['臀部、上背、後腦勺輕靠牆面，下背微收不留過大空隙。', '手肘與手背貼牆呈 W 字，緩慢向上滑至 Y 字再滑回。', '活化下斜方肌並打開前胸緊繃。'], breathing: '上滑呼氣 · 下滑吸氣，跟着計時慢速來回' },
+
+  // BACK (5)
+  { id: 'st_child_pose', name: '嬰兒式背闊肌延展', part: 'back', muscles: ['back', 'shoulders', 'core'], duration: 30, sides: false, pose: 'st_child', level: '舒緩',
+    cues: ['雙膝微開跪姿，臀部坐向腳跟，雙手盡量向前遠伸。', '額頭輕點瑜珈墊，腋下自然沉向地面。', '可將雙手輪流往左、右側平移 45°，深層伸展單側背闊肌。'], breathing: '吸氣感受背部膨脹，呼氣讓胸口更貼近地面' },
+  { id: 'st_cat_cow', name: '貓牛式脊椎流動放鬆', part: 'back', muscles: ['back', 'core'], duration: 30, sides: false, motion: 'flow', pose: 'st_cat_cow', level: '舒緩',
+    cues: ['四足跪姿，手腕在肩下、膝蓋在髖下。', '吸氣抬頭塌腹開胸（牛式）；呼氣推地拱背低頭捲尾骨（貓式）。', '逐節活動整個頸椎、胸椎到腰椎。'], breathing: '吸氣牛式 · 呼氣貓式，跟着計時慢速來回' },
+  { id: 'st_thread_needle', name: '穿針引線胸椎旋轉', part: 'back', muscles: ['back', 'shoulders'], duration: 30, sides: true, pose: 'st_thread_needle', level: '基礎',
+    cues: ['四足跪姿，右手穿過左手與左膝之間滑向遠側，右肩與右臉頰輕放墊上。', '骨盆保持正中不歪斜，左手可向前伸直或輕撐地板微推。', '深度舒緩肩胛骨內側與中背緊繃。'], breathing: '呼氣時讓肩膀與上背自然放鬆下沉' },
+  { id: 'st_knee_to_chest', name: '仰臥抱膝下背減壓', part: 'back', muscles: ['back', 'legs'], duration: 30, sides: false, pose: 'st_knee_hug', level: '舒緩',
+    cues: ['仰躺於墊上，雙手環抱小腿將雙膝溫和拉向胸口。', '整個下背與薦骨平穩貼地，可輕微左右搖晃按摩腰部肌群。', '硬舉、深蹲或久站後的必備腰椎減壓動作。'], breathing: '深吸緩吐，感受下背完全卸力' },
+  { id: 'st_supine_twist', name: '仰臥脊柱扭轉放鬆', part: 'back', muscles: ['back', 'core', 'legs'], duration: 30, sides: true, pose: 'st_supine_twist', level: '舒緩',
+    cues: ['仰躺舉起右膝，用左手輕引右膝倒向身體左側。', '右肩保持平貼地面，右手向右展開，視線看向右手指尖。', '同時釋放腰方肌、臀外側與胸椎壓力。'], breathing: '每次呼氣讓膝蓋因重力更接近地面' },
+
+  // ARMS (4)
+  { id: 'st_overhead_tricep', name: '過頭三頭肌伸展', part: 'arms', muscles: ['arms', 'shoulders'], duration: 30, sides: true, pose: 'st_tricep', level: '舒緩',
+    cues: ['右手高舉後屈肘，手掌輕貼上背肩胛骨之間。', '左手輕拉右手肘往頭後方與對側微引，肋骨收好不駝背。', '充分拉長三頭肌長頭與肩後囊。'], breathing: '呼氣時輕柔加深伸展，每側停留到換邊提示' },
+  { id: 'st_wall_bicep', name: '扶牆反手二頭肌伸展', part: 'arms', muscles: ['arms', 'chest'], duration: 30, sides: true, pose: 'st_wall_bicep', level: '基礎',
+    cues: ['側身靠牆，手臂向身後伸直平舉與肩同高，掌心貼牆、指尖朝後。', '固定手掌位置，身體緩慢向遠離牆壁方向微轉。', '感受二頭肌與前臂內側明顯延展。'], breathing: '保持肩膀下沉，平順深呼吸' },
+  { id: 'st_wrist_flexor', name: '前臂屈肌手腕伸展', part: 'arms', muscles: ['arms'], duration: 30, sides: true, pose: 'st_wrist', level: '舒緩',
+    cues: ['右手向前伸直、掌心朝前、指尖朝下。', '左手握住右手四指溫和往身體方向拉。', '大幅舒緩引體向上、硬舉與滑鼠鍵盤造成的前臂緊繃。'], breathing: '自然呼吸，手肘保持伸直但不鎖死' },
+  { id: 'st_wrist_extensor', name: '前臂伸肌手背下壓伸展', part: 'arms', muscles: ['arms'], duration: 30, sides: true, pose: 'st_wrist_ext', level: '舒緩',
+    cues: ['右手向前伸直、掌心朝向自己、指尖朝下。', '左手輕壓右手背向身體方向溫和回拉，感受前臂外側拉伸。', '預防網球肘與前臂過度疲勞。'], breathing: '均勻呼氣，力道溫和不過痛' },
+
+  // HIPS & GLUTES (5)
+  { id: 'st_pigeon', name: '鴿式深層臀部伸展', part: 'hips_glutes', muscles: ['legs', 'back'], duration: 30, sides: true, pose: 'st_pigeon', level: '中階',
+    cues: ['前腳小腿斜放於身前，後腳向正後方伸直貼地。', '骨盆保持朝前水平（不向一側坐倒），緩慢俯身以手肘撐地。', '深層釋放臀大肌、臀中肌與緊繃梨狀肌。'], breathing: '深吸 4 秒，呼氣 6 秒讓骨盆沉向墊面' },
+  { id: 'st_figure4', name: '仰臥四字形臀肌放鬆', part: 'hips_glutes', muscles: ['legs', 'back'], duration: 30, sides: true, pose: 'st_figure4', level: '舒緩',
+    cues: ['仰躺屈膝，將右腳踝跨放於左大腿膝蓋上方呈「4」字。', '雙手穿過抱住左大腿後側溫和拉向胸口，頭部與下背貼地。', '膝蓋不適者最安全的鴿式替代方案。'], breathing: '呼氣時輕柔拉近，感受右臀深層拉開' },
+  { id: 'st_hip_flexor_lunge', name: '跪姿弓箭步髖屈肌伸展', part: 'hips_glutes', muscles: ['legs', 'core'], duration: 30, sides: true, pose: 'st_hip_flexor', level: '基礎',
+    cues: ['單膝跪於軟墊，前腳屈膝 90°。關鍵：先「夾緊後側臀部做骨盆後傾」。', '維持直立軀幹整體向前微移，同側手可高舉並微向對側側彎加深。', '徹底釋放久坐與深蹲造成的髂腰肌緊縮。'], breathing: '呼氣時維持夾臀感，勿過度折腰' },
+  { id: 'st_butterfly', name: '蝴蝶式大腿內收肌開髖', part: 'hips_glutes', muscles: ['legs'], duration: 30, sides: false, pose: 'st_butterfly', level: '舒緩',
+    cues: ['坐姿雙腳腳掌相對併攏，腳跟依柔韌度拉近身體。', '脊椎打直不駝背，手肘輕抵大腿內側溫和下壓同時微前傾。', '打開腹股溝與大腿內側張力。'], breathing: '吸氣拉長脊椎，呼氣微前傾' },
+  { id: 'st_90_90_hip', name: '90/90 坐姿髖關節活動伸展', part: 'hips_glutes', muscles: ['legs'], duration: 30, sides: true, pose: 'st_90_90', level: '中階',
+    cues: ['坐姿前腳與後腳膝蓋皆彎曲成 90°（前腿外旋、後腿內旋）。', '挺直背部朝前腳脛骨方向緩慢前傾，感受前側臀部深層拉伸。', '全面提升髖關節內外旋活動度。'], breathing: '平穩深呼吸，保持坐骨穩定' },
+
+  // LEGS (4)
+  { id: 'st_standing_quad', name: '站姿 / 側臥股四頭肌伸展', part: 'legs', muscles: ['legs'], duration: 30, sides: true, pose: 'st_quad', level: '基礎',
+    cues: ['一手扶牆平衡，另一手向後抓同側腳背將腳跟拉近臀部。', '雙膝保持併攏不外開，微微夾臀骨盆後傾即可倍增前側拉伸感。', '膝蓋不適可改為側臥執行。'], breathing: '保持膝蓋朝正下方，均勻呼氣' },
+  { id: 'st_seated_hamstring', name: '坐姿單腿腿後側伸展', part: 'legs', muscles: ['legs', 'back'], duration: 30, sides: true, pose: 'st_hamstring', level: '基礎',
+    cues: ['坐姿一腿向前伸直、腳尖勾起，另一腿屈膝腳底貼內側大腿。', '背部打直從髖關節折疊向前傾（胸口找大腿而非額頭找膝蓋）。', '避免弓背猛抓腳尖。'], breathing: '吸氣延展背脊，呼氣微加深前傾' },
+  { id: 'st_supine_hamstring', name: '仰臥抬腿腿後側伸展', part: 'legs', muscles: ['legs'], duration: 30, sides: true, pose: 'st_supine_hamstring', level: '舒緩',
+    cues: ['仰躺舉起單腿，雙手或毛巾環扣大腿後側（膝蓋可微彎）。', '腳跟向天花板方向蹬出並微勾腳尖，對側腿平貼地面。', '完全零腰椎壓力的安全腿後伸展。'], breathing: '呼氣時緩慢將腿輕引向身體' },
+  { id: 'st_world_greatest', name: '世界最偉大伸展', part: 'legs', muscles: ['legs', 'back', 'chest', 'shoulders'], duration: 30, sides: true, motion: 'flow', pose: 'st_world_greatest', level: '中階',
+    cues: ['高位弓箭步雙手撐於前腳內側，後腿伸直離地。', '內側手肘向下貼近腳踝深開髖，再將該手臂轉向天花板打開胸椎。', '一招串聯髖屈肌、腿後側、內收肌與胸椎。'], breathing: '開胸向上時呼氣，每側跟着計時慢速來回' },
+
+  // CALVES (2)
+  { id: 'st_wall_calf_gastroc', name: '推牆直膝腓腸肌伸展', part: 'calves', muscles: ['legs'], duration: 30, sides: true, pose: 'st_calf_wall', level: '舒緩',
+    cues: ['雙手推牆呈前後弓步，後腳膝蓋完全打直、腳跟死死踩緊地板。', '雙腳腳尖皆朝正前方不外八，重心前移感受小腿上段拉扯。', '改善小腿緊繃與足底筋膜張力。'], breathing: '保持後腳跟不離地，均勻深呼吸' },
+  { id: 'st_soleus_bent_calf', name: '屈膝比目魚肌與足踝伸展', part: 'calves', muscles: ['legs'], duration: 30, sides: true, pose: 'st_soleus_calf', level: '舒緩',
+    cues: ['維持推牆站姿但縮短步距，緩慢彎曲「後腳膝蓋」向下沉。', '後腳跟始終貼地，拉伸感會下移至小腿深層近阿基里斯腱處。', '直接提升深蹲踝關節背屈角度。'], breathing: '呼氣時溫和讓膝蓋微向前送' },
+
+  // CORE & FULL BODY (3)
+  { id: 'st_cobra', name: '眼鏡蛇式腹直肌伸展', part: 'core', muscles: ['core', 'chest'], duration: 30, sides: false, pose: 'st_cobra', level: '基礎',
+    cues: ['俯臥雙手撐於胸側，骨盆與恥骨貼實墊面。', '呼氣溫和推起上半身開胸，肩膀下沉遠離耳朵，視線平視前方。', '若腰部有擠壓感可改為前臂撐地（人面獅身式）。'], breathing: '吸氣延展腹部前側，呼氣放鬆肩頸' },
+  { id: 'st_side_bend', name: '側腰腹斜肌與肋間延展', part: 'core', muscles: ['core', 'back'], duration: 30, sides: true, pose: 'st_side_bend', level: '舒緩',
+    cues: ['站姿或跪姿，右手高舉貼耳，向左側畫弧彎曲軀幹。', '保持身體在同一個側面平面，不向前駝背也不歪臀。', '拉開整個腹斜肌、腰方肌與背闊肌外側線。'], breathing: '吸氣把空氣送入拉開的右側肋骨' },
+  { id: 'st_happy_baby', name: '快樂嬰兒式骨盆與全身減壓', part: 'core', muscles: ['legs', 'back', 'core'], duration: 30, sides: false, pose: 'st_happy_baby', level: '舒緩',
+    cues: ['仰躺屈膝分開，雙手抓腳掌外側或小腿，腳底朝向天花板。', '溫和將雙膝往腋下方向引導，整個尾骨與下背平貼墊面。', '睡前與大重量腿日後絕佳的深度放鬆收尾。'], breathing: '長吸慢吐，全身肌肉完全沉入地板' },
+
+  // FOAM ROLLING / SMR (12 NEW IN v9.0 — free-exercise-db real photos)
+  { id: 'st_smr_quad', name: '股四頭肌滾筒放鬆', part: 'foam_roll', muscles: ['legs'], duration: 45, sides: true, motion: 'flow', pose: 'st_quad', level: '基礎',
+    cues: ['俯臥前臂撐地，將滾筒壓於單側大腿前側，另一腳屈膝外放減壓。', '從髖前側緩慢滾動至膝蓋上方（切勿壓過膝蓋骨），痠痛點可停留 15 秒。', '深蹲、腿推或跑步後極佳的大腿前側排酸動作。'], breathing: '遇痠痛點深吸氣，慢吐 6 秒讓大腿前側鬆開' },
+  { id: 'st_smr_itband', name: '髂脛束（大腿外側）滾筒放鬆', part: 'foam_roll', muscles: ['legs'], duration: 45, sides: true, motion: 'flow', pose: 'st_quad', level: '中階',
+    cues: ['側臥前臂撐地，滾筒置於下方大腿外側，上方腳踩地分擔體重控制力道。', '從臀外側大轉子緩慢滾至膝外側上方，微調身體角度找到緊繃點。', '若劇痛請將更多體重轉移到支撐腳與手臂，切勿硬壓。'], breathing: '緩慢均勻呼吸，避免因痠痛聳肩憋氣' },
+  { id: 'st_smr_hamstring', name: '腿後側肌群滾筒放鬆', part: 'foam_roll', muscles: ['legs', 'back'], duration: 45, sides: true, motion: 'flow', pose: 'st_hamstring', level: '舒緩',
+    cues: ['坐姿雙手於身後撐地抬臀，將滾筒壓於大腿後側，另一腳可疊加增壓或踩地減壓。', '從坐骨下方緩慢滾向膝窩上方，並略微內外轉動腳尖照顧內外側腿後肌。', '硬舉、RDL 與跑步後舒緩腿後緊繃必備。'], breathing: '自然深呼吸，呼氣時讓腿部重量自然沉入滾筒' },
+  { id: 'st_smr_piriformis', name: '臀肌與梨狀肌滾筒放鬆', part: 'foam_roll', muscles: ['legs', 'back'], duration: 45, sides: true, motion: 'flow', pose: 'st_figure4', level: '基礎',
+    cues: ['坐上滾筒，將右腳踝跨於左膝呈「4 字型」，重心微向右臀傾斜。', '雙手於後方支撐，小幅度前後滾動按壓臀中肌與深層梨狀肌痠點。', '大幅緩解久坐屁股緊與深蹲臀部僵硬。'], breathing: '痠點停留時長呼氣 5–6 秒' },
+  { id: 'st_smr_adductor', name: '大腿內側內收肌滾筒放鬆', part: 'foam_roll', muscles: ['legs'], duration: 45, sides: true, motion: 'flow', pose: 'st_butterfly', level: '基礎',
+    cues: ['俯臥前臂撐地，一腿屈膝向外打開 90°，將滾筒縱向壓於大腿內側。', '從鼠蹊部外側緩慢滾至膝蓋內側上方，維持核心微收不塌腰。', '改善寬距深蹲、相撲硬舉後的大腿內側緊繃。'], breathing: '呼氣放鬆髖關節與大腿內側張力' },
+  { id: 'st_smr_calves', name: '小腿後側（腓腸／比目魚肌）滾筒放鬆', part: 'foam_roll', muscles: ['legs'], duration: 45, sides: true, motion: 'flow', pose: 'st_calf_wall', level: '舒緩',
+    cues: ['坐姿將小腿肚放於滾筒上，雙手撐地微微抬臀（或雙腿交疊增加壓力）。', '從阿基里斯腱上方慢滾至膝窩下方，同步左右旋轉腳尖覆蓋內外側。', '跳繩、跑步與提踵後迅速消腫解緊。'], breathing: '均勻平順呼吸，腳踝保持放鬆' },
+  { id: 'st_smr_tibialis', name: '脛前肌（小腿前外側）滾筒放鬆', part: 'foam_roll', muscles: ['legs'], duration: 40, sides: true, motion: 'flow', pose: 'st_soleus_calf', level: '基礎',
+    cues: ['四足跪姿，將小腿前外側肌肉壓在滾筒上（避開正前方脛骨硬骨）。', '重心微轉向小腿外側肉厚處，從踝上緩慢滾向膝下。', '預防跑者脛前痛並改善勾腳尖活動度。'], breathing: '緩慢呼吸，切勿直接壓在硬骨頭上' },
+  { id: 'st_smr_peroneals', name: '腓骨肌（小腿外側）滾筒放鬆', part: 'foam_roll', muscles: ['legs'], duration: 40, sides: true, motion: 'flow', pose: 'st_soleus_calf', level: '基礎',
+    cues: ['側坐支撐，將下方小腿外側貼於滾筒，上方腳踩於前方協助控制壓力。', '從外踝上方緩慢滾動至膝蓋外側下方，遇緊繃點停留 10–15 秒。', '常穿硬鞋、足踝易翻船或跑步族的隱藏放鬆王牌。'], breathing: '深吸緩吐，放鬆腳掌與小腿外側' },
+  { id: 'st_smr_lats', name: '背闊肌滾筒放鬆', part: 'foam_roll', muscles: ['back', 'shoulders'], duration: 45, sides: true, motion: 'flow', pose: 'st_child', level: '基礎',
+    cues: ['側臥並將下方手臂向上伸直貼耳，把滾筒置於腋下後方約一掌寬處。', '微微前後翻轉身體找到背闊肌與大圓肌痠點，小幅度上下滾動。', '引體向上、高位下拉後必做，能立刻提升過頭舉手活動度。'], breathing: '每次呼氣讓腋下與上背更貼近滾筒' },
+  { id: 'st_smr_rhomboids', name: '上背菱形肌與胸椎滾筒放鬆', part: 'foam_roll', muscles: ['back', 'shoulders'], duration: 45, sides: false, motion: 'flow', pose: 'st_open_book', level: '舒緩',
+    cues: ['仰躺將滾筒橫放於肩胛骨中段，雙手抱胸或輕扶後腦勺，微微抬臀。', '從肩胛上緣慢滾至胸椎下緣（切勿滾壓懸空腰椎），可配合輕微後仰開胸。', '久坐駝背與划船日後的黃金胸椎解壓動作。'], breathing: '開胸後仰時深長呼氣，勿過度折腰' },
+  { id: 'st_smr_lower_back', name: '下背豎脊肌側傾滾筒放鬆', part: 'foam_roll', muscles: ['back', 'core'], duration: 40, sides: true, motion: 'flow', pose: 'st_knee_hug', level: '舒緩',
+    cues: ['將滾筒置於下背一側肌肉厚處，身體微向該側傾斜 20–30°（避開正中脊椎棘突）。', '雙腳踩地撐起部分體重，極溫和小幅度上下移動按壓腰方肌與豎脊肌。', '力道務必輕柔，絕不可全身壓直硬滾腰椎。'], breathing: '緩慢深呼吸，切忌用力過猛' },
+  { id: 'st_smr_foot', name: '足底筋膜滾筒／按摩球放鬆', part: 'foam_roll', muscles: ['legs'], duration: 40, sides: true, motion: 'flow', pose: 'st_calf_wall', level: '舒緩',
+    cues: ['站姿（扶牆平衡）或坐姿，單腳足弓踩於按摩球或迷你滾筒上。', '從腳跟前緣緩慢滾動至前腳掌球部，在足弓痠點輕壓停留 10 秒。', '改善足底緊繃、久站疲勞並釋放整條後側筋膜線張力。'], breathing: '自然呼吸，力道以微痠舒適為原則' }
+
+];
+
+const STRETCH_PLANS = [
+  // 5 MIN (6)
+  { id: 'plan_5_morning', title: '晨間 5 分鐘全身開機微伸展', durationCat: '5', minutes: 5, focus: '日常喚醒', desc: '起床後快速喚醒脊椎、胸口與髖部，驅散隔夜僵硬感。',
+    steps: [{ id: 'st_cat_cow', sec: 60 }, { id: 'st_child_pose', sec: 60 }, { id: 'st_side_bend', sec: 60 }, { id: 'st_hip_flexor_lunge', sec: 60 }, { id: 'st_wall_calf_gastroc', sec: 60 }] },
+  { id: 'plan_5_neck', title: '久坐電腦族肩頸 5 分鐘急救', durationCat: '5', minutes: 5, focus: '久坐辦公', desc: '針對低頭看螢幕與圓肩設計，五分鐘解除肩頸痠痛與頭痛前兆。',
+    steps: [{ id: 'st_neck_side', sec: 60 }, { id: 'st_levator_scap', sec: 60 }, { id: 'st_chin_tuck', sec: 40 }, { id: 'st_door_chest', sec: 80 }, { id: 'st_cross_shoulder', sec: 60 }] },
+  { id: 'plan_5_push', title: '推日練後 5 分鐘胸肩快充', durationCat: '5', minutes: 5, focus: '練後恢復', desc: '臥推、肩推、伏地挺身後的精簡拉筋，迅速打開前胸與三頭肌。',
+    steps: [{ id: 'st_door_chest', sec: 80 }, { id: 'st_overhead_tricep', sec: 70 }, { id: 'st_cross_shoulder', sec: 70 }, { id: 'st_child_pose', sec: 80 }] },
+  { id: 'plan_5_pull', title: '拉日練後 5 分鐘背與前臂放鬆', durationCat: '5', minutes: 5, focus: '練後恢復', desc: '引體向上、划船後釋放背闊肌、二頭肌與緊繃握力前臂。',
+    steps: [{ id: 'st_child_pose', sec: 80 }, { id: 'st_wall_bicep', sec: 70 }, { id: 'st_wrist_flexor', sec: 60 }, { id: 'st_thread_needle', sec: 90 }] },
+  { id: 'plan_5_wrist', title: '滑鼠手與握力前臂 5 分鐘舒壓', durationCat: '5', minutes: 5, focus: '久坐辦公', desc: '長時間打字或重訓硬舉後必做，全方位鬆開腕屈肌、伸肌與肩頸。',
+    steps: [{ id: 'st_wrist_flexor', sec: 80 }, { id: 'st_wrist_extensor', sec: 80 }, { id: 'st_wall_bicep', sec: 70 }, { id: 'st_neck_side', sec: 70 }] },
+  { id: 'plan_5_runner_calf', title: '跑者小腿與足踝 5 分鐘速效伸展', durationCat: '5', minutes: 5, focus: '練後恢復', desc: '慢跑、跳繩或逛街久走後快速舒緩小腿抽筋與足底壓力。',
+    steps: [{ id: 'st_wall_calf_gastroc', sec: 90 }, { id: 'st_soleus_bent_calf', sec: 90 }, { id: 'st_seated_hamstring', sec: 60 }, { id: 'st_standing_quad', sec: 60 }] },
+
+  // 10 MIN (7)
+  { id: 'plan_10_chest_thoracic', title: '胸肌開展與胸椎靈活 10 分鐘', durationCat: '10', minutes: 10, focus: '體態改善', desc: '打開緊繃前胸、增加胸椎旋轉與伸展角度，讓臥推與過頭推更順暢。',
+    steps: [{ id: 'st_door_chest', sec: 90 }, { id: 'st_open_book', sec: 110 }, { id: 'st_wall_angel', sec: 80 }, { id: 'st_thread_needle', sec: 100 }, { id: 'st_child_pose', sec: 110 }, { id: 'st_neck_chest_open', sec: 110 }] },
+  { id: 'plan_10_lowback', title: '久坐腰痠下背減壓 10 分鐘', durationCat: '10', minutes: 10, focus: '久坐辦公', desc: '透過釋放髖屈肌、臀肌與溫和脊椎流動，卸除腰椎壓迫不適。',
+    steps: [{ id: 'st_cat_cow', sec: 90 }, { id: 'st_child_pose', sec: 90 }, { id: 'st_hip_flexor_lunge', sec: 110 }, { id: 'st_figure4', sec: 110 }, { id: 'st_knee_to_chest', sec: 100 }, { id: 'st_supine_twist', sec: 100 }] },
+  { id: 'plan_10_leg_basic', title: '練腿日臀腿基礎放鬆 10 分鐘', durationCat: '10', minutes: 10, focus: '練後恢復', desc: '深蹲、分腿蹲或硬舉後完整涵蓋前後側大腿、臀部與小腿。',
+    steps: [{ id: 'st_standing_quad', sec: 100 }, { id: 'st_seated_hamstring', sec: 100 }, { id: 'st_pigeon', sec: 120 }, { id: 'st_hip_flexor_lunge', sec: 100 }, { id: 'st_wall_calf_gastroc', sec: 90 }, { id: 'st_knee_to_chest', sec: 90 }] },
+  { id: 'plan_10_sleep', title: '睡前 10 分鐘副交感助眠伸展', durationCat: '10', minutes: 10, focus: '睡前助眠', desc: '全仰臥與跪姿零負擔動作，配合長呼氣切換至深層睡眠模式。',
+    steps: [{ id: 'st_child_pose', sec: 100 }, { id: 'st_knee_to_chest', sec: 90 }, { id: 'st_figure4', sec: 110 }, { id: 'st_supine_twist', sec: 110 }, { id: 'st_butterfly', sec: 90 }, { id: 'st_happy_baby', sec: 100 }] },
+  { id: 'plan_10_office_noon', title: '辦公室午休 10 分鐘去僵硬流程', durationCat: '10', minutes: 10, focus: '久坐辦公', desc: '免躺地也能做的站姿/坐姿伸展，下午精神與專注度立刻回血。',
+    steps: [{ id: 'st_neck_side', sec: 90 }, { id: 'st_levator_scap', sec: 90 }, { id: 'st_door_chest', sec: 90 }, { id: 'st_wrist_flexor', sec: 80 }, { id: 'st_side_bend', sec: 90 }, { id: 'st_standing_quad', sec: 80 }, { id: 'st_wall_calf_gastroc', sec: 80 }] },
+  { id: 'plan_10_hip_tilt', title: '髖屈肌與骨盆前傾舒緩 10 分鐘', durationCat: '10', minutes: 10, focus: '體態改善', desc: '鬆開過緊髂腰肌與股四頭肌，減輕小腹前凸與下背代償緊繃。',
+    steps: [{ id: 'st_hip_flexor_lunge', sec: 120 }, { id: 'st_standing_quad', sec: 100 }, { id: 'st_butterfly', sec: 90 }, { id: 'st_figure4', sec: 100 }, { id: 'st_knee_to_chest', sec: 100 }, { id: 'st_happy_baby', sec: 90 }] },
+  { id: 'plan_10_core_waist', title: '核心腹斜肌與側腰延展 10 分鐘', durationCat: '10', minutes: 10, focus: '練後恢復', desc: '高強度腹肌、棒式或伐木旋轉後的黃金拉筋，防止腹部抽筋。',
+    steps: [{ id: 'st_cobra', sec: 100 }, { id: 'st_child_pose', sec: 100 }, { id: 'st_side_bend', sec: 110 }, { id: 'st_supine_twist', sec: 110 }, { id: 'st_cat_cow', sec: 90 }, { id: 'st_open_book', sec: 90 }] },
+
+  // 15 MIN (6)
+  { id: 'plan_15_upper_full', title: '上肢推拉日完整 15 分鐘修復', durationCat: '15', minutes: 15, focus: '練後恢復', desc: '胸、背、肩、二頭、三頭與前臂一次照顧到位，加速隔日恢復。',
+    steps: [{ id: 'st_door_chest', sec: 100 }, { id: 'st_open_book', sec: 110 }, { id: 'st_child_pose', sec: 100 }, { id: 'st_thread_needle', sec: 100 }, { id: 'st_cross_shoulder', sec: 90 }, { id: 'st_overhead_tricep', sec: 90 }, { id: 'st_wall_bicep', sec: 90 }, { id: 'st_wrist_flexor', sec: 80 }, { id: 'st_neck_side', sec: 80 }, { id: 'st_levator_scap', sec: 60 }] },
+  { id: 'plan_15_lower_deep', title: '深蹲硬舉後 15 分鐘下肢深層修復', durationCat: '15', minutes: 15, focus: '練後恢復', desc: '針對大重量腿臀與下背負荷設計，從髖到踝徹底釋放痠痛。',
+    steps: [{ id: 'st_world_greatest', sec: 110 }, { id: 'st_hip_flexor_lunge', sec: 110 }, { id: 'st_standing_quad', sec: 100 }, { id: 'st_supine_hamstring', sec: 110 }, { id: 'st_pigeon', sec: 120 }, { id: 'st_butterfly', sec: 90 }, { id: 'st_wall_calf_gastroc', sec: 80 }, { id: 'st_soleus_bent_calf', sec: 80 }, { id: 'st_knee_to_chest', sec: 100 }] },
+  { id: 'plan_15_posture', title: '改善圓肩駝背 15 分鐘體態矯正', durationCat: '15', minutes: 15, focus: '體態改善', desc: '系統化鬆開胸小肌、頸前肌與上斜方，重塑挺拔肩背線條。',
+    steps: [{ id: 'st_chin_tuck', sec: 80 }, { id: 'st_neck_chest_open', sec: 90 }, { id: 'st_neck_side', sec: 90 }, { id: 'st_levator_scap', sec: 90 }, { id: 'st_door_chest', sec: 110 }, { id: 'st_wall_angel', sec: 100 }, { id: 'st_open_book', sec: 120 }, { id: 'st_thread_needle', sec: 110 }, { id: 'st_child_pose', sec: 110 }] },
+  { id: 'plan_15_cardio_legs', title: '跑步與單車族 15 分鐘下肢全面放鬆', durationCat: '15', minutes: 15, focus: '練後恢復', desc: '針對耐力有氧族群最緊繃的股四頭、腿後、髂腰肌與比目魚肌。',
+    steps: [{ id: 'st_wall_calf_gastroc', sec: 100 }, { id: 'st_soleus_bent_calf', sec: 100 }, { id: 'st_standing_quad', sec: 110 }, { id: 'st_seated_hamstring', sec: 110 }, { id: 'st_hip_flexor_lunge', sec: 110 }, { id: 'st_figure4', sec: 110 }, { id: 'st_90_90_hip', sec: 110 }, { id: 'st_supine_twist', sec: 150 }] },
+  { id: 'plan_15_piriformis', title: '梨狀肌與臀腿深層舒壓 15 分鐘', durationCat: '15', minutes: 15, focus: '久坐辦公', desc: '專門舒緩久坐屁股緊、單側臀部深處痠脹與下背牽連不適。',
+    steps: [{ id: 'st_cat_cow', sec: 90 }, { id: 'st_figure4', sec: 130 }, { id: 'st_pigeon', sec: 130 }, { id: 'st_90_90_hip', sec: 120 }, { id: 'st_supine_hamstring', sec: 110 }, { id: 'st_knee_to_chest', sec: 100 }, { id: 'st_supine_twist', sec: 110 }, { id: 'st_happy_baby', sec: 110 }] },
+  { id: 'plan_15_mobility_prep', title: '全身活動度開展 15 分鐘（練前/休息日）', durationCat: '15', minutes: 15, focus: '全身深度', desc: '以流暢關節活動打開肩、胸椎、髖與踝，讓深蹲與推舉動作更標準。',
+    steps: [{ id: 'st_cat_cow', sec: 90 }, { id: 'st_world_greatest', sec: 130 }, { id: 'st_90_90_hip', sec: 120 }, { id: 'st_hip_flexor_lunge', sec: 110 }, { id: 'st_soleus_bent_calf', sec: 100 }, { id: 'st_open_book', sec: 120 }, { id: 'st_wall_angel', sec: 110 }, { id: 'st_side_bend', sec: 120 }] },
+
+  // 20+ MIN (5)
+  { id: 'plan_20_fullbody', title: '全身筋膜深度放鬆 20 分鐘', durationCat: '20+', minutes: 20, focus: '全身深度', desc: '從頭頸到足踝的黃金全身拉筋套餐，適合主動恢復日執行。',
+    steps: [{ id: 'st_neck_side', sec: 90 }, { id: 'st_door_chest', sec: 100 }, { id: 'st_cross_shoulder', sec: 90 }, { id: 'st_child_pose', sec: 100 }, { id: 'st_cat_cow', sec: 90 }, { id: 'st_open_book', sec: 110 }, { id: 'st_cobra', sec: 90 }, { id: 'st_hip_flexor_lunge', sec: 110 }, { id: 'st_pigeon', sec: 120 }, { id: 'st_seated_hamstring', sec: 100 }, { id: 'st_wall_calf_gastroc', sec: 100 }, { id: 'st_happy_baby', sec: 100 }] },
+  { id: 'plan_20_leg_ultimate', title: '大重量腿日 20 分鐘終極恢復流程', durationCat: '20+', minutes: 20, focus: '練後恢復', desc: '榨乾腿力後的豪華修復菜單，深度降低延遲性肌肉痠痛 (DOMS)。',
+    steps: [{ id: 'st_child_pose', sec: 100 }, { id: 'st_world_greatest', sec: 120 }, { id: 'st_hip_flexor_lunge', sec: 120 }, { id: 'st_standing_quad', sec: 120 }, { id: 'st_seated_hamstring', sec: 120 }, { id: 'st_supine_hamstring', sec: 120 }, { id: 'st_pigeon', sec: 130 }, { id: 'st_figure4', sec: 110 }, { id: 'st_butterfly', sec: 100 }, { id: 'st_soleus_bent_calf', sec: 80 }, { id: 'st_happy_baby', sec: 80 }] },
+  { id: 'plan_22_hip_pelvis', title: '深度開髖與骨盆平衡修復 22 分鐘', durationCat: '20+', minutes: 22, focus: '體態改善', desc: '全方位處理前、後、內、外四向髖關節張力，找回輕盈步伐與深蹲深度。',
+    steps: [{ id: 'st_cat_cow', sec: 100 }, { id: 'st_world_greatest', sec: 140 }, { id: 'st_hip_flexor_lunge', sec: 140 }, { id: 'st_90_90_hip', sec: 140 }, { id: 'st_pigeon', sec: 150 }, { id: 'st_butterfly', sec: 120 }, { id: 'st_supine_hamstring', sec: 130 }, { id: 'st_figure4', sec: 130 }, { id: 'st_supine_twist', sec: 130 }, { id: 'st_happy_baby', sec: 140 }] },
+  { id: 'plan_25_weekend_reset', title: '週末全身活動度重置 25 分鐘', durationCat: '20+', minutes: 25, focus: '全身深度', desc: '一週辛勞訓練與工作後的全面保養，從指尖到腳趾重啟身體柔韌度。',
+    steps: [{ id: 'st_chin_tuck', sec: 80 }, { id: 'st_neck_side', sec: 100 }, { id: 'st_levator_scap', sec: 100 }, { id: 'st_door_chest', sec: 110 }, { id: 'st_wall_angel', sec: 100 }, { id: 'st_overhead_tricep', sec: 90 }, { id: 'st_wrist_flexor', sec: 80 }, { id: 'st_cat_cow', sec: 100 }, { id: 'st_thread_needle', sec: 110 }, { id: 'st_side_bend', sec: 100 }, { id: 'st_hip_flexor_lunge', sec: 120 }, { id: 'st_pigeon', sec: 130 }, { id: 'st_seated_hamstring', sec: 110 }, { id: 'st_wall_calf_gastroc', sec: 90 }, { id: 'st_happy_baby', sec: 80 }] },
+  { id: 'plan_25_night_zen', title: '晚間深度靜心釋壓拉筋 25 分鐘', durationCat: '20+', minutes: 25, focus: '睡前助眠', desc: '極致溫和的墊上深度停留流程，釋放神經緊繃、顯著提升深睡比例。',
+    steps: [{ id: 'st_neck_side', sec: 110 }, { id: 'st_neck_chest_open', sec: 100 }, { id: 'st_child_pose', sec: 140 }, { id: 'st_cat_cow', sec: 110 }, { id: 'st_thread_needle', sec: 130 }, { id: 'st_cobra', sec: 100 }, { id: 'st_butterfly', sec: 130 }, { id: 'st_seated_hamstring', sec: 130 }, { id: 'st_figure4', sec: 140 }, { id: 'st_open_book', sec: 140 }, { id: 'st_knee_to_chest', sec: 120 }, { id: 'st_happy_baby', sec: 150 }] },
+
+  // FOAM ROLLING / SMR PLANS (2 NEW IN v9.0)
+  { id: 'plan_10_foam_lower', title: '下肢滾筒筋膜排酸 10 分鐘', durationCat: '10', minutes: 10, focus: '滾筒放鬆', desc: '深蹲、硬舉或跑步後的下肢全套滾筒放鬆：股四頭、外側髂脛束、臀肌、腿後與小腿。',
+    steps: [{ id: 'st_smr_quad', sec: 110 }, { id: 'st_smr_itband', sec: 110 }, { id: 'st_smr_piriformis', sec: 110 }, { id: 'st_smr_hamstring', sec: 110 }, { id: 'st_smr_calves', sec: 100 }, { id: 'st_smr_foot', sec: 60 }] },
+  { id: 'plan_15_foam_full', title: '全身滾筒筋膜深層解壓 15 分鐘', durationCat: '15', minutes: 15, focus: '滾筒放鬆', desc: '從足底、小腿、大腿四面到背闊肌與上背胸椎的完整 SMR 自我筋膜放鬆流程。',
+    steps: [{ id: 'st_smr_rhomboids', sec: 100 }, { id: 'st_smr_lats', sec: 110 }, { id: 'st_smr_piriformis', sec: 110 }, { id: 'st_smr_quad', sec: 110 }, { id: 'st_smr_itband', sec: 110 }, { id: 'st_smr_adductor', sec: 100 }, { id: 'st_smr_hamstring', sec: 100 }, { id: 'st_smr_calves', sec: 100 }, { id: 'st_smr_foot', sec: 60 }] }
+
+];
+
+// Ready-to-load Preset Workout Templates (22 Zero-conflict Encyclopedia Plans!)
+const WORKOUT_TEMPLATES = [
+  // --- 肌力與增肌 (8) ---
+  { id: 'tpl_push', cat: 'strength', goal: 'hypertrophy', name: '推日課表（胸＋肩中＋三頭）', desc: '標準推日結構，兼顧中上胸、側三角與三頭孤立。', color: '#f43f5e', ids: ['db_bench_press', 'db_incline_press', 'cable_fly_mid', 'db_lat_raise', 'cable_tricep_pushdown'] },
+  { id: 'tpl_pull', cat: 'strength', goal: 'hypertrophy', name: '拉日課表（背＋後束＋二頭）', desc: '垂直下拉與水平划船並重，搭配臉拉護肩。', color: '#0ea5e9', ids: ['cable_lat_pulldown', 'machine_tbar_row', 'cable_single_arm_row', 'cable_face_pull', 'db_incline_curl'] },
+  { id: 'tpl_legs', cat: 'strength', goal: 'hypertrophy', name: '腿臀專項（哈克＋臀推＋腿後＋小腿）', desc: '前後側鏈完整覆蓋，兼顧股四頭與臀腿平衡。', color: '#10b981', ids: ['machine_hack_squat', 'bb_hip_thrust', 'db_bulgarian_split', 'machine_leg_curl', 'db_calf_raise'] },
+  { id: 'tpl_home_db', cat: 'strength', goal: 'hypertrophy', name: '居家純啞鈴全身高效', desc: '只需一對啞鈴即可完成全身均衡刺激。', color: '#f59e0b', ids: ['db_goblet_squat', 'db_floor_press', 'db_one_arm_row', 'db_lat_raise', 'bw_dead_bug'] },
+  { id: 'tpl_upper', cat: 'strength', goal: 'hypertrophy', name: '上肢推拉平衡課表', desc: '推拉拮抗交替安排，提升張力平衡與效率。', color: '#6366f1', ids: ['bb_bench_press', 'cable_seated_row', 'smith_incline_press', 'cable_lat_pulldown', 'cable_face_pull'] },
+  { id: 'tpl_shoulders_arms', cat: 'strength', goal: 'hypertrophy', name: '肩部與手臂精雕專項', desc: '三束三角肌與二三頭均衡雕塑，零肩峰壓迫。', color: '#d97706', ids: ['machine_shoulder_press', 'db_lat_raise', 'reverse_pec_deck', 'db_incline_curl', 'cable_tricep_pushdown'] },
+  { id: 'tpl_fullbody_gym', cat: 'strength', goal: 'strength', name: '健身房全身複合力量', desc: '高效率三大動作導向，適合每週 3 練重訓者。', color: '#0284c7', ids: ['bb_back_squat', 'smith_incline_press', 'machine_tbar_row', 'db_lat_raise', 'cable_pallof_press'] },
+  { id: 'tpl_posture_back', cat: 'strength', goal: 'hypertrophy', name: '久坐族護肩矯正上背', desc: '針對圓肩駝背強化下斜方、菱形肌與肩袖外旋。', color: '#059669', ids: ['cable_lat_pulldown', 'cable_seated_row', 'reverse_pec_deck', 'cable_face_pull', 'bw_bird_dog'] },
+
+  // --- 爆發力專項 (4) ---
+  { id: 'tpl_power_lower', cat: 'power', goal: 'power', name: '下肢彈跳與三關節爆發', desc: '先於神經清醒期做跳箱與立定跳遠，再接壺鈴擺盪與高腳杯深蹲。', color: '#f97316', ids: ['plyo_box_jump', 'plyo_broad_jump', 'kb_swing', 'db_goblet_squat', 'bw_plank'] },
+  { id: 'tpl_power_upper', cat: 'power', goal: 'power', name: '上肢推擊與旋轉爆發力', desc: '強化胸推速度與核心旋轉發力，適合球類與搏擊運動員。', color: '#ea580c', ids: ['plyo_clap_pushup', 'medball_chest_pass', 'medball_rot_throw', 'medball_slam', 'cable_face_pull'] },
+  { id: 'tpl_power_olympic', cat: 'power', goal: 'power', name: '全身競技爆發力（高翻＋雪橇）', desc: '經典全身速率輸出（RFD）課表，建議每組充分休 2–3 分鐘。', color: '#dc2626', ids: ['bb_power_clean', 'sled_power_push', 'medball_rot_throw', 'bw_dead_bug'] },
+  { id: 'tpl_runner_strength', cat: 'power', goal: 'power', name: '跑者單腿穩定與彈力強化', desc: '強化步態側向穩定、小腿肌腱剛性與單腿推進力。', color: '#f59e0b', ids: ['plyo_lateral_bound', 'db_bulgarian_split', 'db_rdl', 'db_calf_raise', 'bw_side_plank'] },
+
+  // --- 心肺與 HIIT 體能 (5) ---
+  { id: 'tpl_cardio_z2_45', cat: 'cardio', goal: 'endurance', name: 'Zone 2 粒線體基礎有氧（45分）', desc: '低干擾燃脂經典：30 分斜坡快走 ＋ 15 分划船機穩定 Zone 2。', color: '#06b6d4', ids: ['cardio_incline_walk', 'cardio_rowing_erg'] },
+  { id: 'tpl_cardio_norwegian_4x4', cat: 'cardio', goal: 'endurance', name: '挪威 4×4 最大攝氧量衝刺', desc: '科學實證提升 VO2max 效率最高的 4 分鐘高強度 / 3 分鐘緩和循環。', color: '#e11d48', intervalPreset: 'norwegian', ids: ['cardio_sprint_intervals', 'cardio_incline_walk'] },
+  { id: 'tpl_cardio_hiit_12', cat: 'cardio', goal: 'endurance', name: '12 分鐘零器材燃脂 HIIT', desc: '波比跳、空擊拳擊與跳繩交錯，配合間歇計時器高效飆汗。', color: '#db2777', intervalPreset: 'hiit_40_20', ids: ['cardio_jump_rope', 'cardio_shadow_box', 'cardio_burpee'] },
+  { id: 'tpl_cardio_erg_tri', cat: 'cardio', goal: 'endurance', name: '健身房三鐵體能循環', desc: '划船機 ＋ 風扇單車 ＋ 雪橇衝刺推，低關節衝擊極致體能考驗。', color: '#0891b2', intervalPreset: 'emom_10', ids: ['sled_power_push', 'cardio_rowing_erg', 'cardio_assault_bike'] },
+  { id: 'tpl_cardio_low_impact', cat: 'cardio', goal: 'endurance', name: '護膝零跳躍低衝擊有氧', desc: '膝蓋敏感或重腿隔天首選：倒退雪橇 ＋ 飛輪 ＋ 滑步機。', color: '#0d9488', ids: ['cardio_sled_drag', 'cardio_spin_bike', 'cardio_elliptical'] },
+
+  // --- 肌耐力與代謝循環 (3) ---
+  { id: 'tpl_endurance_full', cat: 'endurance', goal: 'endurance', name: '全身肌耐力代謝循環（15–20下）', desc: '高次數短休息（40 秒）強化局部肌肉抗疲勞與代謝耐受。', color: '#10b981', ids: ['db_goblet_squat', 'bw_pushup', 'cable_seated_row', 'db_walking_lunge', 'bw_plank'] },
+  { id: 'tpl_endurance_core_grip', cat: 'endurance', goal: 'endurance', name: '核心抗旋與握力耐力專項', desc: '農夫走路搭配抗伸展核心與戰繩，全方位建立中段剛性。', color: '#4f46e5', ids: ['bw_dead_bug', 'bw_plank', 'cable_pallof_press', 'db_farmer_walk', 'cardio_battle_ropes'] },
+  { id: 'tpl_core', cat: 'endurance', goal: 'endurance', name: '核心雕刻＋抗旋穩定', desc: '無脊椎過度屈曲的高品質深層核心穩定課表。', color: '#ec4899', ids: ['bw_dead_bug', 'bw_plank', 'cable_pallof_press', 'bw_bird_dog'] },
+
+  // --- 混合體能（重訓＋有氧收尾）& 全民日常 (4) ---
+  { id: 'tpl_hybrid_push_hiit', cat: 'hybrid', goal: 'hypertrophy', name: '上肢推拉 ＋ 戰繩 HIIT 收尾', desc: '先完成上肢複合主訓，最後接 6 分鐘戰繩間歇不干擾力量。', color: '#7c3aed', intervalPreset: 'tabata', ids: ['db_bench_press', 'cable_seated_row', 'db_lat_raise', 'cardio_battle_ropes'] },
+  { id: 'tpl_hybrid_legs_z2', cat: 'hybrid', goal: 'hypertrophy', name: '下肢肌力 ＋ Zone 2 斜坡排酸', desc: '腿臀重訓後接 20 分鐘低衝擊斜坡快走，促循環兼累積有氧量。', color: '#0284c7', ids: ['machine_hack_squat', 'bb_hip_thrust', 'machine_seated_leg_curl', 'cardio_incline_walk'] },
+  { id: 'tpl_hybrid_upper_run', cat: 'hybrid', goal: 'recomp', name: '上肢推拉 ＋ Zone 2 跑步', desc: '上肢重訓後接 25–35 分鐘 Zone 2 跑步，低干擾增肌同時累積有氧基礎。建議完訓後做胸椎與髖屈肌伸展。', color: '#0ea5e9', ids: ['db_bench_press', 'cable_seated_row', 'db_lat_raise', 'cardio_zone2_run'] },
+  { id: 'tpl_hybrid_legs_row', cat: 'hybrid', goal: 'cut', name: '下肢肌力 ＋ 划船機 Zone 2', desc: '腿臀主訓後接 15–20 分鐘划船機穩定 Zone 2，低衝擊全身代謝。完訓優先放鬆髖屈肌與腿後。', color: '#0891b2', ids: ['machine_hack_squat', 'bb_hip_thrust', 'machine_leg_curl', 'cardio_rowing_erg'] },
+  { id: 'tpl_everyday_home_bw', cat: 'endurance', goal: 'endurance', name: '全民居家零器材入門（20 分）', desc: '完全免器材，涵蓋深蹲、跪姿伏地挺身、臀橋、捲腹與開合跳。', color: '#059669', ids: ['bw_air_squat', 'bw_knee_pushup', 'bw_glute_bridge', 'bw_crunch', 'cardio_jumping_jacks'] },
+  { id: 'tpl_everyday_run_rope', cat: 'cardio', goal: 'endurance', name: '日常輕鬆跑跳燃脂（30 分）', desc: '戶外輕鬆慢跑 ＋ 節奏跳繩 ＋ 靠牆靜蹲護膝與核心支撐。', color: '#0891b2', ids: ['cardio_zone2_run', 'cardio_jump_rope', 'bw_wall_sit', 'bw_plank'] }
+];
