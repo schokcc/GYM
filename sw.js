@@ -1,4 +1,5 @@
-const CACHE_NAME = 'fitlogic-pro-v8-cache-28';
+const APP_VERSION = '8.29';
+const CACHE_NAME = 'fitlogic-pro-v8-cache-29';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,8 +12,29 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(
+        CORE_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'reload' }))
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => cache.add(url).catch(() => null))
+        )
+      ))
+      .then(() => self.clients.matchAll({ includeUncontrolled: false }))
+      .then((clients) => {
+        // Fresh install (no controlled tabs yet) activates immediately; updates wait so the app can prompt the user!
+        if (!clients || clients.length === 0) return self.skipWaiting();
+      })
   );
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  } else if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: APP_VERSION, cacheName: CACHE_NAME });
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -25,6 +47,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  if (url.pathname.endsWith('/sw.js') || url.pathname === '/sw.js') {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request)));
+    return;
+  }
   const isNav = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isNav) {
     // Network-First for HTML so GitHub Pages updates take effect immediately when online
