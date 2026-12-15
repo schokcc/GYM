@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '9.3';
+const APP_VERSION = '9.4';
 const DEFAULT_CUSTOM_GOAL = { name: '自訂目標', repMin: 8, repMax: 12, restSec: 90, setsMult: 1.0, weeklyScale: 1.0, cardioBias: 1.0 };
 const TRAINING_GOALS = [
   { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, setsMult: 1.15, weeklyScale: 1.15, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 高容量組數 · 達上限自動升重', volumeBias: 1.15, cardioBias: 0.6 },
@@ -108,7 +108,8 @@ const _rawBaseExercises = [
   ...EXERCISES_PART2,
   ...(typeof EXERCISES_PART3_HYBRID !== 'undefined' ? EXERCISES_PART3_HYBRID : []),
   ...(typeof EXERCISES_PART4_EVERYDAY !== 'undefined' ? EXERCISES_PART4_EVERYDAY : []),
-  ...(typeof EXERCISES_PART5_ADVANCED !== 'undefined' ? EXERCISES_PART5_ADVANCED : [])
+  ...(typeof EXERCISES_PART5_ADVANCED !== 'undefined' ? EXERCISES_PART5_ADVANCED : []),
+  ...(typeof EXERCISES_PART6_ESSENTIALS !== 'undefined' ? EXERCISES_PART6_ESSENTIALS : [])
 ];
 const BASE_EXERCISES = [
   ..._rawBaseExercises.filter(e => e.muscle !== 'cardio'),
@@ -4773,6 +4774,7 @@ function openExerciseDetailModal(exId) {
   const secondaryZones = mapMuscleNamesToZones(secondaryList).filter(z => !primaryZones.includes(z));
   const viewMeta = getPoseViewMeta(ex.pose);
   const showDevPose = /[?&]dev=1\b/.test(location.search || '');
+  const isCustomNoMedia = Boolean(ex.isCustom || !getMediaEntry(ex.id));
   let focusedZone = null;
 
   openModal(`
@@ -4795,7 +4797,7 @@ function openExerciseDetailModal(exId) {
         </div>
       </div>
 
-      <!-- Trainee-First Scroll Body: 1. Animation -> 2. Key Cues -> 3. Common Mistakes -> 4. Anatomy -> 5. Personal/Gym -> 6. Pairings -->
+      <!-- Trainee-First Scroll Body -->
       <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
         ${conflict ? `
           <div class="p-3 rounded-xl border border-[#e11d48]/50 text-xs sm:text-sm flex items-start gap-2.5" style="background:color-mix(in srgb, #e11d48 8%, var(--card))">
@@ -4808,48 +4810,59 @@ function openExerciseDetailModal(exId) {
           </div>
         ` : ''}
 
-        <!-- 1. Hero Motion Stage (Immediately Visible First!) -->
-        <section class="rounded-2xl border border-[var(--border)] pose-stage p-3 sm:p-4">
-          ${renderMediaOrPoseStageHTML('live-pose', ex.id, ex.pose, getMediaEntry(ex.id) ? 'h-52 sm:h-64' : (viewMeta.hasAlt ? 'h-36 sm:h-48' : 'h-44 sm:h-52'), `<span class="font-mono text-[11px] text-[var(--muted-foreground)] truncate flex items-center gap-1">${ic('wind', 'w-3 h-3 text-[#059669]')}${escapeHtml(ex.breathing || '離心吸氣 · 用力呼氣')}</span>`)}
-          ${showDevPose ? `
-            <div class="mt-2 text-[10px]">
-              <button id="toggle-pose-debug" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-mono">[DEV] 顯示 Pose 參數</button>
-              <div id="pose-debug-panel" class="hidden mt-1 p-2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[9px] leading-tight max-h-32 overflow-y-auto"></div>
+        ${isCustomNoMedia ? `
+          <!-- Custom / Hevy-Imported Exercise Notice (No Media, No Generic Guide/Mistakes; Keep Anatomy & Pairings!) -->
+          <section class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4 flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center" style="background:color-mix(in srgb, ${m.color} 14%, var(--card)); color:${m.color}">${ic('dumbbell', 'w-5 h-5')}</div>
+            <div class="min-w-0 space-y-1">
+              <div class="text-xs sm:text-sm font-bold">自訂／匯入動作（沒有示範圖例）</div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">由於這是自訂或從外部匯入的動作，沒有內建示範圖例、動作提示與常見錯誤；下方仍完整標示目標肌群解剖圖與建議配搭動作。</p>
             </div>
-          ` : ''}
-          <div class="grid grid-cols-3 gap-1.5 mt-2.5 pt-2.5 border-t border-[var(--border)]">
-            <button data-phase="play" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1 truncate" style="background:var(--accent)">${ic('pause', 'w-3 h-3')}暫停</button>
-            <button data-phase="0" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">1. 起始</button>
-            <button data-phase="1" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">2. 頂峰</button>
-          </div>
-        </section>
+          </section>
+        ` : `
+          <!-- 1. Hero Motion Stage (Immediately Visible First!) -->
+          <section class="rounded-2xl border border-[var(--border)] pose-stage p-3 sm:p-4">
+            ${renderMediaOrPoseStageHTML('live-pose', ex.id, ex.pose, getMediaEntry(ex.id) ? 'h-52 sm:h-64' : (viewMeta.hasAlt ? 'h-36 sm:h-48' : 'h-44 sm:h-52'), `<span class="font-mono text-[11px] text-[var(--muted-foreground)] truncate flex items-center gap-1">${ic('wind', 'w-3 h-3 text-[#059669]')}${escapeHtml(ex.breathing || '離心吸氣 · 用力呼氣')}</span>`)}
+            ${showDevPose ? `
+              <div class="mt-2 text-[10px]">
+                <button id="toggle-pose-debug" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-mono">[DEV] 顯示 Pose 參數</button>
+                <div id="pose-debug-panel" class="hidden mt-1 p-2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[9px] leading-tight max-h-32 overflow-y-auto"></div>
+              </div>
+            ` : ''}
+            <div class="grid grid-cols-3 gap-1.5 mt-2.5 pt-2.5 border-t border-[var(--border)]">
+              <button data-phase="play" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1 truncate" style="background:var(--accent)">${ic('pause', 'w-3 h-3')}暫停</button>
+              <button data-phase="0" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">1. 起始</button>
+              <button data-phase="1" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">2. 頂峰</button>
+            </div>
+          </section>
 
-        <!-- 2. Core Execution Cues (Directly Under Animation for Instant Reference!) -->
-        <section class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs sm:text-sm font-bold flex items-center gap-1.5">${ic('target', 'w-4 h-4 text-[var(--accent)]')}動作要點（3 步驟）</h3>
-            <span class="text-[11px] text-[var(--muted-foreground)]">點上方 1.起始 / 2.頂峰 可對照</span>
-          </div>
-          <div class="grid md:grid-cols-3 gap-2.5">
-            ${[
-              { idx: 0, title: '1. 起始位置', color: '#0284c7', text: guideObj.setup || '' },
-              { idx: 1, title: '2. 用力發力（向心）', color: '#e11d48', text: guideObj.concentric || '' },
-              { idx: 2, title: '3. 放鬆還原（離心）', color: '#059669', text: guideObj.eccentric || '' }
-            ].map(g => `
-              <div id="guide-card-${g.idx}" class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1 transition-all" style="border-top: 3px solid ${g.color}">
-                <div class="text-xs font-bold" style="color:${g.color}">${g.title}</div>
-                <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(g.text)}</p>
-              </div>`).join('')}
-          </div>
-        </section>
+          <!-- 2. Core Execution Cues (Directly Under Animation for Instant Reference!) -->
+          <section class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs sm:text-sm font-bold flex items-center gap-1.5">${ic('target', 'w-4 h-4 text-[var(--accent)]')}動作要點（3 步驟）</h3>
+              <span class="text-[11px] text-[var(--muted-foreground)]">點上方 1.起始 / 2.頂峰 可對照</span>
+            </div>
+            <div class="grid md:grid-cols-3 gap-2.5">
+              ${[
+                { idx: 0, title: '1. 起始位置', color: '#0284c7', text: guideObj.setup || '' },
+                { idx: 1, title: '2. 用力發力（向心）', color: '#e11d48', text: guideObj.concentric || '' },
+                { idx: 2, title: '3. 放鬆還原（離心）', color: '#059669', text: guideObj.eccentric || '' }
+              ].map(g => `
+                <div id="guide-card-${g.idx}" class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1 transition-all" style="border-top: 3px solid ${g.color}">
+                  <div class="text-xs font-bold" style="color:${g.color}">${g.title}</div>
+                  <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(g.text)}</p>
+                </div>`).join('')}
+            </div>
+          </section>
 
-        <!-- 3. Common Mistakes & Fixes (Right After Cues!) -->
-        <section class="p-3.5 sm:p-4 rounded-xl border border-[#e11d48]/35 space-y-2" style="background:color-mix(in srgb, #e11d48 5%, var(--background))">
-          <div class="text-xs sm:text-sm font-bold text-[#e11d48] flex items-center gap-1.5">${ic('alert', 'w-4 h-4')}常見錯誤與修正（必讀 ${mistakesList.length} 點）</div>
-          <ol class="space-y-1.5 text-xs sm:text-sm leading-relaxed">
-            ${mistakesList.map((mk, idx) => `<li class="flex gap-2"><span class="w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" style="background:#e11d48">${idx + 1}</span><span>${escapeHtml(mk)}</span></li>`).join('')}
-          </ol>
-        </section>
+          <!-- 3. Common Mistakes & Fixes (Right After Cues!) -->
+          <section class="p-3.5 sm:p-4 rounded-xl border border-[#e11d48]/35 space-y-2" style="background:color-mix(in srgb, #e11d48 5%, var(--background))">
+            <div class="text-xs sm:text-sm font-bold text-[#e11d48] flex items-center gap-1.5">${ic('alert', 'w-4 h-4')}常見錯誤與修正（必讀 ${mistakesList.length} 點）</div>
+            <ol class="space-y-1.5 text-xs sm:text-sm leading-relaxed">
+              ${mistakesList.map((mk, idx) => `<li class="flex gap-2"><span class="w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" style="background:#e11d48">${idx + 1}</span><span>${escapeHtml(mk)}</span></li>`).join('')}
+            </ol>
+          </section>
+        `}
 
         <!-- 4. Target Muscle Anatomy Map -->
         <section class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-3.5 sm:p-4 space-y-3">
@@ -4937,11 +4950,11 @@ function openExerciseDetailModal(exId) {
     </div>
   `);
 
-  const anim = startMediaOrPoseAnim('live-pose-box', ex.id, ex.pose, ex.equipment, m.color, {
+  const anim = isCustomNoMedia ? { setPhase() {}, setPaused() {}, setViewMode() {} } : startMediaOrPoseAnim('live-pose-box', ex.id, ex.pose, ex.equipment, m.color, {
     altContainerId: viewMeta.hasAlt ? 'live-pose-alt-box' : null,
     viewMode: viewMeta.hasAlt ? 'dual' : 'primary'
   });
-  if (!getMediaEntry(ex.id)) bindPoseViewSwitcher('live-pose', ex.pose, anim);
+  if (!isCustomNoMedia && !getMediaEntry(ex.id)) bindPoseViewSwitcher('live-pose', ex.pose, anim);
 
   const mapBox = document.getElementById('detail-body-map');
   const lbl = document.getElementById('zone-focus-label');
@@ -5047,10 +5060,21 @@ function openDynamicWarmupModal() {
   let timerId = null;
   requestWakeLock();
 
+  const WARMUP_MEDIA_MAP = {
+    st_cat_cow: 'st_cat_cow', st_world_greatest: 'st_world_greatest',
+    st_hip_flexor: 'st_hip_flexor_lunge', glute_bridge: 'bw_glute_bridge',
+    st_soleus_calf: 'st_soleus_bent_calf', air_squat: 'bw_air_squat',
+    st_open_book: 'st_open_book', st_wall_angel: 'st_wall_angel',
+    band_pull_apart: 'band_pull_apart', st_wrist: 'st_wrist_flexor',
+    bw_knee_pushup: 'bw_knee_pushup', st_thread_needle: 'st_thread_needle',
+    st_child: 'st_child_pose', st_door_chest: 'st_door_chest'
+  };
+
   function renderStep() {
     const cur = wu.steps[stepIdx];
     const totalSteps = wu.steps.length;
     const wuVm = getPoseViewMeta(cur.pose);
+    const wuMediaId = WARMUP_MEDIA_MAP[cur.pose] || cur.pose;
     openModal(`
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-4">
         <div class="flex items-start justify-between gap-2">
@@ -5067,7 +5091,7 @@ function openDynamicWarmupModal() {
         </div>
 
         <div class="rounded-xl pose-stage border border-[var(--border)] p-2.5 sm:p-3">
-          ${renderDualPoseStageHTML('wu-pose', cur.pose, wuVm.hasAlt ? 'h-32 sm:h-40' : 'h-44')}
+          ${renderMediaOrPoseStageHTML('wu-pose', wuMediaId, cur.pose, getMediaEntry(wuMediaId) ? 'h-48 sm:h-56' : (wuVm.hasAlt ? 'h-32 sm:h-40' : 'h-44'))}
         </div>
 
         <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
@@ -5087,11 +5111,11 @@ function openDynamicWarmupModal() {
         </div>
       </div>
     `);
-    const wuAnim = startLivePoseAnim('wu-pose-box', cur.pose, cur.eq, '#0d9488', {
+    const wuAnim = startMediaOrPoseAnim('wu-pose-box', wuMediaId, cur.pose, cur.eq, '#0d9488', {
       altContainerId: wuVm.hasAlt ? 'wu-pose-alt-box' : null,
       viewMode: wuVm.hasAlt ? 'dual' : 'primary'
     });
-    bindPoseViewSwitcher('wu-pose', cur.pose, wuAnim);
+    if (!getMediaEntry(wuMediaId)) bindPoseViewSwitcher('wu-pose', cur.pose, wuAnim);
     if (state.timerInterval) clearInterval(state.timerInterval);
     state.timerInterval = setInterval(() => {
       const el = document.getElementById('wu-timer');
@@ -6607,7 +6631,7 @@ function renderTrainCatalogResultsHTML(data) {
             <article class="surface-card ex-card rounded-2xl p-2.5 flex flex-col justify-between gap-2 min-w-0 overflow-hidden transition-all ${forbidden ? 'forbidden-card' : 'hover:shadow-md'}" style="border-left: 3.5px solid ${forbidden ? '#94a3b8' : m.color}">
               <div class="flex gap-2.5 items-center">
                 <button data-inspect="${ex.id}" class="w-16 h-14 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden hover:opacity-95" title="點擊查看教學與解剖圖">
-                  ${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, forbidden ? '#64748b' : m.color)}
+                  ${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, forbidden ? '#64748b' : m.color, Boolean(ex.isCustom))}
                 </button>
                 <div class="min-w-0 flex-1 space-y-0.5">
                   <div class="flex items-start justify-between gap-1">
@@ -8298,8 +8322,8 @@ function renderStudioTab() {
               <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
                 <div class="font-bold flex items-center gap-1.5">${ic('book', 'w-3.5 h-3.5 text-[var(--accent)]')}關於與動作圖庫授權</div>
                 <div class="text-[var(--muted-foreground)] leading-relaxed">
-                  主力實拍圖庫：free-exercise-db（Unlicense 公有領域）。<br/>
-                  部分動作插畫來源：Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--accent)">RepDB (repdb.co)</a>（涵蓋部分進階訓練與伸展插畫）。
+                  實拍圖庫：free-exercise-db（Unlicense 公有領域）。<br/>
+                  部分動作插畫：Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--accent)">RepDB (repdb.co)</a>；另含 workout-guide / Open-Exercise-Art（CC BY-SA 4.0）與 Wikimedia Commons（CC BY-SA）。
                 </div>
               </div>
               <div class="p-3.5 rounded-xl border border-[#e11d48]/35 flex items-center justify-between gap-3 text-xs" style="background:color-mix(in srgb, #e11d48 5%, var(--background))">
