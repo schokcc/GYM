@@ -2593,25 +2593,44 @@ const RIG3D = (() => {
 
     addEquipment(items, poseDef, body, itemEquip, cam, uid, pal, accentColor);
 
-    // Torso (3D core volume cylinder + sculpted front/back tank quad + athletic shorts)
+    // Torso (3D core volume cylinder + sculpted front/back tank quad)
     items.push(capsuleSVG(body.pel, body.ch, 9.2, 11.4, cam, `url(#${uid}_tank)`, pal.stroke, 1.15, 0.6));
     const torsoPoly = polySVG([body.shL, body.shR, body.hipR, body.hipL], cam, `url(#${uid}_tank)`, pal.stroke, 1.35, 1);
     items.push(torsoPoly);
-    const shortL = lerp3(body.hipL, body.knL, 0.28);
-    const shortR = lerp3(body.hipR, body.knR, 0.28);
-    items.push(polySVG([body.hipL, body.hipR, shortR, shortL], cam, `url(#${uid}_shorts)`, pal.stroke, 1.15, 1));
 
-    // Neck + Head + Hair Cap
+    // 3D Wrapped Athletic Shorts (pelvis band + left/right thigh sleeves so top-down & side views always look fully clothed!)
+    const shortL = lerp3(body.hipL, body.knL, 0.34);
+    const shortR = lerp3(body.hipR, body.knR, 0.34);
+    items.push(capsuleSVG(body.hipL, body.hipR, 8.0, 8.0, cam, `url(#${uid}_shorts)`, pal.stroke, 1.1, -0.6));
+    items.push(capsuleSVG(body.hipL, shortL, 7.6, 6.4, cam, `url(#${uid}_shorts)`, pal.stroke, 1.1, -0.8));
+    items.push(capsuleSVG(body.hipR, shortR, 7.6, 6.4, cam, `url(#${uid}_shorts)`, pal.stroke, 1.1, -0.8));
+    const shortsPoly = polySVG([body.hipL, body.hipR, shortR, shortL], cam, `url(#${uid}_shorts)`, pal.stroke, 1.0, 1);
+    shortsPoly.z -= 0.7;
+    items.push(shortsPoly);
+
+    // Neck + Clean Athletic Head Sphere + 2 Crisp Eyes on Front Face (unmistakable 3D facing direction!)
     items.push(capsuleSVG(body.ch, body.head, 4.0, 3.6, cam, `url(#${uid}_skin)`, pal.stroke, 1.1));
     const hp = cam.project(body.head);
-    const hr = Math.max(5.5, 10.5 * hp.s);
-    const faceDir2D = cam.project(add(body.head, mul(body.shFwd, 12)));
-    const hairDx = (hp.x - faceDir2D.x) * 0.18;
+    const hr = Math.max(5.5, 10.2 * hp.s);
+    const toCam = norm(sub(cam.pos, body.head));
+    const faceDot = dot(body.shFwd, toCam);
+    let faceDetail = '';
+    if (faceDot > 0.12) {
+      const eyeBase = add(body.head, add(mul(body.shFwd, 8.6), mul(body.up, 1.2)));
+      const eLp = cam.project(add(eyeBase, mul(body.shLeft, 3.6)));
+      const eRp = cam.project(add(eyeBase, mul(body.shLeft, -3.6)));
+      const er = Math.max(1.05, 1.55 * hp.s);
+      faceDetail = `<circle cx="${eLp.x.toFixed(1)}" cy="${eLp.y.toFixed(1)}" r="${er.toFixed(1)}" fill="#0f172a"/>
+        <circle cx="${eRp.x.toFixed(1)}" cy="${eRp.y.toFixed(1)}" r="${er.toFixed(1)}" fill="#0f172a"/>`;
+    } else if (faceDot < -0.15) {
+      // Back of head subtle indicator
+      faceDetail = `<circle cx="${hp.x.toFixed(1)}" cy="${hp.y.toFixed(1)}" r="${(hr * 0.86).toFixed(1)}" fill="${pal.hair}" opacity="0.22"/>`;
+    }
     items.push({
       z: hp.z - 1.5,
       svg: `<g>
         <circle cx="${hp.x.toFixed(1)}" cy="${hp.y.toFixed(1)}" r="${hr.toFixed(1)}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.3"/>
-        <path d="M${(hp.x - hr * 0.92).toFixed(1)},${(hp.y - hr * 0.15).toFixed(1)} A${hr.toFixed(1)},${hr.toFixed(1)} 0 0,1 ${(hp.x + hr * 0.92).toFixed(1)},${(hp.y - hr * 0.15).toFixed(1)} Q${(hp.x + hairDx).toFixed(1)},${(hp.y - hr * 0.45).toFixed(1)} ${(hp.x - hr * 0.92).toFixed(1)},${(hp.y - hr * 0.15).toFixed(1)} Z" fill="${pal.hair}" opacity="0.9"/>
+        ${faceDetail}
       </g>`
     });
 
@@ -2662,8 +2681,8 @@ const RIG3D = (() => {
     st_world_greatest: {
       equip: 'mat',
       cams: [
-        { label: '側面視角', yaw: 82, pitch: 12, dist: 370, target: [0, 54, -6], fov: 320 },
-        { label: '前斜旋轉視角', yaw: 28, pitch: 20, dist: 365, target: [0, 54, 4], fov: 320 }
+        { label: '側面視角', yaw: 82, pitch: 12, dist: 400, target: [0, 58, -4], fov: 315 },
+        { label: '前斜旋轉視角', yaw: 28, pitch: 20, dist: 395, target: [0, 58, 4], fov: 315 }
       ],
       eval(t, opts, _eq, ez) {
         let drop = 0, rot = 0;
@@ -2683,7 +2702,7 @@ const RIG3D = (() => {
         }
         const pelvis = [0, 42 - 4 * drop, 2];
         const chest = [0, 54 - 12 * drop + 4 * rot, 40];
-        const wrLStart = [2, 4, 42], wrLDrop = [4, 6, 42], wrLOpen = [-2, 108, 42];
+        const wrLStart = [2, 4, 42], wrLDrop = [4, 6, 42], wrLOpen = [3, 124, 38];
         const elLDrop = [6, 14, 42];
         let wrL, elL = null;
         if (rot > 0) {
@@ -2709,46 +2728,47 @@ const RIG3D = (() => {
     st_thread_needle: {
       equip: 'mat',
       cams: [
-        { label: '側面視角', yaw: 80, pitch: 14, dist: 355, target: [0, 48, 0], fov: 320 },
-        { label: '前斜穿針視角', yaw: 24, pitch: 22, dist: 355, target: [0, 48, 6], fov: 320 }
+        { label: '側面視角', yaw: 80, pitch: 14, dist: 380, target: [0, 56, 0], fov: 315 },
+        { label: '前斜穿針視角', yaw: 24, pitch: 22, dist: 380, target: [0, 56, 6], fov: 315 }
       ],
       a: {
         pelvis: [0, 44, -22], chest: [0, 52, 22], twist: -68,
         anL: [12, 5, -62], toeL: [12, 4, -74], knL: [12, 6, -24],
         anR: [-12, 5, -62], toeR: [-12, 4, -74], knR: [-12, 6, -24],
         wrL: [16, 4, 24], elPoleL: [0.3, 0, -0.9],
-        wrR: [-18, 98, 22], elPoleR: [-0.8, 0.3, -0.2],
+        wrR: [-14, 118, 20], elPoleR: [-0.8, 0.3, -0.2],
         highlight: [0, 52, 18]
       },
       b: {
-        pelvis: [0, 44, -22], chest: [2, 22, 22], twist: 64,
+        pelvis: [0, 44, -22], chest: [2, 24, 22], twist: 64,
         anL: [12, 5, -62], toeL: [12, 4, -74], knL: [12, 6, -24],
         anR: [-12, 5, -62], toeR: [-12, 4, -74], knR: [-12, 6, -24],
         wrL: [22, 4, 34], elPoleL: [0.8, 0.5, 0.2],
-        wrR: [54, 5, 22], elPoleR: [0.2, 0.3, 0.8],
+        wrR: [54, 6, 22], elPoleR: [0.2, 0.3, 0.8],
         highlight: [0, 26, 18]
       }
     },
 
-    // 3. Open Book Thoracic Stretch (Side-lying stacked knees, top arm sweeping 180 deg open!)
+    // 3. Open Book Thoracic Stretch (Clean right-side lying: bottom R arm grounded +X, top L arm sweeps 180° overhead to -X!)
     st_open_book: {
       equip: 'mat',
       cams: [
-        { label: '俯視開胸視角', yaw: 0, pitch: 72, dist: 300, target: [0, 10, 4], fov: 330 },
-        { label: '前斜開胸視角', yaw: 34, pitch: 30, dist: 300, target: [0, 18, 4], fov: 330 }
+        { label: '俯視開胸視角', yaw: 0, pitch: 72, dist: 315, target: [0, 14, 4], fov: 325 },
+        { label: '前斜開胸視角', yaw: 34, pitch: 30, dist: 315, target: [0, 22, 4], fov: 325 }
       ],
       eval(t) {
         const tc = Math.max(0, Math.min(1, Number(t) || 0));
-        const ang = tc * Math.PI; // 0 = arm stacked right (+X), PI = opened fully left (-X)
-        const wrR = [Math.cos(ang) * 52, 8 + Math.sin(ang) * 44, -18];
+        const ang = tc * Math.PI; // 0 = top left arm stacked at +X, PI = swept open to -X
+        const wrL = [Math.cos(ang) * 52, 10 + Math.sin(ang) * 46, -22];
         return {
-          pelvis: [0, 10, 18], chest: [0, 11, -24], leftDir: [0, 1, 0], twist: -85 * tc,
-          head: [0, 12, -44],
-          knL: [34, 8, 24], anL: [26, 6, 56], toeL: [34, 4, 62],
-          knR: [32, 16, 24], anR: [24, 14, 56], toeR: [32, 12, 62],
-          wrL: [52, 6, -18], elPoleL: [0.4, 0, 0.8],
-          wrR, elPoleR: [0, 0.8, 0.3],
-          highlight: [0, 14, -20]
+          pelvis: [0, 14, 18], chest: [0, 16, -24], shW: 13, hipW: 9.5,
+          leftDir: [0, 1, 0], twist: -78 * tc,
+          head: [0, 16, -44],
+          knR: [36, 7, 26], anR: [28, 5, 58], toeR: [36, 4, 64],
+          knL: [34, 17, 26], anL: [26, 15, 58], toeL: [34, 14, 64],
+          wrR: [52, 5, -22], elPoleR: [0.3, 0, 0.9],
+          wrL, elPoleL: [0, 0.85, 0.3],
+          highlight: [0, 18, -20]
         };
       }
     },
@@ -2757,8 +2777,8 @@ const RIG3D = (() => {
     st_supine_twist: {
       equip: 'mat',
       cams: [
-        { label: '俯視雙肩貼地', yaw: 0, pitch: 74, dist: 310, target: [0, 10, 6], fov: 330 },
-        { label: '前斜扭轉視角', yaw: 38, pitch: 28, dist: 305, target: [0, 18, 8], fov: 330 }
+        { label: '俯視雙肩貼地', yaw: 0, pitch: 74, dist: 315, target: [0, 10, 6], fov: 325 },
+        { label: '前斜扭轉視角', yaw: 38, pitch: 28, dist: 310, target: [0, 18, 8], fov: 325 }
       ],
       eval(t) {
         const tc = Math.max(0, Math.min(1, Number(t) || 0));
@@ -2851,30 +2871,30 @@ const RIG3D = (() => {
       }
     },
 
-    // 8. Push-Up (True horizontal plank + Top-Down 45° arrow elbows!)
+    // 8. Push-Up (True straight-body horizontal plank + Top-Down 45° arrow elbows!)
     pushup_flat: {
       equip: 'mat',
       cams: [
-        { label: '側面視角', yaw: 88, pitch: 10, dist: 350, target: [0, 32, -8], fov: 330 },
-        { label: '俯視 45° 手肘', yaw: 0, pitch: 72, dist: 365, target: [0, 22, -4], fov: 315 }
+        { label: '側面視角', yaw: 88, pitch: 10, dist: 365, target: [0, 32, -10], fov: 325 },
+        { label: '俯視 45° 手肘', yaw: 0, pitch: 72, dist: 375, target: [0, 22, -6], fov: 315 }
       ],
       a: {
-        pelvis: [0, 18, -8], chest: [0, 18, 36], leftDir: [-1, 0, 0],
-        head: [0, 22, 54],
-        anL: [-10, 8, -76], toeL: [-10, 4, -70], knPoleL: [0, 0.2, 1],
-        anR: [10, 8, -76], toeR: [10, 4, -70], knPoleR: [0, 0.2, 1],
-        wrL: [-28, 4, 34], elPoleL: [-0.65, 0.35, -0.68],
-        wrR: [28, 4, 34], elPoleR: [0.65, 0.35, -0.68],
-        highlight: [0, 20, 32]
+        pelvis: [0, 16, -2], chest: [0, 18, 40], leftDir: [1, 0, 0],
+        head: [0, 21, 58],
+        anL: [10, 9, -82], toeL: [10, 3, -76], knPoleL: [0, -0.25, 0.1],
+        anR: [-10, 9, -82], toeR: [-10, 3, -76], knPoleR: [0, -0.25, 0.1],
+        wrL: [28, 4, 38], elPoleL: [0.65, 0.35, -0.68],
+        wrR: [-28, 4, 38], elPoleR: [-0.65, 0.35, -0.68],
+        highlight: [0, 20, 36]
       },
       b: {
-        pelvis: [0, 32, -8], chest: [0, 50, 36], leftDir: [-1, 0, 0],
-        head: [0, 56, 54],
-        anL: [-10, 8, -76], toeL: [-10, 4, -70], knPoleL: [0, 0.2, 1],
-        anR: [10, 8, -76], toeR: [10, 4, -70], knPoleR: [0, 0.2, 1],
-        wrL: [-28, 4, 36], elPoleL: [-0.65, 0.2, -0.7],
-        wrR: [28, 4, 36], elPoleR: [0.65, 0.2, -0.7],
-        highlight: [0, 48, 32]
+        pelvis: [0, 34, -2], chest: [0, 50, 40], leftDir: [1, 0, 0],
+        head: [0, 56, 58],
+        anL: [10, 9, -82], toeL: [10, 3, -76], knPoleL: [0, -0.25, 0.1],
+        anR: [-10, 9, -82], toeR: [-10, 3, -76], knPoleR: [0, -0.25, 0.1],
+        wrL: [28, 4, 40], elPoleL: [0.65, 0.2, -0.7],
+        wrR: [-28, 4, 40], elPoleR: [-0.65, 0.2, -0.7],
+        highlight: [0, 48, 36]
       }
     },
 
@@ -2903,12 +2923,12 @@ const RIG3D = (() => {
       }
     },
 
-    // 10. Pull-Up (Back + Side)
+    // 10. Pull-Up (Back + Side-3/4 unobstructed by rack upright)
     pullup: {
       equip: 'pullup_bar',
       cams: [
         { label: '背面視角', yaw: 180, pitch: 10, dist: 410, target: [0, 104, 0], fov: 305 },
-        { label: '側面挺胸視角', yaw: 86, pitch: 8, dist: 410, target: [0, 104, 0], fov: 305 }
+        { label: '側斜挺胸視角', yaw: 64, pitch: 10, dist: 410, target: [0, 104, 0], fov: 305 }
       ],
       a: {
         pelvis: [0, 72, 0], chest: [0, 118, 0],
@@ -2928,12 +2948,12 @@ const RIG3D = (() => {
       }
     },
 
-    // 11. Face Pull (Side + Front W-external rotation)
+    // 11. Face Pull (Side + Front-3/4 W-external rotation unobstructed by cable column)
     face_pull: {
       equip: 'cable_high_front',
       cams: [
         { label: '側面視角', yaw: 86, pitch: 8, dist: 400, target: [0, 88, 16], fov: 310 },
-        { label: '正面 W 字外旋', yaw: 20, pitch: 12, dist: 395, target: [0, 88, 6], fov: 310 }
+        { label: '前斜 W 字外旋', yaw: 38, pitch: 12, dist: 405, target: [0, 88, 12], fov: 310 }
       ],
       a: {
         pelvis: [0, 86, 0], chest: [0, 132, 2],
@@ -7605,7 +7625,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '8.32';
+const APP_VERSION = '8.33';
 const DEFAULT_CUSTOM_GOAL = { name: '自訂目標', repMin: 8, repMax: 12, restSec: 90, setsMult: 1.0, weeklyScale: 1.0, cardioBias: 1.0 };
 const TRAINING_GOALS = [
   { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, setsMult: 1.15, weeklyScale: 1.15, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 高容量組數 · 達上限自動升重', volumeBias: 1.15, cardioBias: 0.6 },
@@ -16815,7 +16835,7 @@ function bindTabEvents() {
   </script>
   <script>
     (function() {
-      var LOCAL_APP_VERSION = '8.32';
+      var LOCAL_APP_VERSION = '8.33';
       var swReg = null;
       var waitingWorker = null;
       var refreshing = false;
@@ -16953,4 +16973,5 @@ function bindTabEvents() {
   </script>
 </body>
 </html>
+
 
