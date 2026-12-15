@@ -2276,147 +2276,835 @@ function renderSideForeEquipSVG(equipType, p, itemEquip, barPos, accentColor, db
   return '';
 }
 
-function renderWorldGreatestFrontSVG(t = 0.5, accentColor = '#059669', opts = null) {
+// =========================================================================
+// RIG3D: LIGHTWEIGHT TRUE-3D SKELETON + 2-BONE IK + Z-SORTED MULTI-CAMERA ENGINE
+// World axes (cm): +X = Athlete Left (screen-right in Front view), +Y = Up (0 = floor), +Z = Forward
+// =========================================================================
+const RIG3D = (() => {
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = (a) => Math.hypot(a[0], a[1], a[2]) || 1e-6;
+  const norm = (a) => { const l = len(a); return [a[0] / l, a[1] / l, a[2] / l]; };
+  const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
-  let drop = 0, rot = 0;
-  if (opts && typeof opts.uCycle === 'number') {
-    const u = ((opts.uCycle % 1) + 1) % 1;
-    if (u < 0.28) { drop = ease(u / 0.28); rot = 0; }
-    else if (u < 0.40) { drop = 1; rot = 0; }
-    else if (u < 0.72) {
-      const k = ease((u - 0.40) / 0.32);
-      drop = Math.max(0, 1 - k * 1.45);
-      rot = k;
-    } else if (u < 0.86) { drop = 0; rot = 1; }
-    else { drop = 0; rot = 1 - ease((u - 0.86) / 0.14); }
-  } else {
-    const tc = Math.max(0, Math.min(1, Number(t) || 0));
-    if (tc <= 0.15) { drop = 1; rot = 0; }
-    else if (tc >= 0.85) { drop = 0; rot = 1; }
-    else if (tc < 0.5) { drop = 1 - (tc - 0.15) / 0.35; rot = 0; }
-    else { drop = 0; rot = (tc - 0.5) / 0.35; }
+
+  // Exact 2-bone 3D analytic IK: guarantees constant bone lengths and physically valid bend plane
+  function solveIK(root, target, L1, L2, poleDir) {
+    const dVec = sub(target, root);
+    const dist = Math.max(2, Math.min(L1 + L2 - 0.25, len(dVec)));
+    const fwd = norm(dVec);
+    let perp = sub(poleDir, mul(fwd, dot(poleDir, fwd)));
+    if (len(perp) < 1e-4) perp = cross(fwd, Math.abs(fwd[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]);
+    perp = norm(perp);
+    const cosA = Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist)));
+    const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+    const mid = add(root, add(mul(fwd, L1 * cosA), mul(perp, L1 * sinA)));
+    const end = add(root, mul(fwd, dist));
+    return [mid, end];
   }
 
-  const uid = 'wgs_' + Math.floor(Math.random() * 99999);
-  const pal = A3_UTILS.palette(A3_UTILS.getTheme(), accentColor);
-  const mirrored = Boolean(opts && opts.mirror);
+  // Build local orthonormal frame from torso spine + right-to-left shoulder vector
+  function buildBody(cfg) {
+    const pel = cfg.pelvis;
+    const ch = cfg.chest;
+    const up = norm(sub(ch, pel));
+    // Shoulder axis (+X = athlete left): start from desired leftDir, orthogonalize to spine
+    let leftAxis = cfg.leftDir ? norm(cfg.leftDir) : [1, 0, 0];
+    leftAxis = sub(leftAxis, mul(up, dot(leftAxis, up)));
+    if (len(leftAxis) < 1e-4) leftAxis = [1, 0, 0];
+    leftAxis = norm(leftAxis);
+    const fwdAxis = norm(cross(leftAxis, up));
 
-  // Front-3/4 view geometry: front leg on left (knee stacked over ankle), hands planted INSIDE front foot, rear leg extending back-right
-  const fAn = [66, 118], fKn = [66, 86], fHip = [96, 84];
-  const rHip = [120, 82], rKn = [148, 96], rAn = [174, 116];
+    // Optional thoracic twist (deg around spine axis: positive turns chest toward athlete's left/+X)
+    const twistRad = ((cfg.twist || 0) * Math.PI) / 180;
+    const ct = Math.cos(twistRad), st = Math.sin(twistRad);
+    const shLeft = add(mul(leftAxis, ct), mul(fwdAxis, -st));
+    const shFwd = add(mul(fwdAxis, ct), mul(leftAxis, st));
 
-  // Grounded right support arm (planted firmly inside front foot)
-  const rWr = [118, 118];
-  const rSh = lerpPt([116, 76], [116, 82], drop);
-  const rEl = [118, (rSh[1] + rWr[1]) / 2];
+    const shW = cfg.shW || 19;
+    const hipW = cfg.hipW || 11.5;
+    const shL = add(ch, mul(shLeft, shW));
+    const shR = add(ch, mul(shLeft, -shW));
+    const hipL = add(pel, mul(leftAxis, hipW));
+    const hipR = add(pel, mul(leftAxis, -hipW));
+    const neck = add(ch, mul(up, 8));
+    const head = cfg.head || add(ch, add(mul(up, 20), mul(shFwd, cfg.headFwd || 2)));
 
-  // Rotating left shoulder & head
-  const lShStart = [92, 76], lShDrop = [88, 90], lShOpen = [108, 54];
-  const lSh = rot > 0
-    ? lerpPt(lerpPt(lShStart, lShDrop, drop), lShOpen, rot)
-    : lerpPt(lShStart, lShDrop, drop);
-  const headStart = [104, 60], headDrop = [100, 74], headOpen = [106, 40];
-  const head = rot > 0
-    ? lerpPt(lerpPt(headStart, headDrop, drop), headOpen, rot)
-    : lerpPt(headStart, headDrop, drop);
+    // Limbs via 3D IK (or direct joint overrides)
+    const [elL, wrL] = cfg.elL && cfg.wrL
+      ? [cfg.elL, cfg.wrL]
+      : solveIK(shL, cfg.wrL, 29, 26, cfg.elPoleL || add(mul(shLeft, 0.7), mul(shFwd, -0.7)));
+    const [elR, wrR] = cfg.elR && cfg.wrR
+      ? [cfg.elR, cfg.wrR]
+      : solveIK(shR, cfg.wrR, 29, 26, cfg.elPoleR || add(mul(shLeft, -0.7), mul(shFwd, -0.7)));
+    const [knL, anL] = cfg.knL && cfg.anL
+      ? [cfg.knL, cfg.anL]
+      : solveIK(hipL, cfg.anL, 42, 40, cfg.knPoleL || fwdAxis);
+    const [knR, anR] = cfg.knR && cfg.anR
+      ? [cfg.knR, cfg.anR]
+      : solveIK(hipR, cfg.anR, 42, 40, cfg.knPoleR || fwdAxis);
 
-  // Active left arm: planted inside front foot -> elbow drops beside inner ankle -> sweeps straight up to ceiling (T-line!)
-  const lElStart = [88, 97], lWrStart = [90, 118];
-  const lElDrop = [80, 112], lWrDrop = [92, 118];
-  const lElOpen = [105, 34], lWrOpen = [103, 14];
-  const lEl = rot > 0
-    ? lerpPt(lerpPt(lElStart, lElDrop, drop), lElOpen, rot)
-    : lerpPt(lElStart, lElDrop, drop);
-  const lWr = rot > 0
-    ? lerpPt(lerpPt(lWrStart, lWrDrop, drop), lWrOpen, rot)
-    : lerpPt(lWrStart, lWrDrop, drop);
+    const toeL = cfg.toeL || add(anL, add(mul(fwdAxis, 14), [0, -2, 0]));
+    const toeR = cfg.toeR || add(anR, add(mul(fwdAxis, 14), [0, -2, 0]));
 
-  const stageBg = `<rect x="0" y="0" width="220" height="140" fill="url(#${uid}_spot)"/>
-    <rect x="0" y="124" width="220" height="16" fill="url(#${uid}_floor)" opacity="0.82"/>
-    <line x1="22" y1="120" x2="198" y2="120" stroke="#475569" stroke-width="5.5" stroke-linecap="round" opacity="0.65"/>`;
+    return {
+      pel, ch, neck, head, shL, shR, hipL, hipR,
+      elL, elR, wrL, wrR, knL, knR, anL, anR, toeL, toeR,
+      shFwd, shLeft, up, leftAxis, fwdAxis,
+      highlight: cfg.highlight || null
+    };
+  }
 
-  // Limbs
-  const rTh = A3_UTILS.limb(rHip, rKn, 5.8, 6.2, 4.2, 0.8, 0.42);
-  const rCf = A3_UTILS.limb(rKn, rAn, 4.2, 4.6, 2.8, -0.8, 0.34);
-  const fTh = A3_UTILS.limb(fHip, fKn, 6.6, 7.0, 4.8, -1.0, 0.42);
-  const fCf = A3_UTILS.limb(fKn, fAn, 4.8, 5.3, 3.1, -0.6, 0.34);
-  const rUa = A3_UTILS.limb(rSh, rEl, 4.8, 4.6, 3.5, 0.5, 0.45);
-  const rFa = A3_UTILS.limb(rEl, rWr, 3.5, 3.3, 2.4, 0.3, 0.35);
-  const lUa = A3_UTILS.limb(lSh, lEl, 4.8, 4.6, 3.5, -0.6, 0.45);
-  const lFa = A3_UTILS.limb(lEl, lWr, 3.5, 3.3, 2.4, -0.4, 0.35);
+  function interpCfg(a, b, t) {
+    const out = {};
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    keys.forEach(k => {
+      const va = a[k], vb = b[k];
+      if (Array.isArray(va) && Array.isArray(vb) && va.length === 3) out[k] = lerp3(va, vb, t);
+      else if (typeof va === 'number' && typeof vb === 'number') out[k] = va + (vb - va) * t;
+      else out[k] = va !== undefined ? va : vb;
+    });
+    return out;
+  }
 
-  const torsoPath = `M${lSh[0].toFixed(1)},${lSh[1].toFixed(1)} L${rSh[0].toFixed(1)},${rSh[1].toFixed(1)} L${rHip[0].toFixed(1)},${rHip[1].toFixed(1)} L${fHip[0].toFixed(1)},${fHip[1].toFixed(1)} Z`;
-  const shortsPath = `M${(fHip[0]-3).toFixed(1)},${(fHip[1]-2).toFixed(1)} L${(rHip[0]+3).toFixed(1)},${(rHip[1]-2).toFixed(1)} L${(rHip[0]+6).toFixed(1)},${(rHip[1]+10).toFixed(1)} L${(fHip[0]-5).toFixed(1)},${(fHip[1]+10).toFixed(1)} Z`;
-  const glowOp = (0.35 + 0.50 * Math.max(drop, rot)).toFixed(2);
-  const activeGlow = rot >= drop
-    ? `<ellipse cx="${((lSh[0]+rSh[0])/2).toFixed(1)}" cy="${((lSh[1]+rSh[1])/2+4).toFixed(1)}" rx="14" ry="9" fill="url(#${uid}_glow)" opacity="${glowOp}" />`
-    : `<ellipse cx="86" cy="96" rx="13" ry="10" fill="url(#${uid}_glow)" opacity="${glowOp}" />`;
+  // Perspective 3D camera projection into 220x140 SVG viewport
+  function makeCamera(cam) {
+    const yaw = ((cam.yaw || 0) * Math.PI) / 180;
+    const pitch = ((cam.pitch || 10) * Math.PI) / 180;
+    const dist = cam.dist || 360;
+    const target = cam.target || [0, 68, 0];
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const sy = Math.sin(yaw), cy = Math.cos(yaw);
+    const pos = [target[0] + dist * sy * cp, target[1] + dist * sp, target[2] + dist * cy * cp];
+    const fwd = norm(sub(target, pos));
+    let upRef = [0, 1, 0];
+    if (Math.abs(dot(fwd, upRef)) > 0.985) upRef = [0, 0, -1];
+    const right = norm(cross(fwd, upRef));
+    const up = cross(right, fwd);
+    const fov = cam.fov || 310;
+    const cx = cam.cx ?? 110;
+    const cy2 = cam.cy ?? 74;
 
-  return `<svg viewBox="0 0 220 140" class="pose-svg" role="img" aria-label="世界最偉大伸展正面旋轉視角">
-    ${A3_UTILS.defsSVG(uid, pal)}
-    ${stageBg}
-    ${mirrored ? '<g transform="translate(220,0) scale(-1,1)">' : ''}
-    <!-- Knee-over-ankle alignment guide -->
-    <line x1="${fAn[0]}" y1="82" x2="${fAn[0]}" y2="119" stroke="${accentColor}" stroke-width="1" stroke-dasharray="2.5 2.5" opacity="0.45"/>
+    return {
+      pos, fwd, right, up, fov,
+      project(pt) {
+        const rel = sub(pt, pos);
+        const z = Math.max(25, dot(rel, fwd));
+        const x = dot(rel, right);
+        const y = dot(rel, up);
+        const s = fov / z;
+        return { x: cx + x * s, y: cy2 - y * s, z, s };
+      }
+    };
+  }
 
-    <!-- Rear Leg (2.5D far layer, lifted straight back) -->
-    <g opacity="0.76">
-      <path d="${rTh.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.2"/>
-      <path d="${rCf.d}" fill="${pal.farCol}" stroke="${pal.stroke}" stroke-width="1.2"/>
-      <ellipse cx="${(rAn[0]+3).toFixed(1)}" cy="${(rAn[1]+2).toFixed(1)}" rx="5.5" ry="2.6" fill="#334155" stroke="${pal.stroke}" stroke-width="1"/>
-    </g>
+  function mirrorX(pt) { return [-pt[0], pt[1], pt[2]]; }
+  function mirrorBody(b) {
+    const swap = (k1, k2) => { const t1 = mirrorX(b[k1]), t2 = mirrorX(b[k2]); b[k1] = t2; b[k2] = t1; };
+    b.pel = mirrorX(b.pel); b.ch = mirrorX(b.ch); b.neck = mirrorX(b.neck); b.head = mirrorX(b.head);
+    b.shFwd = mirrorX(b.shFwd); b.shLeft = mirrorX(b.shLeft);
+    if (b.highlight) b.highlight = mirrorX(b.highlight);
+    swap('shL', 'shR'); swap('hipL', 'hipR'); swap('elL', 'elR'); swap('wrL', 'wrR');
+    swap('knL', 'knR'); swap('anL', 'anR'); swap('toeL', 'toeR');
+    return b;
+  }
 
-    <!-- Support Arm (grounded inside front foot) -->
-    <path d="${rUa.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.3"/>
-    <path d="${rFa.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.25"/>
-    ${A3_UTILS.drawHand(rWr, uid, pal)}
+  function polySVG(pts3, cam, fill, stroke, sw = 1.2, op = 1) {
+    const pr = pts3.map(p => cam.project(p));
+    const z = pr.reduce((s, p) => s + p.z, 0) / pr.length;
+    const d = pr.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') + ' Z';
+    return { z, svg: `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" opacity="${op}"/>` };
+  }
 
-    <!-- Torso & Shorts (twisting open vertically on rot) -->
-    <path d="${torsoPath}" fill="url(#${uid}_tank)" stroke="${pal.stroke}" stroke-width="1.45" stroke-linejoin="round"/>
-    <path d="${shortsPath}" fill="url(#${uid}_shorts)" stroke="${pal.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
-    ${activeGlow}
+  function capsuleSVG(p1, p2, r1, r2, cam, fill, stroke, sw = 1.25, zBias = 0) {
+    const a = cam.project(p1), b = cam.project(p2);
+    const z = (a.z + b.z) * 0.5 + zBias;
+    const ra = Math.max(1.4, r1 * a.s), rb = Math.max(1.4, r2 * b.s);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 1.2) {
+      const r = Math.max(ra, rb);
+      return { z, svg: `<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>` };
+    }
+    const nx = -dy / d, ny = dx / d;
+    const p1L = [a.x + nx * ra, a.y + ny * ra], p1R = [a.x - nx * ra, a.y - ny * ra];
+    const p2L = [b.x + nx * rb, b.y + ny * rb], p2R = [b.x - nx * rb, b.y - ny * rb];
+    const path = `M${p1L[0].toFixed(1)},${p1L[1].toFixed(1)} L${p2L[0].toFixed(1)},${p2L[1].toFixed(1)} A${rb.toFixed(1)},${rb.toFixed(1)} 0 0,0 ${p2R[0].toFixed(1)},${p2R[1].toFixed(1)} L${p1R[0].toFixed(1)},${p1R[1].toFixed(1)} A${ra.toFixed(1)},${ra.toFixed(1)} 0 0,0 ${p1L[0].toFixed(1)},${p1L[1].toFixed(1)} Z`;
+    return { z, svg: `<path d="${path}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>` };
+  }
 
-    <!-- Front Leg (foreground, vertical shin & planted sneaker) -->
-    <path d="${fTh.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>
-    <path d="${fCf.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>
-    <ellipse cx="${fAn[0]}" cy="${fAn[1]+1.5}" rx="7.0" ry="3.0" fill="#1e293b" stroke="${pal.stroke}" stroke-width="1.1"/>
-    <line x1="${fAn[0]-6.5}" y1="${fAn[1]+3}" x2="${fAn[0]+6.5}" y2="${fAn[1]+3}" stroke="#f8fafc" stroke-width="1.7" stroke-linecap="round"/>
+  function sneakerSVG(an, toe, cam, pal) {
+    const a = cam.project(an), b = cam.project(toe);
+    const z = (a.z + b.z) * 0.5 - 1;
+    const ra = Math.max(2.2, 4.4 * a.s), rb = Math.max(1.8, 3.3 * b.s);
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (d < 2.2) {
+      return {
+        z,
+        svg: `<ellipse cx="${a.x.toFixed(1)}" cy="${(a.y + 1).toFixed(1)}" rx="${(ra * 1.35).toFixed(1)}" ry="${(ra * 0.85).toFixed(1)}" fill="#1e293b" stroke="${pal.stroke}" stroke-width="1.05"/>`
+      };
+    }
+    const nx = -dy / d, ny = dx / d;
+    const p1L = [a.x + nx * ra, a.y + ny * ra], p1R = [a.x - nx * ra, a.y - ny * ra];
+    const p2L = [b.x + nx * rb, b.y + ny * rb], p2R = [b.x - nx * rb, b.y - ny * rb];
+    const body = `M${p1L[0].toFixed(1)},${p1L[1].toFixed(1)} L${p2L[0].toFixed(1)},${p2L[1].toFixed(1)} A${rb.toFixed(1)},${rb.toFixed(1)} 0 0,0 ${p2R[0].toFixed(1)},${p2R[1].toFixed(1)} L${p1R[0].toFixed(1)},${p1R[1].toFixed(1)} A${ra.toFixed(1)},${ra.toFixed(1)} 0 0,0 ${p1L[0].toFixed(1)},${p1L[1].toFixed(1)} Z`;
+    return {
+      z,
+      svg: `<g><path d="${body}" fill="#1e293b" stroke="${pal.stroke}" stroke-width="1.05"/><line x1="${a.x.toFixed(1)}" y1="${(a.y + ra * 0.55).toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${(b.y + rb * 0.55).toFixed(1)}" stroke="#f8fafc" stroke-width="1.4" stroke-linecap="round"/></g>`
+    };
+  }
 
-    <!-- Head & Neck -->
-    <path d="${A3_UTILS.limb([(lSh[0]+rSh[0])/2, (lSh[1]+rSh[1])/2], [head[0], head[1]+6], 3.5, 3.3, 3.1, 0, 0.5).d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.1"/>
-    <ellipse cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" rx="8.0" ry="8.8" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.4"/>
-    <path d="M${(head[0]-7.5).toFixed(1)},${(head[1]-2).toFixed(1)} C${(head[0]-7.5).toFixed(1)},${(head[1]-9.5).toFixed(1)} ${(head[0]+7.5).toFixed(1)},${(head[1]-9.5).toFixed(1)} ${(head[0]+7.5).toFixed(1)},${(head[1]-2).toFixed(1)} C${(head[0]+4).toFixed(1)},${(head[1]-5.2).toFixed(1)} ${(head[0]-4).toFixed(1)},${(head[1]-5.2).toFixed(1)} ${(head[0]-7.5).toFixed(1)},${(head[1]-2).toFixed(1)} Z" fill="${pal.hair}" opacity="0.9"/>
+  function addEquipment(items, poseDef, body, itemEquip, cam, uid, pal, accentColor) {
+    const eq = poseDef.equip || 'floor';
+    const isMat = eq === 'mat';
+    // 3D Floor or Exercise Mat (always rendered at bottom layer)
+    const floorSizeX = isMat ? 64 : 84, floorSizeZ = isMat ? 94 : 84;
+    const fCorners = [
+      [-floorSizeX, 0, -floorSizeZ], [floorSizeX, 0, -floorSizeZ],
+      [floorSizeX, 0, floorSizeZ], [-floorSizeX, 0, floorSizeZ]
+    ];
+    const floorItem = polySVG(
+      fCorners, cam,
+      isMat ? (pal.isDark ? '#1e293b' : '#e2e8f0') : (pal.isDark ? '#0f172a' : '#f1f5f9'),
+      pal.isDark ? '#334155' : '#cbd5e1', 1.1, isMat ? 0.92 : 0.72
+    );
+    floorItem.z = 9999;
+    items.push(floorItem);
 
-    <!-- Active Rotating Arm (drops elbow to inner ankle -> opens to vertical T skyward) -->
-    <path d="${lUa.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.35"/>
-    <path d="${lFa.d}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.3"/>
-    ${A3_UTILS.drawHand(lWr, uid, pal)}
+    // Subtle 3D ground contact shadow projected directly onto Y = 0
+    const shPts = [body.pel, body.ch, body.anL, body.anR];
+    const shCenter = [
+      shPts.reduce((s, p) => s + p[0], 0) / shPts.length,
+      0.2,
+      shPts.reduce((s, p) => s + p[2], 0) / shPts.length
+    ];
+    const shP = cam.project(shCenter);
+    items.push({
+      z: 9998,
+      svg: `<ellipse cx="${shP.x.toFixed(1)}" cy="${shP.y.toFixed(1)}" rx="${(34 * shP.s).toFixed(1)}" ry="${(12 * shP.s).toFixed(1)}" fill="url(#${uid}_shadow)" opacity="0.55"/>`
+    });
 
-    <!-- Curved Thoracic Rotation Arc Arrow -->
-    <path d="M78,104 Q72,56 96,20" fill="none" stroke="${accentColor}" stroke-width="2.0" stroke-dasharray="3.5 3" stroke-linecap="round" marker-end="url(#${uid})" opacity="0.88"/>
-    ${rot > 0.65 ? `<line x1="${rWr[0]}" y1="${rWr[1]}" x2="${lWr[0]}" y2="${lWr[1]}" stroke="${accentColor}" stroke-width="1.2" stroke-dasharray="2.5 2.5" opacity="0.45"/>` : ''}
-    ${mirrored ? '</g>' : ''}
-    ${opts && opts.phaseLabel ? A3_UTILS.phasePill(opts.phaseLabel, pal) : ''}
-    ${A3_UTILS.tempoBar(opts, accentColor, pal)}
-  </svg>`;
-}
+    // Bench / Rack / Pull-up Bar / Cable Tower
+    if (eq === 'bench_flat') {
+      items.push(polySVG([[-15, 42, -52], [15, 42, -52], [15, 42, 30], [-15, 42, 30]], cam, '#334155', pal.stroke, 1.1, 0.92));
+      items.push(polySVG([[-15, 36, -52], [15, 36, -52], [15, 42, -52], [-15, 42, -52]], cam, '#1e293b', pal.stroke, 0.9, 0.9));
+      items.push(polySVG([[15, 36, -52], [15, 36, 30], [15, 42, 30], [15, 42, -52]], cam, '#1e293b', pal.stroke, 0.9, 0.9));
+      [[-10, -42], [10, -42], [-10, 22], [10, 22]].forEach(([lx, lz]) => {
+        items.push(capsuleSVG([lx, 0, lz], [lx, 38, lz], 2.5, 2.5, cam, '#475569', pal.stroke, 0.9));
+      });
+    } else if (eq === 'bench_incline') {
+      items.push(polySVG([[-15, 38, 0], [15, 38, 0], [15, 38, 30], [-15, 38, 30]], cam, '#334155', pal.stroke, 1.1, 0.92));
+      items.push(polySVG([[-15, 38, 0], [15, 38, 0], [15, 76, -52], [-15, 76, -52]], cam, '#334155', pal.stroke, 1.1, 0.92));
+      [[-10, 24], [10, 24], [-10, -44], [10, -44]].forEach(([lx, lz]) => {
+        items.push(capsuleSVG([lx, 0, lz], [lx, lz < 0 ? 68 : 38, lz], 2.5, 2.5, cam, '#475569', pal.stroke, 0.9));
+      });
+    } else if (eq === 'rear_bench') {
+      items.push(polySVG([[-24, 42, -72], [24, 42, -72], [24, 42, -44], [-24, 42, -44]], cam, '#334155', pal.stroke, 1.1, 0.9));
+      [[-18, -66], [18, -66], [-18, -48], [18, -48]].forEach(([lx, lz]) => {
+        items.push(capsuleSVG([lx, 0, lz], [lx, 42, lz], 2.4, 2.4, cam, '#475569', pal.stroke, 0.9));
+      });
+    } else if (eq === 'pullup_bar') {
+      items.push(capsuleSVG([-52, 0, 0], [-52, 174, 0], 2.8, 2.8, cam, '#64748b', pal.stroke, 0.9));
+      items.push(capsuleSVG([52, 0, 0], [52, 174, 0], 2.8, 2.8, cam, '#64748b', pal.stroke, 0.9));
+      items.push(capsuleSVG([-54, 174, 0], [54, 174, 0], 3.4, 3.4, cam, `url(#${uid}_metal)`, pal.stroke, 1.0));
+    } else if (eq === 'lat_pulldown_mach') {
+      items.push(polySVG([[-18, 44, -18], [18, 44, -18], [18, 44, 18], [-18, 44, 18]], cam, '#334155', pal.stroke, 1.0, 0.9));
+      items.push(capsuleSVG([0, 0, 0], [0, 44, 0], 4, 4, cam, '#475569', pal.stroke, 0.9));
+      items.push(capsuleSVG([-18, 56, 26], [18, 56, 26], 4.2, 4.2, cam, '#1e293b', pal.stroke, 1.0));
+      items.push(capsuleSVG([0, 0, 56], [0, 176, 56], 3.8, 3.8, cam, '#475569', pal.stroke, 1.0));
+      const barMid = lerp3(body.wrL, body.wrR, 0.5);
+      const pTop = cam.project([0, 176, 12]), pBar = cam.project(barMid);
+      items.push({ z: (pTop.z + pBar.z) * 0.5, svg: `<line x1="${pTop.x.toFixed(1)}" y1="${pTop.y.toFixed(1)}" x2="${pBar.x.toFixed(1)}" y2="${pBar.y.toFixed(1)}" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 2"/>` });
+      items.push(capsuleSVG(add(body.wrL, [10, 0, 0]), add(body.wrR, [-10, 0, 0]), 2.6, 2.6, cam, `url(#${uid}_metal)`, pal.stroke, 1.0, -2));
+    } else if (eq === 'cable_high_front') {
+      items.push(capsuleSVG([0, 0, 82], [0, 168, 82], 4.0, 4.0, cam, '#475569', pal.stroke, 1.0));
+      const pAnc = cam.project([0, 138, 80]);
+      [body.wrL, body.wrR].forEach(w => {
+        const pw = cam.project(w);
+        items.push({ z: (pAnc.z + pw.z) * 0.5, svg: `<line x1="${pAnc.x.toFixed(1)}" y1="${pAnc.y.toFixed(1)}" x2="${pw.x.toFixed(1)}" y2="${pw.y.toFixed(1)}" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 2"/>` });
+      });
+    }
+
+    // Handheld 3D Barbell / Dumbbells / Kettlebell (projected through exact 3D camera!)
+    const useHand = poseDef.handEquip;
+    if (useHand) {
+      const effectiveEq = itemEquip === 'barbell' || poseDef.forceEquip === 'barbell' ? 'barbell'
+        : itemEquip === 'kettlebell' ? 'kettlebell'
+        : (itemEquip === 'dumbbell' || poseDef.forceEquip === 'dumbbell' ? 'dumbbell' : itemEquip);
+      if (effectiveEq === 'barbell') {
+        const axis = norm(sub(body.wrL, body.wrR));
+        const endL = add(body.wrL, mul(axis, 28));
+        const endR = add(body.wrR, mul(axis, -28));
+        items.push(capsuleSVG(endR, endL, 2.3, 2.3, cam, `url(#${uid}_metal)`, pal.stroke, 1.0, -2));
+        // 3D Olympic bumper plates (true perspective disc orientation!)
+        [add(body.wrL, mul(axis, 18)), add(body.wrR, mul(axis, -18))].forEach(plateC => {
+          let u1 = cross(axis, [0, 1, 0]);
+          if (len(u1) < 1e-3) u1 = cross(axis, [0, 0, 1]);
+          u1 = norm(u1);
+          const u2 = norm(cross(axis, u1));
+          const R = 13.5;
+          const ring = [];
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2;
+            ring.push(add(plateC, add(mul(u1, Math.cos(ang) * R), mul(u2, Math.sin(ang) * R))));
+          }
+          const platePoly = polySVG(ring, cam, `url(#${uid}_plate)`, pal.stroke, 1.2, 0.94);
+          platePoly.z -= 2.5;
+          items.push(platePoly);
+        });
+      } else if (effectiveEq === 'dumbbell') {
+        [body.wrL, body.wrR].forEach(w => {
+          const dAxis = poseDef.dbAxis || [1, 0, 0];
+          const pA = add(w, mul(dAxis, -10)), pB = add(w, mul(dAxis, 10));
+          items.push(capsuleSVG(pA, pB, 2.2, 2.2, cam, `url(#${uid}_metal)`, pal.stroke, 0.9, -2));
+          items.push(capsuleSVG(add(w, mul(dAxis, -11)), add(w, mul(dAxis, -6)), 5.8, 5.8, cam, `url(#${uid}_plate)`, pal.stroke, 1.0, -2.5));
+          items.push(capsuleSVG(add(w, mul(dAxis, 6)), add(w, mul(dAxis, 11)), 5.8, 5.8, cam, `url(#${uid}_plate)`, pal.stroke, 1.0, -2.5));
+        });
+      } else if (effectiveEq === 'kettlebell') {
+        const mid = lerp3(body.wrL, body.wrR, 0.5);
+        const pK = cam.project(add(mid, [0, -7, 0]));
+        items.push({ z: pK.z - 2, svg: `<circle cx="${pK.x.toFixed(1)}" cy="${pK.y.toFixed(1)}" r="${(7.5 * pK.s).toFixed(1)}" fill="url(#${uid}_plate)" stroke="${pal.stroke}" stroke-width="1.1"/>` });
+      }
+    }
+  }
+
+  function render(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor = '#2563eb', opts = null) {
+    const poseDef = POSES_3D[poseKey];
+    if (!poseDef) return null;
+    const camDef = (opts && opts.useAltView && poseDef.cams[1]) ? poseDef.cams[1] : poseDef.cams[0];
+    const cam = makeCamera(camDef);
+
+    // Evaluate keyframe(s)
+    let bodyCfg;
+    if (typeof poseDef.eval === 'function') {
+      bodyCfg = poseDef.eval(t, opts, itemEquip, ease);
+    } else {
+      bodyCfg = interpCfg(poseDef.a, poseDef.b, Math.max(0, Math.min(1, Number(t) || 0)));
+    }
+    const body = buildBody(bodyCfg);
+    if (opts && opts.mirror) mirrorBody(body);
+
+    const uid = 'r3_' + Math.floor(Math.random() * 99999);
+    const pal = A3_UTILS.palette(A3_UTILS.getTheme(), accentColor);
+    const items = [];
+
+    addEquipment(items, poseDef, body, itemEquip, cam, uid, pal, accentColor);
+
+    // Torso (3D core volume cylinder + sculpted front/back tank quad + athletic shorts)
+    items.push(capsuleSVG(body.pel, body.ch, 9.2, 11.4, cam, `url(#${uid}_tank)`, pal.stroke, 1.15, 0.6));
+    const torsoPoly = polySVG([body.shL, body.shR, body.hipR, body.hipL], cam, `url(#${uid}_tank)`, pal.stroke, 1.35, 1);
+    items.push(torsoPoly);
+    const shortL = lerp3(body.hipL, body.knL, 0.28);
+    const shortR = lerp3(body.hipR, body.knR, 0.28);
+    items.push(polySVG([body.hipL, body.hipR, shortR, shortL], cam, `url(#${uid}_shorts)`, pal.stroke, 1.15, 1));
+
+    // Neck + Head + Hair Cap
+    items.push(capsuleSVG(body.ch, body.head, 4.0, 3.6, cam, `url(#${uid}_skin)`, pal.stroke, 1.1));
+    const hp = cam.project(body.head);
+    const hr = Math.max(5.5, 10.5 * hp.s);
+    const faceDir2D = cam.project(add(body.head, mul(body.shFwd, 12)));
+    const hairDx = (hp.x - faceDir2D.x) * 0.18;
+    items.push({
+      z: hp.z - 1.5,
+      svg: `<g>
+        <circle cx="${hp.x.toFixed(1)}" cy="${hp.y.toFixed(1)}" r="${hr.toFixed(1)}" fill="url(#${uid}_skin)" stroke="${pal.stroke}" stroke-width="1.3"/>
+        <path d="M${(hp.x - hr * 0.92).toFixed(1)},${(hp.y - hr * 0.15).toFixed(1)} A${hr.toFixed(1)},${hr.toFixed(1)} 0 0,1 ${(hp.x + hr * 0.92).toFixed(1)},${(hp.y - hr * 0.15).toFixed(1)} Q${(hp.x + hairDx).toFixed(1)},${(hp.y - hr * 0.45).toFixed(1)} ${(hp.x - hr * 0.92).toFixed(1)},${(hp.y - hr * 0.15).toFixed(1)} Z" fill="${pal.hair}" opacity="0.9"/>
+      </g>`
+    });
+
+    // Legs + Sneakers
+    items.push(capsuleSVG(body.hipL, body.knL, 6.8, 5.1, cam, `url(#${uid}_skin)`, pal.stroke, 1.25));
+    items.push(capsuleSVG(body.knL, body.anL, 4.9, 3.3, cam, `url(#${uid}_skin)`, pal.stroke, 1.25));
+    items.push(sneakerSVG(body.anL, body.toeL, cam, pal));
+    items.push(capsuleSVG(body.hipR, body.knR, 6.8, 5.1, cam, `url(#${uid}_skin)`, pal.stroke, 1.25));
+    items.push(capsuleSVG(body.knR, body.anR, 4.9, 3.3, cam, `url(#${uid}_skin)`, pal.stroke, 1.25));
+    items.push(sneakerSVG(body.anR, body.toeR, cam, pal));
+
+    // Arms + Hands
+    items.push(capsuleSVG(body.shL, body.elL, 5.1, 3.9, cam, `url(#${uid}_skin)`, pal.stroke, 1.2));
+    items.push(capsuleSVG(body.elL, body.wrL, 3.8, 2.8, cam, `url(#${uid}_skin)`, pal.stroke, 1.2));
+    const hLp = cam.project(body.wrL);
+    items.push({ z: hLp.z - 2.2, svg: A3_UTILS.drawHand([hLp.x, hLp.y], uid, pal) });
+
+    items.push(capsuleSVG(body.shR, body.elR, 5.1, 3.9, cam, `url(#${uid}_skin)`, pal.stroke, 1.2));
+    items.push(capsuleSVG(body.elR, body.wrR, 3.8, 2.8, cam, `url(#${uid}_skin)`, pal.stroke, 1.2));
+    const hRp = cam.project(body.wrR);
+    items.push({ z: hRp.z - 2.2, svg: A3_UTILS.drawHand([hRp.x, hRp.y], uid, pal) });
+
+    // Optional active target-muscle highlight glow
+    if (body.highlight) {
+      const hlp = cam.project(body.highlight);
+      items.push({
+        z: hlp.z - 3,
+        svg: `<circle cx="${hlp.x.toFixed(1)}" cy="${hlp.y.toFixed(1)}" r="${(13 * hlp.s).toFixed(1)}" fill="url(#${uid}_glow)" opacity="${(0.45 + 0.35 * (Number(t) || 0)).toFixed(2)}"/>`
+      });
+    }
+
+    // Painter's Algorithm Z-sort (farthest -> nearest)
+    items.sort((a, b) => b.z - a.z);
+
+    const stageBg = `<rect x="0" y="0" width="220" height="140" fill="url(#${uid}_spot)"/>`;
+    return `<svg viewBox="0 0 220 140" class="pose-svg" role="img" aria-label="${escapeHtml(camDef.label || '3D 動作示範圖')}">
+      ${A3_UTILS.defsSVG(uid, pal)}
+      ${stageBg}
+      ${items.map(it => it.svg).join('')}
+      ${opts && opts.phaseLabel ? A3_UTILS.phasePill(opts.phaseLabel, pal) : ''}
+      ${A3_UTILS.tempoBar(opts, accentColor, pal)}
+    </svg>`;
+  }
+
+  // ==================== BATCH 1: 16 TRUE-3D DUAL-CAMERA POSES ====================
+  const POSES_3D = {
+    // 1. World's Greatest Stretch (3-stage flow: lunge -> inner elbow drops to front ankle -> thoracic T-rotation skyward)
+    st_world_greatest: {
+      equip: 'mat',
+      cams: [
+        { label: '側面視角', yaw: 82, pitch: 12, dist: 370, target: [0, 54, -6], fov: 320 },
+        { label: '前斜旋轉視角', yaw: 28, pitch: 20, dist: 365, target: [0, 54, 4], fov: 320 }
+      ],
+      eval(t, opts, _eq, ez) {
+        let drop = 0, rot = 0;
+        if (opts && typeof opts.uCycle === 'number') {
+          const u = ((opts.uCycle % 1) + 1) % 1;
+          if (u < 0.28) { drop = ez(u / 0.28); rot = 0; }
+          else if (u < 0.40) { drop = 1; rot = 0; }
+          else if (u < 0.72) { const k = ez((u - 0.40) / 0.32); drop = Math.max(0, 1 - k * 1.45); rot = k; }
+          else if (u < 0.86) { drop = 0; rot = 1; }
+          else { drop = 0; rot = 1 - ez((u - 0.86) / 0.14); }
+        } else {
+          const tc = Math.max(0, Math.min(1, Number(t) || 0));
+          if (tc <= 0.15) { drop = 1; rot = 0; }
+          else if (tc >= 0.85) { drop = 0; rot = 1; }
+          else if (tc < 0.5) { drop = 1 - (tc - 0.15) / 0.35; rot = 0; }
+          else { drop = 0; rot = (tc - 0.5) / 0.35; }
+        }
+        const pelvis = [0, 42 - 4 * drop, 2];
+        const chest = [0, 54 - 12 * drop + 4 * rot, 40];
+        const wrLStart = [2, 4, 42], wrLDrop = [4, 6, 42], wrLOpen = [-2, 108, 42];
+        const elLDrop = [6, 14, 42];
+        let wrL, elL = null;
+        if (rot > 0) {
+          wrL = lerp3(lerp3(wrLStart, wrLDrop, drop), wrLOpen, rot);
+        } else {
+          wrL = lerp3(wrLStart, wrLDrop, drop);
+          if (drop > 0.2) elL = lerp3([10, 28, 36], elLDrop, drop);
+        }
+        return {
+          pelvis, chest,
+          twist: 78 * rot,
+          head: [4 * rot, 64 - 10 * drop + 8 * rot, 54],
+          anL: [16, 6, 44], toeL: [16, 4, 60], knPoleL: [0.15, 0.3, 1],
+          anR: [-10, 10, -72], toeR: [-10, 4, -66], knPoleR: [0, 0.5, 0.8],
+          wrR: [-14, 4, 42], elPoleR: [-0.4, 0.1, -0.8],
+          wrL, elL, elPoleL: rot > 0.3 ? [0.6, 0.4, -0.2] : [0.5, 0.1, -0.5],
+          highlight: rot > 0.4 ? [0, 58, 36] : [10, 38, 22]
+        };
+      }
+    },
+
+    // 2. Thread the Needle Thoracic Rotation
+    st_thread_needle: {
+      equip: 'mat',
+      cams: [
+        { label: '側面視角', yaw: 80, pitch: 14, dist: 355, target: [0, 48, 0], fov: 320 },
+        { label: '前斜穿針視角', yaw: 24, pitch: 22, dist: 355, target: [0, 48, 6], fov: 320 }
+      ],
+      a: {
+        pelvis: [0, 44, -22], chest: [0, 52, 22], twist: -68,
+        anL: [12, 5, -62], toeL: [12, 4, -74], knL: [12, 6, -24],
+        anR: [-12, 5, -62], toeR: [-12, 4, -74], knR: [-12, 6, -24],
+        wrL: [16, 4, 24], elPoleL: [0.3, 0, -0.9],
+        wrR: [-18, 98, 22], elPoleR: [-0.8, 0.3, -0.2],
+        highlight: [0, 52, 18]
+      },
+      b: {
+        pelvis: [0, 44, -22], chest: [2, 22, 22], twist: 64,
+        anL: [12, 5, -62], toeL: [12, 4, -74], knL: [12, 6, -24],
+        anR: [-12, 5, -62], toeR: [-12, 4, -74], knR: [-12, 6, -24],
+        wrL: [22, 4, 34], elPoleL: [0.8, 0.5, 0.2],
+        wrR: [54, 5, 22], elPoleR: [0.2, 0.3, 0.8],
+        highlight: [0, 26, 18]
+      }
+    },
+
+    // 3. Open Book Thoracic Stretch (Side-lying stacked knees, top arm sweeping 180 deg open!)
+    st_open_book: {
+      equip: 'mat',
+      cams: [
+        { label: '俯視開胸視角', yaw: 0, pitch: 72, dist: 300, target: [0, 10, 4], fov: 330 },
+        { label: '前斜開胸視角', yaw: 34, pitch: 30, dist: 300, target: [0, 18, 4], fov: 330 }
+      ],
+      eval(t) {
+        const tc = Math.max(0, Math.min(1, Number(t) || 0));
+        const ang = tc * Math.PI; // 0 = arm stacked right (+X), PI = opened fully left (-X)
+        const wrR = [Math.cos(ang) * 52, 8 + Math.sin(ang) * 44, -18];
+        return {
+          pelvis: [0, 10, 18], chest: [0, 11, -24], leftDir: [0, 1, 0], twist: -85 * tc,
+          head: [0, 12, -44],
+          knL: [34, 8, 24], anL: [26, 6, 56], toeL: [34, 4, 62],
+          knR: [32, 16, 24], anR: [24, 14, 56], toeR: [32, 12, 62],
+          wrL: [52, 6, -18], elPoleL: [0.4, 0, 0.8],
+          wrR, elPoleR: [0, 0.8, 0.3],
+          highlight: [0, 14, -20]
+        };
+      }
+    },
+
+    // 4. Supine Spinal Twist (Shoulders flat in T-shape, bent knees rotating to side!)
+    st_supine_twist: {
+      equip: 'mat',
+      cams: [
+        { label: '俯視雙肩貼地', yaw: 0, pitch: 74, dist: 310, target: [0, 10, 6], fov: 330 },
+        { label: '前斜扭轉視角', yaw: 38, pitch: 28, dist: 305, target: [0, 18, 8], fov: 330 }
+      ],
+      eval(t) {
+        const tc = Math.max(0, Math.min(1, Number(t) || 0));
+        const a = tc * (Math.PI * 0.44);
+        const knX = Math.sin(a) * 38, knY = 10 + Math.cos(a) * 34;
+        return {
+          pelvis: [0, 10, 14], chest: [0, 10, -28], leftDir: [1, 0, 0], twist: 0,
+          head: [0, 12, -48],
+          knL: [knX + 4, knY, 26], anL: [knX * 0.8 + 5, Math.max(6, knY - 12), 54], toeL: [knX * 0.8 + 8, Math.max(4, knY - 14), 64],
+          knR: [knX - 4, knY + 5, 26], anR: [knX * 0.8 - 4, Math.max(8, knY - 6), 54], toeR: [knX * 0.8 - 2, Math.max(6, knY - 8), 64],
+          wrL: [68, 6, -24], elPoleL: [0.5, 0, 0.4],
+          wrR: [-68, 6, -24], elPoleR: [-0.5, 0, 0.4],
+          highlight: [knX * 0.35, 14, 10]
+        };
+      }
+    },
+
+    // 5. 90/90 Hip Mobility Switch & Fold
+    st_90_90: {
+      equip: 'mat',
+      cams: [
+        { label: '前斜 90/90 視角', yaw: 26, pitch: 26, dist: 305, target: [0, 32, 4], fov: 330 },
+        { label: '俯視 90/90 視角', yaw: 0, pitch: 72, dist: 295, target: [0, 18, 4], fov: 330 }
+      ],
+      a: {
+        pelvis: [0, 10, 0], chest: [0, 52, 4],
+        knL: [24, 8, 34], anL: [-12, 6, 44], toeL: [-18, 6, 52],
+        knR: [-36, 8, 6], anR: [-46, 6, -32], toeR: [-56, 6, -30],
+        wrL: [24, 8, 22], elPoleL: [0.8, 0.2, -0.4],
+        wrR: [-24, 8, 12], elPoleR: [-0.8, 0.2, -0.4],
+        highlight: [14, 14, 14]
+      },
+      b: {
+        pelvis: [0, 10, 0], chest: [8, 34, 34],
+        knL: [24, 8, 34], anL: [-12, 6, 44], toeL: [-18, 6, 52],
+        knR: [-36, 8, 6], anR: [-46, 6, -32], toeR: [-56, 6, -30],
+        wrL: [20, 6, 48], elPoleL: [0.7, 0.5, 0.2],
+        wrR: [-12, 6, 48], elPoleR: [-0.7, 0.5, 0.2],
+        highlight: [16, 14, 22]
+      }
+    },
+
+    // 6. Flat Bench Press (True supine on bench + Top-Down 45° elbow tuck!)
+    bench_flat_press: {
+      equip: 'bench_flat', handEquip: true, dbAxis: [1, 0, 0],
+      cams: [
+        { label: '側面視角', yaw: 88, pitch: 10, dist: 360, target: [0, 60, 4], fov: 320 },
+        { label: '俯視 45° 手肘', yaw: 0, pitch: 75, dist: 315, target: [0, 52, -4], fov: 320 }
+      ],
+      eval(t, _o, eq) {
+        const tc = Math.max(0, Math.min(1, Number(t) || 0));
+        const isDB = eq === 'dumbbell';
+        const wx = isDB ? (30 - 11 * tc) : 34;
+        const wy = 60 + 40 * tc;
+        const wz = -10 - 10 * tc;
+        return {
+          pelvis: [0, 48, 18], chest: [0, 50, -24], leftDir: [1, 0, 0],
+          head: [0, 51, -46],
+          anL: [18, 6, 56], toeL: [20, 4, 70], knPoleL: [0.2, 0.85, 0.5],
+          anR: [-18, 6, 56], toeR: [-20, 4, 70], knPoleR: [-0.2, 0.85, 0.5],
+          wrL: [wx, wy, wz], elPoleL: [0.65, -0.35, 0.72],
+          wrR: [-wx, wy, wz], elPoleR: [-0.65, -0.35, 0.72],
+          highlight: [0, 54, -18]
+        };
+      }
+    },
+
+    // 7. Incline Bench Press (30° bench + Front-3/4 45° elbow view)
+    bench_incline_press: {
+      equip: 'bench_incline', handEquip: true, dbAxis: [1, 0, 0],
+      cams: [
+        { label: '側面視角', yaw: 88, pitch: 10, dist: 370, target: [0, 74, 0], fov: 320 },
+        { label: '前斜 45° 手肘', yaw: 32, pitch: 22, dist: 360, target: [0, 76, -4], fov: 320 }
+      ],
+      eval(t, _o, eq) {
+        const tc = Math.max(0, Math.min(1, Number(t) || 0));
+        const isDB = eq === 'dumbbell';
+        const wx = isDB ? (28 - 10 * tc) : 33;
+        const wy = 80 + 38 * tc;
+        const wz = -12 - 8 * tc;
+        return {
+          pelvis: [0, 44, 14], chest: [0, 72, -18], leftDir: [1, 0, 0],
+          head: [0, 86, -34],
+          anL: [18, 6, 52], toeL: [20, 4, 66], knPoleL: [0.2, 0.8, 0.6],
+          anR: [-18, 6, 52], toeR: [-20, 4, 66], knPoleR: [-0.2, 0.8, 0.6],
+          wrL: [wx, wy, wz], elPoleL: [0.7, -0.45, 0.55],
+          wrR: [-wx, wy, wz], elPoleR: [-0.7, -0.45, 0.55],
+          highlight: [0, 74, -14]
+        };
+      }
+    },
+
+    // 8. Push-Up (True horizontal plank + Top-Down 45° arrow elbows!)
+    pushup_flat: {
+      equip: 'mat',
+      cams: [
+        { label: '側面視角', yaw: 88, pitch: 10, dist: 350, target: [0, 32, -8], fov: 330 },
+        { label: '俯視 45° 手肘', yaw: 0, pitch: 72, dist: 365, target: [0, 22, -4], fov: 315 }
+      ],
+      a: {
+        pelvis: [0, 18, -8], chest: [0, 18, 36], leftDir: [-1, 0, 0],
+        head: [0, 22, 54],
+        anL: [-10, 8, -76], toeL: [-10, 4, -70], knPoleL: [0, 0.2, 1],
+        anR: [10, 8, -76], toeR: [10, 4, -70], knPoleR: [0, 0.2, 1],
+        wrL: [-28, 4, 34], elPoleL: [-0.65, 0.35, -0.68],
+        wrR: [28, 4, 34], elPoleR: [0.65, 0.35, -0.68],
+        highlight: [0, 20, 32]
+      },
+      b: {
+        pelvis: [0, 32, -8], chest: [0, 50, 36], leftDir: [-1, 0, 0],
+        head: [0, 56, 54],
+        anL: [-10, 8, -76], toeL: [-10, 4, -70], knPoleL: [0, 0.2, 1],
+        anR: [10, 8, -76], toeR: [10, 4, -70], knPoleR: [0, 0.2, 1],
+        wrL: [-28, 4, 36], elPoleL: [-0.65, 0.2, -0.7],
+        wrR: [28, 4, 36], elPoleR: [0.65, 0.2, -0.7],
+        highlight: [0, 48, 32]
+      }
+    },
+
+    // 9. Lat Pulldown (Back + Side)
+    lat_pulldown: {
+      equip: 'lat_pulldown_mach',
+      cams: [
+        { label: '背面視角', yaw: 180, pitch: 10, dist: 395, target: [0, 92, 0], fov: 310 },
+        { label: '側面軌道視角', yaw: 86, pitch: 8, dist: 395, target: [0, 92, 10], fov: 310 }
+      ],
+      a: {
+        pelvis: [0, 48, 0], chest: [0, 94, 2],
+        anL: [14, 6, 36], toeL: [14, 4, 50], knPoleL: [0.1, 0.5, 0.9],
+        anR: [-14, 6, 36], toeR: [-14, 4, 50], knPoleR: [-0.1, 0.5, 0.9],
+        wrL: [36, 154, 12], elPoleL: [0.8, 0, 0.3],
+        wrR: [-36, 154, 12], elPoleR: [-0.8, 0, 0.3],
+        highlight: [0, 84, -4]
+      },
+      b: {
+        pelvis: [0, 48, 0], chest: [0, 92, -10],
+        anL: [14, 6, 36], toeL: [14, 4, 50], knPoleL: [0.1, 0.5, 0.9],
+        anR: [-14, 6, 36], toeR: [-14, 4, 50], knPoleR: [-0.1, 0.5, 0.9],
+        wrL: [36, 102, 12], elPoleL: [0.75, -0.65, -0.2],
+        wrR: [-36, 102, 12], elPoleR: [-0.75, -0.65, -0.2],
+        highlight: [0, 82, -12]
+      }
+    },
+
+    // 10. Pull-Up (Back + Side)
+    pullup: {
+      equip: 'pullup_bar',
+      cams: [
+        { label: '背面視角', yaw: 180, pitch: 10, dist: 410, target: [0, 104, 0], fov: 305 },
+        { label: '側面挺胸視角', yaw: 86, pitch: 8, dist: 410, target: [0, 104, 0], fov: 305 }
+      ],
+      a: {
+        pelvis: [0, 72, 0], chest: [0, 118, 0],
+        anL: [10, 16, -24], toeL: [10, 12, -36], knPoleL: [0, -0.2, 1],
+        anR: [-10, 16, -24], toeR: [-10, 12, -36], knPoleR: [0, -0.2, 1],
+        wrL: [32, 174, 0], elPoleL: [0.7, 0, 0.4],
+        wrR: [-32, 174, 0], elPoleR: [-0.7, 0, 0.4],
+        highlight: [0, 106, -4]
+      },
+      b: {
+        pelvis: [0, 108, -6], chest: [0, 152, -12],
+        anL: [10, 52, -30], toeL: [10, 48, -42], knPoleL: [0, -0.2, 1],
+        anR: [-10, 52, -30], toeR: [-10, 48, -42], knPoleR: [0, -0.2, 1],
+        wrL: [32, 174, 0], elPoleL: [0.7, -0.65, -0.25],
+        wrR: [-32, 174, 0], elPoleR: [-0.7, -0.65, -0.25],
+        highlight: [0, 140, -14]
+      }
+    },
+
+    // 11. Face Pull (Side + Front W-external rotation)
+    face_pull: {
+      equip: 'cable_high_front',
+      cams: [
+        { label: '側面視角', yaw: 86, pitch: 8, dist: 400, target: [0, 88, 16], fov: 310 },
+        { label: '正面 W 字外旋', yaw: 20, pitch: 12, dist: 395, target: [0, 88, 6], fov: 310 }
+      ],
+      a: {
+        pelvis: [0, 86, 0], chest: [0, 132, 2],
+        anL: [13, 6, 8], toeL: [14, 4, 22], knPoleL: [0.1, 0, 1],
+        anR: [-13, 6, -12], toeR: [-14, 4, 2], knPoleR: [-0.1, 0, 1],
+        wrL: [10, 134, 52], elPoleL: [0.8, 0, 0],
+        wrR: [-10, 134, 52], elPoleR: [-0.8, 0, 0],
+        highlight: [0, 132, -4]
+      },
+      b: {
+        pelvis: [0, 86, 0], chest: [0, 132, -4],
+        anL: [13, 6, 8], toeL: [14, 4, 22], knPoleL: [0.1, 0, 1],
+        anR: [-13, 6, -12], toeR: [-14, 4, 2], knPoleR: [-0.1, 0, 1],
+        wrL: [30, 144, 2], elPoleL: [0.95, 0.05, -0.35],
+        wrR: [-30, 144, 2], elPoleR: [-0.95, 0.05, -0.35],
+        highlight: [0, 132, -8]
+      }
+    },
+
+    // 12. Back Squat (Side + Front-3/4 knee tracking)
+    back_squat: {
+      equip: 'floor', handEquip: true, forceEquip: 'barbell',
+      cams: [
+        { label: '側面視角', yaw: 86, pitch: 8, dist: 405, target: [0, 84, 0], fov: 310 },
+        { label: '前斜膝蓋對齊', yaw: 24, pitch: 14, dist: 400, target: [0, 84, 0], fov: 310 }
+      ],
+      a: {
+        pelvis: [0, 86, 0], chest: [0, 132, 2],
+        anL: [18, 6, 0], toeL: [22, 4, 15], knPoleL: [0.22, 0, 0.96],
+        anR: [-18, 6, 0], toeR: [-22, 4, 15], knPoleR: [-0.22, 0, 0.96],
+        wrL: [34, 136, -6], elPoleL: [0.4, -0.8, -0.45],
+        wrR: [-34, 136, -6], elPoleR: [-0.4, -0.8, -0.45],
+        highlight: [0, 70, 6]
+      },
+      b: {
+        pelvis: [0, 48, -18], chest: [0, 88, 6],
+        anL: [18, 6, 0], toeL: [22, 4, 15], knPoleL: [0.28, 0.15, 0.95],
+        anR: [-18, 6, 0], toeR: [-22, 4, 15], knPoleR: [-0.28, 0.15, 0.95],
+        wrL: [34, 92, -2], elPoleL: [0.4, -0.8, -0.45],
+        wrR: [-34, 92, -2], elPoleR: [-0.4, -0.8, -0.45],
+        highlight: [0, 48, 2]
+      }
+    },
+
+    // 13. Conventional Deadlift (Side + Front-3/4)
+    conv_deadlift: {
+      equip: 'floor', handEquip: true, forceEquip: 'barbell',
+      cams: [
+        { label: '側面視角', yaw: 86, pitch: 8, dist: 405, target: [0, 82, 2], fov: 310 },
+        { label: '前斜站距視角', yaw: 26, pitch: 14, dist: 400, target: [0, 82, 2], fov: 310 }
+      ],
+      a: {
+        pelvis: [0, 60, -24], chest: [0, 88, 12],
+        anL: [12, 6, 0], toeL: [14, 4, 15], knPoleL: [0.1, 0, 1],
+        anR: [-12, 6, 0], toeR: [-14, 4, 15], knPoleR: [-0.1, 0, 1],
+        wrL: [24, 34, 14], elPoleL: [0.2, 0, -0.9],
+        wrR: [-24, 34, 14], elPoleR: [-0.2, 0, -0.9],
+        highlight: [0, 62, -16]
+      },
+      b: {
+        pelvis: [0, 86, 0], chest: [0, 132, 0],
+        anL: [12, 6, 0], toeL: [14, 4, 15], knPoleL: [0.1, 0, 1],
+        anR: [-12, 6, 0], toeR: [-14, 4, 15], knPoleR: [-0.1, 0, 1],
+        wrL: [24, 78, 12], elPoleL: [0.2, 0, -0.9],
+        wrR: [-24, 78, 12], elPoleR: [-0.2, 0, -0.9],
+        highlight: [0, 82, -6]
+      }
+    },
+
+    // 14. Romanian Deadlift (RDL) (Side + Front-3/4)
+    rdl: {
+      equip: 'floor', handEquip: true, dbAxis: [1, 0, 0],
+      cams: [
+        { label: '側面視角', yaw: 86, pitch: 8, dist: 405, target: [0, 82, 0], fov: 310 },
+        { label: '前斜髖鉸鏈', yaw: 26, pitch: 14, dist: 400, target: [0, 82, 0], fov: 310 }
+      ],
+      a: {
+        pelvis: [0, 86, 0], chest: [0, 132, 0],
+        anL: [12, 6, 0], toeL: [13, 4, 15], knPoleL: [0.05, 0, 1],
+        anR: [-12, 6, 0], toeR: [-13, 4, 15], knPoleR: [-0.05, 0, 1],
+        wrL: [20, 78, 12], elPoleL: [0.2, 0, -0.9],
+        wrR: [-20, 78, 12], elPoleR: [-0.2, 0, -0.9],
+        highlight: [0, 72, -8]
+      },
+      b: {
+        pelvis: [0, 78, -24], chest: [0, 92, 18],
+        anL: [12, 6, 0], toeL: [13, 4, 15], knPoleL: [0.05, 0, 1],
+        anR: [-12, 6, 0], toeR: [-13, 4, 15], knPoleR: [-0.05, 0, 1],
+        wrL: [20, 40, 16], elPoleL: [0.2, 0, -0.9],
+        wrR: [-20, 40, 16], elPoleR: [-0.2, 0, -0.9],
+        highlight: [0, 56, -16]
+      }
+    },
+
+    // 15. Bulgarian Split Squat (Rear foot elevated on 3D bench!)
+    bulgarian_split: {
+      equip: 'rear_bench', handEquip: true, dbAxis: [0, 0, 1],
+      cams: [
+        { label: '側面視角', yaw: 86, pitch: 8, dist: 405, target: [0, 80, -8], fov: 310 },
+        { label: '前斜膝蓋穩定', yaw: 24, pitch: 14, dist: 400, target: [0, 80, -4], fov: 310 }
+      ],
+      a: {
+        pelvis: [0, 82, 4], chest: [0, 128, 10],
+        anL: [14, 6, 30], toeL: [14, 4, 46], knPoleL: [0.08, 0.1, 1],
+        anR: [-14, 46, -54], toeR: [-14, 44, -64], knPoleR: [0, -0.3, 0.9],
+        wrL: [24, 74, 12], elPoleL: [0.4, 0, -0.8],
+        wrR: [-24, 74, 12], elPoleR: [-0.4, 0, -0.8],
+        highlight: [12, 62, 16]
+      },
+      b: {
+        pelvis: [0, 48, 2], chest: [0, 92, 14],
+        anL: [14, 6, 30], toeL: [14, 4, 46], knPoleL: [0.08, 0.15, 1],
+        anR: [-14, 46, -54], toeR: [-14, 44, -64], knPoleR: [0, -0.5, 0.85],
+        wrL: [24, 40, 16], elPoleL: [0.4, 0, -0.8],
+        wrR: [-24, 40, 16], elPoleR: [-0.4, 0, -0.8],
+        highlight: [12, 46, 18]
+      }
+    },
+
+    // 16. Dumbbell Lateral Raise (Front + Top-Down showing 30° Scapular Plane!)
+    lat_raise: {
+      equip: 'floor', handEquip: true, forceEquip: 'dumbbell', dbAxis: [0, 0, 1],
+      cams: [
+        { label: '正面視角', yaw: 0, pitch: 10, dist: 405, target: [0, 86, 0], fov: 310 },
+        { label: '俯視肩胛 30° 前傾', yaw: 0, pitch: 74, dist: 335, target: [0, 118, 6], fov: 310 }
+      ],
+      a: {
+        pelvis: [0, 86, 0], chest: [0, 132, 0],
+        anL: [14, 6, 0], toeL: [15, 4, 15], knPoleL: [0.1, 0, 1],
+        anR: [-14, 6, 0], toeR: [-15, 4, 15], knPoleR: [-0.1, 0, 1],
+        wrL: [25, 78, 6], elPoleL: [0.6, 0, -0.7],
+        wrR: [-25, 78, 6], elPoleR: [-0.6, 0, -0.7],
+        highlight: [22, 132, 2]
+      },
+      b: {
+        pelvis: [0, 86, 0], chest: [0, 132, 0],
+        anL: [14, 6, 0], toeL: [15, 4, 15], knPoleL: [0.1, 0, 1],
+        anR: [-14, 6, 0], toeR: [-15, 4, 15], knPoleR: [-0.1, 0, 1],
+        wrL: [62, 128, 30], elPoleL: [0.3, 0.1, -0.9],
+        wrR: [-62, 128, 30], elPoleR: [-0.3, 0.1, -0.9],
+        highlight: [22, 132, 4]
+      }
+    }
+  };
+
+  return {
+    has(poseKey) { return Boolean(POSES_3D[poseKey]); },
+    keys() { return Object.keys(POSES_3D); },
+    meta(poseKey) {
+      const p = POSES_3D[poseKey];
+      if (!p) return null;
+      return {
+        primaryLabel: p.cams[0]?.label || '側面視角',
+        hasAlt: p.cams.length > 1,
+        altLabel: p.cams[1]?.label || ''
+      };
+    },
+    render
+  };
+})();
 
 function getPoseViewMeta(poseKey) {
+  if (RIG3D.has(poseKey)) return RIG3D.meta(poseKey);
   const tpl = POSE_TEMPLATES[poseKey] || POSE_TEMPLATES.back_squat;
-  const alt = (typeof ALT_POSE_VIEWS !== 'undefined' && ALT_POSE_VIEWS[poseKey]) ? ALT_POSE_VIEWS[poseKey] : null;
   const primaryLabel = tpl.viewLabel || (tpl.mode === 'sym' ? (tpl.view === 'back' ? '背面視角' : '正面視角') : '側面視角');
-  return {
-    primaryLabel,
-    hasAlt: Boolean(alt),
-    altLabel: alt ? (alt.viewLabel || (alt.mode === 'sym' ? (alt.view === 'back' ? '背面視角' : '正面視角') : '側面視角')) : ''
-  };
+  return { primaryLabel, hasAlt: false, altLabel: '' };
 }
 
 function renderPoseSVG(poseKey, t = 0.5, itemEquip = 'bodyweight', accentColor = '#f43f5e', opts = null) {
-  const tpl = (opts && opts.useAltView && typeof ALT_POSE_VIEWS !== 'undefined' && ALT_POSE_VIEWS[poseKey])
-    ? ALT_POSE_VIEWS[poseKey]
-    : (POSE_TEMPLATES[poseKey] || POSE_TEMPLATES.back_squat);
-  if (tpl.custom === 'wgs_front') return renderWorldGreatestFrontSVG(t, accentColor, opts);
+  if (RIG3D.has(poseKey)) return RIG3D.render(poseKey, t, itemEquip, accentColor, opts);
+  const tpl = POSE_TEMPLATES[poseKey] || POSE_TEMPLATES.back_squat;
   if (tpl.mode === 'sym') return renderSymPoseSVG(tpl, t, itemEquip, accentColor, opts);
 
   const p = {};
@@ -3190,206 +3878,6 @@ Object.assign(POSE_TEMPLATES, {
 });
 if (typeof normalizeRigidPoseBones === 'function') normalizeRigidPoseBones(POSE_TEMPLATES);
 
-// =========================================================================
-// DUAL-VIEW SECONDARY ANGLE REGISTRY (SIDE <-> FRONT/BACK/TOP LOCKSTEP)
-// =========================================================================
-const ALT_POSE_VIEWS = {
-  // --- 1. 旋轉與多平面伸展／核心 ---
-  st_world_greatest: { custom: 'wgs_front', viewLabel: '正面旋轉視角' },
-  st_thread_needle: {
-    mode: 'sym', view: 'front', equip: 'butterfly_mat', viewLabel: '正面穿針視角',
-    musclePart: 'lats', arrow: [148, 56, 62, 108],
-    a: { headX:112, headY:48, shY:64, shW:17, waistY:92, waistW:13, el:[90,88], wr:[92,118], elR:[146,56], wrR:[168,38], kn:[92,114], an:[88,120], knR:[128,114], anR:[132,120] },
-    b: { headX:100, headY:84, shY:88, shW:16, waistY:96, waistW:13, el:[92,96], wr:[90,118], elR:[94,104], wrR:[56,112], kn:[92,114], an:[88,120], knR:[128,114], anR:[132,120] }
-  },
-  st_supine_twist: {
-    mode: 'sym', view: 'front', equip: 'butterfly_mat', viewLabel: '俯視雙肩貼地視角',
-    musclePart: 'oblique_left', arrow: [110, 88, 72, 104],
-    a: { headY:28, shY:46, shW:18, waistY:82, waistW:13, el:[68,46], wr:[40,46], elR:[152,46], wrR:[180,46], kn:[98,96], an:[98,118], knR:[122,96], anR:[122,118] },
-    b: { headY:28, shY:46, shW:18, waistY:82, waistW:13, el:[68,46], wr:[40,46], elR:[152,46], wrR:[180,46], kn:[72,102], an:[82,118], knR:[84,106], anR:[94,118] }
-  },
-  st_90_90: {
-    mode: 'sym', view: 'front', equip: 'butterfly_mat', viewLabel: '正面 90/90 視角',
-    musclePart: 'glutes', arrow: [110, 44, 92, 76],
-    a: { headY:34, shY:52, shW:17, waistY:86, waistW:13, el:[86,74], wr:[82,104], elR:[134,74], wrR:[138,104], kn:[76,104], an:[108,116], knR:[144,104], anR:[158,116] },
-    b: { headX:98, headY:48, shY:64, shW:17, waistY:88, waistW:13, el:[82,84], wr:[84,112], elR:[124,84], wrR:[118,112], kn:[76,104], an:[108,116], knR:[144,104], anR:[158,116] }
-  },
-  st_open_book: {
-    mode: 'sym', view: 'front', equip: 'butterfly_mat', viewLabel: '俯視開胸視角',
-    musclePart: 'chest', arrow: [68, 52, 168, 52],
-    a: { headY:28, shY:46, shW:17, waistY:82, waistW:13, el:[74,50], wr:[50,56], elR:[82,52], wrR:[52,58], kn:[74,102], an:[86,118], knR:[84,106], anR:[96,118] },
-    b: { headY:28, shY:46, shW:18, waistY:82, waistW:13, el:[74,50], wr:[50,56], elR:[146,48], wrR:[174,50], kn:[74,102], an:[86,118], knR:[84,106], anR:[96,118] }
-  },
-  woodchop: {
-    mode: 'side', faceDir: 1, equip: 'cable_high', viewLabel: '側面穩脊視角',
-    highlight: [108, 66, 14, 14], arrow: [148, 36, 134, 88],
-    a: { head:[108,24], neck:[108,34], sh:[108,42], el:[128,36], wr:[150,32], hip:[106,76], kn:[110,100], an:[106,124], kn2:[98,100], an2:[94,124] },
-    b: { head:[112,28], neck:[110,38], sh:[110,46], el:[126,68], wr:[138,88], hip:[104,78], kn:[112,100], an:[106,124], kn2:[98,100], an2:[94,124] }
-  },
-  pallof_press: {
-    mode: 'side', faceDir: 1, equip: 'cable_mid', viewLabel: '側面直推抗旋轉',
-    highlight: [106, 66, 14, 14], arrow: [124, 54, 158, 54],
-    a: { head:[104,26], neck:[104,36], sh:[104,44], el:[114,58], wr:[124,54], hip:[102,78], kn:[108,101], an:[104,124] },
-    b: { head:[104,26], neck:[104,36], sh:[104,44], el:[130,52], wr:[156,52], hip:[102,78], kn:[108,101], an:[104,124] }
-  },
-  russian_twist: {
-    mode: 'side', faceDir: 1, equip: 'mat', viewLabel: '側面 V 字角度',
-    highlight: [106, 86, 15, 11], arrow: [120, 74, 136, 84],
-    a: { head:[86,52], neck:[92,62], sh:[98,70], el:[114,82], wr:[128,76], hip:[112,102], kn:[138,86], an:[160,104] },
-    b: { head:[86,52], neck:[92,62], sh:[98,70], el:[118,86], wr:[136,84], hip:[112,102], kn:[138,86], an:[160,104] }
-  },
-
-  // --- 2. 手肘角度與握距關鍵 ---
-  bench_flat_press: {
-    mode: 'sym', view: 'front', equip: 'bench_flat_sym', handEquip: true, viewLabel: '正面 45° 手肘視角',
-    musclePart: 'chest', arrow: [162, 74, 150, 34],
-    a: { headY:36, shY:52, shW:19, waistY:86, waistW:14, el:[68,66], wr:[64,54], kn:[88,102], an:[84,124] },
-    b: { headY:36, shY:52, shW:19, waistY:86, waistW:14, el:[78,42], wr:[82,22], kn:[88,102], an:[84,124] }
-  },
-  bench_incline_press: {
-    mode: 'sym', view: 'front', equip: 'bench_incline_sym', handEquip: true, viewLabel: '正面 45° 手肘視角',
-    musclePart: 'chest', arrow: [162, 68, 150, 28],
-    a: { headY:30, shY:46, shW:19, waistY:84, waistW:14, el:[68,60], wr:[66,46], kn:[88,100], an:[84,124] },
-    b: { headY:30, shY:46, shW:19, waistY:84, waistW:14, el:[80,36], wr:[84,18], kn:[88,100], an:[84,124] }
-  },
-  pushup_flat: {
-    mode: 'sym', view: 'front', equip: 'butterfly_mat', viewLabel: '正面 45° 箭頭手肘',
-    musclePart: 'chest', arrow: [110, 88, 110, 52],
-    a: { headY:64, shY:78, shW:19, waistY:102, waistW:13, el:[68,94], wr:[62,118], kn:[96,112], an:[96,120] },
-    b: { headY:38, shY:54, shW:19, waistY:86, waistW:13, el:[74,84], wr:[66,118], kn:[96,108], an:[96,120] }
-  },
-  close_bench_press: {
-    mode: 'sym', view: 'front', equip: 'bench_flat_sym', handEquip: true, viewLabel: '正面窄握距視角',
-    musclePart: 'triceps', arrow: [148, 72, 144, 30],
-    a: { headY:36, shY:52, shW:18, waistY:86, waistW:14, el:[82,66], wr:[88,52], kn:[88,102], an:[84,124] },
-    b: { headY:36, shY:52, shW:18, waistY:86, waistW:14, el:[88,40], wr:[92,20], kn:[88,102], an:[84,124] }
-  },
-  face_pull: {
-    mode: 'sym', view: 'front', equip: 'cable_sym_high', viewLabel: '正面 W 字外旋視角',
-    musclePart: 'rear_delts', arrow: [90, 44, 58, 36],
-    a: { headY:28, shY:46, shW:18, waistY:80, waistW:13, el:[94,52], wr:[100,44], kn:[98,104], an:[96,126] },
-    b: { headY:28, shY:46, shW:18, waistY:80, waistW:13, el:[68,46], wr:[64,28], kn:[98,104], an:[96,126] }
-  },
-  lat_pulldown: {
-    mode: 'side', faceDir: 1, equip: 'cable_high', barPos: 'wr', viewLabel: '側面垂直軌道視角',
-    highlight: [98, 56, 12, 14], arrow: [122, 18, 118, 54],
-    a: { head:[104,42], neck:[102,50], sh:[100,56], el:[110,36], wr:[118,16], hip:[98,88], kn:[128,90], an:[126,120] },
-    b: { head:[96,44], neck:[94,52], sh:[94,58], el:[102,78], wr:[114,56], hip:[98,88], kn:[128,90], an:[126,120] }
-  },
-  pullup: {
-    mode: 'side', faceDir: 1, equip: 'pullup_bar', viewLabel: '側面挺胸軌跡視角',
-    highlight: [104, 62, 12, 14], arrow: [84, 78, 84, 42],
-    a: { head:[110,48], neck:[110,56], sh:[110,62], el:[112,40], wr:[112,18], hip:[108,92], kn:[106,112], an:[102,126] },
-    b: { head:[114,22], neck:[112,30], sh:[110,36], el:[102,52], wr:[112,18], hip:[108,68], kn:[112,90], an:[108,110] }
-  },
-  chinup: {
-    mode: 'side', faceDir: 1, equip: 'pullup_bar', viewLabel: '側面挺胸軌跡視角',
-    highlight: [106, 62, 12, 14], arrow: [84, 78, 84, 42],
-    a: { head:[110,48], neck:[110,56], sh:[110,62], el:[112,40], wr:[112,18], hip:[108,92], kn:[106,112], an:[102,126] },
-    b: { head:[114,22], neck:[112,30], sh:[110,36], el:[118,52], wr:[112,18], hip:[108,68], kn:[112,90], an:[108,110] }
-  },
-  assisted_pullup: {
-    mode: 'side', faceDir: 1, equip: 'pullup_bar', viewLabel: '側面垂直軌道視角',
-    highlight: [104, 62, 12, 14], arrow: [84, 78, 84, 42],
-    a: { head:[110,48], neck:[110,56], sh:[110,62], el:[112,40], wr:[112,18], hip:[108,92], kn:[106,114], an:[92,118] },
-    b: { head:[114,22], neck:[112,30], sh:[110,36], el:[104,52], wr:[112,18], hip:[108,68], kn:[108,92], an:[94,96] }
-  },
-
-  // --- 3. 站距與膝蓋對齊關鍵 ---
-  back_squat: {
-    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, viewLabel: '正面站距與膝蓋對齊',
-    musclePart: 'quads', arrow: [158, 56, 158, 92],
-    a: { headY:24, shY:40, shW:18, waistY:74, waistW:13, el:[76,50], wr:[64,36], kn:[94,100], an:[92,126] },
-    b: { headY:48, shY:64, shW:18, waistY:94, waistW:14, el:[76,74], wr:[64,60], kn:[82,94], an:[90,126] }
-  },
-  front_squat: {
-    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, viewLabel: '正面站距與膝蓋對齊',
-    musclePart: 'quads', arrow: [158, 56, 158, 92],
-    a: { headY:24, shY:40, shW:18, waistY:74, waistW:13, el:[92,50], wr:[94,40], kn:[94,100], an:[92,126] },
-    b: { headY:48, shY:64, shW:18, waistY:94, waistW:14, el:[92,74], wr:[94,64], kn:[82,94], an:[90,126] }
-  },
-  goblet_squat: {
-    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, viewLabel: '正面開膝深蹲視角',
-    musclePart: 'glutes_quads', arrow: [158, 56, 158, 92],
-    a: { headY:24, shY:40, shW:18, waistY:74, waistW:13, el:[90,58], wr:[102,48], kn:[94,100], an:[90,126] },
-    b: { headY:48, shY:64, shW:18, waistY:94, waistW:14, el:[90,84], wr:[102,72], kn:[78,94], an:[88,126] }
-  },
-  conv_deadlift: {
-    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, viewLabel: '正面握距與站距視角',
-    musclePart: 'glutes_quads', arrow: [160, 102, 160, 62],
-    a: { headY:44, shY:60, shW:18, waistY:86, waistW:14, el:[82,82], wr:[82,106], kn:[96,102], an:[98,126] },
-    b: { headY:24, shY:40, shW:18, waistY:74, waistW:13, el:[84,60], wr:[84,82], kn:[98,100], an:[98,126] }
-  },
-  rdl: {
-    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, viewLabel: '正面與髖同寬站距',
-    musclePart: 'glutes', arrow: [160, 96, 160, 64],
-    a: { headY:24, shY:40, shW:18, waistY:74, waistW:13, el:[86,60], wr:[88,82], kn:[98,100], an:[98,126] },
-    b: { headY:44, shY:58, shW:18, waistY:82, waistW:14, el:[86,80], wr:[88,102], kn:[98,102], an:[98,126] }
-  },
-  bulgarian_split: {
-    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, viewLabel: '正面膝蓋與骨盆穩定',
-    musclePart: 'glutes_quads', arrow: [158, 56, 158, 88],
-    a: { headY:24, shY:40, shW:18, waistY:74, waistW:13, el:[84,60], wr:[82,80], kn:[96,100], an:[96,126], knR:[124,96], anR:[128,112] },
-    b: { headY:42, shY:58, shW:18, waistY:90, waistW:13, el:[84,78], wr:[82,98], kn:[94,96], an:[96,126], knR:[124,108], anR:[128,112] }
-  },
-  lunge: {
-    mode: 'sym', view: 'front', equip: 'floor_sym', handEquip: true, viewLabel: '正面膝蓋不內扣視角',
-    musclePart: 'glutes_quads', arrow: [158, 56, 158, 88],
-    a: { headY:24, shY:40, shW:18, waistY:74, waistW:13, el:[84,60], wr:[82,80], kn:[96,100], an:[96,126], knR:[124,100], anR:[124,124] },
-    b: { headY:44, shY:60, shW:18, waistY:92, waistW:13, el:[84,80], wr:[82,100], kn:[96,98], an:[96,126], knR:[124,112], anR:[126,122] }
-  },
-  sumo_squat: {
-    mode: 'side', faceDir: 1, equip: 'floor', barPos: 'wr', viewLabel: '側面挺胸直背視角',
-    highlight: [98, 88, 16, 14], arrow: [144, 56, 144, 92],
-    a: { head:[108,24], neck:[108,34], sh:[108,42], el:[110,64], wr:[112,84], hip:[106,76], kn:[110,100], an:[108,124] },
-    b: { head:[114,48], neck:[110,58], sh:[108,66], el:[112,86], wr:[114,104], hip:[94,94], kn:[122,96], an:[108,124] }
-  },
-  sumo_deadlift: {
-    mode: 'side', faceDir: 1, equip: 'floor', barPos: 'wr', viewLabel: '側面直背起槓視角',
-    highlight: [98, 86, 16, 14], arrow: [144, 102, 144, 62],
-    a: { head:[118,46], neck:[112,56], sh:[108,64], el:[110,84], wr:[112,106], hip:[92,90], kn:[120,98], an:[108,124] },
-    b: { head:[108,24], neck:[108,34], sh:[108,42], el:[110,64], wr:[112,84], hip:[106,76], kn:[108,100], an:[108,124] }
-  },
-
-  // --- 4. 肩胛平面與夾胸軌跡 ---
-  lat_raise: {
-    mode: 'side', faceDir: 1, equip: 'floor', barPos: 'wr', viewLabel: '側面肩胛 30° 前傾',
-    highlight: [108, 44, 10, 10], arrow: [122, 82, 134, 46],
-    a: { head:[106,24], neck:[106,34], sh:[106,42], el:[108,64], wr:[112,84], hip:[104,76], kn:[108,100], an:[106,124] },
-    b: { head:[106,24], neck:[106,34], sh:[106,42], el:[124,46], wr:[140,46], hip:[104,76], kn:[108,100], an:[106,124] }
-  },
-  cable_lat_raise: {
-    mode: 'side', faceDir: 1, equip: 'cable_low', viewLabel: '側面肩胛 30° 前傾',
-    highlight: [108, 44, 10, 10], arrow: [122, 82, 134, 46],
-    a: { head:[106,24], neck:[106,34], sh:[106,42], el:[108,64], wr:[114,84], hip:[104,76], kn:[108,100], an:[106,124] },
-    b: { head:[106,24], neck:[106,34], sh:[106,42], el:[124,46], wr:[140,46], hip:[104,76], kn:[108,100], an:[106,124] }
-  },
-  cable_fly_high: {
-    mode: 'side', faceDir: 1, equip: 'cable_high', viewLabel: '側面微前傾抱樹軌跡',
-    highlight: [114, 52, 13, 10], arrow: [98, 44, 148, 72],
-    a: { head:[118,26], neck:[114,36], sh:[110,44], el:[98,42], wr:[86,44], hip:[98,78], kn:[116,100], an:[120,124], kn2:[88,102], an2:[76,124] },
-    b: { head:[118,26], neck:[114,36], sh:[110,44], el:[130,58], wr:[148,70], hip:[98,78], kn:[116,100], an:[120,124], kn2:[88,102], an2:[76,124] }
-  },
-  cable_fly_mid: {
-    mode: 'side', faceDir: 1, equip: 'cable_mid', viewLabel: '側面微前傾抱樹軌跡',
-    highlight: [114, 52, 13, 10], arrow: [96, 52, 150, 56],
-    a: { head:[118,26], neck:[114,36], sh:[110,44], el:[96,50], wr:[84,54], hip:[98,78], kn:[116,100], an:[120,124], kn2:[88,102], an2:[76,124] },
-    b: { head:[118,26], neck:[114,36], sh:[110,44], el:[132,52], wr:[150,54], hip:[98,78], kn:[116,100], an:[120,124], kn2:[88,102], an2:[76,124] }
-  },
-  cable_fly_low: {
-    mode: 'side', faceDir: 1, equip: 'cable_low', viewLabel: '側面由下往上夾胸',
-    highlight: [114, 48, 13, 10], arrow: [100, 74, 148, 44],
-    a: { head:[116,26], neck:[112,36], sh:[110,44], el:[100,64], wr:[90,78], hip:[100,78], kn:[116,100], an:[120,124], kn2:[90,102], an2:[78,124] },
-    b: { head:[116,26], neck:[112,36], sh:[110,44], el:[130,48], wr:[148,42], hip:[100,78], kn:[116,100], an:[120,124], kn2:[90,102], an2:[78,124] }
-  },
-  pec_deck_fly: {
-    mode: 'side', faceDir: 1, equip: 'bench_upright', viewLabel: '側面靠墊微屈肘軌跡',
-    highlight: [110, 56, 13, 10], arrow: [98, 56, 146, 56],
-    a: { head:[104,36], neck:[102,44], sh:[100,52], el:[96,58], wr:[98,42], hip:[100,88], kn:[130,90], an:[128,122] },
-    b: { head:[104,36], neck:[102,44], sh:[100,52], el:[124,58], wr:[144,50], hip:[100,88], kn:[130,90], an:[128,122] }
-  }
-};
-if (typeof normalizeRigidPoseBones === 'function') normalizeRigidPoseBones(ALT_POSE_VIEWS);
 
 
 // =========================================================================
@@ -7117,7 +7605,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '8.31';
+const APP_VERSION = '8.32';
 const DEFAULT_CUSTOM_GOAL = { name: '自訂目標', repMin: 8, repMax: 12, restSec: 90, setsMult: 1.0, weeklyScale: 1.0, cardioBias: 1.0 };
 const TRAINING_GOALS = [
   { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, setsMult: 1.15, weeklyScale: 1.15, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 高容量組數 · 達上限自動升重', volumeBias: 1.15, cardioBias: 0.6 },
@@ -16327,7 +16815,7 @@ function bindTabEvents() {
   </script>
   <script>
     (function() {
-      var LOCAL_APP_VERSION = '8.31';
+      var LOCAL_APP_VERSION = '8.32';
       var swReg = null;
       var waitingWorker = null;
       var refreshing = false;
