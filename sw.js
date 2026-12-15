@@ -1,5 +1,5 @@
-const APP_VERSION = '9.3';
-const CACHE_NAME = 'fitlogic-pro-v9-cache-04';
+const APP_VERSION = '9.4';
+const CACHE_NAME = 'fitlogic-pro-v9-cache-05';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,13 @@ const CORE_ASSETS = [
   './js/engine/media-player.js',
   './js/app.js',
   './js/pwa-update.js',
+  './assets/custom/wall_angel_0.webp',
+  './assets/custom/wall_angel_1.webp',
+  './assets/custom/open_book_0.webp',
+  './assets/custom/open_book_1.webp',
+  './assets/custom/v_squat_0.webp',
+  './assets/custom/v_squat_1.webp',
+  './assets/custom/sleeper_stretch.webp',
   './icons/apple-touch-icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -59,11 +66,15 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request)));
     return;
   }
-  // Immutable exercise media assets (jsDelivr CDN or local): pure Cache-First with offline caching
+  // Immutable exercise media assets (jsDelivr CDN, Wikimedia Commons, or local custom): pure Cache-First
   const isExerciseMedia =
-    url.pathname.includes('/assets/exercises/') ||
+    url.pathname.includes('/assets/custom/') ||
+    url.hostname === 'upload.wikimedia.org' ||
     (url.hostname === 'cdn.jsdelivr.net' &&
-      (url.pathname.includes('/gh/yuhonas/free-exercise-db') || url.pathname.includes('/gh/RepDB/exercise-dataset')));
+      (url.pathname.includes('/gh/yuhonas/free-exercise-db') ||
+       url.pathname.includes('/gh/RepDB/exercise-dataset') ||
+       url.pathname.includes('/gh/bryllim/workout-guide') ||
+       url.pathname.includes('/gh/AlexMollard/Open-Exercise-Art')));
   if (isExerciseMedia) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
