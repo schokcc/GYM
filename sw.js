@@ -1,5 +1,5 @@
-const APP_VERSION = '8.29';
-const CACHE_NAME = 'fitlogic-pro-v8-cache-29';
+const APP_VERSION = '8.30';
+const CACHE_NAME = 'fitlogic-pro-v8-cache-30';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -78,3 +78,4 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
