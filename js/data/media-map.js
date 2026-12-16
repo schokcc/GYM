@@ -1,5 +1,5 @@
-// FitLogic Pro v9.4 — 100% Verified Media Map (246/246 built-in movements!)
-// Sources: free-exercise-db (Unlicense), RepDB (repdb.co), workout-guide & Open-Exercise-Art (CC BY-SA 4.0), Wikimedia Commons (CC BY-SA), Custom Flat Illustrations
+// FitLogic Pro v9.5 — 100% Verified Media Map (246/246 built-in movements!)
+// Sources: free-exercise-db (Unlicense), RepDB (repdb.co), workout-guide & Open-Exercise-Art (CC BY-SA 4.0), Custom Flat Illustrations
 const EXERCISE_MEDIA_MAP = {
   "db_bench_press": {
     "src": "fe",
@@ -1018,10 +1018,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "cardio_outdoor_bike": {
-    "src": "fe",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling/1.jpg"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cycling-main.webp"
     ]
   },
   "bw_knee_pushup": {
@@ -1609,9 +1608,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "cardio_swimming_breast": {
-    "src": "wm",
+    "src": "custom",
     "frames": [
-      "https://upload.wikimedia.org/wikipedia/commons/1/10/Breaststroke.gif"
+      "assets/custom/breaststroke.webp"
     ]
   },
   "st_levator_scap": {
@@ -1629,10 +1628,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bw_cossack_squat": {
-    "src": "wg",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/cossack-squat/frame-1.png",
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/cossack-squat/frame-3.png"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cossack-squat-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cossack-squat-peak.webp"
     ]
   },
   "db_heel_elevated_goblet": {
@@ -1678,10 +1677,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "db_zottman_curl": {
-    "src": "fe",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zottman_Curl/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zottman_Curl/1.jpg"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/zottman-curl-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/zottman-curl-peak.webp"
     ]
   },
   "bb_reverse_curl": {

@@ -15,7 +15,7 @@ function getMediaEntry(itemId) {
 }
 
 function isFlatLightMedia(src) {
-  return src === 'rp' || src === 'wg' || src === 'custom' || src === 'wm';
+  return src === 'rp' || src === 'custom';
 }
 
 function renderCustomNoMediaThumbHTML(color = '#4f46e5') {
@@ -29,7 +29,9 @@ function renderItemThumbHTML(itemId, poseKey, t = 0.72, equip = 'bodyweight', co
   const m = getMediaEntry(itemId);
   if (m) {
     const imgSrc = m.frames[0];
-    const fitCls = isFlatLightMedia(m.src) ? 'object-contain bg-white p-0.5' : 'object-cover';
+    const fitCls = isFlatLightMedia(m.src)
+      ? 'object-contain bg-white p-0.5'
+      : (m.src === 'wg' ? 'object-contain bg-[#0f172a] p-1' : 'object-cover');
     return `<img src="${imgSrc}" alt="" loading="lazy" decoding="async" class="w-full h-full ${fitCls} block" />`;
   }
   if (isCustom) {

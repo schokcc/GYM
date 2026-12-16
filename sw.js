@@ -1,5 +1,5 @@
-const APP_VERSION = '9.4';
-const CACHE_NAME = 'fitlogic-pro-v9-cache-05';
+const APP_VERSION = '9.5';
+const CACHE_NAME = 'fitlogic-pro-v9-cache-06';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './assets/custom/v_squat_0.webp',
   './assets/custom/v_squat_1.webp',
   './assets/custom/sleeper_stretch.webp',
+  './assets/custom/breaststroke.webp',
   './icons/apple-touch-icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
