@@ -517,7 +517,7 @@ function buildStandardCSV() {
         const hrZone = isCardio ? `Z${s.zone || ex?.defaultZone || 2}` : '';
         const typeStr = s.type === 'W' ? 'warmup' : s.type === 'D' ? 'dropset' : s.type === 'F' ? 'failure' : 'normal';
         lines.push([
-          log.date, log.title || 'FitLogic 訓練', log.durationMin || 0, name, en, it.variantLabel || '',
+          log.date, log.title || 'GrowLab 訓練', log.durationMin || 0, name, en, it.variantLabel || '',
           idx + 1, typeStr, isCardio ? '' : fmtWeight(s.weight, u), isCardio ? '' : u, s.reps || 0, s.unit || (isCardio ? '分' : '下'), hrZone, e1, log.note || ''
         ].map(esc).join(','));
       });
@@ -532,7 +532,7 @@ function exportWorkoutsCSV() {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `fitlogic_workouts_${formatDateISO(new Date())}.csv`; a.click();
+  a.href = url; a.download = `growlab_workouts_${formatDateISO(new Date())}.csv`; a.click();
   URL.revokeObjectURL(url);
   markBackupCompleted();
   showToast(`已匯出 ${state.history.length} 筆訓練至標準 CSV`, 'success');
@@ -622,7 +622,7 @@ function buildStrongCSV() {
   const sortedLogs = [...(state.history || [])].sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0) || String(a.date).localeCompare(String(b.date)));
   sortedLogs.forEach(log => {
     const dateStr = fmtStrongDate(log);
-    const workoutName = log.title || 'FitLogic Workout';
+    const workoutName = log.title || 'GrowLab Workout';
     const durStr = fmtStrongDur(log.durationMin);
     const workoutNotes = (log.note || '').replace(/\r?\n/g, ' ');
     (log.items || []).forEach(it => {
@@ -641,10 +641,11 @@ function buildStrongCSV() {
         // Strong CSV imported by Hevy MUST have weights in kg (internal s.weight is already stored in kg)
         const rawKg = Number(s.weight) || 0;
         const isAssistedNeg = !isCardio && rawKg < 0;
-        const kgVal = isCardio ? 0 : Math.round(Math.abs(rawKg) * 100) / 100;
+        const isPerSide = !isCardio && !isAssistedNeg && state.unilateralModeByEx?.[it.id] === 'per_side';
+        const kgVal = isCardio ? 0 : Math.round(Math.abs(rawKg) * (isPerSide ? 2 : 1) * 100) / 100;
         const setNote = isAssistedNeg
           ? [itemNote, `輔助減重 ${kgVal}kg`].filter(Boolean).join(' · ')
-          : itemNote;
+          : (isPerSide ? [itemNote, '單側×2總重'].filter(Boolean).join(' · ') : itemNote);
         const isTimedSec = !isCardio && s.unit === '秒';
         const repsVal = (isCardio || isTimedSec) ? 0 : Math.max(0, Math.round(Number(s.reps) || 0));
         const secVal = isCardio
@@ -666,7 +667,7 @@ function exportHevyStrongCSV() {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `fitlogic_strong_for_hevy_${formatDateISO(new Date())}.csv`; a.click();
+  a.href = url; a.download = `growlab_strong_for_hevy_${formatDateISO(new Date())}.csv`; a.click();
   URL.revokeObjectURL(url);
   markBackupCompleted();
   showToast(`已匯出 ${state.history.length} 筆訓練（Strong CSV / kg），請至 Hevy → Import Strong CSV 匯入`, 'success');
@@ -682,11 +683,17 @@ function exportSyncCode() {
     customGoal: state.customGoal || { ...DEFAULT_CUSTOM_GOAL },
     hrProfile: state.hrProfile || { age: 30, restHR: 60 },
     history: state.history, stretchLogs: state.stretchLogs, favorites: state.favorites,
-    bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [], exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
+    bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [],
+    bodyMeasurements: state.bodyMeasurements || [],
+    exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
     volumeUnit: state.volumeUnit, exerciseUnits: state.exerciseUnits,
     lastVariantByEx: state.lastVariantByEx, machineProfiles: state.machineProfiles,
     customExercises: state.customExercises, customTemplates: state.customTemplates || [], activeGym: state.activeGym,
     mesocycle: state.mesocycle, injuryShields: state.injuryShields, repRanges: state.repRanges,
+    exRestPrefs: state.exRestPrefs || {}, restAlertMode: state.restAlertMode || 'both',
+    unilateralModeByEx: state.unilateralModeByEx || {},
+    enableSetEffortTag: Boolean(state.enableSetEffortTag),
+    ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
     lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
   };
   return 'FL7:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -707,11 +714,16 @@ function importSyncCode(codeStr, mode = 'merge') {
     state.machineProfiles = data.machineProfiles || {};
     state.bodyweightLogs = data.bodyweightLogs || [];
     state.healthLogs = Array.isArray(data.healthLogs) ? data.healthLogs : [];
+    state.bodyMeasurements = Array.isArray(data.bodyMeasurements) ? data.bodyMeasurements : [];
     state.exerciseNotes = data.exerciseNotes || {};
     state.favorites = Array.isArray(data.favorites) ? data.favorites : [];
     state.exerciseUnits = data.exerciseUnits || {};
     state.lastVariantByEx = data.lastVariantByEx || {};
     state.repRanges = data.repRanges || {};
+    state.exRestPrefs = data.exRestPrefs || {};
+    state.unilateralModeByEx = data.unilateralModeByEx || {};
+    if (Array.isArray(data.ownedProps)) state.ownedProps = data.ownedProps;
+    if (typeof data.ownedPropsTouched === 'boolean') state.ownedPropsTouched = data.ownedPropsTouched;
     state.activeGym = typeof data.activeGym === 'string' ? data.activeGym : '';
     if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
     mergedLogs = state.history.length;
@@ -762,7 +774,15 @@ function importSyncCode(codeStr, mode = 'merge') {
     if (Array.isArray(data.favorites)) state.favorites = Array.from(new Set([...state.favorites, ...data.favorites]));
     if (data.exerciseUnits) state.exerciseUnits = { ...state.exerciseUnits, ...data.exerciseUnits };
     if (data.repRanges) state.repRanges = { ...state.repRanges, ...data.repRanges };
+    if (!Array.isArray(state.bodyMeasurements)) state.bodyMeasurements = [];
+    const bmIds = new Set(state.bodyMeasurements.map(r => r.id || r.date));
+    (data.bodyMeasurements || []).forEach(r => { const k = r?.id || r?.date; if (k && !bmIds.has(k)) { state.bodyMeasurements.push(r); bmIds.add(k); } });
+    if (data.exRestPrefs) state.exRestPrefs = { ...(state.exRestPrefs || {}), ...data.exRestPrefs };
+    if (data.unilateralModeByEx) state.unilateralModeByEx = { ...(state.unilateralModeByEx || {}), ...data.unilateralModeByEx };
+    if (Array.isArray(data.ownedProps)) state.ownedProps = Array.from(new Set([...(state.ownedProps || []), ...data.ownedProps]));
   }
+  if (data.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(data.restAlertMode)) state.restAlertMode = data.restAlertMode;
+  if (typeof data.enableSetEffortTag === 'boolean') state.enableSetEffortTag = data.enableSetEffortTag;
   if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
   if (data.mesocycle) state.mesocycle = data.mesocycle;
   if (Array.isArray(data.injuryShields)) state.injuryShields = data.injuryShields;
@@ -869,6 +889,11 @@ function savePersisted() {
       activeGym: state.activeGym || '',
       injuryShields: state.injuryShields || [], mesocycle: state.mesocycle,
       repRanges: state.repRanges || {}, notifyRestEnd: Boolean(state.notifyRestEnd),
+      exRestPrefs: state.exRestPrefs || {}, restAlertMode: state.restAlertMode || 'both',
+      bodyMeasurements: state.bodyMeasurements || [],
+      unilateralModeByEx: state.unilateralModeByEx || {},
+      enableSetEffortTag: Boolean(state.enableSetEffortTag),
+      ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
       lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
     }));
   } catch (e) {}
@@ -905,6 +930,7 @@ function saveQueueAsCustomTemplate(name) {
     id: 'ctpl_' + Date.now(),
     name: clean,
     ids: state.queue.map(q => q.id),
+    supersets: state.queue.map(q => Boolean(q.supersetNext)),
     goal: state.trainingGoal || 'hypertrophy',
     createdAt: formatDateISO(new Date())
   };
@@ -1330,6 +1356,13 @@ function clearAllUserData() {
   const clean = createCleanDefaults();
   clean.theme = state.theme;
   Object.assign(state, clean);
+  state.bodyMeasurements = [];
+  state.exRestPrefs = {};
+  state.unilateralModeByEx = {};
+  state.ownedProps = [];
+  state.ownedPropsTouched = false;
+  state.enableSetEffortTag = false;
+  state.restAlertMode = 'both';
   state.queue = [];
   state.workoutStartTs = null;
   state.workoutElapsedSec = 0;
@@ -1539,6 +1572,14 @@ const state = {
   injuryShields: persisted.injuryShields || [],
   mesocycle: persisted.mesocycle || { enabled: true, name: '5 週漸進週期', totalWeeks: 5, currentWeek: 1, forceDeload: false, startDate: formatDateISO(new Date()) },
   repRanges: persisted.repRanges || {},
+  exRestPrefs: persisted.exRestPrefs || {},
+  restAlertMode: persisted.restAlertMode || 'both',
+  bodyMeasurements: persisted.bodyMeasurements || [],
+  unilateralModeByEx: persisted.unilateralModeByEx || {},
+  enableSetEffortTag: Boolean(persisted.enableSetEffortTag),
+  ownedProps: Array.isArray(persisted.ownedProps) ? persisted.ownedProps : [],
+  ownedPropsTouched: Boolean(persisted.ownedPropsTouched),
+  stretchPropFilter: 'all',
   lastBackupAt: Number(persisted.lastBackupAt || 0),
   lastBackupCount: Number(persisted.lastBackupCount || 0),
   mobileSheetOpen: false,
@@ -1550,6 +1591,52 @@ const state = {
 syncExerciseRegistry();
 repairLegacyHevyData();
 if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
+
+function rememberOwnedProp(propId) {
+  if (!propId || propId === 'none') return;
+  if (!Array.isArray(state.ownedProps)) state.ownedProps = [];
+  if (!state.ownedProps.includes(propId)) {
+    state.ownedProps.push(propId);
+    state.ownedPropsTouched = true;
+    savePersisted();
+  }
+}
+function toggleOwnedProp(propId) {
+  const cur = new Set(getEffectiveOwnedProps());
+  if (cur.has(propId)) cur.delete(propId);
+  else cur.add(propId);
+  state.ownedProps = Array.from(cur);
+  state.ownedPropsTouched = true;
+  savePersisted();
+  return state.ownedProps;
+}
+
+function getExRestSec(exId) {
+  const custom = state.exRestPrefs && state.exRestPrefs[exId];
+  return (typeof custom === 'number' && custom >= 15) ? custom : (state.restTotalSec || 90);
+}
+function setExRestSec(exId, sec) {
+  if (!exId) return;
+  if (!state.exRestPrefs) state.exRestPrefs = {};
+  state.exRestPrefs[exId] = Math.max(15, Math.min(600, Math.round(Number(sec) || 90)));
+  savePersisted();
+}
+function cycleRestAlertMode() {
+  const order = ['both', 'vibrate', 'sound', 'silent'];
+  const cur = order.indexOf(state.restAlertMode || 'both');
+  state.restAlertMode = order[(cur + 1) % order.length];
+  savePersisted();
+  const labels = { both: '提示音＋震動', vibrate: '僅震動（不打斷耳機音樂）', sound: '僅提示音', silent: '靜音模式' };
+  showToast(`休息提示：${labels[state.restAlertMode]}`, 'default');
+  updateRestTimerUI();
+}
+function triggerRestAlert(isFinish) {
+  const mode = state.restAlertMode || 'both';
+  if (mode === 'both' || mode === 'sound') playCountdownBeep(isFinish);
+  if (isFinish && (mode === 'both' || mode === 'vibrate') && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    try { navigator.vibrate([220, 100, 220]); } catch (e) {}
+  }
+}
 
 function setTrainingGoal(goalId) {
   const g = getActiveGoalMeta(goalId);
@@ -1582,13 +1669,13 @@ function syncRestTimerNow() {
   const rem = Math.max(0, Math.ceil((state.restEndAt - Date.now()) / 1000));
   if (rem === prev && rem > 0) return;
   state.restRemainSec = rem;
-  if (rem > 0 && rem <= 3 && rem < prev) playCountdownBeep(false);
+  if (rem > 0 && rem <= 3 && rem < prev) triggerRestAlert(false);
   updateRestTimerUI();
   if (rem === 0) {
     state.restRunning = false;
     state.restEndAt = 0;
     releaseWakeLock();
-    playCountdownBeep(true);
+    triggerRestAlert(true);
     sendRestNotification('組間休息結束，準備開始下一組！');
     showToast('組間休息結束，準備開始下一組', 'success');
     updateRestTimerUI();
@@ -1634,6 +1721,13 @@ function stopRestTimer() {
 function updateRestTimerUI() {
   const box = document.getElementById('rest-timer-pill');
   if (!box) return;
+  const mode = state.restAlertMode || 'both';
+  const modeMeta = {
+    both: { label: '聲+震', title: '提示音＋震動（點擊切換）' },
+    vibrate: { label: '震動', title: '僅震動（點擊切換）' },
+    sound: { label: '聲音', title: '僅提示音（點擊切換）' },
+    silent: { label: '靜音', title: '靜音（點擊切換）' }
+  }[mode] || { label: '聲+震', title: '提示模式' };
   if (state.restRemainSec <= 0 && !state.restRunning) {
     box.innerHTML = `<button id="rt-quick-60" title="啟動組間休息計時 (${state.restTotalSec || 90}秒)" aria-label="組間休息計時" class="btn-ghost h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">${ic('clock', 'w-4 h-4')}<span class="hidden xl:inline">計時</span></button>`;
     const btn = document.getElementById('rt-quick-60');
@@ -1644,6 +1738,7 @@ function updateRestTimerUI() {
     <div class="flex items-center gap-1 h-9 px-2 rounded-xl border text-xs font-mono tabular-nums" style="border-color:color-mix(in srgb, var(--accent) 55%, var(--border)); background:color-mix(in srgb, var(--accent) 12%, var(--card))">
       <span class="font-bold flex items-center gap-1" style="color:var(--accent)">${ic('clock', 'w-3.5 h-3.5')}${formatMMSS(state.restRemainSec)}</span>
       <button id="rt-plus" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-xs font-sans">+15</button>
+      <button id="rt-mode" title="${modeMeta.title}" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-[10px] font-sans font-semibold text-[var(--muted-foreground)]">${modeMeta.label}</button>
       <button id="rt-toggle" class="p-1 rounded bg-[var(--card)]">${state.restRunning ? ic('pause', 'w-3 h-3') : ic('play', 'w-3 h-3')}</button>
       <button id="rt-stop" class="p-0.5 text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('x', 'w-3.5 h-3.5')}</button>
     </div>`;
@@ -1653,6 +1748,7 @@ function updateRestTimerUI() {
     if (state.restRunning) state.restEndAt = Math.max(Date.now(), state.restEndAt || Date.now()) + 15000;
     updateRestTimerUI();
   };
+  document.getElementById('rt-mode').onclick = cycleRestAlertMode;
   document.getElementById('rt-toggle').onclick = () => {
     if (state.restRunning) {
       syncRestTimerNow();
@@ -1671,13 +1767,14 @@ function updateRestTimerUI() {
 
 function showToast(msg, tone = 'default') {
   const root = document.getElementById('toast-root'); if (!root) return;
+  while (root.children.length >= 2) root.firstElementChild?.remove();
   const el = document.createElement('div');
   const accent = tone === 'error' ? '#e11d48' : tone === 'success' ? '#059669' : 'var(--accent)';
   el.className = 'pointer-events-auto fade-in px-3.5 py-2.5 rounded-xl border bg-[var(--card)] text-[var(--foreground)] shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 max-w-xs';
   el.style.borderColor = accent;
   el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${accent}"></span><span>${escapeHtml(msg)}</span>`;
   root.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2400);
 }
 function stopModalTimers() {
   if (typeof window.__flStopMediaTimer === 'function') window.__flStopMediaTimer();

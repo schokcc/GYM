@@ -119,7 +119,43 @@ const STRETCHES = [
   { id: 'st_smr_lower_back', name: '下背豎脊肌側傾滾筒放鬆', part: 'foam_roll', muscles: ['back', 'core'], duration: 40, sides: true, motion: 'flow', pose: 'st_knee_hug', level: '舒緩',
     cues: ['將滾筒置於下背一側肌肉厚處，身體微向該側傾斜 20–30°（避開正中脊椎棘突）。', '雙腳踩地撐起部分體重，極溫和小幅度上下移動按壓腰方肌與豎脊肌。', '力道務必輕柔，絕不可全身壓直硬滾腰椎。'], breathing: '緩慢深呼吸，切忌用力過猛' },
   { id: 'st_smr_foot', name: '足底筋膜滾筒／按摩球放鬆', part: 'foam_roll', muscles: ['legs'], duration: 40, sides: true, motion: 'flow', pose: 'st_calf_wall', level: '舒緩',
-    cues: ['站姿（扶牆平衡）或坐姿，單腳足弓踩於按摩球或迷你滾筒上。', '從腳跟前緣緩慢滾動至前腳掌球部，在足弓痠點輕壓停留 10 秒。', '改善足底緊繃、久站疲勞並釋放整條後側筋膜線張力。'], breathing: '自然呼吸，力道以微痠舒適為原則' }
+    cues: ['站姿（扶牆平衡）或坐姿，單腳足弓踩於按摩球或迷你滾筒上。', '從腳跟前緣緩慢滾動至前腳掌球部，在足弓痠點輕壓停留 10 秒。', '改善足底緊繃、久站疲勞並釋放整條後側筋膜線張力。'], breathing: '自然呼吸，力道以微痠舒適為原則' },
+
+  // --- 瑜珈磚輔助／加強 (5) ---
+  { id: 'st_block_thoracic_fish', name: '瑜珈磚胸椎開胸（魚式支撐）', part: 'chest_shoulder', prop: 'block', replaces: 'st_door_chest', role: 'upgrade', muscles: ['chest', 'back', 'shoulders'], duration: 45, sides: false, motion: 'hold', pose: 'st_open_book', level: '舒緩',
+    cues: ['仰躺將瑜珈磚平放（或側立）於雙側肩胛骨正下方，雙腳屈膝踩穩地面。', '頭頂輕放於地板（若頸部懸空不適可再墊一塊磚），雙臂自然向兩側打開。', '臥推日完訓或久坐圓肩的黃金被動開胸動作，自然延展胸大肌與胸椎伸展。'], breathing: '深吸氣感受肋骨擴張，呼氣讓雙肩自然沉向地面' },
+  { id: 'st_block_supported_bridge', name: '瑜珈磚支撐橋式（薦骨減壓）', part: 'hips_glutes', prop: 'block', replaces: 'st_hip_flexor_lunge', role: 'assist', muscles: ['legs', 'core', 'back'], duration: 50, sides: false, motion: 'hold', pose: 'st_hip_flexor', level: '舒緩',
+    cues: ['仰躺屈膝踩地抬起臀部，將瑜珈磚平放於薦骨（骨盆扁平處，切勿壓在腰椎）。', '慢慢將骨盆重量交給瑜珈磚，雙臂放鬆置於身體兩側，感受下背與前側髖屈肌減壓。', '大重量深蹲、硬舉後的腰椎被動減壓首選。'], breathing: '腹式深呼吸，每次呼氣徹底放鬆臀部與下背' },
+  { id: 'st_block_pigeon', name: '瑜珈磚輔助鴿子式', part: 'hips_glutes', prop: 'block', replaces: 'st_pigeon', role: 'assist', muscles: ['legs'], duration: 45, sides: true, motion: 'hold', pose: 'st_pigeon', level: '基礎',
+    cues: ['進入鴿子式，將瑜珈磚墊在前側彎曲腿的臀部下方，使左右骨盆保持水平不歪斜。', '雙手輕撐地面挺直胸口，或視柔軟度前傾加深臀大肌與梨狀肌拉伸。', '髖部較緊時使用瑜珈磚可完全避免膝關節扭轉壓力，安全做到標準角度。'], breathing: '呼氣時讓臀部穩定坐實於瑜珈磚上' },
+  { id: 'st_block_seated_hamstring', name: '瑜珈磚輔助坐姿腿後伸展', part: 'legs', prop: 'block', replaces: 'st_seated_hamstring', role: 'assist', muscles: ['legs'], duration: 40, sides: true, motion: 'hold', pose: 'st_seated_ham', level: '基礎',
+    cues: ['坐姿單腿向前伸直、腳尖勾起，將兩塊瑜珈磚直立於伸直腿的小腿兩側。', '雙手掌撐在瑜珈磚頂部，以髖關節為軸保持背部平直微微前傾。', '腿後緊繃者透過瑜珈磚墊高支撐，可專注拉長膕繩肌而不代償圓腰。'], breathing: '吸氣延展脊柱，呼氣由髖部微向前傾' },
+  { id: 'st_block_squeeze_bridge', name: '瑜珈磚夾膝臀橋激活', part: 'hips_glutes', prop: 'block', replaces: 'st_happy_baby', role: 'warmup', muscles: ['legs', 'core'], duration: 40, sides: false, motion: 'flow', pose: 'st_hip_flexor', level: '進階',
+    cues: ['仰躺屈膝踩地，雙膝之間夾緊一塊瑜珈磚，全程保持內收發力不掉落。', '呼氣夾臀將髖部推至肩—髖—膝呈一直線，頂峰停頓 2 秒後緩慢下放。', '深蹲日前 5 分鐘暖身神器：同步喚醒內收肌、骨盆底與臀大肌，有效防止深蹲膝內扣。'], breathing: '上推夾臀呼氣，下放吸氣' },
+
+  // --- 彈力帶活動度與牽引 (5) ---
+  { id: 'st_band_dislocates', name: '彈力帶繞肩開胸', part: 'chest_shoulder', prop: 'band', replaces: 'st_wall_angel', role: 'warmup', muscles: ['shoulders', 'chest'], duration: 45, sides: false, motion: 'flow', pose: 'st_wall_angel', level: '基礎',
+    cues: ['雙手寬握長條彈力帶（微張力），手臂全程保持伸直不彎肘。', '吸氣將彈力帶從身前畫大圓舉過頭頂，呼氣緩慢繞至背後再原路返回。', '推日、肩日前最強動態暖身，若過程卡頓請把握距再放寬。'], breathing: '上舉吸氣、繞過頭頂打開胸口時呼氣' },
+  { id: 'st_band_supine_hamstring', name: '彈力帶仰臥直腿腿後伸展', part: 'legs', prop: 'band', replaces: 'st_supine_hamstring', role: 'upgrade', muscles: ['legs'], duration: 45, sides: true, motion: 'hold', pose: 'st_supine_ham', level: '基礎',
+    cues: ['仰躺將彈力帶套於單側腳掌前緣，雙手穩握帶尾將腿伸直抬向天花板。', '頭與雙肩保持平貼地面，利用彈力帶柔和牽引，可輕微內外旋腳尖伸展不同束腿後肌。', '比徒手更省力、不聳肩，硬舉與跑步日後必做。'], breathing: '每次呼氣溫和拉近 1–2 公分，切忌彈震' },
+  { id: 'st_band_hip_distraction', name: '彈力帶髖關節牽引', part: 'hips_glutes', prop: 'band', replaces: 'st_90_90_hip', role: 'warmup', muscles: ['legs'], duration: 45, sides: true, motion: 'flow', pose: 'st_hip_flexor', level: '進階',
+    cues: ['將粗彈力帶固定於深蹲架立柱低處，另一端套在單側大腿根部髖關節折痕處。', '採單膝跪姿向張力反方向微移拉出牽引力，雙手扶前膝做小幅度前後與畫圓擺動。', '深蹲前 60 秒解鎖「蹲下去前側卡髖」的經典關節鬆動術。'], breathing: '自然呼吸，配合節奏小幅晃動髖關節' },
+  { id: 'st_band_lat_stretch', name: '彈力帶背闊肌牽引伸展', part: 'back', prop: 'band', replaces: 'st_child_pose', role: 'upgrade', muscles: ['back', 'shoulders'], duration: 45, sides: true, motion: 'hold', pose: 'st_child', level: '基礎',
+    cues: ['將彈力帶高掛於單槓或立柱，單手穿入帶環握緊，身體向後退並以髖關節前折。', '讓彈力帶順勢將手臂向前上方牽引，同時把同側臀部向後外側推，感受腋下至下背深度拉長。', '比徒手嬰兒式深層 2 倍，引體向上與划船日後首選。'], breathing: '呼氣時讓胸口微沉向地面，加深背闊牽引' },
+  { id: 'st_band_ankle_dorsi', name: '彈力帶足踝背屈牽引', part: 'calves', prop: 'band', replaces: 'st_soleus_bent_calf', role: 'upgrade', muscles: ['legs'], duration: 45, sides: true, motion: 'flow', pose: 'st_calf_wall', level: '進階',
+    cues: ['將彈力帶低位固定於後方立柱，套在前腳腳踝前側折痕處（確保拉在距骨而非小腿）。', '採單膝跪姿，前腳跟全程貼死地面，有控制地將前膝向腳尖前方推進停頓 2 秒再回正。', '深蹲前與小腿緊繃時使用，立即改善踝關節活動度與下蹲深度。'], breathing: '推膝向前呼氣，回正吸氣' },
+
+  // --- 筋膜球精準激痛點放鬆 (5) ---
+  { id: 'st_ball_pec_minor', name: '筋膜球胸小肌靠牆按壓', part: 'foam_roll', prop: 'ball', replaces: 'st_door_chest', role: 'smr', muscles: ['chest', 'shoulders'], duration: 40, sides: true, motion: 'flow', pose: 'st_door_chest', level: '基礎',
+    cues: ['面向牆壁，將筋膜球置於鎖骨外側下方、胸口與肩前交界的胸小肌處。', '身體微前傾壓住球體，小幅度畫圓尋找痠點停留 10 秒，並可配合手臂緩慢上下滑動。', '滾筒完全壓不到的深層激痛點，推日完訓與圓肩族必做。'], breathing: '壓到痠點時深長呼氣，讓肩膀自然放鬆' },
+  { id: 'st_ball_piriformis', name: '筋膜球梨狀肌深層放鬆', part: 'foam_roll', prop: 'ball', replaces: 'st_smr_piriformis', role: 'smr', muscles: ['legs'], duration: 45, sides: true, motion: 'flow', pose: 'st_pigeon', level: '基礎',
+    cues: ['坐姿將筋膜球置於單側臀部外上深處，雙手在後方撐地控制承重。', '可將同側腳踝翹在對側膝蓋上（翹二郎腿姿勢）打開臀肌，慢速滾壓梨狀肌痠點。', '比滾筒精準 3 倍，專門舒緩硬舉與深蹲後的臀部深層緊繃。'], breathing: '痠痛感控制在 6/10 分，深呼氣切勿憋氣' },
+  { id: 'st_ball_rhomboid', name: '筋膜球肩胛內側靠牆滾壓', part: 'foam_roll', prop: 'ball', replaces: 'st_smr_rhomboids', role: 'smr', muscles: ['back', 'shoulders'], duration: 45, sides: true, motion: 'flow', pose: 'st_open_book', level: '基礎',
+    cues: ['背靠牆站立，將筋膜球夾於脊椎與肩胛骨內緣之間的菱形肌處（避開正中脊椎）。', '同側手臂橫抱對側肩膀以展開肩胛骨，微屈膝上下左右緩慢移動按壓激痛點。', '划船、硬舉日與久坐辦公族釋放上背膏肓痛的首選。'], breathing: '遇到緊繃結節時停留 10 秒並緩慢吐氣' },
+  { id: 'st_ball_plantar', name: '筋膜球足底筋膜滾壓', part: 'foam_roll', prop: 'ball', replaces: 'st_smr_foot', role: 'smr', muscles: ['legs'], duration: 40, sides: true, motion: 'flow', pose: 'st_calf_wall', level: '舒緩',
+    cues: ['站姿扶牆或坐姿，將筋膜球踩在單腳足弓下方，施以適度體重壓力。', '從腳跟前緣緩慢滾向五指球部，在足弓內側與足跟前痠點輕壓停留並活動腳趾。', '跑步、跳繩與重訓腿日後放鬆足底，可同步提升腿後側柔軟度。'], breathing: '自然平穩呼吸，力道以微痠舒適為準' },
+  { id: 'st_ball_forearm', name: '筋膜球前臂屈肌滾壓', part: 'foam_roll', prop: 'ball', replaces: 'st_wrist_flexor', role: 'smr', muscles: ['arms'], duration: 40, sides: true, motion: 'flow', pose: 'st_wrist', level: '基礎',
+    cues: ['將筋膜球放在桌面或大腿上，前臂內側（近手肘下方肉厚處）壓在球上。', '用另一隻手輕壓加力，沿著前臂肌腹緩慢前後滾動，同時配合手腕屈伸與張握拳。', '解除大重量硬舉、引體向上與彎舉後的前臂緊繃與網球／高爾夫球肘壓力。'], breathing: '緩慢呼吸，避開直接壓迫手肘骨突處' }
 
 ];
 

@@ -1367,17 +1367,15 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_standing_quad": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Elevated_Quad_Stretch/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Elevated_Quad_Stretch/1.jpg"
+      "./assets/custom/standing_quad.webp"
     ]
   },
   "st_seated_hamstring": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Hamstring/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Hamstring/1.jpg"
+      "./assets/custom/seated_hamstring.webp"
     ]
   },
   "st_supine_hamstring": {
@@ -1402,10 +1400,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_soleus_bent_calf": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Soleus_And_Achilles_Stretch/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Soleus_And_Achilles_Stretch/1.jpg"
+      "./assets/custom/soleus_calf.webp"
     ]
   },
   "st_cobra": {
@@ -1701,6 +1698,63 @@ const EXERCISE_MEDIA_MAP = {
     "frames": [
       "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bear-crawl-start.webp",
       "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bear-crawl-peak.webp"
+    ]
+  },
+  "st_block_thoracic_fish": { "src": "custom", "frames": ["./assets/custom/block_fish.webp"] },
+  "st_block_supported_bridge": { "src": "custom", "frames": ["./assets/custom/block_bridge.webp"] },
+  "st_block_pigeon": { "src": "custom", "frames": ["./assets/custom/block_pigeon.webp"] },
+  "st_block_seated_hamstring": { "src": "custom", "frames": ["./assets/custom/block_hamstring.webp"] },
+  "st_block_squeeze_bridge": { "src": "custom", "frames": ["./assets/custom/block_squeeze_bridge.webp"] },
+  "st_band_dislocates": { "src": "custom", "frames": ["./assets/custom/band_dislocates.webp"] },
+  "st_band_supine_hamstring": { "src": "custom", "frames": ["./assets/custom/band_hamstring.webp"] },
+  "st_band_hip_distraction": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hip_Flexion_with_Band/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hip_Flexion_with_Band/1.jpg"
+    ]
+  },
+  "st_band_lat_stretch": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Lat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Lat/1.jpg"
+    ]
+  },
+  "st_band_ankle_dorsi": { "src": "custom", "frames": ["./assets/custom/band_ankle_dorsi.webp"] },
+  "st_ball_pec_minor": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chest_And_Front_Of_Shoulder_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chest_And_Front_Of_Shoulder_Stretch/1.jpg"
+    ]
+  },
+  "st_ball_piriformis": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Piriformis-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Piriformis-SMR/1.jpg"
+    ]
+  },
+  "st_ball_rhomboid": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rhomboids-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rhomboids-SMR/1.jpg"
+    ]
+  },
+  "st_ball_plantar": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Foot-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Foot-SMR/1.jpg"
+    ]
+  },
+  "st_ball_forearm": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Brachialis-SMR/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Brachialis-SMR/1.jpg"
     ]
   }
 };

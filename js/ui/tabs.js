@@ -189,6 +189,7 @@ function renderPlanTab() {
                     <span class="font-bold truncate">${escapeHtml(log.title || (log.muscles || []).map(m => MUSCLE_MAP[m]?.name || m).join('＋') || '訓練紀錄')}</span>
                     <div class="flex items-center gap-2 shrink-0 font-mono text-[11px]">
                       <span>${log.effectiveSets ?? log.totalSets}組 · ${log.durationMin}分</span>
+                      <button data-share-log="${log.id}" class="px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-sans font-semibold">圖卡</button>
                       <button data-edit-log="${log.id}" class="px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-sans font-semibold">編輯</button>
                       <button data-del-log="${log.id}" class="px-1.5 py-0.5 rounded bg-[#e11d48]/80 hover:bg-[#e11d48] text-white font-sans font-semibold">刪除</button>
                     </div>
@@ -297,9 +298,13 @@ function renderPlanTab() {
                       <div class="space-y-0.5">
                         <div class="flex items-center justify-between gap-1">
                           <span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(ct.name)}</span>
-                          <button data-del-custom-tpl="${ct.id}" class="text-[11px] text-[var(--muted-foreground)] hover:text-[#e11d48] shrink-0">刪除</button>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <button data-edit-custom-tpl="${ct.id}" class="text-[11px] text-[var(--accent)] hover:underline font-semibold">編輯</button>
+                            <button data-del-custom-tpl="${ct.id}" class="text-[11px] text-[var(--muted-foreground)] hover:text-[#e11d48]">刪除</button>
+                          </div>
                         </div>
                         <div class="text-xs text-[var(--muted-foreground)] line-clamp-1">${(ct.ids || []).map(id => EX_MAP[id]?.name || id).join(' · ')}</div>
+                        <div class="text-[11px] font-mono text-[var(--muted-foreground)]">${estimateTemplatePreview(ct.ids).summaryText}</div>
                       </div>
                       <button data-load-custom-tpl="${ct.id}" class="w-full py-1.5 rounded-lg text-xs font-bold border transition-colors" style="background:color-mix(in srgb, #d97706 13%, var(--card)); color:#d97706; border-color:color-mix(in srgb, #d97706 40%, transparent)">套用我的課表</button>
                     </div>
@@ -326,6 +331,7 @@ function renderPlanTab() {
                     const adapted = state.activeGym ? adaptTemplateForGym(t, state.activeGym) : null;
                     const previewIds = (adapted && adapted.ids.length) ? adapted.ids : t.ids;
                     const activeGymPreset = state.activeGym ? getGymPreset(state.activeGym) : null;
+                    const estPrev = estimateTemplatePreview(previewIds);
                     return `
                     <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-2 min-w-0 overflow-hidden" style="border-left: 3.5px solid ${t.color}">
                       <div class="space-y-1">
@@ -334,6 +340,7 @@ function renderPlanTab() {
                           ${t.goal && GOAL_MAP[t.goal] ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold shrink-0" style="background:color-mix(in srgb, ${GOAL_MAP[t.goal].color} 14%, transparent); color:${GOAL_MAP[t.goal].color}">${GOAL_MAP[t.goal].short}</span>` : ''}
                         </div>
                         <div class="text-xs text-[var(--muted-foreground)] leading-snug line-clamp-2">${previewIds.map(id => EX_MAP[id]?.name || id).join(' · ')}</div>
+                        ${estPrev.summaryText ? `<div class="text-[11px] font-mono text-[var(--muted-foreground)]">${estPrev.summaryText}</div>` : ''}
                         ${adapted && adapted.replacements.length > 0 ? `<div class="text-[11px] font-semibold text-[#059669] truncate">${ic('building', 'w-3 h-3 inline')} 已依 ${escapeHtml(activeGymPreset?.shortName || state.activeGym)} 適配 ${adapted.replacements.length} 項</div>` : ''}
                       </div>
                       <div class="flex items-center gap-1.5">
@@ -892,13 +899,15 @@ function renderQueuePanelHTML(isMobileSheet = false) {
           const ssColors = ['#7c3aed', '#0891b2', '#ea580c', '#db2777'];
           let ssLabel = '', ssCol = '#7c3aed';
           if (item.supersetNext || isSupersetPrev) {
+            let chainStart = qIdx;
+            while (chainStart > 0 && state.queue[chainStart - 1]?.supersetNext) chainStart--;
             let groupIdx = 0;
-            for (let k = 0; k < qIdx; k++) {
+            for (let k = 0; k < chainStart; k++) {
               if (state.queue[k]?.supersetNext && !(k > 0 && state.queue[k - 1]?.supersetNext)) groupIdx++;
             }
-            const gChar = String.fromCharCode(65 + (Math.max(0, isSupersetPrev && !item.supersetNext ? groupIdx - 1 : groupIdx) % 4));
-            ssCol = ssColors[Math.max(0, isSupersetPrev && !item.supersetNext ? groupIdx - 1 : groupIdx) % ssColors.length];
-            ssLabel = isSupersetPrev && !item.supersetNext ? `${gChar}2` : `${gChar}1`;
+            const gChar = String.fromCharCode(65 + (groupIdx % 4));
+            ssCol = ssColors[groupIdx % ssColors.length];
+            ssLabel = `${gChar}${qIdx - chainStart + 1}`;
           }
           const cueNote = getExerciseNote(ex.id);
 
@@ -989,16 +998,21 @@ function renderQueuePanelHTML(isMobileSheet = false) {
                   </div>
                   <div class="flex items-center justify-between gap-1.5 flex-wrap text-[11px]">
                     <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-                      ${stats.bestSet ? `<span class="font-mono text-[#b45309] font-semibold flex items-center gap-1">${ic('trophy', 'w-3 h-3')}${fmtWeight(stats.bestSet.effectiveLoadKg || stats.bestSet.weight, u)}${u}×${stats.bestSet.reps}</span>`
-                        : stats.bestRepsOnly ? `<span class="font-mono text-[#b45309] font-semibold flex items-center gap-1">${ic('trophy', 'w-3 h-3')}${stats.bestRepsOnly.reps}${stats.bestRepsOnly.unit || '下'}</span>`
-                        : `<span class="text-[var(--muted-foreground)]">首次紀錄</span>`}
+                      <button data-ex-hist="${qIdx}" title="點擊速查此動作最近 5 次歷史紀錄" class="hover:underline flex items-center gap-1">
+                        ${stats.bestSet ? `<span class="font-mono text-[#b45309] font-semibold flex items-center gap-1">${ic('trophy', 'w-3 h-3')}${fmtWeight(stats.bestSet.effectiveLoadKg || stats.bestSet.weight, u)}${u}×${stats.bestSet.reps}</span>`
+                          : stats.bestRepsOnly ? `<span class="font-mono text-[#b45309] font-semibold flex items-center gap-1">${ic('trophy', 'w-3 h-3')}${stats.bestRepsOnly.reps}${stats.bestRepsOnly.unit || '下'}</span>`
+                          : `<span class="text-[var(--muted-foreground)]">首次紀錄</span>`}
+                      </button>
                       ${isBW && bwKg > 0 ? `<span class="px-1.5 py-0.5 rounded font-mono text-[#059669]" style="background:color-mix(in srgb, #059669 12%, transparent)" title="系統將自動以體重 ${fmtWeight(bwKg, u)}${u} + 附加負重計算真實容量與 1RM">自重${fmtWeight(bwKg, u)}${u}</span>` : ''}
                       ${specsMeta ? `<span class="text-[var(--muted-foreground)] truncate max-w-[175px]" title="${escapeHtml(specsMeta)}">· ${escapeHtml(specsMeta)}</span>` : ''}
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
+                    <div class="flex items-center gap-1 flex-wrap shrink-0">
                       ${prevWorkSets.length > 0 ? `<button data-apply-last="${qIdx}" title="一鍵填入上次同機型每組重量與下數" class="h-6 px-2 rounded-md bg-[var(--card)] border border-[var(--accent)]/45 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white text-[11px] font-semibold transition-colors">套用上次</button>` : ''}
-                      <button data-toggle-unit="${qIdx}" class="h-6 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px] font-medium">${item.unit === '秒' ? '計時(秒)' : '計次(下)'}</button>
-                      ${ex.equipment === 'barbell' ? `<button data-open-plates="${qIdx}" class="h-6 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[#0284c7] hover:text-[#0284c7] text-[11px] font-semibold flex items-center gap-1">${ic('disc', 'w-3 h-3')}配片</button>` : ''}
+                      <button data-ex-rest="${qIdx}" title="點擊切換此動作專屬組間休息秒數（45/60/90/120/150/180s）" class="h-6 px-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)] text-[11px] font-mono font-semibold flex items-center gap-0.5">${ic('clock', 'w-3 h-3')}休${getExRestSec(item.id)}s</button>
+                      <button data-gen-warmup="${qIdx}" title="依正式組重量自動插入漸進熱身組 (W)" class="h-6 px-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[#f97316] hover:text-[#ea580c] text-[11px] font-semibold">熱身組</button>
+                      ${isUnilateralLoadEx(ex) ? `<button data-unilat-mode="${qIdx}" title="切換單手／單側重量（計算容量自動×2）或總重量" class="h-6 px-1.5 rounded-md border text-[11px] font-semibold transition-colors ${state.unilateralModeByEx?.[item.id] === 'per_side' ? 'text-white border-[#7c3aed]' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${state.unilateralModeByEx?.[item.id] === 'per_side' ? 'background:#7c3aed' : ''}">${state.unilateralModeByEx?.[item.id] === 'per_side' ? '單側×2' : '總重'}</button>` : ''}
+                      <button data-toggle-unit="${qIdx}" class="h-6 px-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px] font-medium">${item.unit === '秒' ? '秒' : '下'}</button>
+                      ${(ex.equipment === 'barbell' || ex.equipment === 'machine') ? `<button data-open-plates="${qIdx}" class="h-6 px-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[#0284c7] hover:text-[#0284c7] text-[11px] font-semibold flex items-center gap-0.5">${ic('disc', 'w-3 h-3')}配片</button>` : ''}
                     </div>
                   </div>
                 </div>
@@ -1077,13 +1091,22 @@ function renderQueuePanelHTML(isMobileSheet = false) {
                         </div>
                       `}</div>
                       <div class="flex items-center gap-0.5">
-                        <button data-step-reps="${qIdx}:${sIdx}:-1" aria-label="減次" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">−</button>
+                        ${!isCardio && item.unit === '秒' ? `<button data-set-timer="${qIdx}:${sIdx}" title="開啟此組正數／倒數計時器" aria-label="組內計時" class="w-6 h-9 rounded-md bg-[var(--card)] border border-[var(--accent)]/45 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white flex items-center justify-center shrink-0">${ic('clock', 'w-3.5 h-3.5')}</button>` : `<button data-step-reps="${qIdx}:${sIdx}:-1" aria-label="減次" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">−</button>`}
                         <input data-set-reps="${qIdx}:${sIdx}" type="number" inputmode="numeric" min="1" max="600" value="${s.reps}" class="ios-num-input w-full min-w-0 h-9 px-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-center leading-none" />
                         <button data-step-reps="${qIdx}:${sIdx}:1" aria-label="加次" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">＋</button>
                       </div>
                       <div class="flex justify-center"><button data-set-done="${qIdx}:${sIdx}" aria-label="標記第 ${sIdx + 1} 組完成" class="w-8 sm:w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${s.done ? 'text-white border-[#059669]' : 'bg-[var(--card)] border-[var(--border)] hover:border-[#059669]'}" style="${s.done ? 'background:#059669' : ''}">${ic('check', 'w-4 h-4')}</button></div>
                       <div class="flex justify-center"><button data-set-del="${qIdx}:${sIdx}" aria-label="刪除第 ${sIdx + 1} 組" class="w-5 sm:w-6 h-9 rounded text-[var(--muted-foreground)] hover:text-[#e11d48] flex items-center justify-center">${ic('minus', 'w-3.5 h-3.5')}</button></div>
                     </div>
+                    ${state.enableSetEffortTag && !isCardio ? `
+                      <div class="flex items-center justify-end gap-1 -mt-0.5 pb-0.5 text-[10px]">
+                        <span class="text-[var(--muted-foreground)] mr-0.5">體感：</span>
+                        ${[{ id: 'easy', l: '輕鬆', c: '#059669' }, { id: 'good', l: '剛好', c: '#2563eb' }, { id: 'max', l: '極限', c: '#e11d48' }].map(ef => {
+                          const on = s.effort === ef.id;
+                          return `<button data-set-effort="${qIdx}:${sIdx}:${ef.id}" class="px-2 py-0.5 rounded-md border font-semibold transition-colors ${on ? 'text-white' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${on ? `background:${ef.c}; border-color:${ef.c}` : ''}">${ef.l}</button>`;
+                        }).join('')}
+                      </div>
+                    ` : ''}
                     ${isPickerOpen ? `
                       <div class="p-2 rounded-xl bg-[var(--card)] border border-[var(--accent)]/45 shadow-sm space-y-1.5 fade-in">
                         <div class="flex items-center justify-between gap-2 text-[11px]">
@@ -1112,7 +1135,6 @@ function renderQueuePanelHTML(isMobileSheet = false) {
 
               <div class="flex items-center gap-1.5">
                 <button data-add-set="${qIdx}" class="flex-1 py-1.5 rounded-lg border border-dashed border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)] flex items-center justify-center gap-1 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">${ic('plus', 'w-3.5 h-3.5')}${isCardio ? '新增一段' : '新增一組'}</button>
-                ${!isCardio && qIdx < state.queue.length - 1 ? `<button data-toggle-ss="${qIdx}" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 transition-colors ${item.supersetNext ? 'text-white border-[#0284c7]' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:border-[#0284c7] hover:text-[#0284c7]'}" style="${item.supersetNext ? 'background:#0284c7' : ''}">${ic('link', 'w-3 h-3')}${item.supersetNext ? '超級組' : '串超級組'}</button>` : ''}
               </div>
             </div>`;
         }).join('')}
@@ -1165,7 +1187,13 @@ function renderStretchTab() {
   ];
   const focusTags = ['all', '練後恢復', '滾筒放鬆', '久坐辦公', '體態改善', '睡前助眠', '全身深度', '日常喚醒'];
   const filteredPlans = STRETCH_PLANS.filter(p => (state.stretchDuration === 'all' || p.durationCat === state.stretchDuration) && (state.stretchFocus === 'all' || p.focus === state.stretchFocus));
-  const filteredStretches = STRETCHES.filter(s => state.stretchPart === 'all' || s.part === state.stretchPart);
+  const pf = state.stretchPropFilter || 'all';
+  const filteredStretches = STRETCHES.filter(s => {
+    const okPart = state.stretchPart === 'all' || s.part === state.stretchPart;
+    if (!okPart) return false;
+    if (pf === 'all') return true;
+    return getStretchProp(s) === pf;
+  });
   const rehabList = getActiveRehabStretches();
 
   return `
@@ -1245,6 +1273,13 @@ function renderStretchTab() {
         })()}
       ` : `
         <div class="flex flex-wrap gap-1.5">${STRETCH_PARTS.map(p => `<button data-st-part="${p.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${state.stretchPart === p.id ? 'text-white' : 'surface-card'}" style="${state.stretchPart === p.id ? `background:${p.color}; border-color:${p.color}` : ''}">${p.name}</button>`).join('')}</div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-[var(--muted-foreground)] font-semibold">輔具篩選：</span>
+          ${[{ id: 'all', name: '全部', color: '#475569' }, { id: 'none', name: '純徒手', color: '#059669' }, ...STRETCH_PROPS].map(pr => {
+            const on = pf === pr.id;
+            return `<button data-st-prop="${pr.id}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all ${on ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${on ? `background:${pr.color}; border-color:${pr.color}` : ''}">${pr.name}</button>`;
+          }).join('')}
+        </div>
         ${(() => {
           const vis = state.stretchShowAll ? filteredStretches : filteredStretches.slice(0, 6);
           return `
@@ -1294,18 +1329,21 @@ function renderCoachTab() {
   const chartProg = activeOpt ? getProgressionRecommendation(activeOpt.id, activeOpt.variantId) : null;
   const chartColor = activeOpt ? (MUSCLE_MAP[EX_MAP[activeOpt.id]?.muscle]?.color || '#2563eb') : '#2563eb';
   const latestBw = getLatestBodyweightKg();
-  const coachSub = state.coachSubTab || 'fitness';
+  const coachSub = state.coachSubTab || 'overview';
 
   return `
     <div class="space-y-4 fade-in">
-      <!-- Analytics 3-Subtab Switcher (Elevated Card Pills) -->
-      <div class="p-1.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] grid grid-cols-3 gap-1.5">
+      <!-- Unified Analytics + Overview 4-Subtab Switcher -->
+      <div class="p-1.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] grid grid-cols-4 gap-1">
         ${[
-          { id: 'fitness', label: '體能與恢復' },
-          { id: 'strength', label: '力量與體態' },
-          { id: 'balance', label: '平衡與心率' }
-        ].map(t => `<button data-coach-subtab="${t.id}" class="py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${coachSub === t.id ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'}">${t.label}</button>`).join('')}
+          { id: 'overview', label: '總覽' },
+          { id: 'fitness', label: '體能恢復' },
+          { id: 'strength', label: '力量體態' },
+          { id: 'balance', label: '平衡心率' }
+        ].map(t => `<button data-coach-subtab="${t.id}" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all text-center truncate ${coachSub === t.id ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'}">${t.label}</button>`).join('')}
       </div>
+
+      ${coachSub === 'overview' ? renderSummaryTab() : ''}
 
       ${coachSub === 'fitness' ? `
       <!-- Row 1: 6-AXIS ALL-AROUND FITNESS RADAR + 18-ZONE MUSCLE RECOVERY HEATMAP (Zero Duplication w/ Plan Tab) -->
@@ -1380,7 +1418,7 @@ function renderCoachTab() {
       <section class="surface-card rounded-2xl p-5 space-y-3.5">
         <div>
           <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('scale', 'w-4 h-4 text-[#0284c7]')}推拉與拮抗肌群平衡儀表（近 28 天）</h3>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">綠＝落在理想區間、琥珀＝略高、紅＝明顯偏離。顏色看偏多少，不看是哪一側。各列理想比例不同（垂直拉本來就可以多於肩推），黑線之間才是基準，不是正中 1:1。</p>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">綠＝落在理想區間、琥珀＝略高、紅＝明顯偏離。顏色看偏多少，不看是哪一側。各列理想比例不同（垂直拉本來就可以多於肩推），兩條實線標記之間才是基準，不是正中 1:1。</p>
         </div>
         <div class="grid md:grid-cols-2 gap-3">
           ${balances.map(b => `
@@ -1393,16 +1431,16 @@ function renderCoachTab() {
                 <span class="font-bold text-[var(--foreground)]">${b.a} : ${b.b} 組</span>
                 <span>現況 ${b.ratioText} · 理想 ${b.idealText}</span>
               </div>
-              <div class="relative w-full h-3 rounded-full overflow-hidden bg-[var(--secondary)]">
+              <div class="relative w-full h-3.5 rounded-full overflow-hidden bg-[var(--secondary)]">
                 ${b.status === 'empty' ? '' : `
                   <div class="absolute inset-y-0 left-0" style="width:${b.leftPct}%; background:var(--accent)"></div>
                   <div class="absolute inset-y-0" style="left:${b.leftPct}%; width:${100 - b.leftPct}%; background:#059669"></div>
                 `}
-                <div class="absolute inset-y-0 pointer-events-none" style="left:${b.bandLeft}%; width:${Math.max(b.bandWidth, 1.2)}%; background:rgba(255,255,255,0.28); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.95)" title="理想區間"></div>
+                <div class="absolute inset-y-0 pointer-events-none" style="left:${b.bandLeft}%; width:${Math.max(b.bandWidth, 1.5)}%; background:color-mix(in srgb, var(--foreground) 12%, transparent); border-left:2.5px solid var(--foreground); border-right:2.5px solid var(--foreground)" title="理想區間"></div>
               </div>
               <div class="flex justify-between text-[10px] text-[var(--muted-foreground)]">
                 <span>${b.shortL}</span>
-                <span>黑線之間＝理想</span>
+                <span>兩條實線之間＝理想</span>
                 <span>${b.shortR}</span>
               </div>
               <p class="text-[var(--muted-foreground)] leading-snug">${escapeHtml(b.tip)}</p>
@@ -1892,13 +1930,8 @@ function renderSummaryTab() {
         </div>
         <div class="flex items-center gap-1.5 flex-wrap text-xs">
           <button id="sum-backfill-btn" class="px-3 py-1.5 rounded-xl text-white font-semibold flex items-center gap-1.5 shadow-sm" style="background:var(--accent)">${ic('calendar', 'w-3.5 h-3.5')}30秒快錄</button>
-          <button data-open-health="1" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #e11d48 11%, var(--card)); color:#e11d48; border-color:color-mix(in srgb, #e11d48 35%, transparent)">${ic('heartPulse', 'w-3.5 h-3.5')}健康同步</button>
-          <button id="sum-hevy-btn" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #0284c7 11%, var(--card)); color:#0284c7; border-color:color-mix(in srgb, #0284c7 35%, transparent)">${ic('upload', 'w-3.5 h-3.5')}Hevy 互通</button>
-          <button id="export-hevy-strong-btn" title="匯出 Strong 格式英文 CSV (kg)，供 Hevy Import Strong CSV 匯入" class="btn-ghost px-2.5 py-1.5 rounded-xl font-semibold flex items-center gap-1">${ic('download', 'w-3.5 h-3.5')}匯出 Hevy</button>
-          <button id="export-csv-btn" class="btn-ghost px-2.5 py-1.5 rounded-xl font-semibold flex items-center gap-1">${ic('fileSpreadsheet', 'w-3.5 h-3.5')}CSV</button>
-          <button id="export-json-btn" class="btn-ghost px-2.5 py-1.5 rounded-xl font-semibold flex items-center gap-1">${ic('download', 'w-3.5 h-3.5')}備份</button>
-          <label class="btn-ghost px-2.5 py-1.5 rounded-xl font-semibold cursor-pointer flex items-center gap-1">${ic('upload', 'w-3.5 h-3.5')}還原<input id="import-json-input" type="file" accept="application/json" class="hidden" /></label>
-          <button id="sum-clear-data-btn" class="px-2.5 py-1.5 rounded-xl font-semibold border border-[#e11d48]/50 text-[#e11d48] hover:bg-[#e11d48]/10 flex items-center gap-1">${ic('x', 'w-3.5 h-3.5')}刪除數據</button>
+          <button id="sum-open-bm" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #7c3aed 11%, var(--card)); color:#7c3aed; border-color:color-mix(in srgb, #7c3aed 35%, transparent)">${ic('activity', 'w-3.5 h-3.5')}圍度/體脂</button>
+          <button id="sum-open-wrapped" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #059669 11%, var(--card)); color:#059669; border-color:color-mix(in srgb, #059669 35%, transparent)">${ic('sparkles', 'w-3.5 h-3.5')}月/年回顧</button>
         </div>
       </section>
 
@@ -1919,6 +1952,9 @@ function renderSummaryTab() {
           { label: '拉筋恢復', val: stretchMins, unit: `分 · ${stretchAdherence}%`, col: '#059669' }
         ].map(k => `<div class="surface-card rounded-2xl p-3.5" style="border-top: 3px solid ${k.col}"><div class="text-xs text-[var(--muted-foreground)] font-medium">${k.label}</div><div class="text-xl sm:text-2xl font-bold font-mono mt-1" style="color:${k.col}">${k.val} <span class="text-xs font-normal text-[var(--muted-foreground)]">${k.unit}</span></div></div>`).join('')}
       </div>
+
+      ${renderWeeklyVolumeLandmarksHTML(state.history, state.trainingGoal)}
+      ${renderAnnualHeatmapHTML(state.history)}
 
       ${(() => {
         const bm = computeBodyMetricsTrend();
@@ -2005,6 +2041,7 @@ function renderSummaryTab() {
                     <div class="flex items-center gap-2 text-xs">
                       <span class="font-mono text-[var(--muted-foreground)]">${log.totalVolume > 0 ? `${fmtVolume(log.totalVolume)}${state.volumeUnit} · ` : ''}${log.durationMin}分</span>
                       <button data-replay-log="${log.id}" class="btn-ghost px-2.5 py-1 rounded-lg font-semibold">再練一次</button>
+                      <button data-share-log="${log.id}" class="btn-ghost px-2.5 py-1 rounded-lg font-semibold">圖卡</button>
                       <button data-edit-log="${log.id}" class="btn-ghost px-2.5 py-1 rounded-lg font-semibold">編輯</button>
                       <button data-del-log="${log.id}" class="px-2 py-1 rounded-lg border border-[#e11d48]/40 text-[#e11d48] hover:bg-[#e11d48]/10 font-semibold">刪除</button>
                     </div>
@@ -2038,10 +2075,14 @@ function renderSummaryTab() {
 // TAB 5: STUDIO HUB (GYMS, CUSTOM EXERCISES, WEEKLY SPLIT, THEMES & SYNC)
 // =========================================================================
 function renderStudioTab() {
+  const presetNames = new Set(GYM_PRESETS.map(p => p.name));
   const allMachineEntries = [];
   Object.entries(state.machineProfiles || {}).forEach(([exId, arr]) => {
     const ex = EX_MAP[exId]; if (!ex) return;
-    (arr || []).forEach(v => allMachineEntries.push({ ex, v }));
+    (arr || []).forEach(v => {
+      const isUntouchedSeed = Boolean(v.presetMachineId) && presetNames.has(v.gym) && !v.seat && !v.back && !v.pulley && !v.grip && !v.sticker && !v.photo;
+      if (!isUntouchedSeed) allMachineEntries.push({ ex, v });
+    });
   });
   const byGym = {};
   allMachineEntries.forEach(item => {
@@ -2052,18 +2093,19 @@ function renderStudioTab() {
 
   const sub = ['gyms', 'custom', 'sync'].includes(state.studioSubTab) ? state.studioSubTab : 'gyms';
   const notifState = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
+  const studioGymCount = new Set([...GYM_PRESETS.map(p => p.name), ...Object.keys(byGym || {})]).size;
 
   return `
     <div class="space-y-5 fade-in">
       <section class="hero-panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">${ic('settings', 'w-5 h-5')}場館器械、自訂動作與同步設定</h2>
-          <p class="text-xs sm:text-sm opacity-80 mt-0.5">管理多分館器械椅高照片、自訂小眾動作、3 種視覺風格與 FL7 跨裝置同步</p>
+          <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">${ic('settings', 'w-5 h-5')}設定、場館器械與資料同步</h2>
+          <p class="text-xs sm:text-sm opacity-80 mt-0.5">管理多分館器械椅高照片、自訂動作、視覺風格、FL7 跨裝置同步與備份還原</p>
         </div>
         <div class="grid grid-cols-3 p-1 rounded-xl bg-black/25 border border-white/15 gap-1 w-full sm:w-auto">
-          <button type="button" data-studio-sub="gyms" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'gyms' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">場館 (${allMachineEntries.length})</button>
+          <button type="button" data-studio-sub="gyms" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'gyms' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">場館 (${studioGymCount})</button>
           <button type="button" data-studio-sub="custom" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'custom' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">自訂 (${state.customExercises.length})</button>
-          <button type="button" data-studio-sub="sync" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'sync' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">風格與同步</button>
+          <button type="button" data-studio-sub="sync" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'sync' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">同步與設定</button>
         </div>
       </section>
 
@@ -2235,6 +2277,7 @@ function renderStudioTab() {
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                       <button data-ce-add="${ce.id}" class="px-2.5 py-1 rounded-lg text-white font-semibold" style="background:var(--accent)">加入日誌</button>
+                      <button data-ce-edit="${ce.id}" class="btn-ghost px-2 py-1 rounded-lg font-semibold">編輯</button>
                       <button data-ce-del="${ce.id}" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('trash', 'w-3.5 h-3.5')}</button>
                     </div>
                   </div>`;
@@ -2280,8 +2323,10 @@ function renderStudioTab() {
                 <button id="sync-dl-hevy-strong" class="px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #0284c7 11%, var(--card)); color:#0284c7; border-color:color-mix(in srgb, #0284c7 35%, transparent)">${ic('download', 'w-3.5 h-3.5')}匯出 Hevy (Strong CSV)</button>
                 <button id="sync-dl-csv" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('fileSpreadsheet', 'w-3.5 h-3.5')}匯出標準 CSV</button>
                 <button id="sync-dl-json" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('download', 'w-3.5 h-3.5')}下載 JSON 備份</button>
+                <label class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1.5">${ic('upload', 'w-3.5 h-3.5')}還原 JSON 備份<input id="sync-import-json-input" type="file" accept="application/json" class="hidden" /></label>
                 <button id="sync-open-hevy" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('upload', 'w-3.5 h-3.5')}Hevy 雙向互通</button>
                 <button data-open-health="1" class="px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #e11d48 11%, var(--card)); color:#e11d48; border-color:color-mix(in srgb, #e11d48 35%, transparent)">${ic('heartPulse', 'w-3.5 h-3.5')}同步 iOS 健康 / Garmin</button>
+                <button id="sync-clear-data-btn" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#e11d48]/50 text-[#e11d48] hover:bg-[#e11d48]/10 flex items-center gap-1.5">${ic('x', 'w-3.5 h-3.5')}分級刪除數據</button>
               </div>
               <textarea id="sync-code-box" rows="4" placeholder="在此貼上另一台裝置產生的 FL7:... 同步碼" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-xs"></textarea>
               <div class="flex flex-wrap items-center justify-end gap-2">
@@ -2298,6 +2343,13 @@ function renderStudioTab() {
                   <div class="text-[var(--muted-foreground)] mt-0.5 truncate">主畫面 App 啟動與回前景時將自動檢查更新</div>
                 </div>
                 <button id="studio-check-update-btn" class="btn-ghost px-3 py-1.5 rounded-lg font-semibold shrink-0">檢查更新</button>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs">
+                <div class="min-w-0">
+                  <div class="font-bold">每組體感難度標籤（選用）</div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">開啟後可在每組標記「輕鬆／剛好／極限」，預設關閉不干擾畫面</div>
+                </div>
+                <button id="studio-toggle-effort" class="px-3 py-1.5 rounded-lg font-bold shrink-0 border transition-colors ${state.enableSetEffortTag ? 'text-white' : 'btn-ghost'}" style="${state.enableSetEffortTag ? 'background:var(--accent); border-color:var(--accent)' : ''}">${state.enableSetEffortTag ? '已開啟' : '已關閉'}</button>
               </div>
               ${(() => {
                 const bh = getBackupHealthStatus();
@@ -2350,11 +2402,10 @@ function renderMobileBottomNav() {
     { id: 'train', label: '訓練', icon: 'dumbbell' },
     { id: 'plan', label: '排程', icon: 'calendarCheck' },
     { id: 'stretch', label: '拉筋', icon: 'stretch' },
-    { id: 'coach', label: '分析', icon: 'target' },
-    { id: 'summary', label: '總覽', icon: 'barChart' }
+    { id: 'coach', label: '分析', icon: 'target' }
   ];
   nav.innerHTML = `
-    <div class="grid grid-cols-5 gap-0.5 px-1 pt-1.5">
+    <div class="grid grid-cols-4 gap-0.5 px-1 pt-1.5">
       ${items.map(it => {
         const active = state.tab === it.id;
         const col = TAB_COLORS[it.id] || 'var(--accent)';
@@ -2405,7 +2456,48 @@ function bindQueueEvents() {
   document.querySelectorAll('[data-q-up]').forEach(b => b.onclick = () => moveQueueItem(Number(b.dataset.qUp), -1));
   document.querySelectorAll('[data-q-down]').forEach(b => b.onclick = () => moveQueueItem(Number(b.dataset.qDown), 1));
   document.querySelectorAll('[data-q-swap]').forEach(b => b.onclick = () => openSwapExerciseModal(Number(b.dataset.qSwap)));
-  document.querySelectorAll('[data-open-plates]').forEach(b => b.onclick = () => openBarbellPlateModal(Number(b.dataset.openPlates)));
+  document.querySelectorAll('[data-open-plates]').forEach(b => b.onclick = () => {
+    const item = state.queue[Number(b.dataset.openPlates)];
+    const w = item ? Math.max(0, ...(item.sets || []).map(s => Number(s.weight) || 0)) : 60;
+    openPlateCalcModal(w || 60, item?.weightUnit || state.volumeUnit || 'kg');
+  });
+  document.querySelectorAll('[data-ex-hist]').forEach(b => b.onclick = () => {
+    const item = state.queue[Number(b.dataset.exHist)];
+    if (item) openExQuickHistoryModal(item.id, item.variantId);
+  });
+  document.querySelectorAll('[data-ex-rest]').forEach(b => b.onclick = () => {
+    const item = state.queue[Number(b.dataset.exRest)];
+    if (!item) return;
+    const presets = [45, 60, 90, 120, 150, 180];
+    const cur = getExRestSec(item.id);
+    const next = presets.find(p => p > cur) || presets[0];
+    setExRestSec(item.id, next);
+    showToast(`「${EX_MAP[item.id]?.name || item.id}」組間休息已設為 ${next} 秒`, 'default');
+    render();
+  });
+  document.querySelectorAll('[data-gen-warmup]').forEach(b => b.onclick = () => generateWarmupSetsForQueue(Number(b.dataset.genWarmup)));
+  document.querySelectorAll('[data-set-timer]').forEach(b => b.onclick = () => {
+    const [q, s] = b.dataset.setTimer.split(':').map(Number);
+    openSetTimerModal(q, s);
+  });
+  document.querySelectorAll('[data-unilat-mode]').forEach(b => b.onclick = () => {
+    const item = state.queue[Number(b.dataset.unilatMode)];
+    if (!item) return;
+    if (!state.unilateralModeByEx) state.unilateralModeByEx = {};
+    const next = state.unilateralModeByEx[item.id] === 'per_side' ? 'total' : 'per_side';
+    state.unilateralModeByEx[item.id] = next;
+    savePersisted();
+    showToast(next === 'per_side' ? '已設為「單側重量（容量自動×2）」' : '已設為「總重量」模式', 'default');
+    render();
+  });
+  document.querySelectorAll('[data-set-effort]').forEach(b => b.onclick = () => {
+    const [q, s, ef] = b.dataset.setEffort.split(':');
+    const row = state.queue[Number(q)]?.sets?.[Number(s)];
+    if (!row) return;
+    row.effort = row.effort === ef ? undefined : ef;
+    saveWorkoutDraft();
+    render();
+  });
   document.querySelectorAll('[data-toggle-ss]').forEach(b => b.onclick = () => toggleSupersetWithNext(Number(b.dataset.toggleSs)));
   document.querySelectorAll('[data-apply-prog]').forEach(b => b.onclick = () => applyProgressionSuggestion(Number(b.dataset.applyProg)));
   document.querySelectorAll('[data-add-set]').forEach(b => b.onclick = () => addSetRow(Number(b.dataset.addSet)));
@@ -2445,7 +2537,7 @@ function bindQueueEvents() {
   document.querySelectorAll('[data-set-done]').forEach(b => b.onclick = () => { const [q, s] = b.dataset.setDone.split(':').map(Number); toggleSetDone(q, s); });
   document.querySelectorAll('[data-set-weight]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setWeight.split(':').map(Number); updateSetWeightCascade(q, s, inp.value, true); });
   document.querySelectorAll('[data-set-zone]').forEach(sel => sel.onchange = () => { const [q, s] = sel.dataset.setZone.split(':').map(Number); if (state.queue[q]?.sets?.[s]) { state.queue[q].sets[s].zone = Math.max(1, Math.min(5, Number(sel.value) || 2)); saveWorkoutDraft(); } });
-  document.querySelectorAll('[data-set-reps]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setReps.split(':').map(Number); if (state.queue[q]?.sets?.[s]) { state.queue[q].sets[s].reps = Math.max(1, Number(inp.value) || 1); saveWorkoutDraft(); syncQueueNumberInputs(q); } });
+  document.querySelectorAll('[data-set-reps]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setReps.split(':').map(Number); updateSetRepsCascade(q, s, inp.value, true); });
   document.querySelectorAll('[data-open-interval]').forEach(b => b.onclick = () => openIntervalTimerModal(b.dataset.openInterval || 'tabata'));
   document.querySelectorAll('[data-rest-preset]').forEach(b => b.onclick = () => startRestTimer(Number(b.dataset.restPreset)));
   document.querySelectorAll('[data-session-feel]').forEach(b => b.onclick = () => { state.sessionFeel = b.dataset.sessionFeel; render(); });
@@ -2570,16 +2662,16 @@ function renderThemeDropdown() {
       <span class="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0" style="background:linear-gradient(135deg, ${cur.preview[0]} 45%, ${cur.preview[2]} 55%)"></span>
       ${ic('palette', 'w-4 h-4')}
     </button>
-    <div id="hdr-theme-menu" class="hidden absolute right-0 mt-2 w-48 p-1.5 rounded-2xl surface-card shadow-xl z-50 space-y-1 fade-in">
+    <div id="hdr-theme-menu" class="hidden absolute right-0 mt-2 w-48 min-w-[188px] max-w-none p-1.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl z-50 space-y-1 fade-in">
       ${THEMES.map(th => {
         const act = th.id === state.theme;
         return `
-          <button data-pick-theme="${th.id}" class="w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-xs font-semibold transition-colors ${act ? 'text-white' : 'hover:bg-[var(--secondary)]'}" style="${act ? `background:${th.accent}` : ''}">
-            <span class="flex items-center gap-2">
+          <button data-pick-theme="${th.id}" class="w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-xs font-semibold whitespace-nowrap transition-colors ${act ? 'text-white' : 'hover:bg-[var(--secondary)]'}" style="${act ? `background:${th.accent}` : ''}">
+            <span class="flex items-center gap-2 whitespace-nowrap">
               <span class="w-4 h-4 rounded-full border border-white/40 shrink-0" style="background:linear-gradient(135deg, ${th.preview[0]} 45%, ${th.preview[2]} 55%)"></span>
               <span>${th.name}</span>
             </span>
-            ${act ? ic('check', 'w-3.5 h-3.5') : ''}
+            ${act ? ic('check', 'w-3.5 h-3.5 shrink-0') : ''}
           </button>`;
       }).join('')}
     </div>
@@ -2710,11 +2802,12 @@ function render() {
     else if (ae.dataset?.setReps) focusRestoreSel = `[data-set-reps="${ae.dataset.setReps}"]`;
   }
 
+  if (state.tab === 'summary') { state.tab = 'coach'; state.coachSubTab = 'overview'; }
   applyTheme(state.theme);
   saveWorkoutDraft();
 
-  const tabIcons = { train: 'dumbbell', plan: 'calendarCheck', stretch: 'stretch', coach: 'target', summary: 'barChart', studio: 'settings' };
-  const tabLabels = { train: '訓練', plan: '排程', stretch: '拉筋', coach: '分析', summary: '總覽', studio: '場館' };
+  const tabIcons = { train: 'dumbbell', plan: 'calendarCheck', stretch: 'stretch', coach: 'target', studio: 'settings' };
+  const tabLabels = { train: '訓練', plan: '排程', stretch: '拉筋', coach: '分析', studio: '設定' };
   document.querySelectorAll('.nav-btn').forEach(btn => {
     const t = btn.dataset.tab, active = t === state.tab, col = TAB_COLORS[t] || 'var(--accent)';
     btn.className = `nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${active ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]'}`;
@@ -2790,16 +2883,107 @@ function downloadJSONBackup() {
     hrProfile: state.hrProfile || { age: 30, restHR: 60 },
     volumeUnit: state.volumeUnit || 'kg',
     history: state.history, stretchLogs: state.stretchLogs, favorites: state.favorites,
-    bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [], exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
+    bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [],
+    bodyMeasurements: state.bodyMeasurements || [],
+    exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
     machineProfiles: state.machineProfiles, exerciseUnits: state.exerciseUnits, lastVariantByEx: state.lastVariantByEx || {},
     customExercises: state.customExercises, customTemplates: state.customTemplates || [], activeGym: state.activeGym,
     mesocycle: state.mesocycle, injuryShields: state.injuryShields, repRanges: state.repRanges,
+    exRestPrefs: state.exRestPrefs || {}, restAlertMode: state.restAlertMode || 'both',
+    unilateralModeByEx: state.unilateralModeByEx || {},
+    enableSetEffortTag: Boolean(state.enableSetEffortTag),
+    ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
     lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
   }, null, 2)], { type: 'application/json' });
   const u = URL.createObjectURL(blob); const a = document.createElement('a');
-  a.href = u; a.download = `fitlogic_pro_backup_${formatDateISO(new Date())}.json`; a.click(); URL.revokeObjectURL(u);
+  a.href = u; a.download = `growlab_backup_${formatDateISO(new Date())}.json`; a.click(); URL.revokeObjectURL(u);
   showToast('已匯出完整 JSON 備份檔', 'success');
   render();
+}
+
+function handleJSONRestoreFile(f) {
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const data = JSON.parse(rd.result); if (!Array.isArray(data.history)) throw new Error();
+      state.history = data.history.filter(h => !h.isDemo);
+      if (Array.isArray(data.stretchLogs)) state.stretchLogs = data.stretchLogs;
+      if (Array.isArray(data.favorites)) state.favorites = data.favorites;
+      if (Array.isArray(data.bodyweightLogs)) state.bodyweightLogs = data.bodyweightLogs;
+      if (Array.isArray(data.healthLogs)) state.healthLogs = data.healthLogs;
+      if (Array.isArray(data.bodyMeasurements)) state.bodyMeasurements = data.bodyMeasurements;
+      if (data.exerciseNotes) state.exerciseNotes = data.exerciseNotes;
+      if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
+      if (data.machineProfiles) state.machineProfiles = data.machineProfiles;
+      if (data.exerciseUnits) state.exerciseUnits = data.exerciseUnits;
+      if (data.lastVariantByEx) state.lastVariantByEx = data.lastVariantByEx;
+      if (data.repRanges) state.repRanges = data.repRanges;
+      if (data.exRestPrefs) state.exRestPrefs = data.exRestPrefs;
+      if (data.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(data.restAlertMode)) state.restAlertMode = data.restAlertMode;
+      if (data.unilateralModeByEx) state.unilateralModeByEx = data.unilateralModeByEx;
+      if (typeof data.enableSetEffortTag === 'boolean') state.enableSetEffortTag = data.enableSetEffortTag;
+      if (Array.isArray(data.ownedProps)) state.ownedProps = data.ownedProps;
+      if (typeof data.ownedPropsTouched === 'boolean') state.ownedPropsTouched = data.ownedPropsTouched;
+      if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
+      if (Array.isArray(data.customExercises)) { state.customExercises = data.customExercises; syncExerciseRegistry(); }
+      if (Array.isArray(data.customTemplates)) state.customTemplates = data.customTemplates;
+      if (typeof data.activeGym === 'string') {
+        state.activeGym = data.activeGym;
+        if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
+      }
+      if (data.mesocycle) state.mesocycle = data.mesocycle;
+      if (Array.isArray(data.injuryShields)) state.injuryShields = data.injuryShields;
+      if (data.theme && THEME_MAP[data.theme]) state.theme = applyTheme(data.theme);
+      if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
+      if (data.customGoal && typeof data.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...data.customGoal };
+      if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
+      if (data.lastBackupAt) state.lastBackupAt = Number(data.lastBackupAt);
+      markBackupCompleted();
+      savePersisted(); showToast(`成功還原 ${state.history.length} 筆紀錄`, 'success'); render();
+    } catch { showToast('JSON 格式無效', 'error'); }
+  };
+  rd.readAsText(f);
+}
+
+function openTieredDeleteDataModal() {
+  const hevyCnt = state.history.filter(h => h.source === 'hevy').length;
+  const totalCnt = state.history.length;
+  const healthCnt = (state.healthLogs || []).length;
+  openModal(`
+    <div class="bg-[var(--card)] border border-[#e11d48]/45 rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#e11d48]">DATA MANAGEMENT</div>
+          <h2 class="text-base font-bold mt-0.5">選擇要刪除的數據範圍</h2>
+        </div>
+        <button id="delm-close" class="p-1 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <button id="delm-hevy" class="w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#0284c7] text-left flex items-center justify-between gap-2 ${hevyCnt === 0 ? 'opacity-45 pointer-events-none' : ''}">
+          <div><div class="font-bold">僅刪除 Hevy 匯入紀錄</div><div class="text-[var(--muted-foreground)] mt-0.5">保留手動訓練、體重與場館器械設定</div></div>
+          <span class="px-2 py-0.5 rounded font-mono font-bold bg-[#0284c7]/15 text-[#0284c7] shrink-0">${hevyCnt} 筆</span>
+        </button>
+        <button id="delm-workouts" class="w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#d97706] text-left flex items-center justify-between gap-2 ${totalCnt === 0 ? 'opacity-45 pointer-events-none' : ''}">
+          <div><div class="font-bold">清空全部訓練歷史</div><div class="text-[var(--muted-foreground)] mt-0.5">保留體態紀錄、場館器械設定與自訂動作</div></div>
+          <span class="px-2 py-0.5 rounded font-mono font-bold bg-[#d97706]/15 text-[#d97706] shrink-0">${totalCnt} 筆</span>
+        </button>
+        <button id="delm-health" class="w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#e11d48] text-left flex items-center justify-between gap-2 ${healthCnt === 0 ? 'opacity-45 pointer-events-none' : ''}">
+          <div><div class="font-bold">僅清空健康同步數據（步數／心率／血壓）</div><div class="text-[var(--muted-foreground)] mt-0.5">不影響重訓日誌與場館設定</div></div>
+          <span class="px-2 py-0.5 rounded font-mono font-bold bg-[#e11d48]/15 text-[#e11d48] shrink-0">${healthCnt} 天</span>
+        </button>
+        <button id="delm-all" class="w-full p-3 rounded-xl border border-[#e11d48]/45 text-left flex items-center justify-between gap-2 hover:bg-[#e11d48]/10" style="background:color-mix(in srgb, #e11d48 6%, var(--card))">
+          <div><div class="font-bold text-[#e11d48]">完全清空本機所有資料</div><div class="text-[var(--muted-foreground)] mt-0.5">重置訓練、圍度、體重、場館調校與自訂動作</div></div>
+          <span class="px-2 py-0.5 rounded font-bold bg-[#e11d48] text-white shrink-0">全部</span>
+        </button>
+      </div>
+    </div>
+  `);
+  document.getElementById('delm-close').onclick = closeModal;
+  document.getElementById('delm-hevy').onclick = () => { const n = deleteHevyImportedLogs(); closeModal(); showToast(`已刪除 ${n} 筆 Hevy 匯入紀錄`, 'success'); render(); };
+  document.getElementById('delm-workouts').onclick = () => { const n = clearAllWorkoutHistory(); closeModal(); showToast(`已清空 ${n} 筆訓練紀錄`, 'success'); render(); };
+  document.getElementById('delm-health').onclick = () => { state.healthLogs = []; savePersisted(); closeModal(); showToast('已清空健康同步數據', 'success'); render(); };
+  document.getElementById('delm-all').onclick = () => { clearAllUserData(); closeModal(); showToast('已清空本機全部資料', 'success'); render(); };
 }
 
 function bindTabEvents() {
@@ -2930,15 +3114,23 @@ function bindTabEvents() {
     document.querySelectorAll('[data-load-custom-tpl]').forEach(b => b.onclick = () => {
       const ct = (state.customTemplates || []).find(t => t.id === b.dataset.loadCustomTpl);
       if (!ct) return;
-      state.queue = (ct.ids || []).map(id => EX_MAP[id]).filter(Boolean).map(ex => createQueueEntry(ex));
+      state.queue = (ct.ids || []).map((id, i) => {
+        const ex = EX_MAP[id];
+        if (!ex) return null;
+        const entry = createQueueEntry(ex);
+        if (Array.isArray(ct.supersets) && ct.supersets[i]) entry.supersetNext = true;
+        return entry;
+      }).filter(Boolean);
       state.sessionDate = formatDateISO(new Date()); state.workoutStartTs = Date.now();
       state.tab = 'train'; state.trainFocusMode = 'queue';
       showToast(`已載入我的課表「${ct.name}」`, 'success'); render();
     });
+    document.querySelectorAll('[data-edit-custom-tpl]').forEach(b => b.onclick = () => openEditCustomTemplateModal(b.dataset.editCustomTpl));
     document.querySelectorAll('[data-del-custom-tpl]').forEach(b => b.onclick = () => {
       deleteCustomTemplate(b.dataset.delCustomTpl);
       showToast('已刪除常用課表'); render();
     });
+    document.querySelectorAll('[data-share-log]').forEach(b => b.onclick = () => openShareWorkoutCardModal(b.dataset.shareLog));
     document.querySelectorAll('[data-edit-log]').forEach(b => b.onclick = () => openEditHistoryModal(b.dataset.editLog));
     document.querySelectorAll('[data-del-log]').forEach(b => b.onclick = () => {
       state.history = state.history.filter(h => h.id !== b.dataset.delLog);
@@ -2952,10 +3144,17 @@ function bindTabEvents() {
     document.querySelectorAll('[data-st-dur]').forEach(b => b.onclick = () => { state.stretchDuration = b.dataset.stDur; state.stretchShowAll = false; render(); });
     document.querySelectorAll('[data-st-focus]').forEach(b => b.onclick = () => { state.stretchFocus = b.dataset.stFocus; state.stretchShowAll = false; render(); });
     document.querySelectorAll('[data-st-part]').forEach(b => b.onclick = () => { state.stretchPart = b.dataset.stPart; state.stretchShowAll = false; render(); });
+    document.querySelectorAll('[data-st-prop]').forEach(b => b.onclick = () => { state.stretchPropFilter = b.dataset.stProp; state.stretchShowAll = false; render(); });
     const stAll = document.getElementById('stretch-toggle-all');
     if (stAll) stAll.onclick = () => { state.stretchShowAll = !state.stretchShowAll; render(); };
     document.querySelectorAll('[data-plan-preview]').forEach(b => b.onclick = () => openPlanPreviewModal(b.dataset.planPreview));
-    document.querySelectorAll('[data-plan-start]').forEach(b => b.onclick = () => { const p = STRETCH_PLANS.find(x => x.id === b.dataset.planStart); if (p) openGuidedStretchPlayer(p); });
+    document.querySelectorAll('[data-plan-start]').forEach(b => b.onclick = () => {
+      const p = STRETCH_PLANS.find(x => x.id === b.dataset.planStart);
+      if (!p) return;
+      const effProps = getEffectiveOwnedProps();
+      const resolvedSteps = p.steps.map(s => { const st = resolveStretchForProps(s.id, effProps); return { id: st ? st.id : s.id, sec: s.sec }; });
+      openGuidedStretchPlayer({ ...p, steps: resolvedSteps });
+    });
     document.querySelectorAll('[data-st-detail]').forEach(b => b.onclick = () => openStretchDetailModal(b.dataset.stDetail));
     const rehabBtn = document.getElementById('start-rehab-player');
     if (rehabBtn) rehabBtn.onclick = () => {
@@ -3041,7 +3240,7 @@ function bindTabEvents() {
     };
   }
 
-  if (state.tab === 'summary') {
+  if (state.tab === 'coach') {
     document.querySelectorAll('[data-sum-subtab]').forEach(b => b.onclick = () => { state.summarySubTab = b.dataset.sumSubtab; render(); });
     document.querySelectorAll('[data-sum-goto-coach]').forEach(b => b.onclick = () => {
       state.coachSubTab = b.dataset.sumGotoCoach;
@@ -3054,13 +3253,14 @@ function bindTabEvents() {
     const bkJson = document.getElementById('backup-banner-json'); if (bkJson) bkJson.onclick = downloadJSONBackup;
     const bkSync = document.getElementById('backup-banner-sync');
     if (bkSync) bkSync.onclick = () => {
-      const code = exportSyncCode();
-      navigator.clipboard?.writeText(code).then(() => { showToast('已複製跨裝置同步碼並更新備份狀態', 'success'); render(); }).catch(() => { showToast('已產生同步碼，請前往場館分頁複製', 'success'); render(); });
+      state.tab = 'studio'; state.studioSubTab = 'sync'; state._resetScroll = true; render();
     };
     document.querySelectorAll('[data-sum-period]').forEach(b => b.onclick = () => { state.summaryPeriod = b.dataset.sumPeriod; state.summaryOffset = 0; state.summaryLogLimit = 10; render(); });
     const prev = document.getElementById('sum-prev'); if (prev) prev.onclick = () => { state.summaryOffset--; render(); };
     const next = document.getElementById('sum-next'); if (next) next.onclick = () => { if (state.summaryOffset < 0) { state.summaryOffset++; render(); } };
     const bfBtn = document.getElementById('sum-backfill-btn'); if (bfBtn) bfBtn.onclick = () => openQuickBackfillModal(formatDateISO(new Date()));
+    const bmBtn = document.getElementById('sum-open-bm'); if (bmBtn) bmBtn.onclick = openBodyMeasurementsModal;
+    const wrBtn = document.getElementById('sum-open-wrapped'); if (wrBtn) wrBtn.onclick = () => openWrappedReportModal('month');
     const hvBtn = document.getElementById('sum-hevy-btn'); if (hvBtn) hvBtn.onclick = openHevyImportModal;
     const clrDataBtn = document.getElementById('sum-clear-data-btn');
     if (clrDataBtn) clrDataBtn.onclick = () => {
@@ -3132,12 +3332,19 @@ function bindTabEvents() {
           if (Array.isArray(data.favorites)) state.favorites = data.favorites;
           if (Array.isArray(data.bodyweightLogs)) state.bodyweightLogs = data.bodyweightLogs;
           if (Array.isArray(data.healthLogs)) state.healthLogs = data.healthLogs;
+          if (Array.isArray(data.bodyMeasurements)) state.bodyMeasurements = data.bodyMeasurements;
           if (data.exerciseNotes) state.exerciseNotes = data.exerciseNotes;
           if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
           if (data.machineProfiles) state.machineProfiles = data.machineProfiles;
           if (data.exerciseUnits) state.exerciseUnits = data.exerciseUnits;
           if (data.lastVariantByEx) state.lastVariantByEx = data.lastVariantByEx;
           if (data.repRanges) state.repRanges = data.repRanges;
+          if (data.exRestPrefs) state.exRestPrefs = data.exRestPrefs;
+          if (data.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(data.restAlertMode)) state.restAlertMode = data.restAlertMode;
+          if (data.unilateralModeByEx) state.unilateralModeByEx = data.unilateralModeByEx;
+          if (typeof data.enableSetEffortTag === 'boolean') state.enableSetEffortTag = data.enableSetEffortTag;
+          if (Array.isArray(data.ownedProps)) state.ownedProps = data.ownedProps;
+          if (typeof data.ownedPropsTouched === 'boolean') state.ownedPropsTouched = data.ownedPropsTouched;
           if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
           if (Array.isArray(data.customExercises)) { state.customExercises = data.customExercises; syncExerciseRegistry(); }
           if (Array.isArray(data.customTemplates)) state.customTemplates = data.customTemplates;
@@ -3165,12 +3372,13 @@ function bindTabEvents() {
       const log = state.history.find(h => h.id === b.dataset.replayLog); if (!log) return;
       state.queue = log.items.filter(it => EX_MAP[it.id]).map(it => ({
         id: it.id, variantId: it.variantId || null, weightUnit: it.weightUnit || getPreferredUnit(it.id, it.variantId),
-        unit: it.sets?.[0]?.unit || EX_MAP[it.id]?.unit || '下', supersetNext: false,
+        unit: it.sets?.[0]?.unit || EX_MAP[it.id]?.unit || '下', supersetNext: Boolean(it.supersetNext),
         sets: (it.sets || []).map(s => ({ weight: s.weight, reps: s.reps, zone: s.zone, type: s.type || 'N', done: false }))
       }));
       state.sessionDate = formatDateISO(new Date()); state.workoutStartTs = Date.now();
       state.tab = 'train'; state.trainFocusMode = 'queue'; showToast('已載入歷史課表至今日日誌', 'success'); render();
     });
+    document.querySelectorAll('[data-share-log]').forEach(b => b.onclick = () => openShareWorkoutCardModal(b.dataset.shareLog));
     document.querySelectorAll('[data-edit-log]').forEach(b => b.onclick = () => openEditHistoryModal(b.dataset.editLog));
     document.querySelectorAll('[data-del-log]').forEach(b => b.onclick = () => { state.history = state.history.filter(h => h.id !== b.dataset.delLog); savePersisted(); showToast('已刪除該筆紀錄'); render(); });
   }
@@ -3248,6 +3456,7 @@ function bindTabEvents() {
       showToast(`已建立自訂動作「${name}」並同步至動作庫`, 'success'); render();
     };
     document.querySelectorAll('[data-ce-add]').forEach(b => b.onclick = () => { state.tab = 'train'; addToQueue(b.dataset.ceAdd); });
+    document.querySelectorAll('[data-ce-edit]').forEach(b => b.onclick = () => openEditCustomExerciseModal(b.dataset.ceEdit));
     document.querySelectorAll('[data-ce-del]').forEach(b => b.onclick = () => {
       state.customExercises = state.customExercises.filter(c => c.id !== b.dataset.ceDel);
       syncExerciseRegistry(); savePersisted(); showToast('已刪除自訂動作'); render();
@@ -3271,6 +3480,10 @@ function bindTabEvents() {
     };
     const dlCsv = document.getElementById('sync-dl-csv'); if (dlCsv) dlCsv.onclick = exportWorkoutsCSV;
     const dlJson = document.getElementById('sync-dl-json'); if (dlJson) dlJson.onclick = downloadJSONBackup;
+    const syncImpIn = document.getElementById('sync-import-json-input');
+    if (syncImpIn) syncImpIn.onchange = (e) => handleJSONRestoreFile(e.target.files?.[0]);
+    const syncClrBtn = document.getElementById('sync-clear-data-btn');
+    if (syncClrBtn) syncClrBtn.onclick = openTieredDeleteDataModal;
     const doSyncImport = (mode) => {
       const txt = document.getElementById('sync-code-box')?.value || '';
       try {
@@ -3281,6 +3494,13 @@ function bindTabEvents() {
     };
     const mergeBtn = document.getElementById('sync-merge-btn'); if (mergeBtn) mergeBtn.onclick = () => doSyncImport('merge');
     const repBtn = document.getElementById('sync-replace-btn'); if (repBtn) repBtn.onclick = () => doSyncImport('replace');
+    const effBtn = document.getElementById('studio-toggle-effort');
+    if (effBtn) effBtn.onclick = () => {
+      state.enableSetEffortTag = !state.enableSetEffortTag;
+      savePersisted();
+      showToast(state.enableSetEffortTag ? '已開啟每組體感標籤（輕鬆／剛好／極限）' : '已關閉每組體感標籤', 'default');
+      render();
+    };
     const chkUpdBtn = document.getElementById('studio-check-update-btn');
     if (chkUpdBtn) chkUpdBtn.onclick = async () => {
       if (typeof window.__flCheckForAppUpdate === 'function') {

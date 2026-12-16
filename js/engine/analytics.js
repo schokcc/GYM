@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '10.0';
+const APP_VERSION = '10.4';
 const DEFAULT_CUSTOM_GOAL = { name: '自訂目標', repMin: 8, repMax: 12, restSec: 90, setsMult: 1.0, weeklyScale: 1.0, cardioBias: 1.0 };
 const TRAINING_GOALS = [
   { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, setsMult: 1.15, weeklyScale: 1.15, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 高容量組數 · 達上限自動升重', volumeBias: 1.15, cardioBias: 0.6 },
@@ -196,7 +196,8 @@ function getEffectiveSetLoadKg(ex, setObj) {
     }
     return w > 0 ? w : 0;
   }
-  return Math.max(0, w);
+  const mult = (typeof state !== 'undefined' && ex?.id && state.unilateralModeByEx?.[ex.id] === 'per_side') ? 2 : 1;
+  return Math.max(0, w * mult);
 }
 
 // Effective working sets: every non-warmup set (N / D / F) — simple, intuitive, zero RIR friction!
@@ -1822,4 +1823,328 @@ function generatePostWorkoutStretches(workoutItems) {
     };
   });
 }
+
+// =========================================================================
+// v10.1 ENGINE EXTENSIONS: PLATE CALCULATOR, VOLUME LANDMARKS & STREAK HEATMAP
+// =========================================================================
+const PLATE_SPECS = {
+  kg: [
+    { w: 25, color: '#dc2626', h: 52 },
+    { w: 20, color: '#2563eb', h: 50 },
+    { w: 15, color: '#eab308', h: 46 },
+    { w: 10, color: '#16a34a', h: 40 },
+    { w: 5,  color: '#475569', h: 32 },
+    { w: 2.5, color: '#0f172a', h: 26 },
+    { w: 1.25, color: '#94a3b8', h: 22 }
+  ],
+  lbs: [
+    { w: 45, color: '#2563eb', h: 52 },
+    { w: 35, color: '#eab308', h: 48 },
+    { w: 25, color: '#16a34a', h: 44 },
+    { w: 10, color: '#475569', h: 36 },
+    { w: 5,  color: '#0f172a', h: 28 },
+    { w: 2.5, color: '#94a3b8', h: 22 }
+  ]
+};
+
+function calcPlateBreakdown(targetWeight, barWeight = 20, unit = 'kg') {
+  const specs = PLATE_SPECS[unit === 'lbs' ? 'lbs' : 'kg'];
+  const target = Math.max(0, Number(targetWeight) || 0);
+  const bar = Math.max(0, Number(barWeight) || 0);
+  const perSideRaw = Math.max(0, (target - bar) / 2);
+  let rem = Math.round(perSideRaw * 100) / 100;
+  const plates = [];
+  for (const p of specs) {
+    while (rem + 0.001 >= p.w) {
+      plates.push(p);
+      rem = Math.round((rem - p.w) * 100) / 100;
+    }
+  }
+  const loadedPerSide = plates.reduce((s, p) => s + p.w, 0);
+  const achieved = Math.round((bar + loadedPerSide * 2) * 100) / 100;
+  return {
+    target, bar, unit: unit === 'lbs' ? 'lbs' : 'kg',
+    plates,
+    loadedPerSide: Math.round(loadedPerSide * 100) / 100,
+    achieved,
+    remainderTotal: Math.round((target - achieved) * 100) / 100
+  };
+}
+
+function computeWeeklyMuscleSets(history) {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun..6=Sat
+  const diffToMon = (day === 0 ? -6 : 1 - day);
+  const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+  const monISO = formatDateISO(mon);
+  const counts = { chest: 0, back: 0, shoulders: 0, legs: 0, arms: 0, core: 0 };
+  (history || []).forEach(log => {
+    if (!log.date || log.date < monISO) return;
+    (log.items || []).forEach(it => {
+      const ex = EX_MAP[it.id];
+      if (!ex || isCardioEx(ex)) return;
+      const eff = (it.sets || []).filter(isEffectiveSet).length;
+      if (!eff) return;
+      if (counts[ex.muscle] != null) counts[ex.muscle] += eff;
+      (ex.secondary || []).forEach(secM => {
+        if (counts[secM] != null) counts[secM] += eff * 0.5;
+      });
+    });
+  });
+  Object.keys(counts).forEach(k => { counts[k] = Math.round(counts[k] * 10) / 10; });
+  return { monISO, counts };
+}
+
+function renderWeeklyVolumeLandmarksHTML(history, goalId) {
+  const g = getActiveGoalMeta(goalId);
+  const scale = g.id === 'hypertrophy' ? 1.0 : g.id === 'strength' || g.id === 'power' ? 0.85 : g.id === 'endurance' ? 0.9 : 0.75;
+  const targets = [
+    { id: 'chest',     name: '胸部',   color: '#e11d48', mev: Math.round(10 * scale), mav: Math.round(16 * scale) },
+    { id: 'back',      name: '背部',   color: '#2563eb', mev: Math.round(12 * scale), mav: Math.round(18 * scale) },
+    { id: 'legs',      name: '腿與臀', color: '#059669', mev: Math.round(12 * scale), mav: Math.round(18 * scale) },
+    { id: 'shoulders', name: '肩部',   color: '#d97706', mev: Math.round(8 * scale),  mav: Math.round(14 * scale) },
+    { id: 'arms',      name: '手臂',   color: '#7c3aed', mev: Math.round(6 * scale),  mav: Math.round(12 * scale) },
+    { id: 'core',      name: '核心',   color: '#0891b2', mev: Math.round(6 * scale),  mav: Math.round(12 * scale) }
+  ];
+  const { monISO, counts } = computeWeeklyMuscleSets(history);
+  return `
+    <div class="surface-card rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-1.5">${ic('layers', 'w-4 h-4 text-[var(--accent)]')}本週各肌群有效組數進度（MEV–MAV）</h3>
+          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">週一 ${monISO} 起算 · 目標「${escapeHtml(g.short || g.name)}」建議區間（次要肌群以 0.5 組計）</p>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-2.5">
+        ${targets.map(t => {
+          const cur = counts[t.id] || 0;
+          const pct = Math.min(100, Math.round((cur / Math.max(1, t.mav)) * 100));
+          const status = cur === 0 ? { txt: '本週未練', col: 'var(--muted-foreground)' }
+            : cur < t.mev ? { txt: `還差 ${Math.ceil(t.mev - cur)} 組達標`, col: '#d97706' }
+            : cur <= t.mav ? { txt: '黃金區間', col: '#059669' }
+            : { txt: '高容量注意', col: '#e11d48' };
+          return `
+            <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${t.color}"></span>${t.name}</span>
+                <span class="font-mono font-bold">${cur} <span class="text-[10px] font-normal text-[var(--muted-foreground)]">/ ${t.mev}–${t.mav} 組</span></span>
+              </div>
+              <div class="h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${cur > t.mav ? '#e11d48' : cur >= t.mev ? '#059669' : t.color}"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px]">
+                <span style="color:${status.col}" class="font-semibold">${status.txt}</span>
+                <span class="text-[var(--muted-foreground)] font-mono">${pct}%</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderAnnualHeatmapHTML(history) {
+  const WEEKS = 26;
+  const today = new Date();
+  const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const dayOfWeek = todayMid.getDay(); // 0=Sun..6=Sat
+  const offsetToSun = (dayOfWeek === 0 ? 0 : 7 - dayOfWeek);
+  const endSun = new Date(todayMid.getTime() + offsetToSun * 86400000);
+  const startMon = new Date(endSun.getTime() - (WEEKS * 7 - 1) * 86400000);
+
+  const byDate = {};
+  (history || []).forEach(log => {
+    if (!log.date) return;
+    if (!byDate[log.date]) byDate[log.date] = { sets: 0, count: 0, vol: 0 };
+    byDate[log.date].sets += Number(log.effectiveSets ?? log.totalSets ?? 0) || 1;
+    byDate[log.date].count += 1;
+    byDate[log.date].vol += Number(log.totalVolume || 0);
+  });
+
+  // Compute weekly streaks across all history
+  const weekSet = new Set();
+  const getWeekKey = (iso) => {
+    const p = String(iso || '').split('-').map(Number);
+    if (p.length !== 3) return '';
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    const wd = d.getDay();
+    const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (wd === 0 ? -6 : 1 - wd));
+    return formatDateISO(mon);
+  };
+  (history || []).forEach(log => { const wk = getWeekKey(log.date); if (wk) weekSet.add(wk); });
+  let curStreak = 0;
+  let probe = new Date(todayMid.getFullYear(), todayMid.getMonth(), todayMid.getDate() + (dayOfWeek === 0 ? -6 : 1 - dayOfWeek));
+  if (!weekSet.has(formatDateISO(probe))) probe = new Date(probe.getTime() - 7 * 86400000);
+  while (weekSet.has(formatDateISO(probe))) {
+    curStreak++;
+    probe = new Date(probe.getTime() - 7 * 86400000);
+  }
+  const sortedWeeks = Array.from(weekSet).sort();
+  let bestStreak = 0, run = 0, prevTs = null;
+  sortedWeeks.forEach(wk => {
+    const p = wk.split('-').map(Number);
+    const ts = new Date(p[0], p[1] - 1, p[2]).getTime();
+    if (prevTs !== null && Math.round((ts - prevTs) / 86400000) === 7) run++;
+    else run = 1;
+    bestStreak = Math.max(bestStreak, run);
+    prevTs = ts;
+  });
+
+  let activeDays = 0;
+  const cols = [];
+  for (let w = 0; w < WEEKS; w++) {
+    const cells = [];
+    for (let d = 0; d < 7; d++) {
+      const dt = new Date(startMon.getTime() + (w * 7 + d) * 86400000);
+      const iso = formatDateISO(dt);
+      const isFuture = dt.getTime() > todayMid.getTime();
+      const rec = byDate[iso];
+      if (rec) activeDays++;
+      const lvl = !rec ? 0 : rec.sets >= 18 ? 4 : rec.sets >= 12 ? 3 : rec.sets >= 6 ? 2 : 1;
+      const bg = isFuture ? 'transparent'
+        : lvl === 0 ? 'var(--secondary)'
+        : lvl === 1 ? 'color-mix(in srgb, #10b981 30%, var(--card))'
+        : lvl === 2 ? 'color-mix(in srgb, #10b981 55%, var(--card))'
+        : lvl === 3 ? '#10b981' : '#047857';
+      const title = isFuture ? '' : rec ? `${iso}：${rec.count} 場 · ${rec.sets} 組` : `${iso}：休息日`;
+      cells.push(`<div title="${title}" class="w-3 h-3 rounded-[3px] ${isFuture ? 'opacity-0' : ''}" style="background:${bg}"></div>`);
+    }
+    cols.push(`<div class="flex flex-col gap-1">${cells.join('')}</div>`);
+  }
+
+  return `
+    <div class="surface-card rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-1.5">${ic('calendar', 'w-4 h-4 text-[#059669]')}近半年訓練熱力方格 & 連續週數</h3>
+          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">近 26 週共訓練 <strong class="font-mono text-[var(--foreground)]">${activeDays}</strong> 天</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-xl font-bold" style="background:color-mix(in srgb, #f97316 14%, var(--card)); color:#ea580c">連續 ${curStreak} 週</span>
+          <span class="px-2.5 py-1 rounded-xl font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">最佳 ${bestStreak} 週</span>
+        </div>
+      </div>
+      <div class="overflow-x-auto pb-1">
+        <div class="inline-flex gap-1 min-w-max">${cols.join('')}</div>
+      </div>
+      <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
+        <span>26 週前</span>
+        <div class="flex items-center gap-1">
+          <span>少</span>
+          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:var(--secondary)"></span>
+          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:color-mix(in srgb, #10b981 30%, var(--card))"></span>
+          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:color-mix(in srgb, #10b981 55%, var(--card))"></span>
+          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:#10b981"></span>
+          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:#047857"></span>
+          <span>多</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function isUnilateralLoadEx(ex) {
+  if (!ex || isCardioEx(ex)) return false;
+  if (ex.equipment === 'dumbbell' || ex.equipment === 'kettlebell') return true;
+  return /單手|單臂|單腿|單腳|保加利亞|弓箭步|分腿|單邊/i.test(String(ex.name || ''));
+}
+
+function estimateTemplatePreview(ids) {
+  const list = (ids || []).map(id => EX_MAP[id]).filter(Boolean);
+  if (!list.length) return { estMin: 0, totalSets: 0, summaryText: '' };
+  const goal = getActiveGoalMeta(typeof state !== 'undefined' ? state.trainingGoal : 'hypertrophy');
+  const setsMult = goal.setsMult || 1;
+  const restSec = goal.restSec || 90;
+  let totalSets = 0, cardioMin = 0;
+  const muscleSets = {};
+  list.forEach(ex => {
+    if (isCardioEx(ex)) {
+      cardioMin += Number(ex.defaultReps) || 20;
+      muscleSets.cardio = (muscleSets.cardio || 0) + 1;
+    } else {
+      const s = Math.max(2, Math.round((ex.defaultSets || 3) * setsMult));
+      totalSets += s;
+      muscleSets[ex.muscle] = (muscleSets[ex.muscle] || 0) + s;
+    }
+  });
+  const strengthMin = Math.round(totalSets * (0.75 + restSec / 60));
+  const estMin = Math.max(10, strengthMin + cardioMin);
+  const topMuscles = Object.entries(muscleSets)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([m, c]) => m === 'cardio' ? `有氧 ${cardioMin}分` : `${MUSCLE_MAP[m]?.name || m} ${c}組`);
+  return {
+    estMin,
+    totalSets,
+    summaryText: `約 ${estMin} 分 · ${topMuscles.join(' / ')}`
+  };
+}
+
+// =========================================================================
+// v10.3 ZERO-FRICTION PROP LINKAGE ENGINE (BLOCK / BAND / BALL / ROLLER)
+// =========================================================================
+const STRETCH_PROPS = [
+  { id: 'roller', name: '滾筒', short: '滾筒', color: '#0d9488' },
+  { id: 'block',  name: '瑜珈磚', short: '瑜珈磚', color: '#0284c7' },
+  { id: 'band',   name: '彈力帶', short: '彈力帶', color: '#ea580c' },
+  { id: 'ball',   name: '筋膜球', short: '筋膜球', color: '#7c3aed' }
+];
+const STRETCH_PROP_MAP = Object.fromEntries(STRETCH_PROPS.map(p => [p.id, p]));
+
+function getStretchProp(st) {
+  if (!st) return 'none';
+  if (st.prop) return st.prop;
+  if (st.part === 'foam_roll') return 'roller';
+  return 'none';
+}
+
+function getEffectiveOwnedProps() {
+  if (typeof state === 'undefined') return [];
+  if (Array.isArray(state.ownedProps) && state.ownedProps.length > 0) return state.ownedProps.slice();
+  if (state.ownedPropsTouched) return [];
+  // Implicit gym stretch-zone inference: if a built-in gym branch is selected, suggest roller/block/band
+  if (state.activeGym && typeof getGymPreset === 'function' && getGymPreset(state.activeGym)) {
+    return ['roller', 'block', 'band'];
+  }
+  return [];
+}
+
+function getPropSwapOptions(stretchId) {
+  const cur = STRETCH_MAP[stretchId];
+  if (!cur) return [];
+  const baseId = cur.replaces || cur.id;
+  const opts = [];
+  if (cur.replaces && STRETCH_MAP[cur.replaces]) {
+    opts.push({ targetId: cur.replaces, prop: 'none', label: '改徒手', color: '#475569' });
+  }
+  STRETCHES.forEach(st => {
+    if (st.id !== stretchId && st.replaces === baseId && st.prop) {
+      const pm = STRETCH_PROP_MAP[st.prop];
+      const verb = st.role === 'assist' ? '輔助' : st.role === 'smr' ? '深壓' : '加強';
+      opts.push({ targetId: st.id, prop: st.prop, label: `換${pm?.short || st.prop}${verb}`, color: pm?.color || '#0284c7' });
+    }
+  });
+  return opts;
+}
+
+function resolveStretchForProps(stretchId, activeProps) {
+  const cur = STRETCH_MAP[stretchId];
+  if (!cur) return cur;
+  const propSet = new Set(activeProps || []);
+  const baseId = cur.replaces || cur.id;
+  // If current is already a prop stretch and its prop is still active, keep it
+  if (cur.prop && propSet.has(cur.prop)) return cur;
+  // Find best prop upgrade matching activeProps
+  const candidates = STRETCHES.filter(st => st.replaces === baseId && st.prop && propSet.has(st.prop));
+  if (candidates.length) {
+    // Prefer band/block/ball in order of activeProps
+    candidates.sort((a, b) => (activeProps.indexOf(a.prop) - activeProps.indexOf(b.prop)));
+    return candidates[0];
+  }
+  return STRETCH_MAP[baseId] || cur;
+}
+
+
+
 

@@ -1,5 +1,5 @@
-const APP_VERSION = '10.0';
-const CACHE_NAME = 'fitlogic-pro-v10-cache-01';
+const APP_VERSION = '10.4';
+const CACHE_NAME = 'growlab-v10-cache-05';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,17 @@ const CORE_ASSETS = [
   './assets/custom/sleeper_stretch.webp',
   './assets/custom/breaststroke.webp',
   './assets/custom/freestyle.webp',
+  './assets/custom/seated_hamstring.webp',
+  './assets/custom/standing_quad.webp',
+  './assets/custom/soleus_calf.webp',
+  './assets/custom/block_fish.webp',
+  './assets/custom/block_bridge.webp',
+  './assets/custom/block_pigeon.webp',
+  './assets/custom/block_hamstring.webp',
+  './assets/custom/block_squeeze_bridge.webp',
+  './assets/custom/band_dislocates.webp',
+  './assets/custom/band_hamstring.webp',
+  './assets/custom/band_ankle_dorsi.webp',
   './icons/apple-touch-icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

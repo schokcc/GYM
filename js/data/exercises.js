@@ -316,7 +316,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_door_chest', 'st_child_pose', 'st_wrist_flexor']
   },
   {
-    id: 'bw_incline_pushup', name: '上斜伏地挺身（手墊高入門／下胸）', en: 'Incline Push-Up (Hands Elevated)',
+    id: 'bw_incline_pushup', name: '上斜伏地挺身', en: 'Incline Push-Up (Hands Elevated)',
     muscle: 'chest', secondary: ['shoulders', 'arms', 'core'], equipment: 'bodyweight', type: 'compound', difficulty: '入門', pose: 'pushup_incline',
     defaultSets: 3, defaultReps: 15, defaultWeight: 0, unit: '下',
     primaryMuscles: ['胸大肌下束', '胸大肌中束'], secondaryMuscles: ['肱三頭肌', '前束三角肌', '核心肌群'],
@@ -335,7 +335,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_door_chest', 'st_wrist_flexor']
   },
   {
-    id: 'bw_decline_pushup', name: '下斜伏地挺身（腳墊高練上胸）', en: 'Decline Push-Up (Feet Elevated)',
+    id: 'bw_decline_pushup', name: '下斜伏地挺身', en: 'Decline Push-Up (Feet Elevated)',
     muscle: 'chest', secondary: ['shoulders', 'arms', 'core'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'pushup_decline',
     defaultSets: 3, defaultReps: 12, defaultWeight: 0, unit: '下',
     primaryMuscles: ['胸大肌上束（鎖骨部）'], secondaryMuscles: ['前束三角肌', '肱三頭肌', '核心肌群'],
@@ -354,7 +354,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_door_chest', 'st_cross_shoulder', 'st_wrist_flexor']
   },
   {
-    id: 'dip_chest', name: '雙槓撐體（前傾練胸）', en: 'Chest-Focused Parallel Bar Dip',
+    id: 'dip_chest', name: '雙槓撐體', en: 'Chest-Focused Parallel Bar Dip',
     muscle: 'chest', secondary: ['arms', 'shoulders'], equipment: 'pullup_bar', type: 'compound', difficulty: '進階', pose: 'dip_chest',
     defaultSets: 3, defaultReps: 10, defaultWeight: 0, unit: '下',
     primaryMuscles: ['胸大肌下束', '胸大肌外側'], secondaryMuscles: ['肱三頭肌', '前束三角肌'],
@@ -472,7 +472,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_child_pose', 'st_open_book', 'st_overhead_tricep']
   },
   {
-    id: 'db_shrug', name: '啞鈴聳肩（上斜方）', en: 'Dumbbell Shrug',
+    id: 'db_shrug', name: '啞鈴聳肩', en: 'Dumbbell Shrug',
     muscle: 'back', secondary: ['arms'], equipment: 'dumbbell', type: 'isolation', difficulty: '入門', pose: 'shrug',
     defaultSets: 3, defaultReps: 15, defaultWeight: 20, unit: '下',
     primaryMuscles: ['上斜方肌', '提肩胛肌'], secondaryMuscles: ['前臂屈肌（握力）'],
@@ -551,7 +551,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_child_pose', 'st_wall_bicep', 'st_wrist_flexor']
   },
   {
-    id: 'bw_chinup', name: '反手引體向上（二頭與下背闊）', en: 'Underhand Chin-Up',
+    id: 'bw_chinup', name: '反手引體向上', en: 'Underhand Chin-Up',
     muscle: 'back', secondary: ['arms', 'core'], equipment: 'pullup_bar', type: 'compound', difficulty: '中階', pose: 'chinup',
     defaultSets: 4, defaultReps: 8, defaultWeight: 0, unit: '下',
     primaryMuscles: ['背闊肌（下段）', '肱二頭肌'], secondaryMuscles: ['大圓肌', '前臂屈肌', '核心肌群'],
@@ -570,7 +570,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_child_pose', 'st_wall_bicep', 'st_wrist_flexor']
   },
   {
-    id: 'bw_inverted_row', name: '澳式水平引體向上（反向划船）', en: 'Bodyweight Inverted Row',
+    id: 'bw_inverted_row', name: '澳式水平引體向上', en: 'Bodyweight Inverted Row',
     muscle: 'back', secondary: ['arms', 'core'], equipment: 'pullup_bar', type: 'compound', difficulty: '入門', pose: 'inverted_row',
     defaultSets: 4, defaultReps: 12, defaultWeight: 0, unit: '下',
     primaryMuscles: ['中斜方肌', '菱形肌', '背闊肌'], secondaryMuscles: ['後束三角肌', '肱二頭肌', '核心與臀肌'],
@@ -822,7 +822,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_door_chest', 'st_cross_shoulder']
   },
   {
-    id: 'db_rear_fly', name: '啞鈴俯身飛鳥（後束）', en: 'Bent-Over Dumbbell Rear Delt Fly',
+    id: 'db_rear_fly', name: '啞鈴俯身飛鳥', en: 'Bent-Over Dumbbell Rear Delt Fly',
     muscle: 'shoulders', secondary: ['back'], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'rear_delt_fly',
     defaultSets: 4, defaultReps: 15, defaultWeight: 6, unit: '下',
     primaryMuscles: ['後束三角肌'], secondaryMuscles: ['菱形肌', '中斜方肌', '岡下肌'],
@@ -977,7 +977,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_cross_shoulder', 'st_overhead_tricep']
   },
   {
-    id: 'reverse_pec_deck', name: '反向蝴蝶機（後三角）', en: 'Reverse Pec Deck Machine',
+    id: 'reverse_pec_deck', name: '反向蝴蝶機', en: 'Reverse Pec Deck Machine',
     muscle: 'shoulders', secondary: ['back'], equipment: 'machine', type: 'isolation', difficulty: '入門', pose: 'reverse_pec_deck',
     defaultSets: 4, defaultReps: 15, defaultWeight: 25, unit: '下',
     primaryMuscles: ['後束三角肌'], secondaryMuscles: ['菱形肌', '中斜方肌'],
@@ -1035,7 +1035,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_cross_shoulder', 'st_neck_side']
   },
   {
-    id: 'bw_pike_pushup', name: '折刀式伏地挺身（徒手肩推）', en: 'Bodyweight Pike Push-Up',
+    id: 'bw_pike_pushup', name: '折刀式伏地挺身', en: 'Bodyweight Pike Push-Up',
     muscle: 'shoulders', secondary: ['arms', 'core'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'pike_pushup',
     defaultSets: 3, defaultReps: 10, defaultWeight: 0, unit: '下',
     primaryMuscles: ['前束三角肌', '中束三角肌'], secondaryMuscles: ['肱三頭肌', '上胸', '前鋸肌'],
@@ -1054,7 +1054,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_cross_shoulder', 'st_seated_hamstring', 'st_wrist_flexor']
   },
   {
-    id: 'smith_incline_press', name: '史密斯機上斜臥推（固定軌跡上胸）', en: 'Smith Machine Incline Bench Press',
+    id: 'smith_incline_press', name: '史密斯機上斜臥推', en: 'Smith Machine Incline Bench Press',
     muscle: 'chest', secondary: ['shoulders', 'arms'], equipment: 'machine', type: 'compound', difficulty: '入門', pose: 'smith_incline_press',
     defaultSets: 4, defaultReps: 10, defaultWeight: 40, unit: '下',
     primaryMuscles: ['胸大肌上束（鎖骨部）'], secondaryMuscles: ['前束三角肌', '肱三頭肌'],
@@ -1073,7 +1073,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_door_chest', 'st_open_book', 'st_overhead_tricep']
   },
   {
-    id: 'cable_single_arm_row', name: '單手滑輪水平划船（精準背闊肌）', en: 'Single-Arm Seated Cable Row',
+    id: 'cable_single_arm_row', name: '單手滑輪水平划船', en: 'Single-Arm Seated Cable Row',
     muscle: 'back', secondary: ['arms', 'core'], equipment: 'cable', type: 'compound', difficulty: '入門', pose: 'seated_row',
     defaultSets: 3, defaultReps: 12, defaultWeight: 22, unit: '下',
     primaryMuscles: ['背闊肌（單側孤立發力）', '菱形肌'], secondaryMuscles: ['中下斜方肌', '肱二頭肌', '腹斜肌（抗旋轉）'],
@@ -1092,7 +1092,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_child_pose', 'st_thread_needle', 'st_wall_bicep']
   },
   {
-    id: 'machine_tbar_row', name: '胸托 T 槓划船機（零腰椎負擔厚背）', en: 'Chest-Supported T-Bar Row',
+    id: 'machine_tbar_row', name: '胸托 T 槓划船機', en: 'Chest-Supported T-Bar Row',
     muscle: 'back', secondary: ['arms'], equipment: 'machine', type: 'compound', difficulty: '入門', pose: 'machine_row',
     defaultSets: 4, defaultReps: 10, defaultWeight: 35, unit: '下',
     primaryMuscles: ['中背菱形肌', '中下斜方肌', '背闊肌'], secondaryMuscles: ['後束三角肌', '肱肌', '前臂握力'],
@@ -1158,7 +1158,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_wall_bicep', 'st_wrist_extensor', 'st_wrist_flexor']
   },
   {
-    id: 'db_incline_curl', name: '上斜椅啞鈴二頭彎舉（長頭拉伸）', en: 'Incline Dumbbell Bicep Curl',
+    id: 'db_incline_curl', name: '上斜椅啞鈴二頭彎舉', en: 'Incline Dumbbell Bicep Curl',
     muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'incline_curl',
     defaultSets: 3, defaultReps: 10, defaultWeight: 8, unit: '下',
     primaryMuscles: ['肱二頭肌長頭（最大拉伸位）'], secondaryMuscles: ['肱二頭肌短頭', '肱肌'],
@@ -1310,7 +1310,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_overhead_tricep', 'st_child_pose']
   },
   {
-    id: 'db_skullcrusher', name: '啞鈴仰臥臂屈伸（碎顱者）', en: 'Lying Dumbbell Skullcrusher',
+    id: 'db_skullcrusher', name: '啞鈴仰臥臂屈伸', en: 'Lying Dumbbell Skullcrusher',
     muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'skullcrusher',
     defaultSets: 3, defaultReps: 12, defaultWeight: 10, unit: '下',
     primaryMuscles: ['肱三頭肌長頭', '肱三頭肌外側頭'], secondaryMuscles: ['肱三頭肌內側頭'],
@@ -1348,7 +1348,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_overhead_tricep', 'st_cross_shoulder']
   },
   {
-    id: 'bb_close_bench', name: '窄距槓鈴臥推（三頭複合）', en: 'Close-Grip Barbell Bench Press',
+    id: 'bb_close_bench', name: '窄距槓鈴臥推', en: 'Close-Grip Barbell Bench Press',
     muscle: 'arms', secondary: ['chest', 'shoulders'], equipment: 'barbell', type: 'compound', difficulty: '中階', pose: 'close_bench_press',
     defaultSets: 4, defaultReps: 8, defaultWeight: 45, unit: '下',
     primaryMuscles: ['肱三頭肌（全三頭大重量）'], secondaryMuscles: ['胸大肌內側與中束', '前束三角肌'],
@@ -1462,7 +1462,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_overhead_tricep', 'st_door_chest', 'st_wrist_flexor']
   },
   {
-    id: 'db_farmer_walk', name: '啞鈴農夫走路（握力與前臂）', en: 'Dumbbell Farmer\'s Carry',
+    id: 'db_farmer_walk', name: '啞鈴農夫走路', en: 'Dumbbell Farmer\'s Carry',
     muscle: 'arms', secondary: ['core', 'back', 'legs'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'farmer_walk',
     defaultSets: 3, defaultReps: 40, defaultWeight: 20, unit: '秒',
     primaryMuscles: ['前臂屈肌（握力）', '上斜方肌'], secondaryMuscles: ['腹斜肌與核心抗側屈', '臀中肌（步態穩定）', '小腿'],
@@ -1560,7 +1560,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_hip_flexor_lunge', 'st_standing_quad', 'st_pigeon']
   },
   {
-    id: 'db_sumo_squat', name: '啞鈴相撲寬距深蹲（大腿內側與臀）', en: 'Dumbbell Sumo Squat',
+    id: 'db_sumo_squat', name: '啞鈴相撲寬距深蹲', en: 'Dumbbell Sumo Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'sumo_squat',
     defaultSets: 4, defaultReps: 12, defaultWeight: 20, unit: '下',
     primaryMuscles: ['大腿內收肌群', '臀大肌'], secondaryMuscles: ['股四頭肌', '核心穩定'],
@@ -1598,7 +1598,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_pigeon', 'st_standing_quad', 'st_wall_calf_gastroc']
   },
   {
-    id: 'db_calf_raise', name: '啞鈴站姿提踵（小腿腓腸肌）', en: 'Standing Dumbbell Calf Raise',
+    id: 'db_calf_raise', name: '啞鈴站姿提踵', en: 'Standing Dumbbell Calf Raise',
     muscle: 'legs', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '入門', pose: 'calf_raise',
     defaultSets: 4, defaultReps: 16, defaultWeight: 16, unit: '下',
     primaryMuscles: ['腓腸肌（小腿上段輪廓）'], secondaryMuscles: ['比目魚肌', '足底穩定肌'],
@@ -1637,7 +1637,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_standing_quad', 'st_pigeon', 'st_hip_flexor_lunge', 'st_knee_to_chest']
   },
   {
-    id: 'bb_front_squat', name: '槓鈴前深蹲（極致股四頭與核心）', en: 'Barbell Front Squat',
+    id: 'bb_front_squat', name: '槓鈴前深蹲', en: 'Barbell Front Squat',
     muscle: 'legs', secondary: ['core', 'back'], equipment: 'barbell', type: 'compound', difficulty: '進階', pose: 'front_squat',
     defaultSets: 4, defaultReps: 6, defaultWeight: 55, unit: '下',
     primaryMuscles: ['股四頭肌（最大強調）', '臀大肌'], secondaryMuscles: ['上背胸椎伸肌', '前側核心', '肩前束'],
@@ -1700,7 +1700,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_butterfly', 'st_pigeon', 'st_90_90_hip']
   },
   {
-    id: 'bb_hip_thrust', name: '槓鈴臀推（練臀之王）', en: 'Barbell Hip Thrust',
+    id: 'bb_hip_thrust', name: '槓鈴臀推', en: 'Barbell Hip Thrust',
     muscle: 'legs', secondary: ['core'], equipment: 'barbell', type: 'compound', difficulty: '中階', pose: 'hip_thrust',
     defaultSets: 4, defaultReps: 10, defaultWeight: 60, unit: '下',
     primaryMuscles: ['臀大肌（最高肌電活化）'], secondaryMuscles: ['腿後側肌群', '股四頭肌', '核心肌群'],
@@ -1759,7 +1759,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_standing_quad', 'st_pigeon', 'st_hip_flexor_lunge']
   },
   {
-    id: 'machine_leg_ext', name: '坐姿腿部伸展機（股四頭孤立）', en: 'Seated Leg Extension Machine',
+    id: 'machine_leg_ext', name: '坐姿腿部伸展機', en: 'Seated Leg Extension Machine',
     muscle: 'legs', secondary: [], equipment: 'machine', type: 'isolation', difficulty: '入門', pose: 'leg_extension',
     defaultSets: 3, defaultReps: 14, defaultWeight: 35, unit: '下',
     primaryMuscles: ['股四頭肌（含股直肌完整縮短）'], secondaryMuscles: [],
@@ -1777,7 +1777,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_standing_quad', 'st_hip_flexor_lunge']
   },
   {
-    id: 'machine_leg_curl', name: '俯臥腿後勾機（膕繩肌孤立）', en: 'Lying Machine Leg Curl',
+    id: 'machine_leg_curl', name: '俯臥腿後勾機', en: 'Lying Machine Leg Curl',
     muscle: 'legs', secondary: [], equipment: 'machine', type: 'isolation', difficulty: '入門', pose: 'leg_curl',
     defaultSets: 4, defaultReps: 12, defaultWeight: 30, unit: '下',
     primaryMuscles: ['腿後側肌群（股二頭肌、半腱肌、半膜肌）'], secondaryMuscles: ['腓腸肌（輔助屈膝）'],
@@ -1796,7 +1796,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_seated_hamstring', 'st_supine_hamstring']
   },
   {
-    id: 'machine_seated_calf', name: '坐姿提踵機（深層比目魚肌）', en: 'Seated Calf Raise Machine',
+    id: 'machine_seated_calf', name: '坐姿提踵機', en: 'Seated Calf Raise Machine',
     muscle: 'legs', secondary: [], equipment: 'machine', type: 'isolation', difficulty: '入門', pose: 'seated_calf',
     defaultSets: 4, defaultReps: 15, defaultWeight: 30, unit: '下',
     primaryMuscles: ['比目魚肌（小腿深層寬度與耐力）'], secondaryMuscles: ['腓腸肌'],
@@ -1814,7 +1814,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_soleus_bent_calf', 'st_wall_calf_gastroc']
   },
   {
-    id: 'machine_hip_abduction', name: '坐姿髖外展機（臀中肌與上臀）', en: 'Seated Hip Abduction Machine',
+    id: 'machine_hip_abduction', name: '坐姿髖外展機', en: 'Seated Hip Abduction Machine',
     muscle: 'legs', secondary: [], equipment: 'machine', type: 'isolation', difficulty: '入門', pose: 'hip_abduction',
     defaultSets: 3, defaultReps: 16, defaultWeight: 40, unit: '下',
     primaryMuscles: ['臀中肌', '臀小肌', '臀大肌上束'], secondaryMuscles: ['闊筋膜張肌'],
@@ -1930,7 +1930,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_cobra', 'st_child_pose']
   },
   {
-    id: 'bw_side_plank', name: '側棒式支撐（抗側屈）', en: 'Side Forearm Plank',
+    id: 'bw_side_plank', name: '側棒式支撐', en: 'Side Forearm Plank',
     muscle: 'core', secondary: ['shoulders', 'legs'], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'side_plank',
     defaultSets: 3, defaultReps: 35, defaultWeight: 0, unit: '秒',
     primaryMuscles: ['腹內斜肌與腹外斜肌', '腰方肌'], secondaryMuscles: ['臀中肌（下側骨盆支撐）', '肩袖穩定肌'],
@@ -2006,7 +2006,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_cobra', 'st_side_bend', 'st_supine_twist']
   },
   {
-    id: 'bw_reverse_crunch', name: '反向捲腹（下腹強化）', en: 'Lying Reverse Crunch',
+    id: 'bw_reverse_crunch', name: '反向捲腹', en: 'Lying Reverse Crunch',
     muscle: 'core', secondary: [], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'reverse_crunch',
     defaultSets: 3, defaultReps: 15, defaultWeight: 0, unit: '下',
     primaryMuscles: ['腹直肌下段'], secondaryMuscles: ['腹橫肌', '腹斜肌'],
@@ -2025,7 +2025,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_cobra', 'st_hip_flexor_lunge']
   },
   {
-    id: 'bw_russian_twist', name: '俄羅斯轉體（可負重）', en: 'Seated Russian Twist',
+    id: 'bw_russian_twist', name: '俄羅斯轉體', en: 'Seated Russian Twist',
     muscle: 'core', secondary: [], equipment: 'bodyweight', type: 'isolation', difficulty: '中階', pose: 'russian_twist',
     defaultSets: 3, defaultReps: 20, defaultWeight: 0, unit: '下',
     primaryMuscles: ['腹外斜肌與腹內斜肌'], secondaryMuscles: ['腹直肌', '髖屈肌（等長支撐）'],
@@ -2160,7 +2160,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_cobra', 'st_hip_flexor_lunge', 'st_wrist_flexor']
   },
   {
-    id: 'cable_crunch', name: '高滑輪跪姿繩索捲腹（可漸進負重）', en: 'Kneeling Cable Rope Crunch',
+    id: 'cable_crunch', name: '高滑輪跪姿繩索捲腹', en: 'Kneeling Cable Rope Crunch',
     muscle: 'core', secondary: [], equipment: 'cable', type: 'isolation', difficulty: '中階', pose: 'cable_crunch',
     defaultSets: 4, defaultReps: 14, defaultWeight: 25, unit: '下',
     primaryMuscles: ['腹直肌（最佳漸進超負荷肌肥大）'], secondaryMuscles: ['腹斜肌'],
@@ -2217,7 +2217,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_supine_twist', 'st_side_bend']
   },
   {
-    id: 'bb_ez_curl', name: 'W 曲桿二頭彎舉（手腕友善）', en: 'EZ-Bar Bicep Curl',
+    id: 'bb_ez_curl', name: 'W 曲桿二頭彎舉', en: 'EZ-Bar Bicep Curl',
     muscle: 'arms', secondary: [], equipment: 'barbell', type: 'isolation', difficulty: '入門', pose: 'ez_bicep_curl',
     defaultSets: 3, defaultReps: 10, defaultWeight: 22.5, unit: '下',
     primaryMuscles: ['肱二頭肌（長頭與短頭）', '肱肌'], secondaryMuscles: ['肱橈肌', '前臂屈肌'],
@@ -2255,7 +2255,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_overhead_tricep', 'st_door_chest']
   },
   {
-    id: 'bb_rdl', name: '槓鈴羅馬尼亞硬舉（後側鍊核心王牌）', en: 'Barbell Romanian Deadlift (RDL)',
+    id: 'bb_rdl', name: '槓鈴羅馬尼亞硬舉', en: 'Barbell Romanian Deadlift (RDL)',
     muscle: 'legs', secondary: ['back', 'core'], equipment: 'barbell', type: 'compound', difficulty: '中階', pose: 'rdl',
     defaultSets: 4, defaultReps: 8, defaultWeight: 60, unit: '下',
     primaryMuscles: ['腿後側膕繩肌', '臀大肌'], secondaryMuscles: ['豎脊肌', '背闊肌（鎖槓）', '前臂握力'],
@@ -2275,7 +2275,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_seated_hamstring', 'st_pigeon', 'st_knee_to_chest']
   },
   {
-    id: 'machine_hack_squat', name: '45° 哈克深蹲機（極致股四頭張力）', en: '45-Degree Hack Squat Machine',
+    id: 'machine_hack_squat', name: '45° 哈克深蹲機', en: '45-Degree Hack Squat Machine',
     muscle: 'legs', secondary: ['core'], equipment: 'machine', type: 'compound', difficulty: '中階', pose: 'hack_squat',
     defaultSets: 4, defaultReps: 10, defaultWeight: 60, unit: '下',
     primaryMuscles: ['股四頭肌（極深屈膝負荷）'], secondaryMuscles: ['臀大肌', '大腿內收肌'],
@@ -2294,7 +2294,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_standing_quad', 'st_hip_flexor_lunge', 'st_soleus_bent_calf']
   },
   {
-    id: 'cable_glute_kickback', name: '低滑輪單腳後踢（臀大肌孤立雕塑）', en: 'Cable Glute Kickback',
+    id: 'cable_glute_kickback', name: '低滑輪單腳後踢', en: 'Cable Glute Kickback',
     muscle: 'legs', secondary: ['core'], equipment: 'cable', type: 'isolation', difficulty: '入門', pose: 'cable_glute_kickback',
     defaultSets: 3, defaultReps: 15, defaultWeight: 10, unit: '下',
     primaryMuscles: ['臀大肌（頂峰孤立收縮）'], secondaryMuscles: ['腿後側膕繩肌', '臀中肌（支撐側穩定）'],
@@ -2313,7 +2313,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_pigeon', 'st_figure4', 'st_hip_flexor_lunge']
   },
   {
-    id: 'machine_ab_crunch', name: '固定機械坐姿捲腹（可漸進負重腹肌）', en: 'Seated Ab Crunch Machine',
+    id: 'machine_ab_crunch', name: '固定機械坐姿捲腹', en: 'Seated Ab Crunch Machine',
     muscle: 'core', secondary: [], equipment: 'machine', type: 'isolation', difficulty: '入門', pose: 'seated_ab_crunch',
     defaultSets: 3, defaultReps: 15, defaultWeight: 25, unit: '下',
     primaryMuscles: ['腹直肌（上段與中段）'], secondaryMuscles: ['腹斜肌'],
@@ -3064,7 +3064,7 @@ const EXERCISES_PART4_EVERYDAY = [
 
   // ===================== EVERYDAY, AMATEUR & ADVANCED STRENGTH / CORE (+16 -> 136) =====================
   {
-    id: 'bw_knee_pushup', name: '跪姿伏地挺身（入門胸肌）', en: 'Knee Push-Up',
+    id: 'bw_knee_pushup', name: '跪姿伏地挺身', en: 'Knee Push-Up',
     muscle: 'chest', secondary: ['shoulders', 'arms', 'core'], equipment: 'bodyweight', type: 'compound', difficulty: '入門', pose: 'bw_knee_pushup',
     defaultSets: 3, defaultReps: 12, defaultWeight: 0, unit: '下',
     fatigueMuscles: ['chest', 'shoulders', 'arms'],
@@ -3104,7 +3104,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_door_chest', 'st_cross_shoulder', 'st_overhead_tricep']
   },
   {
-    id: 'machine_assisted_pullup', name: '輔助引體向上機（解鎖引體）', en: 'Assisted Pull-Up Machine',
+    id: 'machine_assisted_pullup', name: '輔助引體向上機', en: 'Assisted Pull-Up Machine',
     muscle: 'back', secondary: ['arms', 'shoulders'], equipment: 'machine', type: 'compound', difficulty: '入門', pose: 'assisted_pullup',
     defaultSets: 4, defaultReps: 10, defaultWeight: 25, unit: '下',
     fatigueMuscles: ['back', 'arms'],
@@ -3124,7 +3124,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_child_pose', 'st_side_bend', 'st_wall_bicep']
   },
   {
-    id: 'bw_back_extension', name: '羅馬椅背部伸展（山羊挺身）', en: '45° Back Extension',
+    id: 'bw_back_extension', name: '羅馬椅背部伸展', en: '45° Back Extension',
     muscle: 'back', secondary: ['legs'], equipment: 'bodyweight', type: 'compound', difficulty: '入門', pose: 'bw_back_ext',
     defaultSets: 3, defaultReps: 12, defaultWeight: 0, unit: '下',
     fatigueMuscles: ['back', 'legs'],
@@ -3144,7 +3144,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_child_pose', 'st_seated_hamstring', 'st_cat_cow']
   },
   {
-    id: 'bb_landmine_press', name: '地雷管單臂斜推（肩友善）', en: 'Single-Arm Landmine Press',
+    id: 'bb_landmine_press', name: '地雷管單臂斜推', en: 'Single-Arm Landmine Press',
     muscle: 'shoulders', secondary: ['chest', 'arms', 'core'], equipment: 'barbell', type: 'compound', difficulty: '中階', pose: 'landmine_press',
     defaultSets: 3, defaultReps: 10, defaultWeight: 20, unit: '下',
     fatigueMuscles: ['shoulders', 'chest', 'core'],
@@ -3203,7 +3203,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_wrist_flexor', 'st_wall_bicep']
   },
   {
-    id: 'bw_air_squat', name: '徒手標準深蹲（空氣深蹲）', en: 'Bodyweight Air Squat',
+    id: 'bw_air_squat', name: '徒手標準深蹲', en: 'Bodyweight Air Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'compound', difficulty: '入門', pose: 'air_squat',
     defaultSets: 3, defaultReps: 15, defaultWeight: 0, unit: '下',
     fatigueMuscles: ['legs'],
@@ -3223,7 +3223,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_standing_quad', 'st_pigeon', 'st_wall_calf_gastroc']
   },
   {
-    id: 'bw_wall_sit', name: '靠牆靜蹲（護膝股四頭耐力）', en: 'Isometric Wall Sit',
+    id: 'bw_wall_sit', name: '靠牆靜蹲', en: 'Isometric Wall Sit',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'bw_wall_sit',
     defaultSets: 3, defaultReps: 45, defaultWeight: 0, unit: '秒',
     fatigueMuscles: ['legs'],
@@ -3263,7 +3263,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_standing_quad', 'st_hip_flexor_lunge', 'st_pigeon']
   },
   {
-    id: 'machine_seated_leg_curl', name: '坐姿腿後勾機（膕繩肌長頭）', en: 'Seated Leg Curl Machine',
+    id: 'machine_seated_leg_curl', name: '坐姿腿後勾機', en: 'Seated Leg Curl Machine',
     muscle: 'legs', secondary: [], equipment: 'machine', type: 'isolation', difficulty: '入門', pose: 'seated_leg_curl',
     defaultSets: 4, defaultReps: 12, defaultWeight: 35, unit: '下',
     fatigueMuscles: ['legs'],
@@ -3283,7 +3283,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_seated_hamstring', 'st_supine_hamstring', 'st_wall_calf_gastroc']
   },
   {
-    id: 'machine_hip_adduction', name: '坐姿髖內收機（大腿內側）', en: 'Seated Hip Adduction Machine',
+    id: 'machine_hip_adduction', name: '坐姿髖內收機', en: 'Seated Hip Adduction Machine',
     muscle: 'legs', secondary: [], equipment: 'machine', type: 'isolation', difficulty: '入門', pose: 'hip_add',
     defaultSets: 3, defaultReps: 15, defaultWeight: 30, unit: '下',
     fatigueMuscles: ['legs'],
@@ -3302,7 +3302,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_butterfly', 'st_pigeon']
   },
   {
-    id: 'bb_trap_bar_deadlift', name: '六角槓硬舉（低腰壓力量神技）', en: 'Trap Bar / Hex Bar Deadlift',
+    id: 'bb_trap_bar_deadlift', name: '六角槓硬舉', en: 'Trap Bar / Hex Bar Deadlift',
     muscle: 'legs', secondary: ['back', 'core', 'arms'], equipment: 'barbell', type: 'compound', difficulty: '中階', pose: 'trap_bar_deadlift',
     defaultSets: 4, defaultReps: 6, defaultWeight: 70, unit: '下',
     fatigueMuscles: ['legs', 'back', 'core'],
@@ -3344,7 +3344,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_seated_hamstring', 'st_pigeon', 'st_wall_calf_gastroc']
   },
   {
-    id: 'bw_crunch', name: '徒手標準捲腹（基礎腹肌）', en: 'Bodyweight Abdominal Crunch',
+    id: 'bw_crunch', name: '徒手標準捲腹', en: 'Bodyweight Abdominal Crunch',
     muscle: 'core', secondary: [], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'bw_crunch',
     defaultSets: 3, defaultReps: 15, defaultWeight: 0, unit: '下',
     fatigueMuscles: ['core'],
@@ -3415,7 +3415,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_child_pose', 'st_thread_needle', 'st_wall_bicep']
   },
   {
-    id: 'machine_belt_squat', name: '皮帶式深蹲機（零脊壓）', en: 'Belt Squat (Machine)',
+    id: 'machine_belt_squat', name: '皮帶式深蹲機', en: 'Belt Squat (Machine)',
     muscle: 'legs', secondary: ['core'], equipment: 'machine', type: 'compound', difficulty: '中階', pose: 'back_squat',
     defaultSets: 4, defaultReps: 10, defaultWeight: 60, unit: '下',
     primaryMuscles: ['股四頭肌', '臀大肌'], secondaryMuscles: ['大腿內收肌', '膕繩肌'],
@@ -3460,7 +3460,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_pigeon', 'st_figure4', 'st_hip_flexor_lunge']
   },
   {
-    id: 'machine_glute_kickback', name: '固定機械腿後踢機（臀大肌）', en: 'Glute Kickback (Machine)',
+    id: 'machine_glute_kickback', name: '固定機械腿後踢機', en: 'Glute Kickback (Machine)',
     muscle: 'legs', secondary: ['core'], equipment: 'machine', type: 'isolation', difficulty: '基礎', pose: 'cable_glute_kickback',
     defaultSets: 3, defaultReps: 12, defaultWeight: 30, unit: '下',
     primaryMuscles: ['臀大肌（單側孤立雕塑）'], secondaryMuscles: ['膕繩肌', '臀中肌（支撐側穩定）'],
@@ -3499,7 +3499,7 @@ const EXERCISES_PART4_EVERYDAY = [
 const EXERCISES_PART5_ADVANCED = [
   // --- 腿臀進階／防傷 (5) ---
   {
-    id: 'bw_nordic_curl', name: '北歐腿後彎舉（防拉傷神技）', en: 'Nordic Hamstring Curl',
+    id: 'bw_nordic_curl', name: '北歐腿後彎舉', en: 'Nordic Hamstring Curl',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'isolation', difficulty: '進階', pose: 'leg_curl',
     defaultSets: 3, defaultReps: '5-8', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['膕繩肌（離心強化）'], secondaryMuscles: ['臀大肌', '腓腸肌', '核心'],
@@ -3531,7 +3531,7 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_soleus_bent_calf', 'st_pigeon', 'st_standing_quad']
   },
   {
-    id: 'bw_sissy_squat', name: '西斯深蹲（股四頭極致拉伸）', en: 'Sissy Squat',
+    id: 'bw_sissy_squat', name: '西斯深蹲', en: 'Sissy Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'isolation', difficulty: '進階', pose: 'squat',
     defaultSets: 3, defaultReps: '10-15', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['股四頭肌（股直肌極致拉伸）'], secondaryMuscles: ['核心抗伸展', '小腿穩定'],
@@ -3547,7 +3547,7 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_standing_quad', 'st_hip_flexor_lunge', 'st_smr_quad']
   },
   {
-    id: 'bb_zercher_squat', name: '澤奇深蹲（肘窩夾槓）', en: 'Zercher Squat',
+    id: 'bb_zercher_squat', name: '澤奇深蹲', en: 'Zercher Squat',
     muscle: 'legs', secondary: ['core', 'back'], equipment: 'barbell', type: 'compound', difficulty: '進階', pose: 'squat',
     defaultSets: 4, defaultReps: '6-10', defaultWeight: 40, unit: 'kg',
     primaryMuscles: ['股四頭肌', '臀大肌'], secondaryMuscles: ['上背豎脊肌', '核心前側', '二頭肌等長'],
@@ -3563,7 +3563,7 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_hip_flexor_lunge', 'st_child_pose', 'st_smr_rhomboids']
   },
   {
-    id: 'cable_pull_through', name: '纜繩胯下硬舉（髖鉸鏈神技）', en: 'Cable Pull-Through',
+    id: 'cable_pull_through', name: '纜繩胯下硬舉', en: 'Cable Pull-Through',
     muscle: 'legs', secondary: ['back', 'core'], equipment: 'cable', type: 'compound', difficulty: '入門', pose: 'rdl',
     defaultSets: 3, defaultReps: '12-15', defaultWeight: 25, unit: 'kg',
     primaryMuscles: ['臀大肌', '膕繩肌'], secondaryMuscles: ['下背穩定肌群', '核心'],
@@ -3581,7 +3581,7 @@ const EXERCISES_PART5_ADVANCED = [
 
   // --- 核心與脊椎控制 (4) ---
   {
-    id: 'bw_copenhagen_plank', name: '哥本哈根側棒式（內收肌＋核心）', en: 'Copenhagen Plank',
+    id: 'bw_copenhagen_plank', name: '哥本哈根側棒式', en: 'Copenhagen Plank',
     muscle: 'core', secondary: ['legs'], equipment: 'bodyweight', type: 'isolation', difficulty: '進階', pose: 'side_plank',
     defaultSets: 3, defaultReps: '20-35s', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['大腿內收肌群', '腹斜肌'], secondaryMuscles: ['核心深層穩定', '肩胛穩定'],
@@ -3597,7 +3597,7 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_butterfly', 'st_side_bend', 'st_smr_adductor']
   },
   {
-    id: 'bw_dragon_flag', name: '龍旗（極限抗伸展核心）', en: 'Dragon Flag',
+    id: 'bw_dragon_flag', name: '龍旗', en: 'Dragon Flag',
     muscle: 'core', secondary: ['back'], equipment: 'bodyweight', type: 'compound', difficulty: '進階', pose: 'reverse_crunch',
     defaultSets: 3, defaultReps: '5-8', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['腹直肌（全段極限負荷）'], secondaryMuscles: ['背闊肌穩定', '髖屈肌', '臀大肌'],
@@ -3613,7 +3613,7 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_cobra', 'st_child_pose', 'st_supine_twist']
   },
   {
-    id: 'bw_l_sit', name: 'L 字支撐（體操核心＋髖屈）', en: 'L-Sit Hold',
+    id: 'bw_l_sit', name: 'L 字支撐', en: 'L-Sit Hold',
     muscle: 'core', secondary: ['arms', 'shoulders', 'legs'], equipment: 'pullup_bar', type: 'compound', difficulty: '進階', pose: 'hanging_leg_raise',
     defaultSets: 3, defaultReps: '15-30s', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['腹直肌', '髂腰肌與股四頭肌'], secondaryMuscles: ['三頭肌', '下斜方肌壓肩', '前臂握力'],
@@ -3629,7 +3629,7 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_seated_hamstring', 'st_hip_flexor_lunge', 'st_wrist_flexor']
   },
   {
-    id: 'bb_jefferson_curl', name: '傑佛遜捲背（脊椎節段控制）', en: 'Jefferson Curl',
+    id: 'bb_jefferson_curl', name: '傑佛遜捲背', en: 'Jefferson Curl',
     muscle: 'core', secondary: ['back', 'legs'], equipment: 'barbell', type: 'isolation', difficulty: '中階', pose: 'rdl',
     defaultSets: 3, defaultReps: '6-10', defaultWeight: 10, unit: 'kg',
     primaryMuscles: ['豎脊肌（節段控制）', '膕繩肌深度拉伸'], secondaryMuscles: ['深層核心', '小腿後側'],
@@ -3647,7 +3647,7 @@ const EXERCISES_PART5_ADVANCED = [
 
   // --- 全身功能／體操 (4) ---
   {
-    id: 'kb_turkish_getup', name: '壺鈴土耳其起身（全身穩定之王）', en: 'Kettlebell Turkish Get-Up',
+    id: 'kb_turkish_getup', name: '壺鈴土耳其起身', en: 'Kettlebell Turkish Get-Up',
     muscle: 'power', secondary: ['shoulders', 'core', 'legs'], equipment: 'kettlebell', type: 'compound', difficulty: '進階', pose: 'ohp',
     defaultSets: 3, defaultReps: '3-5', defaultWeight: 12, unit: 'kg',
     primaryMuscles: ['肩袖與肩部動態穩定', '全核心控制'], secondaryMuscles: ['臀腿單邊發力', '胸椎與髖活動度'],
@@ -3663,7 +3663,7 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_world_greatest', 'st_open_book', 'st_90_90_hip']
   },
   {
-    id: 'bw_handstand_pushup', name: '倒立撐（徒手肩推天花板）', en: 'Handstand Push-Up',
+    id: 'bw_handstand_pushup', name: '倒立撐', en: 'Handstand Push-Up',
     muscle: 'shoulders', secondary: ['arms', 'core'], equipment: 'bodyweight', type: 'compound', difficulty: '進階', pose: 'pike_pushup',
     defaultSets: 3, defaultReps: '5-8', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['三角肌前束與中束', '肱三頭肌'], secondaryMuscles: ['上斜方肌', '核心抗伸展'],
@@ -3679,7 +3679,7 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_wrist_flexor', 'st_overhead_tricep', 'st_child_pose']
   },
   {
-    id: 'bw_muscle_up', name: '雙力臂（引體＋撐體爆發串聯）', en: 'Muscle-Up',
+    id: 'bw_muscle_up', name: '雙力臂', en: 'Muscle-Up',
     muscle: 'power', secondary: ['back', 'chest', 'arms', 'core'], equipment: 'pullup_bar', type: 'power', difficulty: '進階', pose: 'pullup',
     defaultSets: 4, defaultReps: '3-5', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['背闊肌（高拉爆發）', '胸大肌與三頭肌（過槓推起）'], secondaryMuscles: ['前臂與假握力', '核心擺動控制'],
@@ -3695,7 +3695,7 @@ const EXERCISES_PART5_ADVANCED = [
     stretches: ['st_door_chest', 'st_child_pose', 'st_wrist_flexor']
   },
   {
-    id: 'bb_clean_and_jerk', name: '挺舉（奧林匹克全身爆發）', en: 'Clean and Jerk',
+    id: 'bb_clean_and_jerk', name: '挺舉', en: 'Clean and Jerk',
     muscle: 'power', secondary: ['legs', 'shoulders', 'back', 'core'], equipment: 'barbell', type: 'power', difficulty: '進階', pose: 'power_clean',
     defaultSets: 5, defaultReps: '2-3', defaultWeight: 40, unit: 'kg',
     primaryMuscles: ['下肢三關節爆發（髖膝踝）', '上肢過頭鎖定'], secondaryMuscles: ['斜方肌與上背', '核心剛性'],
@@ -3719,7 +3719,7 @@ const EXERCISES_PART5_ADVANCED = [
 const EXERCISES_PART6_ESSENTIALS = [
   // --- 腿臀與護膝激活 (5) ---
   {
-    id: 'db_reverse_lunge', name: '後跨步弓箭步（護膝練臀首選）', en: 'Reverse Lunge',
+    id: 'db_reverse_lunge', name: '後跨步弓箭步', en: 'Reverse Lunge',
     muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'lunge',
     defaultSets: 3, defaultReps: '10-12', defaultWeight: 12, unit: 'kg',
     primaryMuscles: ['臀大肌', '股四頭肌'], secondaryMuscles: ['膕繩肌', '臀中肌（骨盆穩定）', '核心'],
@@ -3735,7 +3735,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     stretches: ['st_hip_flexor_lunge', 'st_pigeon', 'st_standing_quad']
   },
   {
-    id: 'bw_cossack_squat', name: '哥薩克側蹲（開髖＋內收肌＋單腿）', en: 'Cossack Squat',
+    id: 'bw_cossack_squat', name: '哥薩克側蹲', en: 'Cossack Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'squat',
     defaultSets: 3, defaultReps: '8-10', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['大腿內收肌群', '股四頭肌', '臀大肌'], secondaryMuscles: ['髖關節活動度', '踝背屈', '核心'],
@@ -3751,7 +3751,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     stretches: ['st_butterfly', 'st_90_90_hip', 'st_smr_adductor']
   },
   {
-    id: 'db_heel_elevated_goblet', name: '墊高腳跟高腳杯深蹲（股四頭專攻）', en: 'Heel-Elevated Goblet Squat',
+    id: 'db_heel_elevated_goblet', name: '墊高腳跟高腳杯深蹲', en: 'Heel-Elevated Goblet Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'squat',
     defaultSets: 4, defaultReps: '10-12', defaultWeight: 16, unit: 'kg',
     primaryMuscles: ['股四頭肌（全行程拉伸）'], secondaryMuscles: ['臀大肌', '上背核心穩定'],
@@ -3767,7 +3767,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     stretches: ['st_standing_quad', 'st_soleus_bent_calf', 'st_smr_quad']
   },
   {
-    id: 'band_monster_walk', name: '彈力帶側走／怪獸走（臀中肌激活）', en: 'Monster Walk',
+    id: 'band_monster_walk', name: '彈力帶側走／怪獸走', en: 'Monster Walk',
     muscle: 'legs', secondary: ['core'], equipment: 'band', type: 'isolation', difficulty: '入門', pose: 'squat',
     defaultSets: 3, defaultReps: '15-20', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['臀中肌', '臀小肌'], secondaryMuscles: ['髖外旋肌群', '核心穩定'],
@@ -3783,7 +3783,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     stretches: ['st_figure4', 'st_pigeon', 'st_smr_piriformis']
   },
   {
-    id: 'band_clamshell', name: '彈力帶蚌殼式（臀中肌與骨盆穩定）', en: 'Banded Clamshell',
+    id: 'band_clamshell', name: '彈力帶蚌殼式', en: 'Banded Clamshell',
     muscle: 'legs', secondary: ['core'], equipment: 'band', type: 'isolation', difficulty: '入門', pose: 'glute_bridge',
     defaultSets: 3, defaultReps: '15-20', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['臀中肌', '臀大肌上束'], secondaryMuscles: ['髖深層外旋肌群'],
@@ -3801,7 +3801,7 @@ const EXERCISES_PART6_ESSENTIALS = [
 
   // --- 肩袖護肩與引體基礎 (2) ---
   {
-    id: 'cable_external_rotation', name: '纜繩肩外旋（肩袖護肩必練）', en: 'Cable External Rotation',
+    id: 'cable_external_rotation', name: '纜繩肩外旋', en: 'Cable External Rotation',
     muscle: 'shoulders', secondary: ['back'], equipment: 'cable', type: 'isolation', difficulty: '入門', pose: 'face_pull',
     defaultSets: 3, defaultReps: '15-20', defaultWeight: 5, unit: 'kg',
     primaryMuscles: ['棘下肌', '小圓肌（肩袖外旋）'], secondaryMuscles: ['三角肌後束', '中下斜方肌'],
@@ -3817,7 +3817,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     stretches: ['st_cross_shoulder', 'st_sleeper_stretch', 'st_door_chest']
   },
   {
-    id: 'bw_scapular_pullup', name: '肩胛引體向上（下斜方啟動／引體基石）', en: 'Scapular Pull-Up',
+    id: 'bw_scapular_pullup', name: '肩胛引體向上', en: 'Scapular Pull-Up',
     muscle: 'back', secondary: ['shoulders', 'arms'], equipment: 'pullup_bar', type: 'isolation', difficulty: '入門', pose: 'pullup',
     defaultSets: 3, defaultReps: '10-15', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['下斜方肌', '背闊肌起始啟動'], secondaryMuscles: ['菱形肌', '前臂握力'],
@@ -3835,7 +3835,7 @@ const EXERCISES_PART6_ESSENTIALS = [
 
   // --- 手臂精雕 (3) ---
   {
-    id: 'db_spider_curl', name: '蜘蛛彎舉（俯臥斜凳極致孤立二頭）', en: 'Spider Curl',
+    id: 'db_spider_curl', name: '蜘蛛彎舉', en: 'Spider Curl',
     muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'bicep_curl',
     defaultSets: 3, defaultReps: '10-12', defaultWeight: 8, unit: 'kg',
     primaryMuscles: ['肱二頭肌（短頭頂峰收縮）'], secondaryMuscles: ['肱肌', '前臂屈肌'],
@@ -3851,7 +3851,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     stretches: ['st_wall_bicep', 'st_wrist_flexor']
   },
   {
-    id: 'db_zottman_curl', name: '佐特曼彎舉（二頭向心＋前臂離心）', en: 'Zottman Curl',
+    id: 'db_zottman_curl', name: '佐特曼彎舉', en: 'Zottman Curl',
     muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'bicep_curl',
     defaultSets: 3, defaultReps: '10-12', defaultWeight: 10, unit: 'kg',
     primaryMuscles: ['肱二頭肌', '肱橈肌（前臂厚實）'], secondaryMuscles: ['肱肌', '前臂伸肌群'],
@@ -3867,7 +3867,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     stretches: ['st_wall_bicep', 'st_wrist_flexor', 'st_wrist_extensor']
   },
   {
-    id: 'bb_reverse_curl', name: '反手槓鈴彎舉（前臂與肱橈肌）', en: 'Reverse Barbell Curl',
+    id: 'bb_reverse_curl', name: '反手槓鈴彎舉', en: 'Reverse Barbell Curl',
     muscle: 'arms', secondary: [], equipment: 'barbell', type: 'isolation', difficulty: '入門', pose: 'bicep_curl',
     defaultSets: 3, defaultReps: '10-15', defaultWeight: 15, unit: 'kg',
     primaryMuscles: ['肱橈肌', '前臂伸肌群'], secondaryMuscles: ['肱肌', '肱二頭肌'],
@@ -3885,7 +3885,7 @@ const EXERCISES_PART6_ESSENTIALS = [
 
   // --- 核心抗旋與體能 (2) ---
   {
-    id: 'bw_plank_shoulder_tap', name: '棒式交替摸肩（抗旋轉核心）', en: 'Plank Shoulder Tap',
+    id: 'bw_plank_shoulder_tap', name: '棒式交替摸肩', en: 'Plank Shoulder Tap',
     muscle: 'core', secondary: ['shoulders'], equipment: 'bodyweight', type: 'compound', difficulty: '入門', pose: 'plank',
     defaultSets: 3, defaultReps: '16-20', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['腹橫肌', '腹斜肌（抗旋轉）'], secondaryMuscles: ['前鋸肌', '肩胛穩定肌群'],
@@ -3901,7 +3901,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     stretches: ['st_child_pose', 'st_wrist_flexor', 'st_cobra']
   },
   {
-    id: 'bw_bear_crawl', name: '熊爬（全身核心協調與肩穩）', en: 'Bear Crawl',
+    id: 'bw_bear_crawl', name: '熊爬', en: 'Bear Crawl',
     muscle: 'core', secondary: ['shoulders', 'legs'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'plank',
     defaultSets: 3, defaultReps: '20-30s', defaultWeight: 0, unit: 'kg',
     primaryMuscles: ['全核心抗旋轉穩定', '前鋸肌與肩胛控制'], secondaryMuscles: ['股四頭肌等長耐力', '髖膝協調'],

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FitLogic Pro 10.0 Modular Architecture + Offline Static Tailwind + Real Exercise Media Encyclopedia -->
+<!-- GrowLab v10.4 Modular Architecture + Offline Static Tailwind + Real Exercise Media Encyclopedia -->
 <html lang="zh-Hant" data-theme="studio">
 <head>
   <meta charset="UTF-8" />
@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="FitLogic Pro" />
+  <meta name="apple-mobile-web-app-title" content="GrowLab" />
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
       document.documentElement.setAttribute('data-standalone', '1');
@@ -17,8 +17,8 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
-  <title>FitLogic Pro — 全能混合體能百科、恢復熱力圖與週期系統</title>
-  <meta name="description" content="202個入門至進階肌力/爆發/心肺動作、44組伸展與滾筒筋膜放鬆、實拍與插畫雙格動作示範、24套百科課表、8大目標模式、課前5分鐘動態暖身、HIIT/Tabata/EMOM計時器、6軸全能體能雷達、Karvonen心率區間、體態與相對肌力追蹤、單動作進步曲線、超級組分組、歷史事後編輯、18區肌群恢復熱力圖、24/7分店器械聯動與Hevy/Strong匯出。" />
+  <title>GrowLab — 全能混合體能百科、恢復熱力圖與週期系統</title>
+  <meta name="description" content="GrowLab 全能訓練系統：202個入門至進階肌力/爆發/心肺動作、59組伸展與瑜珈磚/彈力帶/筋膜球/滾筒放鬆、24套百科課表、8大目標模式、課前5分鐘動態暖身、HIIT/Tabata/EMOM計時器、6軸全能體能雷達、Karvonen心率區間、身體圍度與體脂追蹤、單動作進步曲線、超級組分組、18區肌群恢復熱力圖、24/7分店器械聯動與Hevy/Strong匯出。" />
   <link rel="stylesheet" href="./css/tailwind.min.css" />
   <link rel="stylesheet" href="./css/app.css" />
 </head>
@@ -28,28 +28,27 @@
     <header id="app-header" class="pro-header fixed top-0 inset-x-0 z-40">
       <div class="max-w-7xl mx-auto px-3 sm:px-5">
         <div class="flex items-center justify-between gap-2 h-14">
-          <!-- Top-Left: Compact Icon + Global Gym Branch Selector -->
+          <!-- Top-Left: GrowLab Logo + Global Gym Branch Selector -->
           <div class="flex items-center gap-2 min-w-0 flex-1 lg:flex-initial">
-            <div class="w-8 h-8 rounded-xl text-white flex items-center justify-center shrink-0 font-bold text-xs tracking-tight shadow-sm" style="background:linear-gradient(135deg, #0f172a, var(--accent))">FL</div>
+            <img src="./icons/icon-192.png" alt="GrowLab" class="w-8 h-8 rounded-xl shrink-0 shadow-sm object-cover" />
             <div id="hdr-gym-wrap" class="min-w-0 flex-1 sm:flex-initial max-w-[195px] sm:max-w-[235px]"></div>
           </div>
 
-          <!-- Desktop 6-Tab Navigation (Mobile uses Fixed 5-Tab Bottom Bar — Zero Horizontal Scroll!) -->
+          <!-- Desktop 5-Tab Navigation (Mobile uses Fixed 4-Tab Bottom Bar + Top-Right Settings Gear) -->
           <nav id="main-nav" class="hidden lg:flex items-center gap-1" aria-label="主要導覽">
             <button data-tab="train" class="nav-btn">訓練</button>
             <button data-tab="plan" class="nav-btn">排程</button>
             <button data-tab="stretch" class="nav-btn">拉筋</button>
             <button data-tab="coach" class="nav-btn">分析</button>
-            <button data-tab="summary" class="nav-btn">總覽</button>
-            <button data-tab="studio" class="nav-btn">場館</button>
+            <button data-tab="studio" class="nav-btn">設定</button>
           </nav>
 
-          <!-- Compact Top-Right Utilities: Theme Swatch Dropdown + Rest Timer + Unit + Mobile-Only Studio -->
+          <!-- Compact Top-Right Utilities: Theme Swatch Dropdown + Rest Timer + Unit + Mobile-Only Settings -->
           <div class="flex items-center gap-1.5 shrink-0">
             <div id="hdr-theme-wrap" class="relative"></div>
             <div id="rest-timer-pill"></div>
             <button id="hdr-unit-btn" title="點擊切換統計與體重單位 (kg / lbs)" class="btn-ghost h-9 px-2.5 rounded-xl font-mono text-xs font-bold">kg</button>
-            <button id="hdr-studio-btn" title="場館器械、自訂動作與設定" aria-label="場館與設定" class="lg:hidden btn-ghost h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center"></button>
+            <button id="hdr-studio-btn" title="設定、場館器械與資料同步" aria-label="設定" class="lg:hidden btn-ghost h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center"></button>
           </div>
         </div>
       </div>
