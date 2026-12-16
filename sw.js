@@ -1,5 +1,5 @@
 const APP_VERSION = '10.4';
-const CACHE_NAME = 'growlab-v10-cache-05';
+const CACHE_NAME = 'growlab-v10-cache-07';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -35,7 +35,13 @@ const CORE_ASSETS = [
   './assets/custom/block_squeeze_bridge.webp',
   './assets/custom/band_dislocates.webp',
   './assets/custom/band_hamstring.webp',
+  './assets/custom/band_lat_stretch.webp',
   './assets/custom/band_ankle_dorsi.webp',
+  './assets/custom/ball_pec_minor.webp',
+  './assets/custom/ball_piriformis.webp',
+  './assets/custom/ball_rhomboid.webp',
+  './assets/custom/ball_plantar.webp',
+  './assets/custom/ball_forearm.webp',
   './icons/apple-touch-icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

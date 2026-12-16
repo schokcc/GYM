@@ -1714,47 +1714,11 @@ const EXERCISE_MEDIA_MAP = {
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hip_Flexion_with_Band/1.jpg"
     ]
   },
-  "st_band_lat_stretch": {
-    "src": "fe",
-    "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Lat/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Lat/1.jpg"
-    ]
-  },
+  "st_band_lat_stretch": { "src": "custom", "frames": ["./assets/custom/band_lat_stretch.webp"] },
   "st_band_ankle_dorsi": { "src": "custom", "frames": ["./assets/custom/band_ankle_dorsi.webp"] },
-  "st_ball_pec_minor": {
-    "src": "fe",
-    "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chest_And_Front_Of_Shoulder_Stretch/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chest_And_Front_Of_Shoulder_Stretch/1.jpg"
-    ]
-  },
-  "st_ball_piriformis": {
-    "src": "fe",
-    "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Piriformis-SMR/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Piriformis-SMR/1.jpg"
-    ]
-  },
-  "st_ball_rhomboid": {
-    "src": "fe",
-    "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rhomboids-SMR/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rhomboids-SMR/1.jpg"
-    ]
-  },
-  "st_ball_plantar": {
-    "src": "fe",
-    "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Foot-SMR/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Foot-SMR/1.jpg"
-    ]
-  },
-  "st_ball_forearm": {
-    "src": "fe",
-    "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Brachialis-SMR/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Brachialis-SMR/1.jpg"
-    ]
-  }
+  "st_ball_pec_minor": { "src": "custom", "frames": ["./assets/custom/ball_pec_minor.webp"] },
+  "st_ball_piriformis": { "src": "custom", "frames": ["./assets/custom/ball_piriformis.webp"] },
+  "st_ball_rhomboid": { "src": "custom", "frames": ["./assets/custom/ball_rhomboid.webp"] },
+  "st_ball_plantar": { "src": "custom", "frames": ["./assets/custom/ball_plantar.webp"] },
+  "st_ball_forearm": { "src": "custom", "frames": ["./assets/custom/ball_forearm.webp"] }
 };
