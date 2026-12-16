@@ -1,0 +1,2430 @@
+// FitLogic Pro v10.0 — UI: Modals, Queue Helpers, Progress Charts & Guided Players
+'use strict';
+function startLivePoseAnim(containerId, poseKey, equip, color, animOpts) {
+  if (state.poseAnimFrame) cancelAnimationFrame(state.poseAnimFrame);
+  const motion = animOpts && animOpts.motion;
+  const mirror = Boolean(animOpts && animOpts.mirror);
+  const altContainerId = (animOpts && animOpts.altContainerId) || null;
+  let viewMode = (animOpts && animOpts.viewMode) || (altContainerId && getPoseViewMeta(poseKey).hasAlt ? 'dual' : 'primary');
+  const flowPose = poseKey === 'st_cat_cow' || poseKey === 'st_wall_angel' || poseKey === 'st_world_greatest';
+  const style = motion === 'flow' || (motion !== 'hold' && flowPose) ? 'stretch_flow'
+    : (motion === 'hold' || String(poseKey || '').startsWith('st_')) ? 'stretch'
+    : /^plyo_|jump_squat|medball|kb_snatch|power_clean|hang_high_pull|push_press|burpee/i.test(poseKey) ? 'plyo'
+    : /^cardio_|^spin_bike|^shuttle_run|^sled_/i.test(poseKey) ? 'cardio'
+    : 'strength';
+  const base = style === 'stretch_flow' ? 3600 : style === 'stretch' ? 4800 : style === 'plyo' ? 2200 : style === 'cardio' ? 1400 : 2800;
+  const period = Math.round(base / 0.7);
+  let lastTs = performance.now(), phaseAcc = 0, cycle = 0;
+  let paused = false, manualT = null, forceDraw = true;
+
+  function drawFrame(tVal, renderOpts) {
+    const el = document.getElementById(containerId);
+    if (!el) return false;
+    const altEl = altContainerId ? document.getElementById(altContainerId) : null;
+    if (viewMode === 'dual' && altEl && getPoseViewMeta(poseKey).hasAlt) {
+      el.innerHTML = renderPoseSVG(poseKey, tVal, equip, color, renderOpts);
+      altEl.innerHTML = renderPoseSVG(poseKey, tVal, equip, color, { ...renderOpts, useAltView: true });
+    } else if (viewMode === 'alt' && getPoseViewMeta(poseKey).hasAlt) {
+      el.innerHTML = renderPoseSVG(poseKey, tVal, equip, color, { ...renderOpts, useAltView: true });
+    } else {
+      el.innerHTML = renderPoseSVG(poseKey, tVal, equip, color, renderOpts);
+    }
+    return true;
+  }
+
+  function tick(now) {
+    const el = document.getElementById(containerId);
+    if (!el) { state.poseAnimFrame = null; return; }
+    const dt = Math.min(80, now - lastTs);
+    lastTs = now;
+    if (!paused && manualT === null) {
+      phaseAcc += dt;
+      if (phaseAcc >= period) { phaseAcc %= period; cycle++; }
+    }
+    if (manualT !== null) {
+      if (forceDraw) {
+        const stretchPose = String(poseKey || '').startsWith('st_');
+        const staticLabel = manualT <= 0.1 ? '起始預備姿勢' : (manualT >= 0.9 ? (stretchPose ? '終點停留' : '頂峰收縮姿勢') : '');
+        drawFrame(manualT, { phaseLabel: staticLabel, mirror });
+        forceDraw = false;
+      }
+    } else if (!paused || forceDraw) {
+      const u = phaseAcc / period;
+      const tempo = evalAnimTempo(u, style, cycle);
+      drawFrame(tempo.t, {
+        phaseLabel: tempo.label, fast: tempo.fast, breathPulse: tempo.breathPulse, uCycle: u, mirror
+      });
+      forceDraw = false;
+    }
+    state.poseAnimFrame = requestAnimationFrame(tick);
+  }
+  state.poseAnimFrame = requestAnimationFrame(tick);
+  return {
+    setPhase(val) { if (val === 'play') { manualT = null; paused = false; lastTs = performance.now(); } else { manualT = val; paused = true; } forceDraw = true; },
+    setPaused(p) { paused = Boolean(p); if (!paused) lastTs = performance.now(); forceDraw = true; },
+    setViewMode(m) { viewMode = m || 'primary'; forceDraw = true; }
+  };
+}
+
+
+// =========================================================================
+// FITLOGIC PRO 7.0 UI PART 1 (ZERO DEMO · ZERO RIR · ZERO EMOJI · 3 THEMES)
+//  - Rich Athletic Hero Command Strip (Activity Ring + Today's Split + 7-Day Dots)
+//  - Pixel-Aligned 5-Col (+ Delete) Pro Set Logger (iOS No-Zoom + Decimal Keypad)
+//  - Inline Exercise Memory Cue Notes & Bodyweight ±Load Support
+//  - Modals (Detail w/ Dual-View & Cue Note, Machine Photo Setup, Swap, Plates, Hevy, Stretch)
+// =========================================================================
+
+function getAnchorExercise() {
+  if (state.queue.length > 0) return EX_MAP[state.queue[state.queue.length - 1].id];
+  if (state.selectedAnchorId && EX_MAP[state.selectedAnchorId]) return EX_MAP[state.selectedAnchorId];
+  return null;
+}
+
+// Plan A: Default to the last machine actually used for this exercise (within active gym if set); otherwise generic (null).
+function resolveDefaultVariantId(exId) {
+  const activeGym = state.activeGym || '';
+  const hasExplicit = Object.prototype.hasOwnProperty.call(state.lastVariantByEx || {}, exId);
+  if (hasExplicit) {
+    const saved = state.lastVariantByEx[exId];
+    if (!saved) return null; // User explicitly used generic last time
+    const vObj = getVariantObj(exId, saved);
+    if (!vObj) return null;
+    if (activeGym && vObj.gym && vObj.gym !== activeGym) return null;
+    return vObj.id;
+  }
+  // Fallback to most recent history log for this exercise (respecting Plan A cross-gym guard)
+  for (let i = 0; i < (state.history || []).length; i++) {
+    const log = state.history[i];
+    if (activeGym && log.gym && log.gym !== activeGym) continue;
+    const found = (log.items || []).find(it => it.id === exId);
+    if (found) {
+      if (!found.variantId) return null;
+      const vObj = getVariantObj(exId, found.variantId);
+      if (!vObj) return null;
+      if (activeGym && vObj.gym && vObj.gym !== activeGym) return null;
+      return vObj.id;
+    }
+  }
+  return null;
+}
+
+function createQueueEntry(ex, explicitVariantId = undefined) {
+  const variantId = explicitVariantId !== undefined
+    ? explicitVariantId
+    : resolveDefaultVariantId(ex.id);
+  const weightUnit = getPreferredUnit(ex.id, variantId);
+  const stats = getExerciseHistoryStats(ex.id, variantId);
+  const isCardio = isCardioEx(ex);
+  const repUnit = isCardio ? '分' : (stats.lastSets[0]?.unit || ex.unit || '下');
+  const meso = getMesocyclePhase();
+  const activeGoal = getActiveGoalMeta();
+
+  let sets;
+  if (stats.lastSets && stats.lastSets.length > 0) {
+    sets = stats.lastSets.map(s => ({
+      weight: Number(s.weight) || 0,
+      reps: Number(s.reps) || ex.defaultReps,
+      zone: isCardio ? (Number(s.zone) || ex.defaultZone || 2) : undefined,
+      type: s.type || 'N',
+      done: false
+    }));
+    if (!isCardio && meso.isDeload && sets.length > 2) {
+      const warms = sets.filter(s => s.type === 'W').slice(0, 1);
+      const works = sets.filter(s => s.type !== 'W');
+      sets = [...warms, ...works.slice(0, Math.max(2, Math.round(works.length * 0.6)))];
+    }
+  } else if (isCardio) {
+    const count = Math.max(1, ex.defaultSets || 1);
+    const baseMin = ex.defaultReps || 20;
+    const adjMin = Math.max(5, Math.round(baseMin * Math.max(0.75, Math.min(1.35, activeGoal.cardioBias || 1))));
+    sets = Array.from({ length: count }, () => ({
+      weight: 0,
+      reps: adjMin,
+      zone: ex.defaultZone || 2,
+      type: 'N',
+      done: false
+    }));
+  } else {
+    const goalSets = Math.max(2, Math.min(6, Math.round((ex.defaultSets || 3) * (activeGoal.setsMult || 1))));
+    const count = meso.isDeload ? Math.max(2, Math.round(goalSets * 0.65)) : goalSets;
+    const [gMin, gMax] = getTargetRepRange(ex.id);
+    const initReps = ex.unit === '秒' ? ex.defaultReps : Math.round((gMin + gMax) / 2);
+    sets = Array.from({ length: count }, (_, i) => {
+      const isW = ex.defaultWeight > 0 && count >= 4 && i === 0;
+      return {
+        weight: isW ? Math.max(2, Math.round(ex.defaultWeight * 0.8)) : ex.defaultWeight,
+        reps: initReps,
+        type: isW ? 'W' : 'N',
+        done: false
+      };
+    });
+  }
+
+  return { id: ex.id, variantId: variantId || null, weightUnit, unit: repUnit, supersetNext: false, sets };
+}
+
+function toggleInjuryShield(shieldId) {
+  const idx = state.injuryShields.indexOf(shieldId);
+  if (idx >= 0) {
+    state.injuryShields.splice(idx, 1);
+    showToast(`已關閉「${INJURY_MAP[shieldId]?.name}」保護`);
+  } else {
+    state.injuryShields.push(shieldId);
+    showToast(`已啟用「${INJURY_MAP[shieldId]?.name}」：相關高負荷動作將自動鎖定`, 'success');
+  }
+  savePersisted();
+  render();
+}
+
+function applyProgressionSuggestion(qIdx) {
+  const item = state.queue[qIdx]; if (!item) return;
+  const prog = getProgressionRecommendation(item.id, item.variantId);
+  if (!prog) return;
+  let updated = 0;
+  item.sets.forEach(s => {
+    if (s.type === 'W' || s.done) return;
+    if (prog.suggestedWeightKg !== null) s.weight = prog.suggestedWeightKg;
+    if (prog.suggestedReps) s.reps = prog.suggestedReps;
+    updated++;
+  });
+  showToast(`已套用漸進建議至 ${updated} 個未完成正式組`, 'success');
+  render();
+}
+
+function applyActiveGym(gymName) {
+  state.activeGym = gymName || '';
+  let seeded = 0;
+  if (state.activeGym && getGymPreset(state.activeGym)) {
+    seeded = seedGymPresetProfiles(state.activeGym, true);
+    state.gymOnlyFilter = true;
+  } else if (!state.activeGym) {
+    state.gymOnlyFilter = false;
+  }
+  let switched = 0;
+  if (state.activeGym) {
+    state.queue.forEach((item) => {
+      const curObj = getVariantObj(item.id, item.variantId);
+      const isCrossGym = Boolean(curObj && curObj.gym && curObj.gym !== state.activeGym);
+      if (isCrossGym) {
+        const nextVarId = resolveDefaultVariantId(item.id);
+        item.variantId = nextVarId;
+        item.weightUnit = getPreferredUnit(item.id, nextVarId);
+        const anyDone = item.sets.some(s => s.done);
+        const stats = getExerciseHistoryStats(item.id, nextVarId);
+        if (!anyDone && stats.lastSets.length > 0) {
+          item.sets = stats.lastSets.map(s => ({ weight: Number(s.weight) || 0, reps: Number(s.reps) || EX_MAP[item.id].defaultReps, type: s.type || 'N', done: false }));
+        }
+        switched++;
+      }
+    });
+  }
+  savePersisted();
+  const extra = [seeded ? `載入 ${seeded} 台分店器械` : '', switched ? `重置 ${switched} 項跨分店器械為通用` : ''].filter(Boolean).join('、');
+  showToast(state.activeGym ? `已切換所在場館：${state.activeGym}${extra ? `（${extra}）` : ''}` : '已切換為自動場館模式（顯示全部動作）', 'success');
+  render();
+}
+
+function addToQueue(exId, force = false, explicitVariantId = undefined) {
+  const ex = EX_MAP[exId]; if (!ex) return;
+  if (state.queue.some(q => q.id === exId)) { showToast(`「${ex.name}」已在目前課表中`); return; }
+  if (!force) {
+    const conflict = checkWholeSessionConflict(state.queue, ex, getAnchorExercise());
+    if (conflict) { openForbiddenWarningModal(ex, conflict); return; }
+  }
+  const entry = createQueueEntry(ex, explicitVariantId);
+  state.queue.push(entry);
+  state.selectedAnchorId = ex.id;
+  if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
+  const stats = getExerciseHistoryStats(ex.id, entry.variantId);
+  showToast(stats.lastDate ? `已加入「${ex.name}」並帶入上次（${stats.lastDate}）數據` : `已加入「${ex.name}」`, 'success');
+  render();
+}
+
+function removeFromQueue(idx) {
+  const rem = state.queue.splice(idx, 1)[0];
+  state.openSetTypePicker = null;
+  if (idx > 0 && state.queue[idx - 1]) state.queue[idx - 1].supersetNext = false;
+  if (rem) showToast(`已移除「${EX_MAP[rem.id]?.name}」`);
+  render();
+}
+function moveQueueItem(idx, dir) {
+  const t = idx + dir; if (t < 0 || t >= state.queue.length) return;
+  const tmp = state.queue[idx]; state.queue[idx] = state.queue[t]; state.queue[t] = tmp;
+  state.openSetTypePicker = null;
+  state.queue.forEach(q => { q.supersetNext = false; });
+  render();
+}
+function toggleSupersetWithNext(qIdx) {
+  if (qIdx < 0 || qIdx >= state.queue.length - 1) return;
+  state.queue[qIdx].supersetNext = !state.queue[qIdx].supersetNext;
+  showToast(state.queue[qIdx].supersetNext ? '已串聯為超級組 (Superset)' : '已解除超級組連結', 'success');
+  render();
+}
+function applyAutoOptimizeOrder() {
+  state.queue = optimizeQueueOrder(state.queue).map(q => ({ ...q, supersetNext: false }));
+  state.openSetTypePicker = null;
+  showToast('已依生物力學順序自動重排（大複合 → 機械／單邊 → 孤立 → 核心）', 'success');
+  render();
+}
+function swapQueueItem(qIdx, newExId) {
+  const newEx = EX_MAP[newExId];
+  if (!newEx || !state.queue[qIdx]) return;
+  const oldName = EX_MAP[state.queue[qIdx].id]?.name || '';
+  state.queue[qIdx] = createQueueEntry(newEx);
+  showToast(`已將「${oldName}」安全替換為「${newEx.name}」`, 'success');
+  render();
+}
+function addSetRow(qIdx) {
+  const item = state.queue[qIdx]; if (!item) return;
+  const ex = EX_MAP[item.id];
+  const last = item.sets[item.sets.length - 1] || { weight: ex?.defaultWeight || 0, reps: ex?.defaultReps || 10, zone: ex?.defaultZone || 2, type: 'N' };
+  item.sets.push({ weight: last.weight, reps: last.reps, zone: isCardioEx(ex) ? (last.zone || ex.defaultZone || 2) : undefined, type: 'N', done: false });
+  render();
+}
+const SET_TYPE_OPTIONS = [
+  { id: 'N', badge: '1', name: '正式組', short: '計入有效組與升重', color: '#2563eb' },
+  { id: 'W', badge: 'W', name: '熱身組', short: '不計有效組與升重', color: '#d97706' },
+  { id: 'D', badge: 'D', name: '遞減組', short: '降重續做 · 計有效', color: '#db2777' },
+  { id: 'F', badge: 'F', name: '力竭組', short: '做到力竭 · 計有效', color: '#e11d48' }
+];
+function removeSetRow(qIdx, sIdx) {
+  const item = state.queue[qIdx];
+  if (!item || item.sets.length <= 1) { showToast('每個動作至少需保留 1 組', 'error'); return; }
+  item.sets.splice(sIdx, 1);
+  state.openSetTypePicker = null;
+  render();
+}
+function toggleSetTypePicker(qIdx, sIdx) {
+  const key = `${qIdx}:${sIdx}`;
+  state.openSetTypePicker = state.openSetTypePicker === key ? null : key;
+  render();
+}
+function setSetType(qIdx, sIdx, nextType) {
+  const s = state.queue[qIdx]?.sets?.[sIdx]; if (!s) return;
+  const valid = ['N', 'W', 'D', 'F'].includes(nextType) ? nextType : 'N';
+  s.type = valid;
+  state.openSetTypePicker = null;
+  saveWorkoutDraft();
+  const meta = SET_TYPE_OPTIONS.find(o => o.id === valid);
+  if (meta) showToast(`已設為${meta.name}（${meta.short}）`, 'default');
+  render();
+}
+function cycleSetType(qIdx, sIdx) {
+  const s = state.queue[qIdx]?.sets?.[sIdx]; if (!s) return;
+  const order = ['N', 'W', 'D', 'F'];
+  const next = order[(order.indexOf(s.type || 'N') + 1) % order.length];
+  setSetType(qIdx, sIdx, next);
+}
+function toggleSetDone(qIdx, sIdx) {
+  const item = state.queue[qIdx];
+  const s = item?.sets?.[sIdx]; if (!s) return;
+  const ex = EX_MAP[item.id];
+  s.done = !s.done;
+  if (s.done) {
+    if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
+    // 1) Live PR Breakthrough Detection
+    let hitLivePR = false;
+    if (ex && !isCardioEx(ex) && item.unit !== '秒' && isEffectiveSet(s)) {
+      const loadKg = getEffectiveSetLoadKg(ex, s);
+      if (loadKg > 0 && (Number(s.reps) || 0) > 0) {
+        const e1rm = calcEpley1RM(loadKg, s.reps);
+        const histStats = getExerciseHistoryStats(ex.id, item.variantId);
+        const prevSessionMax = item.sets.reduce((mx, st, idx) => {
+          if (idx === sIdx || !st.done || !isEffectiveSet(st)) return mx;
+          const l2 = getEffectiveSetLoadKg(ex, st);
+          return l2 > 0 ? Math.max(mx, calcEpley1RM(l2, st.reps)) : mx;
+        }, 0);
+        if (histStats.best1RM > 0 && e1rm > Math.max(histStats.best1RM, prevSessionMax)) {
+          hitLivePR = true;
+          const u = item.weightUnit || 'kg';
+          playCountdownBeep(true);
+          showToast(`新個人紀錄 PR！${ex.name} ${fmtWeight(loadKg, u)}${u} × ${s.reps}（估算 1RM ${fmtWeight(e1rm, u)}${u}）`, 'success');
+        }
+      }
+    }
+    if (!hitLivePR) playBeep(523, 100);
+    // 2) Smart Superset Flow: defer rest timer on Superset A, prompt immediate transition to B
+    const nextItem = item.supersetNext ? state.queue[qIdx + 1] : null;
+    if (nextItem) {
+      const nextName = EX_MAP[nextItem.id]?.name || '下一動作';
+      if (!hitLivePR) showToast(`超級組 A 完成！立即銜接：${nextName}（完成 B 後再休息）`, 'default');
+    } else if (state.autoRestOnCheck && state.sessionDate === formatDateISO(new Date())) {
+      startRestTimer(state.restTotalSec || 90);
+    }
+    // Auto-collapse once all working sets of this exercise are completed (including the last exercise)
+    const workSets = item.sets.filter(st => st.type !== 'W');
+    const allDone = workSets.length > 0 ? workSets.every(st => st.done) : item.sets.every(st => st.done);
+    if (allDone) {
+      item.collapsed = true;
+    }
+  }
+  render();
+}
+function toggleExerciseRepUnit(qIdx) {
+  const item = state.queue[qIdx]; if (!item) return;
+  item.unit = item.unit === '秒' ? '下' : '秒'; render();
+}
+function toggleExerciseWeightUnit(qIdx, newUnit) {
+  const item = state.queue[qIdx]; if (!item) return;
+  item.weightUnit = newUnit;
+  state.exerciseUnits[item.id] = newUnit;
+  const v = getVariantObj(item.id, item.variantId);
+  if (v) v.unit = newUnit;
+  savePersisted(); render();
+}
+function switchQueueVariant(qIdx, newVariantId) {
+  const item = state.queue[qIdx]; if (!item) return;
+  const ex = EX_MAP[item.id]; if (!ex) return;
+  const vId = newVariantId || null;
+  item.variantId = vId;
+  state.lastVariantByEx[item.id] = vId || '';
+  const vObj = getVariantObj(item.id, vId);
+  item.weightUnit = getPreferredUnit(item.id, vId);
+
+  const anyDone = item.sets.some(s => s.done);
+  const stats = getExerciseHistoryStats(item.id, vId);
+  if (!anyDone && stats.lastSets.length > 0) {
+    item.sets = stats.lastSets.map(s => ({ weight: Number(s.weight) || 0, reps: Number(s.reps) || ex.defaultReps, type: s.type || 'N', done: false }));
+  }
+  savePersisted();
+  showToast(vObj ? `已切換至「${vObj.brand} (${vObj.unit})」並同步該器械紀錄` : '已切換為標準通用紀錄', 'success');
+  render();
+}
+function updateSetWeightCascade(qIdx, sIdx, rawDisplayVal, silent = false) {
+  const item = state.queue[qIdx]; if (!item || !item.sets[sIdx]) return;
+  const ex = EX_MAP[item.id];
+  const allowNeg = isBodyweightLoadEx(ex);
+  const newKg = inputToKg(rawDisplayVal, item.weightUnit, allowNeg);
+  item.sets[sIdx].weight = newKg;
+  let cascaded = 0;
+  if (item.sets[sIdx].type !== 'W') {
+    for (let i = sIdx + 1; i < item.sets.length; i++) {
+      if (!item.sets[i].done && item.sets[i].type !== 'W') { item.sets[i].weight = newKg; cascaded++; }
+    }
+  }
+  if (cascaded > 0 && !silent) showToast(`已同步套用 ${fmtWeight(newKg, item.weightUnit)} ${item.weightUnit} 至後續 ${cascaded} 個未完成組`);
+  saveWorkoutDraft();
+  syncQueueNumberInputs(qIdx);
+}
+function syncQueueNumberInputs(qIdx) {
+  const item = state.queue[qIdx]; if (!item) return;
+  const u = item.weightUnit || 'kg';
+  item.sets.forEach((st, sIdx) => {
+    document.querySelectorAll(`[data-set-weight="${qIdx}:${sIdx}"]`).forEach(inp => {
+      if (document.activeElement === inp) return;
+      inp.value = fmtWeight(st.weight, u);
+    });
+    document.querySelectorAll(`[data-set-reps="${qIdx}:${sIdx}"]`).forEach(inp => {
+      if (document.activeElement === inp) return;
+      inp.value = st.reps;
+    });
+  });
+  const liveVolEl = document.getElementById('hero-live-vol');
+  if (liveVolEl) {
+    const liveVolKg = state.queue.reduce((sum, q) => {
+      const ex2 = EX_MAP[q.id];
+      return sum + q.sets.reduce((s2, st) => s2 + (st.reps || 0) * getEffectiveSetLoadKg(ex2, st), 0);
+    }, 0);
+    liveVolEl.textContent = fmtVolume(liveVolKg);
+  }
+}
+function toggleFavorite(exId) {
+  const idx = state.favorites.indexOf(exId);
+  if (idx >= 0) { state.favorites.splice(idx, 1); showToast('已取消收藏'); }
+  else { state.favorites.push(exId); showToast('已加入常用收藏', 'success'); }
+  savePersisted(); render();
+}
+
+function loadTemplate(tplId) {
+  const tpl = WORKOUT_TEMPLATES.find(t => t.id === tplId); if (!tpl) return;
+  if (tpl.goal && GOAL_MAP[tpl.goal]) setTrainingGoal(tpl.goal);
+  const gymName = state.activeGym || '';
+  if (gymName && getGymPreset(gymName)) seedGymPresetProfiles(gymName, true);
+  const adapted = adaptTemplateForGym(tpl, gymName);
+  const filtered = adapted.ids.map(id => EX_MAP[id]).filter(ex => ex && !checkInjuryConflict(ex));
+  const skipped = adapted.ids.length - filtered.length;
+  state.queue = filtered.map(ex => createQueueEntry(ex));
+  if (state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
+  const gymMsg = adapted.adaptedCount > 0 ? `，已依「${adapted.gymShort}」器械替換 ${adapted.adaptedCount} 項` : (gymName ? `（已套用 ${adapted.gymShort} 器械）` : '');
+  showToast(`已載入「${tpl.name}」（${filtered.length} 項動作${gymMsg}${skipped ? `，略過 ${skipped} 項傷痛鎖定` : ''}）`, 'success');
+  render();
+}
+
+function loadTodaySplitWorkout() {
+  const today = getTodaySplitInfo();
+  if (today.dayCode === 'rest') {
+    state.tab = 'stretch';
+    showToast('今日排定為休息恢復日，為你開啟放鬆拉筋中心', 'success');
+    render();
+    return;
+  }
+  const gymName = state.activeGym || '';
+  if (gymName && getGymPreset(gymName)) seedGymPresetProfiles(gymName, true);
+  const targetMuscles = today.meta.muscles || [];
+  const prevMatch = state.history.find(h => h.muscles && targetMuscles.some(m => h.muscles.includes(m)));
+  if (prevMatch && prevMatch.items?.length) {
+    const used = new Set();
+    const resolvedItems = [];
+    let replaced = 0;
+    prevMatch.items.forEach(it => {
+      const ex = EX_MAP[it.id];
+      if (!ex || checkInjuryConflict(ex)) return;
+      if (!gymName || isExerciseAvailableAtGym(ex, gymName)) {
+        if (!used.has(ex.id)) { used.add(ex.id); resolvedItems.push({ ex, variantId: gymName ? undefined : (it.variantId || undefined) }); }
+      } else {
+        const subId = findGymSubstitute(ex.id, gymName, used);
+        if (subId && EX_MAP[subId] && !used.has(subId)) {
+          used.add(subId); resolvedItems.push({ ex: EX_MAP[subId], variantId: undefined }); replaced++;
+        }
+      }
+    });
+    if (resolvedItems.length >= 2) {
+      state.queue = resolvedItems.map(r => createQueueEntry(r.ex, r.variantId));
+      state.sessionDate = formatDateISO(new Date());
+      state.workoutStartTs = Date.now();
+      const preset = getGymPreset(gymName);
+      showToast(`已載入上次同分化課表（${prevMatch.date} · ${resolvedItems.length} 項${replaced ? `，依${preset?.shortName || gymName}替換 ${replaced} 項` : ''}）`, 'success');
+      render();
+      return;
+    }
+  }
+  if (today.meta.tplId) {
+    loadTemplate(today.meta.tplId);
+  }
+}
+
+function startBackfillMode(dateISO) {
+  state.sessionDate = dateISO || daysAgoISO(1);
+  state.sessionDurationOverride = '45';
+  state.sessionStretchedBackfill = false;
+  state.workoutStartTs = null;
+  state.tab = 'train';
+  showToast(`已切換補錄模式（日期：${state.sessionDate}）`, 'success');
+  render();
+}
+
+function finishWorkout() {
+  if (state.queue.length === 0) { showToast('請先加入至少 1 個動作', 'error'); return; }
+  const todayISO = formatDateISO(new Date());
+  const targetDate = state.sessionDate || todayISO;
+  const isBackfill = targetDate !== todayISO;
+  const beforePRs = computeAllPRs();
+
+  const items = state.queue.map(q => {
+    const vObj = getVariantObj(q.id, q.variantId);
+    const ex = EX_MAP[q.id];
+    const isCardio = isCardioEx(ex);
+    const allowNeg = isBodyweightLoadEx(ex);
+    if (!isCardio) state.lastVariantByEx[q.id] = q.variantId || '';
+    return {
+      id: q.id,
+      variantId: q.variantId || null,
+      variantLabel: vObj ? `${vObj.brand} · ${vObj.gym}` : '',
+      weightUnit: q.weightUnit || 'kg',
+      sets: q.sets.map(s => ({
+        weight: isCardio ? 0 : (allowNeg ? (Number(s.weight) || 0) : Math.max(0, Number(s.weight) || 0)),
+        reps: Math.max(1, Number(s.reps) || 1),
+        unit: isCardio ? '分' : q.unit,
+        zone: isCardio ? (Number(s.zone) || ex?.defaultZone || 2) : undefined,
+        type: s.type || 'N',
+        done: true
+      }))
+    };
+  });
+
+  const newPRs = [];
+  items.forEach(it => {
+    const ex = EX_MAP[it.id];
+    if (isCardioEx(ex)) return;
+    const key = it.variantId ? `${it.id}__${it.variantId}` : it.id;
+    const prevBest = beforePRs[key]?.est1RM || 0;
+    let bestHere = 0, bestSet = null;
+    it.sets.forEach(s => {
+      const loadKg = getEffectiveSetLoadKg(ex, s);
+      if (loadKg > 0 && s.unit !== '秒' && s.unit !== '分') {
+        const e1 = calcEpley1RM(loadKg, s.reps);
+        if (e1 > bestHere) { bestHere = e1; bestSet = { ...s, loadKg }; }
+      }
+    });
+    if (bestHere > prevBest && bestSet) {
+      newPRs.push({ name: (ex?.name || it.id) + (it.variantLabel ? ` (${it.variantLabel})` : ''), weight: bestSet.loadKg, reps: bestSet.reps, est1RM: bestHere, unit: it.weightUnit });
+    }
+  });
+
+  const cardioSumMin = items.reduce((sum, it) => isCardioEx(EX_MAP[it.id]) ? sum + it.sets.reduce((s2, x) => s2 + (Number(x.reps) || 0), 0) : sum, 0);
+  const strengthSetsCnt = items.reduce((sum, it) => !isCardioEx(EX_MAP[it.id]) ? sum + it.sets.length : sum, 0);
+  const estDur = Math.max(15, Math.round(cardioSumMin + strengthSetsCnt * 2.5));
+  const durMin = isBackfill
+    ? Math.max(5, parseInt(state.sessionDurationOverride || String(estDur), 10) || estDur)
+    : (state.workoutElapsedSec > 120 ? Math.round(state.workoutElapsedSec / 60) : estDur);
+
+  const completedAt = isBackfill ? parseLocalISO(targetDate).getTime() : Date.now();
+  const logSummary = summarizeLogItems(items);
+  const titleMuscles = (logSummary.muscles || []).slice(0, 2).map(mid => MUSCLE_MAP[mid]?.name || mid).join('＋');
+  const log = {
+    id: 'w_' + Date.now(),
+    source: isBackfill ? 'backfill' : 'live',
+    title: titleMuscles ? `${titleMuscles} 訓練` : 'FitLogic 訓練',
+    gym: state.activeGym || '',
+    date: targetDate,
+    completedAt,
+    durationMin: durMin,
+    feel: state.sessionFeel || 'moderate',
+    note: state.sessionNote.trim(),
+    stretched: isBackfill ? Boolean(state.sessionStretchedBackfill) : false,
+    stretchMins: isBackfill && state.sessionStretchedBackfill ? 10 : 0,
+    items,
+    ...logSummary
+  };
+
+  state.history.unshift(log);
+  if (isBackfill && state.sessionStretchedBackfill) {
+    state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: targetDate, title: '補錄：練後伸展', minutes: 10 });
+  }
+  state.queue = [];
+  state.openSetTypePicker = null;
+  clearWorkoutDraft();
+  state.sessionNote = '';
+  state.sessionDate = todayISO;
+  state.workoutStartTs = null;
+  state.workoutElapsedSec = 0;
+  state.restRunning = false;
+  state.restRemainSec = 0;
+  state.trainFocusMode = 'catalog';
+  savePersisted();
+
+  if (isBackfill) {
+    closeModal(); state.tab = 'summary';
+    showToast(`已成功補錄 ${targetDate} 的訓練紀錄`, 'success'); render();
+  } else {
+    openPostWorkoutStretchModal(log, newPRs); render();
+  }
+}
+
+// =========================================================================
+// MODALS: MACHINE SETUP (W/ PHOTO), SWAP, PLATES, DETAIL (W/ CUE NOTE), HEVY
+// =========================================================================
+function openMachineSetupModal(qIdxOrExId, editVariantId = null, fromStudio = false) {
+  const isQueue = typeof qIdxOrExId === 'number';
+  const item = isQueue ? state.queue[qIdxOrExId] : null;
+  const exId = isQueue ? item?.id : qIdxOrExId;
+  const ex = EX_MAP[exId]; if (!ex) return;
+  const existing = editVariantId ? getVariantObj(ex.id, editVariantId) : null;
+  const allSaved = getVariantsForExercise(ex.id);
+  let tempPhoto = existing?.photo || '';
+
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in">
+      <div class="sticky top-0 z-10 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-5 py-4 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">MACHINE &amp; SEAT SETUP</div>
+          <h2 class="text-base font-bold mt-0.5">${escapeHtml(ex.name)} — 場館器械與椅高調校</h2>
+        </div>
+        <button id="ms-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+          不同場館機械槓桿阻力、滑輪比與單位各異。建立獨立檔案後，切換場館即自動對應單位、插銷照片與該機台專屬 PR 曲線。
+        </div>
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1"><span class="font-semibold text-[var(--muted-foreground)]">場館／分店名稱 *</span><input id="ms-gym" type="text" value="${escapeHtml(existing?.gym || state.activeGym || '')}" placeholder="例：公司附近分店" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></label>
+            <label class="space-y-1"><span class="font-semibold text-[var(--muted-foreground)]">器械品牌／型號 *</span><input id="ms-brand" type="text" value="${escapeHtml(existing?.brand || '')}" placeholder="例：Technogym 針式" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1"><span class="font-semibold text-[var(--muted-foreground)]">此機台標示單位</span>
+              <select id="ms-unit" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono font-bold">
+                <option value="kg" ${(existing?.unit || item?.weightUnit || 'kg') === 'kg' ? 'selected' : ''}>kg（公斤）</option>
+                <option value="lbs" ${(existing?.unit || item?.weightUnit) === 'lbs' ? 'selected' : ''}>lbs（磅）</option>
+              </select>
+            </label>
+            <label class="space-y-1"><span class="font-semibold text-[var(--muted-foreground)]">機台編號貼紙（選填）</span><input id="ms-sticker" type="text" value="${escapeHtml(existing?.sticker || '')}" placeholder="例：A-12 / HS-04" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1"><span class="font-semibold text-[var(--muted-foreground)]">座椅高度（椅高）</span><input id="ms-seat" type="text" value="${escapeHtml(existing?.seat || '')}" placeholder="例：第 4 格" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></label>
+            <label class="space-y-1"><span class="font-semibold text-[var(--muted-foreground)]">靠背／胸墊／腿墊</span><input id="ms-back" type="text" value="${escapeHtml(existing?.back || '')}" placeholder="例：第 2 格" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1"><span class="font-semibold text-[var(--muted-foreground)]">滑輪高度／踏板腳位</span><input id="ms-pulley" type="text" value="${escapeHtml(existing?.pulley || '')}" placeholder="例：第 5 孔／偏下" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></label>
+            <label class="space-y-1"><span class="font-semibold text-[var(--muted-foreground)]">握把／配件</span><input id="ms-grip" type="text" value="${escapeHtml(existing?.grip || '')}" placeholder="例：對握內把 / MAG 把" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></label>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="ms-photo-preview" class="w-12 h-12 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-center overflow-hidden shrink-0">
+                ${tempPhoto ? `<img src="${tempPhoto}" alt="調校照片" class="w-full h-full object-cover" />` : `<span class="text-[var(--muted-foreground)]">${ic('camera', 'w-5 h-5')}</span>`}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold">椅高／插銷孔位實拍縮圖</div>
+                <div class="text-[var(--muted-foreground)]">自動壓縮本機儲存，現場一眼對照</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="btn-ghost px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer flex items-center gap-1">${ic('camera', 'w-3.5 h-3.5')}上傳<input id="ms-photo-input" type="file" accept="image/*" class="hidden" /></label>
+              ${tempPhoto ? `<button id="ms-photo-clear" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('trash', 'w-3.5 h-3.5')}</button>` : ''}
+            </div>
+          </div>
+
+          <label class="block space-y-1"><span class="font-semibold text-[var(--muted-foreground)]">備註（如空架重量、阻力手感）</span><input id="ms-note" type="text" value="${escapeHtml(existing?.note || '')}" placeholder="例：空架起跳 15 lbs、雙側獨立軌道" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></label>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+          ${existing ? `<button id="ms-delete" class="px-3 py-2 rounded-xl border border-[#e11d48]/40 text-[#e11d48] text-xs font-semibold">刪除此檔案</button>` : '<div></div>'}
+          <div class="flex items-center gap-2">
+            <button id="ms-cancel" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">取消</button>
+            <button id="ms-save" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold" style="background:var(--accent)">${existing ? '更新檔案' : '儲存並套用'}</button>
+          </div>
+        </div>
+
+        ${allSaved.length > 0 ? `
+          <div class="pt-3 border-t border-[var(--border)] space-y-2">
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">已儲存於「${escapeHtml(ex.name)}」的器械（${allSaved.length}）</div>
+            <div class="space-y-1.5">${allSaved.map(v => `
+              <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${v.photo ? `<img src="${v.photo}" alt="縮圖" class="w-8 h-8 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
+                  <div class="min-w-0"><div class="font-bold truncate">${escapeHtml(v.brand)} · ${escapeHtml(v.gym)} <span class="font-mono" style="color:var(--accent)">(${v.unit})</span></div><div class="text-[var(--muted-foreground)] truncate">${escapeHtml(formatVariantSpecs(v) || '未填寫格數')}</div></div>
+                </div>
+                <button data-edit-v="${v.id}" class="btn-ghost px-2.5 py-1 rounded-lg font-semibold shrink-0">編輯</button>
+              </div>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `);
+
+  document.getElementById('ms-close').onclick = closeModal;
+  document.getElementById('ms-cancel').onclick = closeModal;
+  document.getElementById('ms-photo-input').onchange = async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try {
+      tempPhoto = await compressImageToDataURL(f, 260);
+      const pv = document.getElementById('ms-photo-preview');
+      if (pv) pv.innerHTML = `<img src="${tempPhoto}" alt="調校照片" class="w-full h-full object-cover" />`;
+      showToast('已壓縮並載入椅高照片縮圖', 'success');
+    } catch { showToast('照片讀取失敗', 'error'); }
+  };
+  const pClr = document.getElementById('ms-photo-clear');
+  if (pClr) pClr.onclick = () => { tempPhoto = ''; const pv = document.getElementById('ms-photo-preview'); if (pv) pv.innerHTML = ic('camera', 'w-5 h-5'); };
+
+  document.querySelectorAll('[data-edit-v]').forEach(b => b.onclick = () => openMachineSetupModal(qIdxOrExId, b.dataset.editV, fromStudio));
+  const delBtn = document.getElementById('ms-delete');
+  if (delBtn && existing) {
+    delBtn.onclick = () => {
+      state.machineProfiles[ex.id] = (state.machineProfiles[ex.id] || []).filter(v => v.id !== existing.id);
+      if (item && item.variantId === existing.id) item.variantId = null;
+      savePersisted(); closeModal(); showToast('已刪除器械設定檔'); render();
+    };
+  }
+  document.getElementById('ms-save').onclick = () => {
+    const gym = document.getElementById('ms-gym').value.trim() || '常用場館';
+    const brand = document.getElementById('ms-brand').value.trim();
+    if (!brand) { showToast('請輸入器械品牌或型號', 'error'); return; }
+    const obj = {
+      id: existing ? existing.id : 'mp_' + Date.now(),
+      gym, brand,
+      unit: document.getElementById('ms-unit').value,
+      sticker: document.getElementById('ms-sticker').value.trim(),
+      seat: document.getElementById('ms-seat').value.trim(),
+      back: document.getElementById('ms-back').value.trim(),
+      pulley: document.getElementById('ms-pulley').value.trim(),
+      grip: document.getElementById('ms-grip').value.trim(),
+      note: document.getElementById('ms-note').value.trim(),
+      photo: tempPhoto,
+      ...(existing?.presetMachineId ? { presetMachineId: existing.presetMachineId } : {}),
+      ...(existing?.isPreset ? { isPreset: true } : {})
+    };
+    if (!state.machineProfiles[ex.id]) state.machineProfiles[ex.id] = [];
+    if (existing) { const idx = state.machineProfiles[ex.id].findIndex(v => v.id === existing.id); if (idx >= 0) state.machineProfiles[ex.id][idx] = obj; }
+    else state.machineProfiles[ex.id].push(obj);
+    state.lastVariantByEx[ex.id] = obj.id;
+    if (item) { item.variantId = obj.id; item.weightUnit = obj.unit; }
+    savePersisted(); closeModal();
+    showToast(`已儲存「${obj.brand} · ${obj.gym}」調校檔案`, 'success'); render();
+  };
+}
+
+function openSwapExerciseModal(qIdx) {
+  const item = state.queue[qIdx]; if (!item) return;
+  const ex = EX_MAP[item.id]; if (!ex) return;
+  const alts = getSwapAlternatives(state.queue, qIdx);
+  const gymPreset = getGymPreset(state.activeGym);
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto shadow-2xl fade-in">
+      <div class="sticky top-0 z-10 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-5 py-4 flex items-center justify-between gap-2">
+        <div><div class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">SAFE EXERCISE SWAP${state.activeGym ? ` · ${escapeHtml(gymPreset?.shortName || state.activeGym)}` : ''}</div><h2 class="text-base font-bold mt-0.5">安全替換「${escapeHtml(ex.name)}」</h2></div>
+        <button id="sw-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-[var(--muted-foreground)]">${state.activeGym ? `已依「<strong>${escapeHtml(state.activeGym)}</strong>」器械清單、課表衝突與傷痛保護，優先推薦該分店可用的同部位替代動作：` : '已自動過濾目前課表衝突與已開啟之傷痛保護，優先推薦免等原器材之同部位替代動作：'}</p>
+        ${alts.length === 0 ? `<div class="p-4 text-center text-xs text-[var(--muted-foreground)]">目前無其他無衝突之同部位動作可替換。</div>` : `
+          <div class="space-y-2">
+            ${alts.map(({ ex: alt, diffEquip, gymMachineLabel }) => {
+              const eq = EQUIP_MAP[alt.equipment], mc = MUSCLE_MAP[alt.muscle].color;
+              return `
+                <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center gap-3">
+                  <div class="w-16 h-12 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0 overflow-hidden">${renderItemThumbHTML(alt.id, alt.pose, 0.72, alt.equipment, mc)}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(alt.name)}</div>
+                    ${gymMachineLabel ? `<div class="text-[11px] font-semibold truncate mt-0.5" style="color:var(--accent)">${ic('building', 'w-3 h-3')} ${escapeHtml(gymMachineLabel)}</div>` : ''}
+                    <div class="flex items-center gap-1.5 flex-wrap mt-0.5 text-xs">
+                      <span class="px-1.5 py-0.5 rounded font-semibold" style="background:color-mix(in srgb, ${eq.color} 14%, transparent); color:${eq.color}">${eq.name}</span>
+                      <span class="text-[var(--muted-foreground)] truncate">${escapeHtml((alt.primaryMuscles || [])[0] || '')}</span>
+                      ${diffEquip ? `<span class="text-[#059669] font-semibold">免等原器材</span>` : ''}
+                    </div>
+                  </div>
+                  <button data-do-swap="${alt.id}" class="px-3 py-1.5 rounded-lg text-white text-xs font-semibold shrink-0" style="background:var(--accent)">替換</button>
+                </div>`;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `);
+  document.getElementById('sw-close').onclick = closeModal;
+  document.querySelectorAll('[data-do-swap]').forEach(b => b.onclick = () => { closeModal(); swapQueueItem(qIdx, b.dataset.doSwap); });
+}
+
+function openBarbellPlateModal(qIdx) {
+  const item = state.queue[qIdx]; if (!item) return;
+  const ex = EX_MAP[item.id]; if (!ex) return;
+  const u = item.weightUnit || 'kg';
+  const topKg = Math.max(0, ...item.sets.filter(s => s.type !== 'W').map(s => s.weight || 0));
+  let curDisp = fmtWeight(topKg || ex.defaultWeight || 40, u);
+
+  function renderCalc() {
+    const res = calcBarbellPlates(curDisp, u);
+    const wPreview = buildWarmupSets(inputToKg(curDisp, u), u);
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl fade-in">
+        <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-[#0284c7]">BARBELL UTILITY</div><h2 class="text-base font-bold mt-0.5">${escapeHtml(ex.name)} — 配片與熱身</h2></div>
+          <button id="bp-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <label class="text-xs font-bold text-[var(--muted-foreground)]">目標總重量（含奧槓 ${res.bar}${u}）</label>
+            <div class="flex items-center gap-1.5"><input id="bp-weight" type="number" inputmode="decimal" min="0" max="500" step="${u === 'lbs' ? 5 : 2.5}" value="${curDisp}" class="w-24 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono font-bold text-right" /><span class="text-xs font-mono font-bold">${u}</span></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="text-xs font-bold flex items-center justify-between"><span>單邊裝片清單（每側）</span><span class="font-mono text-[#0284c7]">實裝 ${res.achieved}${u}</span></div>
+            ${res.underBar ? `<div class="text-xs text-[var(--muted-foreground)]">低於標準奧槓空桿（${res.bar}${u}）。</div>`
+              : res.perSide.length === 0 ? `<div class="text-xs text-[var(--muted-foreground)]">僅空槓（${res.bar}${u}），兩側免裝槓片。</div>`
+              : `<div class="flex flex-wrap gap-1.5">${res.perSide.map(p => `<span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold text-white" style="background:#0284c7">${p.weight}${u} × ${p.count}</span>`).join('')}</div>`}
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+            <div class="text-xs font-bold flex items-center gap-1.5 text-[#d97706]">${ic('flame', 'w-3.5 h-3.5')}建議漸進熱身組（依目標 ${curDisp}${u}）</div>
+            <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-xs">
+              ${wPreview.map((w, i) => `<div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">W${i + 1}</div><div class="font-bold mt-0.5">${fmtWeight(w.weight, u)}${u} × ${w.reps}</div></div>`).join('')}
+            </div>
+            <button id="bp-insert-warm" class="w-full py-2 rounded-xl text-white text-xs font-semibold flex items-center justify-center gap-1.5" style="background:#d97706">${ic('flame', 'w-3.5 h-3.5')}一鍵插入以上 3 組熱身至日誌</button>
+          </div>
+        </div>
+      </div>
+    `);
+    document.getElementById('bp-close').onclick = closeModal;
+    document.getElementById('bp-weight').onchange = (e) => { curDisp = Math.max(0, Number(e.target.value) || 0); renderCalc(); };
+    document.getElementById('bp-insert-warm').onclick = () => {
+      const targetKg = inputToKg(curDisp, u);
+      item.sets = [...buildWarmupSets(targetKg, u), ...item.sets.filter(s => s.type !== 'W')];
+      closeModal(); showToast(`已插入 3 組漸進熱身組（目標 ${curDisp}${u}）`, 'success'); render();
+    };
+  }
+  renderCalc();
+}
+
+window.startLivePoseAnim = startLivePoseAnim;
+window.renderDualPoseStageHTML = renderDualPoseStageHTML;
+function renderDualPoseStageHTML(prefix, poseKey, heightCls = 'h-36 sm:h-48', extraRightHtml = '') {
+  const vm = getPoseViewMeta(poseKey);
+  if (!vm.hasAlt) {
+    return `
+      <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] mb-1.5">
+        <span class="font-semibold shrink-0">${escapeHtml(vm.primaryLabel)}</span>
+        ${extraRightHtml}
+      </div>
+      <div id="${prefix}-box" class="w-full ${heightCls} max-w-sm mx-auto"></div>`;
+  }
+  const short1 = vm.primaryLabel.replace(/視角$/, '').slice(0, 6);
+  const short2 = vm.altLabel.replace(/視角$/, '').slice(0, 6);
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs mb-2">
+      <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-semibold">
+        <button data-vmode-${prefix}="dual" class="px-2 py-0.5 rounded-md text-white transition-all" style="background:var(--accent)">雙視角</button>
+        <button data-vmode-${prefix}="primary" class="px-2 py-0.5 rounded-md text-[var(--muted-foreground)] transition-all">${escapeHtml(short1)}</button>
+        <button data-vmode-${prefix}="alt" class="px-2 py-0.5 rounded-md text-[var(--muted-foreground)] transition-all">${escapeHtml(short2)}</button>
+      </div>
+      ${extraRightHtml}
+    </div>
+    <div id="${prefix}-grid" class="grid grid-cols-2 gap-2">
+      <div id="${prefix}-pane-1" class="rounded-xl bg-[var(--card)]/70 border border-[var(--border)]/70 p-1.5 flex flex-col">
+        <div id="${prefix}-lbl-1" class="text-[10px] font-bold text-center text-[var(--muted-foreground)] mb-1 truncate">${escapeHtml(vm.primaryLabel)}</div>
+        <div id="${prefix}-box" class="w-full aspect-[11/7]"></div>
+      </div>
+      <div id="${prefix}-pane-2" class="rounded-xl bg-[var(--card)]/70 border border-[var(--border)]/70 p-1.5 flex flex-col">
+        <div id="${prefix}-lbl-2" class="text-[10px] font-bold text-center text-[var(--muted-foreground)] mb-1 truncate">${escapeHtml(vm.altLabel)}</div>
+        <div id="${prefix}-alt-box" class="w-full aspect-[11/7]"></div>
+      </div>
+    </div>`;
+}
+
+function bindPoseViewSwitcher(prefix, poseKey, animCtrl) {
+  const vm = getPoseViewMeta(poseKey);
+  if (!vm.hasAlt || !animCtrl) return;
+  const btns = document.querySelectorAll(`[data-vmode-${prefix}]`);
+  btns.forEach(btn => {
+    btn.onclick = () => {
+      const mode = btn.getAttribute(`data-vmode-${prefix}`);
+      btns.forEach(b => {
+        b.style.background = '';
+        b.className = 'px-2 py-0.5 rounded-md text-[var(--muted-foreground)] transition-all';
+      });
+      btn.className = 'px-2 py-0.5 rounded-md text-white transition-all';
+      btn.style.background = 'var(--accent)';
+      const grid = document.getElementById(`${prefix}-grid`);
+      const pane2 = document.getElementById(`${prefix}-pane-2`);
+      const lbl1 = document.getElementById(`${prefix}-lbl-1`);
+      if (mode === 'dual') {
+        if (grid) grid.className = 'grid grid-cols-2 gap-2';
+        if (pane2) pane2.classList.remove('hidden');
+        if (lbl1) lbl1.textContent = vm.primaryLabel;
+      } else {
+        if (grid) grid.className = 'grid grid-cols-1 max-w-sm mx-auto';
+        if (pane2) pane2.classList.add('hidden');
+        if (lbl1) lbl1.textContent = mode === 'alt' ? vm.altLabel : vm.primaryLabel;
+      }
+      animCtrl.setViewMode(mode);
+    };
+  });
+}
+
+function getExerciseSessionSeries(exId, variantId = null, limit = 12) {
+  const ex = EX_MAP[exId];
+  if (!ex || isCardioEx(ex)) return [];
+  const pts = [];
+  const logs = (state.history || []).slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  for (const log of logs) {
+    const matches = (log.items || []).filter(it => it.id === exId && (!variantId || (it.variantId || '') === variantId));
+    if (!matches.length) continue;
+    let best1RM = 0, topW = 0, vol = 0;
+    for (const it of matches) {
+      for (const s of (it.sets || [])) {
+        if (!isEffectiveSet(s)) continue;
+        const w = getEffectiveSetLoadKg(ex, s);
+        const r = Number(s.reps) || 0;
+        if (w > 0 && r > 0) {
+          topW = Math.max(topW, Number(s.weight) || w);
+          best1RM = Math.max(best1RM, calcEpley1RM(w, r));
+          vol += w * r;
+        }
+      }
+    }
+    if (best1RM > 0) pts.push({ date: String(log.date || '').slice(5), fullDate: log.date, e1rm: best1RM, topW, vol });
+  }
+  return pts.slice(-limit);
+}
+
+function renderExerciseProgressSVG(exId, variantId = null, unit = 'kg') {
+  const pts = getExerciseSessionSeries(exId, variantId, 12);
+  if (pts.length < 2) {
+    return `<div class="text-xs text-[var(--muted-foreground)] py-3 text-center">累計完成 2 次以上此動作紀錄後，將自動繪製估計 1RM 與最高重量進步曲線。</div>`;
+  }
+  const W = 380, H = 136, pL = 38, pR = 14, pT = 18, pB = 24;
+  const vals = pts.map(p => p.e1rm);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const span = Math.max(2, maxV - minV);
+  const lo = Math.max(0, minV - span * 0.18), hi = maxV + span * 0.18;
+  const xAt = i => pL + (pts.length === 1 ? 0 : (i / (pts.length - 1)) * (W - pL - pR));
+  const yAt = v => pT + (1 - (v - lo) / (hi - lo)) * (H - pT - pB);
+  const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(p.e1rm).toFixed(1)}`).join(' ');
+  const areaD = `${pathD} L${xAt(pts.length - 1).toFixed(1)},${(H - pB).toFixed(1)} L${xAt(0).toFixed(1)},${(H - pB).toFixed(1)} Z`;
+  const bestIdx = pts.reduce((bi, p, i) => p.e1rm > pts[bi].e1rm ? i : bi, 0);
+  const delta = pts[pts.length - 1].e1rm - pts[0].e1rm;
+  const deltaTxt = `${delta >= 0 ? '+' : ''}${fmtWeight(delta, unit)}${unit}`;
+  const deltaCol = delta >= 0 ? '#059669' : '#e11d48';
+  return `
+    <div class="flex items-center justify-between text-[11px] mb-1">
+      <span class="text-[var(--muted-foreground)]">近 ${pts.length} 次估計 1RM 走勢</span>
+      <span class="font-mono font-bold" style="color:${deltaCol}">${deltaTxt}（最新 ${fmtWeight(pts[pts.length - 1].e1rm, unit)}${unit}）</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" class="w-full h-32 block">
+      <defs>
+        <linearGradient id="exProgFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#2563eb" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+      <line x1="${pL}" y1="${pT}" x2="${W - pR}" y2="${pT}" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 3" />
+      <line x1="${pL}" y1="${H - pB}" x2="${W - pR}" y2="${H - pB}" stroke="currentColor" stroke-opacity="0.16" />
+      <text x="${pL - 5}" y="${pT + 4}" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">${fmtWeight(hi, unit)}</text>
+      <text x="${pL - 5}" y="${H - pB}" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">${fmtWeight(lo, unit)}</text>
+      <path d="${areaD}" fill="url(#exProgFill)" />
+      <path d="${pathD}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      ${pts.map((p, i) => {
+        const cx = xAt(i), cy = yAt(p.e1rm);
+        const isPR = i === bestIdx;
+        const showLbl = i === 0 || i === pts.length - 1 || isPR;
+        return `
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isPR ? 4.2 : 2.8}" fill="${isPR ? '#d97706' : '#2563eb'}" stroke="var(--card)" stroke-width="1.5" />
+          ${showLbl ? `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.65">${escapeHtml(p.date)}</text>` : ''}
+          ${isPR ? `<text x="${cx.toFixed(1)}" y="${Math.max(11, cy - 7).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#d97706">PR ${fmtWeight(p.e1rm, unit)}</text>` : ''}
+        `;
+      }).join('')}
+    </svg>`;
+}
+
+function openExerciseDetailModal(exId) {
+  const ex = EX_MAP[exId]; if (!ex) return;
+  const m = MUSCLE_MAP[ex.muscle] || MUSCLE_MAP.core, eq = EQUIP_MAP[ex.equipment] || EQUIP_MAP.bodyweight;
+  const primaryList = Array.isArray(ex.primaryMuscles) && ex.primaryMuscles.length ? ex.primaryMuscles : [m.name];
+  const secondaryList = Array.isArray(ex.secondaryMuscles) ? ex.secondaryMuscles : [];
+  const guideObj = ex.guide || { setup: '維持核心穩定與關節自然對位。', concentric: '穩定發力至頂峰收縮停留 1 秒。', eccentric: '控制 2–3 秒慢放回起始位置。' };
+  const mistakesList = Array.isArray(ex.mistakes) && ex.mistakes.length ? ex.mistakes : ['避免重量過重導致身體代償借力。', '維持穩定呼吸節奏切勿憋氣過久。'];
+  const queueIds = state.queue.map(q => q.id), inQueue = queueIds.includes(ex.id);
+  const isFav = state.favorites.includes(ex.id);
+  const conflict = checkWholeSessionConflict(state.queue, ex, getAnchorExercise());
+  const caution = !conflict ? checkSessionCaution(state.queue, ex) : null;
+  const vId = resolveDefaultVariantId(ex.id);
+  const stats = getExerciseHistoryStats(ex.id, vId);
+  const prog = getProgressionRecommendation(ex.id, vId);
+  const prefUnit = getPreferredUnit(ex.id, vId);
+  const savedVars = getVariantsForExercise(ex.id);
+  const cueNote = getExerciseNote(ex.id);
+  const primaryZones = mapMuscleNamesToZones(primaryList);
+  const secondaryZones = mapMuscleNamesToZones(secondaryList).filter(z => !primaryZones.includes(z));
+  const viewMeta = getPoseViewMeta(ex.pose);
+  const showDevPose = /[?&]dev=1\b/.test(location.search || '');
+  const isCustomNoMedia = Boolean(ex.isCustom || !getMediaEntry(ex.id));
+  let focusedZone = null;
+
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-4xl w-full max-h-[93vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+      <!-- Sticky Compact Header -->
+      <div class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-5 py-3 flex items-start justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white" style="background:${m.color}">${m.name}</span>
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold" style="background:color-mix(in srgb, ${eq.color} 14%, transparent); color:${eq.color}">${eq.name}</span>
+            <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">${ex.type === 'compound' ? '複合' : ex.type === 'power' ? '爆發' : ex.type === 'cardio' ? '心肺' : '孤立'} · ${escapeHtml(ex.difficulty || '自訂')}</span>
+            ${ex.isCustom ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold text-[#4f46e5]" style="background:color-mix(in srgb, #4f46e5 14%, transparent)">自訂</span>` : ''}
+            ${stats.bestSet ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold font-mono flex items-center gap-1" style="background:color-mix(in srgb, #d97706 14%, transparent); color:#d97706">${ic('trophy', 'w-3 h-3')}PR ${fmtWeight(stats.bestSet.effectiveLoadKg || stats.bestSet.weight, prefUnit)}${prefUnit}×${stats.bestSet.reps}</span>` : ''}
+          </div>
+          <h2 class="text-base sm:text-xl font-bold mt-1 tracking-tight leading-snug">${escapeHtml(ex.name)} <span class="text-xs sm:text-sm font-normal text-[var(--muted-foreground)]">${escapeHtml(ex.en)}</span></h2>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="modal-fav-btn" class="p-2 rounded-xl border border-[var(--border)] hover:bg-[var(--secondary)] ${isFav ? 'text-[#d97706]' : 'text-[var(--muted-foreground)]'}">${ic('star', 'w-4 h-4', isFav ? 'currentColor' : 'none')}</button>
+          <button id="modal-close-btn" class="p-2 rounded-xl hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+      </div>
+
+      <!-- Trainee-First Scroll Body -->
+      <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
+        ${conflict ? `
+          <div class="p-3 rounded-xl border border-[#e11d48]/50 text-xs sm:text-sm flex items-start gap-2.5" style="background:color-mix(in srgb, #e11d48 8%, var(--card))">
+            <span class="text-[#e11d48] mt-0.5 shrink-0">${ic('ban', 'w-4 h-4')}</span>
+            <div><div class="font-bold text-[#e11d48]">${escapeHtml(conflict.title)}</div><p class="mt-0.5">${escapeHtml(conflict.reason)}</p></div>
+          </div>
+        ` : caution ? `
+          <div class="p-3 rounded-xl border border-[#d97706]/50 text-xs flex items-center gap-2" style="background:color-mix(in srgb, #d97706 8%, var(--card))">
+            <span class="text-[#d97706] shrink-0">${ic('alert', 'w-4 h-4')}</span><span class="font-semibold text-[#b45309]">${escapeHtml(caution)}</span>
+          </div>
+        ` : ''}
+
+        ${isCustomNoMedia ? `
+          <!-- Custom / Hevy-Imported Exercise Notice (No Media, No Generic Guide/Mistakes; Keep Anatomy & Pairings!) -->
+          <section class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4 flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center" style="background:color-mix(in srgb, ${m.color} 14%, var(--card)); color:${m.color}">${ic('dumbbell', 'w-5 h-5')}</div>
+            <div class="min-w-0 space-y-1">
+              <div class="text-xs sm:text-sm font-bold">自訂／匯入動作（沒有示範圖例）</div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">由於這是自訂或從外部匯入的動作，沒有內建示範圖例、動作提示與常見錯誤；下方仍完整標示目標肌群解剖圖與建議配搭動作。</p>
+            </div>
+          </section>
+        ` : `
+          <!-- 1. Hero Motion Stage (Immediately Visible First!) -->
+          <section class="rounded-2xl border border-[var(--border)] pose-stage p-3 sm:p-4">
+            ${renderMediaOrPoseStageHTML('live-pose', ex.id, ex.pose, getMediaEntry(ex.id) ? 'h-52 sm:h-64' : (viewMeta.hasAlt ? 'h-36 sm:h-48' : 'h-44 sm:h-52'), `<span class="font-mono text-[11px] text-[var(--muted-foreground)] truncate flex items-center gap-1">${ic('wind', 'w-3 h-3 text-[#059669]')}${escapeHtml(ex.breathing || '離心吸氣 · 用力呼氣')}</span>`)}
+            ${showDevPose ? `
+              <div class="mt-2 text-[10px]">
+                <button id="toggle-pose-debug" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-mono">[DEV] 顯示 Pose 參數</button>
+                <div id="pose-debug-panel" class="hidden mt-1 p-2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[9px] leading-tight max-h-32 overflow-y-auto"></div>
+              </div>
+            ` : ''}
+            <div class="grid grid-cols-3 gap-1.5 mt-2.5 pt-2.5 border-t border-[var(--border)]">
+              <button data-phase="play" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1 truncate" style="background:var(--accent)">${ic('pause', 'w-3 h-3')}暫停</button>
+              <button data-phase="0" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">1. 起始</button>
+              <button data-phase="1" class="pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] text-center truncate">2. 頂峰</button>
+            </div>
+          </section>
+
+          <!-- 2. Core Execution Cues (Directly Under Animation for Instant Reference!) -->
+          <section class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs sm:text-sm font-bold flex items-center gap-1.5">${ic('target', 'w-4 h-4 text-[var(--accent)]')}動作要點（3 步驟）</h3>
+              <span class="text-[11px] text-[var(--muted-foreground)]">點上方 1.起始 / 2.頂峰 可對照</span>
+            </div>
+            <div class="grid md:grid-cols-3 gap-2.5">
+              ${[
+                { idx: 0, title: '1. 起始位置', color: '#0284c7', text: guideObj.setup || '' },
+                { idx: 1, title: '2. 用力發力（向心）', color: '#e11d48', text: guideObj.concentric || '' },
+                { idx: 2, title: '3. 放鬆還原（離心）', color: '#059669', text: guideObj.eccentric || '' }
+              ].map(g => `
+                <div id="guide-card-${g.idx}" class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1 transition-all" style="border-top: 3px solid ${g.color}">
+                  <div class="text-xs font-bold" style="color:${g.color}">${g.title}</div>
+                  <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(g.text)}</p>
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <!-- 3. Common Mistakes & Fixes (Right After Cues!) -->
+          <section class="p-3.5 sm:p-4 rounded-xl border border-[#e11d48]/35 space-y-2" style="background:color-mix(in srgb, #e11d48 5%, var(--background))">
+            <div class="text-xs sm:text-sm font-bold text-[#e11d48] flex items-center gap-1.5">${ic('alert', 'w-4 h-4')}常見錯誤與修正（必讀 ${mistakesList.length} 點）</div>
+            <ol class="space-y-1.5 text-xs sm:text-sm leading-relaxed">
+              ${mistakesList.map((mk, idx) => `<li class="flex gap-2"><span class="w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" style="background:#e11d48">${idx + 1}</span><span>${escapeHtml(mk)}</span></li>`).join('')}
+            </ol>
+          </section>
+        `}
+
+        <!-- 4. Target Muscle Anatomy Map -->
+        <section class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold">目標肌群解剖標示（點選點亮）</span>
+            <span id="zone-focus-label" class="font-medium text-[var(--muted-foreground)]">自動標示前後分布</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${primaryList.map(pm => {
+              const z = mapMuscleNamesToZones([pm])[0] || '';
+              return `<button data-hl-zone="${z}" data-hl-name="${escapeHtml(pm)}" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-transform hover:scale-105 cursor-pointer" style="background:color-mix(in srgb, #f43f5e 16%, transparent); color:#e11d48">${escapeHtml(pm)}</button>`;
+            }).join('')}
+            ${secondaryList.map(sm => {
+              const z = mapMuscleNamesToZones([sm])[0] || '';
+              return `<button data-hl-zone="${z}" data-hl-name="${escapeHtml(sm)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-transform hover:scale-105 cursor-pointer" style="background:color-mix(in srgb, #f59e0b 16%, transparent); color:#b45309">${escapeHtml(sm)}</button>`;
+            }).join('')}
+          </div>
+          <div id="detail-body-map" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2 max-w-md mx-auto">${renderAnatomicalBodyMap(primaryZones, secondaryZones, focusedZone, true)}</div>
+          <div class="flex items-center justify-center gap-4 text-xs text-[var(--muted-foreground)]">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#f43f5e"></span>主要發力</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#f59e0b"></span>次要協同</span>
+          </div>
+        </section>
+
+        ${!isCardioEx(ex) ? `
+          <!-- 4.5 Per-Exercise Personal Progression Curve (v10.0) -->
+          <section class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-3.5 sm:p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold flex items-center gap-1.5">${ic('trendingUp', 'w-4 h-4 text-[#2563eb]')}個人進步曲線（此動作）</span>
+              <span class="text-[11px] text-[var(--muted-foreground)]">依歷史有效組自動計算</span>
+            </div>
+            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2.5">${renderExerciseProgressSVG(ex.id, null, prefUnit)}</div>
+          </section>
+        ` : ''}
+
+        <!-- 5. Personal Cue Note, Progression & Saved Machine Setups -->
+        <section class="p-3.5 sm:p-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] space-y-3">
+          <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase tracking-wider">我的紀錄、備忘口訣與場館器械</div>
+          ${ex.energySystem ? `
+            <div class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 text-[#0891b2]" style="background:color-mix(in srgb, #06b6d4 10%, var(--card)); border:1px solid color-mix(in srgb, #06b6d4 28%, transparent)">
+              ${ic('activity', 'w-3.5 h-3.5 shrink-0')}<span>能量系統：${escapeHtml(ex.energySystem)}</span>
+            </div>
+          ` : ''}
+          ${prog ? `
+            <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs" style="border-color:color-mix(in srgb, ${prog.color} 40%, var(--border)); background:color-mix(in srgb, ${prog.color} 7%, var(--card))">
+              <div class="flex items-center gap-2"><span style="color:${prog.color}">${ic('trendingUp', 'w-4 h-4')}</span><div><span class="font-bold" style="color:${prog.color}">${escapeHtml(prog.badge)}</span><span class="text-[var(--muted-foreground)] ml-1.5">${escapeHtml(prog.detail)}</span></div></div>
+              <span class="font-mono text-[var(--muted-foreground)]">目標 ${prog.repRange[0]}–${prog.repRange[1]}${ex.unit}</span>
+            </div>
+          ` : ''}
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold flex items-center gap-1.5" style="color:var(--accent)">${ic('bookmark', 'w-3.5 h-3.5')}個人備忘口訣（常駐顯示於日誌）</span>
+              <button id="modal-save-cue" class="px-2.5 py-1 rounded-lg text-white text-xs font-semibold" style="background:var(--accent)">儲存口訣</button>
+            </div>
+            <input id="modal-cue-input" type="text" value="${escapeHtml(cueNote)}" placeholder="例：手肘內收 45°、底端停頓 1 秒、肩胛下沉鎖定..." class="w-full px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+          </div>
+          ${savedVars.length > 0 ? `
+            <div class="space-y-1.5 pt-1 border-t border-[var(--border)]/60">
+              <div class="text-xs font-bold flex items-center gap-1.5">${ic('sliders', 'w-3.5 h-3.5')}已儲存場館機型與調校（${savedVars.length}）</div>
+              <div class="grid sm:grid-cols-2 gap-2">${savedVars.map(v => `
+                <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs flex items-center gap-2">
+                  ${v.photo ? `<img src="${v.photo}" alt="調校" class="w-9 h-9 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
+                  <div class="min-w-0">
+                    <div class="font-bold truncate">${escapeHtml(v.brand)} · ${escapeHtml(v.gym)} <span class="font-mono" style="color:var(--accent)">(${v.unit})</span></div>
+                    <div class="text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(formatVariantSpecs(v) || '未填寫格數')}</div>
+                  </div>
+                </div>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- 6. Concept Pairings -->
+        <section class="grid sm:grid-cols-3 gap-2.5 text-xs">
+          ${[
+            { title: '拮抗肌超級組', color: '#0284c7', ids: ex.concepts?.antagonist || [] },
+            { title: '周圍穩定護關節', color: '#059669', ids: ex.concepts?.surrounding || [] },
+            { title: '同肌群多角度', color: '#4f46e5', ids: ex.concepts?.multiAngle || [] }
+          ].map(col => `
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div class="font-bold" style="color:${col.color}">${col.title}</div>
+              <div class="flex flex-wrap gap-1.5">${col.ids.map(id => EX_MAP[id]).filter(Boolean).map(cx => `<button data-quick-pair="${cx.id}" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium transition-colors">+ ${escapeHtml(cx.name)}</button>`).join('') || '<span class="text-[var(--muted-foreground)]">無</span>'}</div>
+            </div>`).join('')}
+        </section>
+      </div>
+
+      <!-- Sticky Bottom Action Bar (Always 1-Tap Accessible!) -->
+      <div class="shrink-0 bg-[var(--card)] border-t border-[var(--border)] px-4 sm:px-5 py-3 flex items-center justify-between gap-2">
+        <button id="modal-set-anchor" class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold">設為參考基準</button>
+        <div class="flex items-center gap-2">
+          ${inQueue ? `<span class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#059669] flex items-center gap-1" style="background:color-mix(in srgb, #059669 12%, transparent)">${ic('check', 'w-4 h-4')}已在課表中</span>`
+            : conflict ? `<button id="modal-force-add" class="px-4 py-2 rounded-xl border border-[#e11d48] text-[#e11d48] text-xs sm:text-sm font-semibold">忽略限制強制加入</button>`
+            : `<button id="modal-add-btn" class="px-5 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm" style="background:var(--accent)">${ic('plus', 'w-4 h-4')}加入今日訓練</button>`}
+        </div>
+      </div>
+    </div>
+  `);
+
+  const anim = isCustomNoMedia ? { setPhase() {}, setPaused() {}, setViewMode() {} } : startMediaOrPoseAnim('live-pose-box', ex.id, ex.pose, ex.equipment, m.color, {
+    altContainerId: viewMeta.hasAlt ? 'live-pose-alt-box' : null,
+    viewMode: viewMeta.hasAlt ? 'dual' : 'primary'
+  });
+  if (!isCustomNoMedia && !getMediaEntry(ex.id)) bindPoseViewSwitcher('live-pose', ex.pose, anim);
+
+  const mapBox = document.getElementById('detail-body-map');
+  const lbl = document.getElementById('zone-focus-label');
+  const focusOn = (zId, label) => {
+    focusedZone = focusedZone === zId ? null : zId;
+    if (mapBox) mapBox.innerHTML = renderAnatomicalBodyMap(primaryZones, secondaryZones, focusedZone, true);
+    if (lbl) lbl.textContent = focusedZone ? `已點亮：${label || ZONE_META[focusedZone]?.name}` : '自動標示前後分布';
+    if (mapBox) mapBox.querySelectorAll('[data-zone]').forEach(el => el.onclick = () => focusOn(el.getAttribute('data-zone'), ZONE_META[el.getAttribute('data-zone')]?.name));
+  };
+  document.querySelectorAll('[data-hl-zone]').forEach(b => b.onclick = () => { if (b.dataset.hlZone) focusOn(b.dataset.hlZone, b.dataset.hlName); });
+  if (mapBox) mapBox.querySelectorAll('[data-zone]').forEach(el => el.onclick = () => focusOn(el.getAttribute('data-zone'), ZONE_META[el.getAttribute('data-zone')]?.name));
+
+  document.getElementById('modal-save-cue').onclick = () => {
+    setExerciseNote(ex.id, document.getElementById('modal-cue-input').value);
+    showToast('已儲存個人動作備忘口訣', 'success');
+    render();
+  };
+  const dbgBtn = document.getElementById('toggle-pose-debug');
+  const dbgPanel = document.getElementById('pose-debug-panel');
+  if (dbgBtn && dbgPanel) {
+    dbgBtn.onclick = () => {
+      const show = dbgPanel.classList.toggle('hidden') === false;
+      if (show) {
+        const tpl = POSE_TEMPLATES[ex.pose] || {};
+        const info = {
+          pose: ex.pose,
+          mode: tpl.mode || 'side',
+          equip: tpl.equip,
+          barPos: tpl.barPos,
+          hasAlt: viewMeta.hasAlt,
+          a: tpl.a,
+          b: tpl.b,
+          frames: tpl.frames ? tpl.frames.length : 0
+        };
+        dbgPanel.textContent = JSON.stringify(info, null, 1).slice(0, 800);
+      }
+    };
+  }
+  document.getElementById('modal-close-btn').onclick = closeModal;
+  document.getElementById('modal-fav-btn').onclick = () => { toggleFavorite(ex.id); openExerciseDetailModal(ex.id); };
+  const highlightGuide = (idx) => {
+    [0, 1, 2].forEach(i => {
+      const card = document.getElementById('guide-card-' + i);
+      if (!card) return;
+      card.style.boxShadow = i === idx ? '0 0 0 2px var(--accent)' : '';
+      card.style.borderColor = i === idx ? 'var(--accent)' : '';
+    });
+  };
+  let isPlaying = true;
+  const playBtnEl = document.querySelector('.pose-phase-btn[data-phase="play"]');
+  const setPlayBtnUI = (playing) => {
+    if (!playBtnEl) return;
+    playBtnEl.innerHTML = playing ? `${ic('pause', 'w-3 h-3')}暫停` : `${ic('play', 'w-3 h-3')}動態`;
+    if (playing) {
+      playBtnEl.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1 text-center truncate';
+      playBtnEl.style.background = 'var(--accent)';
+    } else {
+      playBtnEl.style.background = '';
+      playBtnEl.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center gap-1 text-center truncate';
+    }
+  };
+  document.querySelectorAll('.pose-phase-btn').forEach(btn => {
+    btn.onclick = () => {
+      const ph = btn.dataset.phase;
+      document.querySelectorAll('.pose-phase-btn').forEach(b => { b.style.background = ''; b.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center gap-1 text-center truncate'; });
+      if (ph === 'play') {
+        if (isPlaying) {
+          isPlaying = false;
+          anim.setPaused(true);
+          setPlayBtnUI(false);
+        } else {
+          isPlaying = true;
+          anim.setPhase('play');
+          highlightGuide(-1);
+          setPlayBtnUI(true);
+        }
+      } else {
+        isPlaying = false;
+        setPlayBtnUI(false);
+        btn.className = 'pose-phase-btn py-1.5 px-1 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1 text-center truncate';
+        btn.style.background = 'var(--accent)';
+        anim.setPhase(Number(ph));
+        highlightGuide(Number(ph));
+      }
+    };
+  });
+  document.getElementById('modal-set-anchor').onclick = () => { state.selectedAnchorId = ex.id; closeModal(); showToast(`已以「${ex.name}」為基準`); render(); };
+  const addBtn = document.getElementById('modal-add-btn'); if (addBtn) addBtn.onclick = () => { closeModal(); addToQueue(ex.id); };
+  const forceBtn = document.getElementById('modal-force-add'); if (forceBtn) forceBtn.onclick = () => { closeModal(); addToQueue(ex.id, true); };
+  document.querySelectorAll('[data-quick-pair]').forEach(b => b.onclick = () => {
+    const pairId = b.dataset.quickPair;
+    closeModal();
+    if (!state.queue.some(q => q.id === ex.id)) addToQueue(ex.id, true);
+    addToQueue(pairId);
+  });
+}
+
+function openDynamicWarmupModal() {
+  const wu = generateDynamicWarmup();
+  let stepIdx = 0;
+  let remSec = wu.steps[0]?.sec || 60;
+  let running = true;
+  let timerId = null;
+  requestWakeLock();
+
+  const WARMUP_MEDIA_MAP = {
+    st_cat_cow: 'st_cat_cow', st_world_greatest: 'st_world_greatest',
+    st_hip_flexor: 'st_hip_flexor_lunge', glute_bridge: 'bw_glute_bridge',
+    st_soleus_calf: 'st_soleus_bent_calf', air_squat: 'bw_air_squat',
+    st_open_book: 'st_open_book', st_wall_angel: 'st_wall_angel',
+    band_pull_apart: 'band_pull_apart', st_wrist: 'st_wrist_flexor',
+    bw_knee_pushup: 'bw_knee_pushup', st_thread_needle: 'st_thread_needle',
+    st_child: 'st_child_pose', st_door_chest: 'st_door_chest'
+  };
+
+  function renderStep() {
+    const cur = wu.steps[stepIdx];
+    const totalSteps = wu.steps.length;
+    const wuVm = getPoseViewMeta(cur.pose);
+    const wuMediaId = WARMUP_MEDIA_MAP[cur.pose] || cur.pose;
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white bg-[#0d9488]">課前 ${wu.totalMin} 分鐘動態暖身</span>
+            <h2 class="text-base font-bold mt-1">${escapeHtml(wu.focus)}</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">依今日課表與傷痛保護自動生成 · 完成將計入六軸「活動恢復」</p>
+          </div>
+          <button id="wu-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1">
+          ${wu.steps.map((st, i) => `<button data-wu-step="${i}" class="h-1.5 rounded-full transition-all" style="background:${i < stepIdx ? '#10b981' : i === stepIdx ? 'var(--accent)' : 'var(--border)'}" title="${escapeHtml(st.name)}"></button>`).join('')}
+        </div>
+
+        <div class="rounded-xl pose-stage border border-[var(--border)] p-2.5 sm:p-3">
+          ${renderMediaOrPoseStageHTML('wu-pose', wuMediaId, cur.pose, getMediaEntry(wuMediaId) ? 'h-48 sm:h-56' : (wuVm.hasAlt ? 'h-32 sm:h-40' : 'h-44'))}
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold">${stepIdx + 1}/${totalSteps}. ${escapeHtml(cur.name)}</span>
+            <span id="wu-timer" class="px-2.5 py-0.5 rounded-lg font-mono text-sm font-bold text-white" style="background:var(--accent)">${remSec}s</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(cur.cue)}</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button id="wu-prev" class="py-2 rounded-xl border border-[var(--border)] text-xs font-semibold ${stepIdx === 0 ? 'opacity-40' : 'hover:border-[var(--accent)]'}" ${stepIdx === 0 ? 'disabled' : ''}>上一步</button>
+          <button id="wu-toggle" class="py-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-xs font-bold">${running ? '暫停計時' : '繼續計時'}</button>
+          ${stepIdx < totalSteps - 1
+            ? `<button id="wu-next" class="py-2 rounded-xl text-white text-xs font-bold" style="background:var(--accent)">下一步</button>`
+            : `<button id="wu-finish" class="py-2 rounded-xl text-white text-xs font-bold bg-[#059669]">完成暖身</button>`}
+        </div>
+      </div>
+    `);
+    const wuAnim = startMediaOrPoseAnim('wu-pose-box', wuMediaId, cur.pose, cur.eq, '#0d9488', {
+      altContainerId: wuVm.hasAlt ? 'wu-pose-alt-box' : null,
+      viewMode: wuVm.hasAlt ? 'dual' : 'primary'
+    });
+    if (!getMediaEntry(wuMediaId)) bindPoseViewSwitcher('wu-pose', cur.pose, wuAnim);
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    state.timerInterval = setInterval(() => {
+      const el = document.getElementById('wu-timer');
+      if (!el) { clearInterval(state.timerInterval); state.timerInterval = null; return; }
+      if (!running) return;
+      remSec--;
+      if (remSec > 0 && remSec <= 3) playCountdownBeep(false);
+      if (remSec <= 0) {
+        playCountdownBeep(true);
+        if (stepIdx < totalSteps - 1) { stepIdx++; remSec = wu.steps[stepIdx].sec; renderStep(); }
+        else { clearInterval(state.timerInterval); state.timerInterval = null; completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); }
+      } else {
+        el.textContent = remSec + 's';
+      }
+    }, 1000);
+
+    document.getElementById('wu-close').onclick = closeModal;
+    document.querySelectorAll('[data-wu-step]').forEach(b => b.onclick = () => { stepIdx = Number(b.dataset.wuStep); remSec = wu.steps[stepIdx].sec; renderStep(); });
+    const prevBtn = document.getElementById('wu-prev');
+    if (prevBtn) prevBtn.onclick = () => { if (stepIdx > 0) { stepIdx--; remSec = wu.steps[stepIdx].sec; renderStep(); } };
+    document.getElementById('wu-toggle').onclick = () => { running = !running; document.getElementById('wu-toggle').textContent = running ? '暫停計時' : '繼續計時'; };
+    const nextBtn = document.getElementById('wu-next');
+    if (nextBtn) nextBtn.onclick = () => { stepIdx++; remSec = wu.steps[stepIdx].sec; renderStep(); };
+    const finBtn = document.getElementById('wu-finish');
+    if (finBtn) finBtn.onclick = () => { playCountdownBeep(true); completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); };
+  }
+  renderStep();
+}
+
+function openQuickBackfillModal(dateISO) {
+  const targetDate = dateISO || formatDateISO(new Date());
+  const selected = new Set();
+  let dur = 40;
+  let feel = 'moderate';
+  let note = '';
+  const muscleChoices = [
+    { id: 'chest', label: '胸部', color: '#e11d48' },
+    { id: 'back', label: '背部', color: '#2563eb' },
+    { id: 'shoulders', label: '肩部', color: '#d97706' },
+    { id: 'arms', label: '手臂', color: '#7c3aed' },
+    { id: 'legs', label: '腿與臀', color: '#059669' },
+    { id: 'core', label: '核心', color: '#0d9488' },
+    { id: 'cardio', label: '心肺有氧', color: '#06b6d4' },
+    { id: 'power', label: '爆發力', color: '#f97316' }
+  ];
+  function renderQuickModal() {
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white" style="background:var(--accent)">30 秒混合快速補錄</span>
+            <h2 class="text-base font-bold mt-1">補記 ${escapeHtml(targetDate)} 訓練</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">不用分類推拉日！直接多選當天練到的部位即可自動更新恢復度與推薦</p>
+          </div>
+          <button id="qbf-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold">1. 當天練了哪些部位（可複選）</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            ${muscleChoices.map(m => {
+              const on = selected.has(m.id);
+              return `<button data-qbf-m="${m.id}" class="py-2 px-1 rounded-xl text-xs font-bold border transition-all text-center ${on ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${on ? `background:${m.color}; border-color:${m.color}` : ''}">${m.label}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="space-y-1.5">
+            <div class="font-bold">2. 約練多久</div>
+            <div class="grid grid-cols-4 gap-1">
+              ${[20, 30, 45, 60].map(d => `<button data-qbf-dur="${d}" class="py-1.5 rounded-lg border font-mono font-bold ${dur === d ? 'text-white' : 'bg-[var(--background)] border-[var(--border)]'}" style="${dur === d ? 'background:var(--accent); border-color:var(--accent)' : ''}">${d}分</button>`).join('')}
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-bold">3. 整體體感</div>
+            <div class="grid grid-cols-3 gap-1">
+              ${[{ id: 'easy', l: '輕鬆', c: '#059669' }, { id: 'moderate', l: '剛好', c: '#2563eb' }, { id: 'hard', l: '高強度', c: '#e11d48' }].map(f => `<button data-qbf-feel="${f.id}" class="py-1.5 rounded-lg border font-bold ${feel === f.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)]'}" style="${feel === f.id ? `background:${f.c}; border-color:${f.c}` : ''}">${f.l}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+        <input id="qbf-note" type="text" value="${escapeHtml(note)}" placeholder="備忘（選填，例：胸背超級組＋跑步 20 分）" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs" />
+        <div class="space-y-2 pt-1">
+          <button id="qbf-save" class="w-full py-2.5 rounded-xl text-white text-sm font-bold ${selected.size === 0 ? 'opacity-45' : ''}" style="background:#059669">立即入帳（已選 ${selected.size} 部位）</button>
+          <button id="qbf-advanced" class="w-full py-2 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">改用進階逐組補錄（填寫詳細動作與重量）</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('qbf-close').onclick = closeModal;
+    document.querySelectorAll('[data-qbf-m]').forEach(b => b.onclick = () => {
+      const m = b.dataset.qbfM;
+      if (selected.has(m)) selected.delete(m); else selected.add(m);
+      note = document.getElementById('qbf-note')?.value || note;
+      renderQuickModal();
+    });
+    document.querySelectorAll('[data-qbf-dur]').forEach(b => b.onclick = () => { dur = Number(b.dataset.qbfDur); note = document.getElementById('qbf-note')?.value || note; renderQuickModal(); });
+    document.querySelectorAll('[data-qbf-feel]').forEach(b => b.onclick = () => { feel = b.dataset.qbfFeel; note = document.getElementById('qbf-note')?.value || note; renderQuickModal(); });
+    document.getElementById('qbf-save').onclick = () => {
+      if (selected.size === 0) { showToast('請先點選至少 1 個訓練部位', 'error'); return; }
+      note = document.getElementById('qbf-note')?.value || '';
+      quickLogMixedWorkout({ dateISO: targetDate, muscles: [...selected], durationMin: dur, feel, note });
+      closeModal();
+      showToast(`已快速補錄 ${targetDate} 混合訓練，恢復熱力圖與推薦已同步更新`, 'success');
+      render();
+    };
+    document.getElementById('qbf-advanced').onclick = () => { closeModal(); startBackfillMode(targetDate); };
+  }
+  renderQuickModal();
+}
+
+function openEditHistoryModal(logId) {
+  const idx = (state.history || []).findIndex(h => h.id === logId);
+  if (idx < 0) return;
+  const orig = state.history[idx];
+  const draft = JSON.parse(JSON.stringify(orig));
+  if (!Array.isArray(draft.items)) draft.items = [];
+
+  function draw() {
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+        <div class="shrink-0 px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold flex items-center gap-1.5">${ic('edit', 'w-4 h-4 text-[var(--accent)]')}編輯歷史訓練紀錄</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">修正組數、重量、下數、日期或備註，儲存後自動重算容量與 PR</p>
+          </div>
+          <button id="eh-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs">
+          <div class="grid sm:grid-cols-3 gap-2.5">
+            <label class="space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">訓練日期</span>
+              <input id="eh-date" type="date" value="${escapeHtml(draft.date || '')}" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" />
+            </label>
+            <label class="space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">時長（分鐘）</span>
+              <input id="eh-dur" type="number" min="1" max="300" value="${Number(draft.durationMin) || 45}" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" />
+            </label>
+            <label class="space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">場館／分店</span>
+              <input id="eh-gym" type="text" value="${escapeHtml(draft.gym || '')}" placeholder="例：24/7 灣仔分店" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)]" />
+            </label>
+          </div>
+          <label class="block space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">訓練備註</span>
+            <input id="eh-note" type="text" value="${escapeHtml(draft.note || '')}" placeholder="選填備註..." class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)]" />
+          </label>
+
+          <div class="space-y-3">
+            ${draft.items.map((it, iIdx) => {
+              const ex = EX_MAP[it.id];
+              const isCardio = isCardioEx(ex);
+              const u = it.weightUnit || 'kg';
+              return `
+                <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-sm truncate">${iIdx + 1}. ${escapeHtml(ex?.name || it.customName || it.id)}</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button data-eh-add-set="${iIdx}" class="btn-ghost px-2 py-1 rounded-lg text-[11px] font-semibold">+ 加組</button>
+                      <button data-eh-del-ex="${iIdx}" class="px-2 py-1 rounded-lg border border-[#e11d48]/40 text-[#e11d48] text-[11px] font-semibold">移除</button>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${(it.sets || []).map((s, sIdx) => `
+                      <div class="grid grid-cols-12 gap-1.5 items-center">
+                        <div class="col-span-2">
+                          <select data-eh-type="${iIdx}:${sIdx}" class="w-full h-8 px-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-mono font-bold">
+                            ${['N', 'W', 'D', 'F'].map(t => `<option value="${t}" ${(s.type || 'N') === t ? 'selected' : ''}>${t === 'N' ? '正式' : t}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div class="col-span-4">
+                          <input data-eh-w="${iIdx}:${sIdx}" type="number" step="0.5" min="0" value="${Number(s.weight) || 0}" placeholder="${isCardio ? '區間' : u}" class="w-full h-8 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-center" />
+                        </div>
+                        <div class="col-span-4">
+                          <input data-eh-r="${iIdx}:${sIdx}" type="number" step="1" min="0" value="${Number(s.reps) || 0}" placeholder="${isCardio ? '分鐘' : '下數'}" class="w-full h-8 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-center" />
+                        </div>
+                        <div class="col-span-2 flex justify-end">
+                          <button data-eh-del-set="${iIdx}:${sIdx}" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('trash', 'w-3.5 h-3.5')}</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="shrink-0 px-5 py-3 border-t border-[var(--border)] flex items-center justify-end gap-2">
+          <button id="eh-cancel" class="btn-ghost px-4 py-2 rounded-xl text-xs font-semibold">取消</button>
+          <button id="eh-save" class="px-5 py-2 rounded-xl text-white text-xs font-bold" style="background:var(--accent)">儲存修改</button>
+        </div>
+      </div>
+    `);
+
+    const syncFields = () => {
+      draft.date = document.getElementById('eh-date')?.value || draft.date;
+      draft.durationMin = Math.max(1, Number(document.getElementById('eh-dur')?.value) || 45);
+      draft.gym = (document.getElementById('eh-gym')?.value || '').trim();
+      draft.note = (document.getElementById('eh-note')?.value || '').trim();
+      document.querySelectorAll('[data-eh-type]').forEach(el => {
+        const [i, s] = el.dataset.ehType.split(':').map(Number);
+        if (draft.items[i]?.sets?.[s]) draft.items[i].sets[s].type = el.value;
+      });
+      document.querySelectorAll('[data-eh-w]').forEach(el => {
+        const [i, s] = el.dataset.ehW.split(':').map(Number);
+        if (draft.items[i]?.sets?.[s]) draft.items[i].sets[s].weight = Math.max(0, Number(el.value) || 0);
+      });
+      document.querySelectorAll('[data-eh-r]').forEach(el => {
+        const [i, s] = el.dataset.ehR.split(':').map(Number);
+        if (draft.items[i]?.sets?.[s]) draft.items[i].sets[s].reps = Math.max(0, Number(el.value) || 0);
+      });
+    };
+
+    document.getElementById('eh-close').onclick = closeModal;
+    document.getElementById('eh-cancel').onclick = closeModal;
+    document.querySelectorAll('[data-eh-add-set]').forEach(b => b.onclick = () => {
+      syncFields();
+      const i = Number(b.dataset.ehAddSet);
+      const sets = draft.items[i].sets || (draft.items[i].sets = []);
+      const last = sets[sets.length - 1] || { weight: 0, reps: 10, type: 'N', unit: '下' };
+      sets.push({ ...last, done: true });
+      draw();
+    });
+    document.querySelectorAll('[data-eh-del-set]').forEach(b => b.onclick = () => {
+      syncFields();
+      const [i, s] = b.dataset.ehDelSet.split(':').map(Number);
+      draft.items[i].sets.splice(s, 1);
+      draw();
+    });
+    document.querySelectorAll('[data-eh-del-ex]').forEach(b => b.onclick = () => {
+      syncFields();
+      draft.items.splice(Number(b.dataset.ehDelEx), 1);
+      draw();
+    });
+    document.getElementById('eh-save').onclick = () => {
+      syncFields();
+      draft.items = draft.items.filter(it => (it.sets || []).length > 0);
+      let totalSets = 0, effectiveSets = 0, totalVolume = 0, cardioMins = 0;
+      const mSet = new Set();
+      draft.items.forEach(it => {
+        const ex = EX_MAP[it.id];
+        if (ex?.muscle) mSet.add(ex.muscle);
+        const isC = isCardioEx(ex);
+        (it.sets || []).forEach(s => {
+          totalSets++;
+          if (isC) { cardioMins += Number(s.reps) || 0; }
+          else {
+            if (isEffectiveSet(s)) effectiveSets++;
+            const load = getEffectiveSetLoadKg(ex || { equipment: 'dumbbell' }, s);
+            if (load > 0 && (Number(s.reps) || 0) > 0 && s.type !== 'W') totalVolume += load * (Number(s.reps) || 0);
+          }
+        });
+      });
+      draft.totalSets = totalSets;
+      draft.effectiveSets = effectiveSets;
+      draft.totalVolume = Math.round(totalVolume);
+      draft.cardioMins = Math.round(cardioMins);
+      if (mSet.size > 0) draft.muscles = [...mSet];
+      state.history[idx] = draft;
+      state.history.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      savePersisted();
+      closeModal();
+      showToast('已更新歷史訓練紀錄並重算統計', 'success');
+      render();
+    };
+  }
+  draw();
+}
+
+function openSaveCustomTemplateModal() {
+  if (!state.queue || state.queue.length === 0) { showToast('請先加入動作再存為常用課表', 'error'); return; }
+  const defName = `我的課表（${state.queue.slice(0, 2).map(q => EX_MAP[q.id]?.name || '').filter(Boolean).join('＋')}）`;
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-5 shadow-2xl fade-in space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-bold">存為我的常用課表</h2>
+        <button id="sct-close" class="p-1 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">將目前隊列中的 ${state.queue.length} 個動作存成個人常用模板，下次於「排程 → 課表庫」可一鍵載入。</p>
+      <input id="sct-name" type="text" value="${escapeHtml(defName)}" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-semibold" />
+      <div class="flex justify-end gap-2">
+        <button id="sct-cancel" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">取消</button>
+        <button id="sct-save" class="px-4 py-2 rounded-xl text-white text-xs font-bold" style="background:var(--accent)">儲存課表</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('sct-close').onclick = closeModal;
+  document.getElementById('sct-cancel').onclick = closeModal;
+  document.getElementById('sct-save').onclick = () => {
+    const nm = document.getElementById('sct-name')?.value?.trim();
+    if (!nm) { showToast('請輸入課表名稱', 'error'); return; }
+    saveQueueAsCustomTemplate(nm);
+    closeModal();
+    showToast(`已儲存常用課表「${nm}」`, 'success');
+    render();
+  };
+}
+
+function openHealthImportModal(initialTab = 'file') {
+  let tab = initialTab;
+  let parsed = null;
+  function renderHealthModal(rawTxt = '', errMsg = '') {
+    const baseUrl = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http'))
+      ? (window.location.origin + window.location.pathname)
+      : 'https://你的網址/fitlogic/';
+    const shortcutSample = `${baseUrl}?health=steps:14200,rhr:56,bp:118/76,bw:72.4,age:${state.hrProfile?.age || 30}`;
+    const snap = getLatestHealthSnapshot();
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in">
+        <div class="sticky top-0 z-10 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-5 py-4 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#0d9488]">APPLE HEALTH · GARMIN · SHORTCUTS</div>
+            <h2 class="text-base sm:text-lg font-bold mt-0.5">同步 iOS 健康 / Garmin 生理數據</h2>
+          </div>
+          <button id="hl-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
+            ${[
+              { id: 'file', label: '檔案匯入' },
+              { id: 'shortcut', label: 'iPhone 捷徑' },
+              { id: 'manual', label: '手動快記' }
+            ].map(t => `<button data-hl-tab="${t.id}" class="py-1.5 rounded-lg font-bold transition-all ${tab === t.id ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)]'}">${t.label}</button>`).join('')}
+          </div>
+
+          ${tab === 'file' ? `
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1 text-[var(--muted-foreground)]">
+              <div class="font-bold text-[var(--foreground)]">支援格式（100% 本機離線解析，不上傳雲端）</div>
+              <p>· <strong>Apple 健康</strong>：匯出之 <code>export.xml</code> 或 Health Auto Export 的 CSV／JSON（自動讀年齡、步數、靜息心率、血壓、體重體脂）</p>
+              <p>· <strong>Garmin Connect</strong>：網頁版匯出之每日健康／活動 CSV（步數、靜息心率、平均心率）</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold cursor-pointer flex items-center gap-1.5 hover:opacity-90" style="background:#0d9488">${ic('upload', 'w-4 h-4')}選擇 XML / CSV / JSON 檔案<input id="hl-file-in" type="file" accept=".xml,.csv,.json,.txt" class="hidden" /></label>
+            </div>
+            <textarea id="hl-text-in" rows="4" placeholder="或直接貼上 Apple 健康 XML / Garmin CSV 片段..." class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-xs">${escapeHtml(rawTxt)}</textarea>
+            <div class="flex justify-end"><button id="hl-parse-btn" class="px-4 py-1.5 rounded-xl bg-[var(--secondary)] text-xs font-semibold">解析預覽</button></div>
+            ${errMsg ? `<div class="p-3 rounded-xl border border-[#e11d48]/50 text-xs text-[#e11d48] font-semibold">${escapeHtml(errMsg)}</div>` : ''}
+            ${parsed ? `
+              <div class="p-3.5 rounded-xl border border-[#059669]/45 space-y-2.5" style="background:color-mix(in srgb, #059669 7%, var(--card))">
+                <div class="text-xs sm:text-sm font-bold text-[#059669]">解析成功：${parsed.entries.length} 天紀錄（${parsed.dateRange}）${parsed.detectedAge ? ` · 年齡 ${parsed.detectedAge} 歲` : ''}</div>
+                <div class="space-y-1 max-h-36 overflow-y-auto text-xs font-mono">
+                  ${parsed.entries.slice(0, 8).map(e => `<div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-wrap gap-2 justify-between"><span><strong>${e.date}</strong></span><span>${e.steps ? `${e.steps}步` : ''} ${e.restingHR ? `RHR ${e.restingHR}` : ''} ${e.bpSys ? `BP ${e.bpSys}/${e.bpDia}` : ''} ${e.weightKg ? `${e.weightKg}kg` : ''}</span></div>`).join('')}
+                </div>
+                <button id="hl-confirm-btn" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold" style="background:#059669">確認導入並同步心率／恢復／體態</button>
+              </div>
+            ` : ''}
+          ` : tab === 'shortcut' ? `
+            <div class="space-y-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+                <div class="font-bold text-sm text-[#0d9488]">iPhone「捷徑」3 步實現每日一鍵同步 Apple 健康</div>
+                <ol class="list-decimal pl-4 space-y-1 text-[var(--muted-foreground)] leading-relaxed">
+                  <li>打開 iPhone 內建「捷徑」App → 新增捷徑。</li>
+                  <li>依序加入「尋找健康樣本」：今日<strong>步數</strong>、最新<strong>靜息心率</strong>、<strong>血壓</strong>、<strong>體重</strong>。</li>
+                  <li>加入「打開 URL」，把下方範例網址的數值換成剛剛抓到的健康變數，按一下捷徑就自動寫入 FitLogic！</li>
+                </ol>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+                <div class="font-semibold text-[var(--muted-foreground)]">捷徑同步網址格式（支援 steps / rhr / bp / bw / bf / age）</div>
+                <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-[11px] break-all select-all">${escapeHtml(shortcutSample)}</div>
+                <button id="hl-copy-shortcut" class="w-full py-2 rounded-xl text-white font-semibold" style="background:#0d9488">複製捷徑範本網址</button>
+              </div>
+            </div>
+          ` : `
+            <div class="space-y-3 text-xs">
+              <p class="text-[var(--muted-foreground)]">輸入今日生理數據，將自動連動 Karvonen 心率區間、血壓訓練安全提醒與高步數日（≥${HIGH_STEPS_THRESHOLD.toLocaleString()} 步）下肢恢復微調。</p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="space-y-1"><span class="font-bold">今日步數</span><input id="hl-m-steps" type="number" inputmode="numeric" value="${snap.latestSteps?.steps || ''}" placeholder="例：14200" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+                <label class="space-y-1"><span class="font-bold">靜息心率 (bpm)</span><input id="hl-m-rhr" type="number" inputmode="numeric" value="${state.hrProfile?.restHR || ''}" placeholder="例：56" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+                <label class="space-y-1"><span class="font-bold">收縮壓 (高壓)</span><input id="hl-m-sys" type="number" inputmode="numeric" value="${snap.latestBp?.bpSys || ''}" placeholder="例：118" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+                <label class="space-y-1"><span class="font-bold">舒張壓 (低壓)</span><input id="hl-m-dia" type="number" inputmode="numeric" value="${snap.latestBp?.bpDia || ''}" placeholder="例：76" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+                <label class="space-y-1"><span class="font-bold">年齡（同步心率）</span><input id="hl-m-age" type="number" inputmode="numeric" value="${state.hrProfile?.age || 30}" placeholder="例：32" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+                <label class="space-y-1"><span class="font-bold">體重 (${state.volumeUnit}，選填)</span><input id="hl-m-bw" type="number" inputmode="decimal" step="0.1" value="${getLatestBodyweightKg() ? fmtWeight(getLatestBodyweightKg(), state.volumeUnit) : ''}" placeholder="同步體態曲線" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+              </div>
+              <button id="hl-manual-save" class="w-full py-2.5 rounded-xl text-white text-sm font-bold" style="background:#059669">儲存並同步至全系統</button>
+            </div>
+          `}
+        </div>
+      </div>
+    `);
+    document.getElementById('hl-close').onclick = closeModal;
+    document.querySelectorAll('[data-hl-tab]').forEach(b => b.onclick = () => { tab = b.dataset.hlTab; renderHealthModal(rawTxt); });
+    const fIn = document.getElementById('hl-file-in');
+    if (fIn) fIn.onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { const t = String(rd.result || ''); try { parsed = parseHealthImportText(t); renderHealthModal(t); } catch (err) { parsed = null; renderHealthModal(t, err.message); } };
+      rd.readAsText(f);
+    };
+    const pBtn = document.getElementById('hl-parse-btn');
+    if (pBtn) pBtn.onclick = () => { const t = document.getElementById('hl-text-in')?.value || ''; try { parsed = parseHealthImportText(t); renderHealthModal(t); } catch (err) { parsed = null; renderHealthModal(t, err.message); } };
+    const cBtn = document.getElementById('hl-confirm-btn');
+    if (cBtn && parsed) cBtn.onclick = () => {
+      parsed.entries.forEach(e => upsertHealthLog(e, true));
+      savePersisted(); closeModal();
+      showToast(`已成功同步 ${parsed.entries.length} 天健康數據，心率與恢復已更新`, 'success');
+      render();
+    };
+    const cpBtn = document.getElementById('hl-copy-shortcut');
+    if (cpBtn) cpBtn.onclick = () => {
+      navigator.clipboard?.writeText(shortcutSample).then(() => showToast('已複製 iPhone 捷徑範本網址', 'success')).catch(() => showToast('請手動全選上方網址複製'));
+    };
+    const mSave = document.getElementById('hl-manual-save');
+    if (mSave) mSave.onclick = () => {
+      const steps = document.getElementById('hl-m-steps')?.value;
+      const rhr = document.getElementById('hl-m-rhr')?.value;
+      const sys = document.getElementById('hl-m-sys')?.value;
+      const dia = document.getElementById('hl-m-dia')?.value;
+      const age = document.getElementById('hl-m-age')?.value;
+      const bwRaw = parseFloat(document.getElementById('hl-m-bw')?.value);
+      const weightKg = (!isNaN(bwRaw) && bwRaw > 0) ? (state.volumeUnit === 'lbs' ? bwRaw / 2.20462262 : bwRaw) : undefined;
+      upsertHealthLog({ date: formatDateISO(new Date()), source: 'manual', steps, restingHR: rhr, bpSys: sys, bpDia: dia, age, weightKg });
+      closeModal();
+      showToast('已更新今日生理與體重數據，並連動全系統', 'success');
+      render();
+    };
+  }
+  renderHealthModal();
+}
+
+function openForbiddenWarningModal(candidateEx, block) {
+  const scopeLabel = block.scope === 'injury' ? '傷痛保護排除' : block.scope === 'overload' ? '過度疲勞保護鎖定' : block.scope === 'session' ? '整套訓練順序衝突' : '動作緊接禁止';
+  openModal(`
+    <div class="bg-[var(--card)] border border-[#e11d48]/50 rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-[#e11d48]" style="background:color-mix(in srgb, #e11d48 14%, transparent)">${ic(block.scope === 'injury' ? 'shieldAlert' : 'ban', 'w-5 h-5')}</div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#e11d48]">${scopeLabel}</span>
+          <h2 class="text-base font-bold mt-0.5">${escapeHtml(block.title)}</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">欲加入：${escapeHtml(candidateEx.name)}</p>
+        </div>
+      </div>
+      <p class="text-xs sm:text-sm leading-relaxed bg-[var(--background)] p-3.5 rounded-xl border border-[var(--border)]">${escapeHtml(block.reason)}</p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="fw-cancel" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold" style="background:var(--accent)">返回挑選安全動作</button>
+        <button id="fw-force" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">仍強制加入</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('fw-cancel').onclick = closeModal;
+  document.getElementById('fw-force').onclick = () => { closeModal(); addToQueue(candidateEx.id, true); };
+}
+
+function openHevyImportModal() {
+  let parsedPreview = null;
+  function renderHevyModal(csvText = '', errMsg = '') {
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in">
+        <div class="sticky top-0 z-10 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-5 py-4 flex items-center justify-between gap-2">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-[#0284c7]">HEVY DATA SYNC (IMPORT / EXPORT)</div><h2 class="text-base sm:text-lg font-bold mt-0.5">Hevy 雙向互通（導入 CSV ／ 匯出 Strong CSV）</h2></div>
+          <button id="hv-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="p-3.5 rounded-xl border border-[#0284c7]/40 space-y-2 text-xs" style="background:color-mix(in srgb, #0284c7 7%, var(--card))">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-[#0284c7] flex items-center gap-1.5">${ic('download', 'w-4 h-4')}匯出至 Hevy（Strong CSV 標準英文格式 · kg）</div>
+                <p class="text-[var(--muted-foreground)] mt-0.5">下載後於 Hevy App 前往 Profile → Settings → Export &amp; Import Data → Import Data → <strong>Import Strong CSV</strong> 選取即可（重量已自動轉為 kg；Hevy 同時僅支援保留一次 CSV 匯入）。</p>
+              </div>
+              <button id="hv-export-strong" class="px-3.5 py-2 rounded-xl text-white font-semibold shrink-0 flex items-center gap-1.5 hover:opacity-90" style="background:#0284c7">${ic('download', 'w-3.5 h-3.5')}匯出 Strong CSV (${state.history.length} 筆)</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
+            <div class="font-bold">從 Hevy 導入至 FitLogic 步驟</div>
+            <p class="text-[var(--muted-foreground)]">於 Hevy App 前往 Profile → Settings → Export &amp; Import Data → Export Data 下載 <code>workouts.csv</code>，上傳或貼上內容即可自動對應動作與重量單位。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold cursor-pointer flex items-center gap-1.5 hover:opacity-90" style="background:var(--accent)">${ic('upload', 'w-4 h-4')}上傳 Hevy CSV 檔案<input id="hv-file-input" type="file" accept=".csv,text/csv,text/plain" class="hidden" /></label>
+          </div>
+          <textarea id="hv-textarea" rows="5" placeholder="或直接貼上 Hevy CSV 內容..." class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-xs">${escapeHtml(csvText)}</textarea>
+          <div class="flex justify-end"><button id="hv-parse-btn" class="px-4 py-1.5 rounded-xl bg-[var(--secondary)] text-xs font-semibold">解析並預覽內容</button></div>
+          ${errMsg ? `<div class="p-3 rounded-xl border border-[#e11d48]/50 text-xs text-[#e11d48] font-semibold" style="background:color-mix(in srgb, #e11d48 8%, var(--card))">${escapeHtml(errMsg)}</div>` : ''}
+          ${parsedPreview ? `
+            <div class="p-4 rounded-xl border border-[#059669]/45 space-y-3" style="background:color-mix(in srgb, #059669 7%, var(--card))">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-sm font-bold text-[#059669]">解析成功：共 ${parsedPreview.logs.length} 次訓練${parsedPreview.dateRange ? `（${parsedPreview.dateRange}）` : ''}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">精準配對 ${parsedPreview.matchedEx} 項${parsedPreview.customEx ? ` · 自動建立自訂動作 ${parsedPreview.customEx} 項` : ''}</div>
+              </div>
+              ${parsedPreview.dateWarnings ? `<div class="p-2 rounded-lg text-xs text-[#b45309] bg-[#fef3c7]/50 border border-[#f59e0b]/40">有 ${parsedPreview.dateWarnings} 筆紀錄缺少有效日期，已暫以今日日期標記。</div>` : ''}
+              ${parsedPreview.unmatchedList && parsedPreview.unmatchedList.length ? `<div class="text-xs text-[var(--muted-foreground)]">將自動保留為自訂動作：${parsedPreview.unmatchedList.map(n => escapeHtml(n)).join('、')}</div>` : ''}
+              <div class="space-y-2 max-h-48 overflow-y-auto">${parsedPreview.logs.map(l => `<div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><span class="font-mono font-bold mr-1.5">${l.date}</span><span class="font-bold">${escapeHtml(l.title)}</span><div class="text-[var(--muted-foreground)] truncate mt-0.5">${l.items.map(it => EX_MAP[it.id]?.name || it.customName).join('、')}</div></div><span class="font-mono font-semibold shrink-0">${l.effectiveSets} 正式組</span></div>`).join('')}</div>
+              <button id="hv-confirm-import" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold" style="background:#059669">確認導入 ${parsedPreview.logs.length} 筆 Hevy 訓練紀錄</button>
+            </div>
+          ` : ''}
+          ${state.history.some(h => h.source === 'hevy') ? `
+            <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+              <span class="text-[var(--muted-foreground)]">目前已有 ${state.history.filter(h => h.source === 'hevy').length} 筆 Hevy 匯入紀錄</span>
+              <button id="hv-wipe-hevy" class="px-3 py-1.5 rounded-lg border border-[#e11d48]/50 text-[#e11d48] font-semibold hover:bg-[#e11d48]/10">刪除所有 Hevy 匯入紀錄</button>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `);
+    document.getElementById('hv-close').onclick = closeModal;
+    const expStrongBtn = document.getElementById('hv-export-strong');
+    if (expStrongBtn) expStrongBtn.onclick = exportHevyStrongCSV;
+    document.getElementById('hv-file-input').onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { const txt = String(rd.result || ''); try { parsedPreview = parseHevyCSV(txt); renderHevyModal(txt); } catch (err) { parsedPreview = null; renderHevyModal(txt, err.message); } };
+      rd.readAsText(f);
+    };
+    document.getElementById('hv-parse-btn').onclick = () => { const txt = document.getElementById('hv-textarea').value; try { parsedPreview = parseHevyCSV(txt); renderHevyModal(txt); } catch (err) { parsedPreview = null; renderHevyModal(txt, err.message); } };
+    const wipeHevyBtn = document.getElementById('hv-wipe-hevy');
+    if (wipeHevyBtn) wipeHevyBtn.onclick = () => {
+      const n = deleteHevyImportedLogs();
+      showToast(`已刪除 ${n} 筆 Hevy 匯入紀錄`, 'success');
+      renderHevyModal(csvText);
+      render();
+    };
+    const confirmBtn = document.getElementById('hv-confirm-import');
+    if (confirmBtn && parsedPreview) {
+      confirmBtn.onclick = () => {
+        registerUnmatchedHevyExercises(parsedPreview.logs);
+        const existingKeys = new Set(state.history.map(h => `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`));
+        let added = 0, skipped = 0;
+        parsedPreview.logs.forEach(l => {
+          const k = `${l.date}|${l.totalSets}|${l.totalVolume}|${l.cardioMins || 0}`;
+          if (existingKeys.has(k)) { skipped++; return; }
+          state.history.push(l); existingKeys.add(k); added++;
+        });
+        savePersisted(); closeModal(); state.tab = 'summary';
+        showToast(`已成功導入 ${added} 筆 Hevy 紀錄${skipped ? `（略過 ${skipped} 筆重複）` : ''}`, 'success'); render();
+      };
+    }
+  }
+  renderHevyModal();
+}
+
+function openPostWorkoutStretchModal(log, newPRs = []) {
+  const routine = generatePostWorkoutStretches(log.items);
+  const totalSec = routine.reduce((s, r) => s + r.sec, 0);
+  const totalMins = Math.max(1, Math.round(totalSec / 60));
+  const checked = new Set();
+  function renderInner() {
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in">
+        <div class="sticky top-0 z-10 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-5 py-4 flex items-center justify-between gap-3">
+          <div><div class="text-xs font-bold uppercase tracking-wider text-[#059669]">WORKOUT LOGGED · RECOVERY PROTOCOL</div><h2 class="text-base sm:text-lg font-bold mt-0.5">專屬練後拉筋指引（${routine.length} 動作 · 約 ${totalMins} 分鐘）</h2></div>
+          <button id="pw-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="p-5 space-y-4">
+          ${newPRs.length ? `
+            <div class="p-3.5 rounded-xl border border-[#d97706]/45 space-y-1.5" style="background:color-mix(in srgb, #d97706 10%, var(--card))">
+              <div class="text-xs sm:text-sm font-bold text-[#b45309] flex items-center gap-1.5">${ic('trophy', 'w-4 h-4')}刷新 ${newPRs.length} 項個人最佳紀錄 (PR)</div>
+              <div class="flex flex-wrap gap-1.5">${newPRs.map(p => `<span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[#d97706]/35">${escapeHtml(p.name)}：${fmtWeight(p.weight, p.unit)}${p.unit} × ${p.reps}</span>`).join('')}</div>
+            </div>
+          ` : ''}
+          <div class="p-3.5 rounded-xl border border-[#059669]/40 flex flex-wrap items-center justify-between gap-3" style="background:color-mix(in srgb, #059669 8%, var(--card))">
+            <div><div class="text-sm font-bold">啟動練後引導拉筋計時器</div><div class="text-xs text-[var(--muted-foreground)]">左右分段計時（附 5 秒換邊預備）、右側姿勢鏡像、停留跟呼吸微動</div></div>
+            <button id="pw-start-timer" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:#059669">${ic('play', 'w-3.5 h-3.5')}開始跟練</button>
+          </div>
+          <div class="space-y-2.5">
+            ${routine.map((r, i) => {
+              const isDone = checked.has(r.stretch.id);
+              return `
+                <div class="p-3 rounded-xl border ${isDone ? 'border-[#059669]/60' : 'border-[var(--border)]'} bg-[var(--background)] flex gap-3 items-start">
+                  <div class="w-20 h-14 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0 overflow-hidden">${renderItemThumbHTML(r.stretch.id, r.stretch.pose, 0.85, 'bodyweight', '#059669')}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2"><div class="font-bold text-xs sm:text-sm truncate">${i + 1}. ${escapeHtml(r.stretch.name)}</div><span class="text-xs font-mono px-2 py-0.5 rounded-md bg-[var(--secondary)] shrink-0">${formatStretchDose(r.stretch)}</span></div>
+                    <div class="text-xs font-semibold text-[#059669] mt-0.5">${escapeHtml(r.reason)}</div>
+                    <p class="text-xs text-[var(--muted-foreground)] mt-1">${escapeHtml(r.stretch.cues[0])}</p>
+                  </div>
+                  <button data-toggle-st="${r.stretch.id}" class="mt-1 w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${isDone ? 'border-[#059669] text-white' : 'border-[var(--border)]'}" style="${isDone ? 'background:#059669' : ''}">${isDone ? ic('check', 'w-3.5 h-3.5') : ''}</button>
+                </div>`;
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+            <button id="pw-skip-to-coach" class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold">略過拉筋，查看分析</button>
+            <button id="pw-mark-done" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:#059669">${ic('check', 'w-4 h-4')}完成拉筋並查看分析</button>
+          </div>
+        </div>
+      </div>
+    `);
+    document.getElementById('pw-close').onclick = closeModal;
+    document.getElementById('pw-skip-to-coach').onclick = () => { closeModal(); state.tab = 'coach'; render(); };
+    document.getElementById('pw-mark-done').onclick = () => {
+      log.stretched = true; log.stretchMins = totalMins;
+      state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: log.date, title: `練後專屬拉筋（${log.muscles.map(m => MUSCLE_MAP[m]?.name || m).join('＋')}）`, minutes: totalMins });
+      savePersisted(); closeModal(); state.tab = 'coach'; showToast('已完成練後拉筋', 'success'); render();
+    };
+    document.getElementById('pw-start-timer').onclick = () => openGuidedStretchPlayer({
+      title: '練後專屬拉筋', minutes: totalMins, steps: routine.map(r => ({ id: r.stretch.id, sec: r.sec })),
+      onComplete: () => { log.stretched = true; log.stretchMins = totalMins; state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: log.date, title: '練後專屬拉筋', minutes: totalMins }); savePersisted(); state.tab = 'coach'; showToast('練後拉筋全部完成', 'success'); render(); }
+    });
+    document.querySelectorAll('[data-toggle-st]').forEach(b => b.onclick = () => { const s = b.dataset.toggleSt; checked.has(s) ? checked.delete(s) : checked.add(s); renderInner(); });
+  }
+  renderInner();
+}
+
+function formatStretchDose(st) {
+  if (!st) return '';
+  if (st.motion === 'flow') return st.sides ? `每側 ${st.duration}s 流動` : `${st.duration}s 流動`;
+  return st.sides ? `每側 ${st.duration}s` : `${st.duration}s`;
+}
+
+function expandStretchPhases(steps) {
+  const phases = [];
+  let move = 0;
+  let lastId = null;
+  (steps || []).forEach(step => {
+    const st = STRETCH_MAP[step.id];
+    if (!st) return;
+    const total = Math.max(10, Math.round(Number(step.sec) || (st.sides ? st.duration * 2 : st.duration)));
+    if (st.id !== lastId) { move++; lastId = st.id; }
+    const flow = st.motion === 'flow';
+    if (st.sides) {
+      const left = Math.max(10, Math.floor(total / 2));
+      const right = Math.max(10, total - left);
+      phases.push({ id: st.id, sec: left, side: 'L', mirror: false, flow, move });
+      phases.push({ id: st.id, sec: right, side: 'R', mirror: true, flow, move });
+    } else {
+      phases.push({ id: st.id, sec: total, side: null, mirror: false, flow, move });
+    }
+  });
+  return phases;
+}
+
+function openGuidedStretchPlayer(plan) {
+  const phases = expandStretchPhases(plan.steps);
+  if (!phases.length) return;
+  const totalMoves = phases[phases.length - 1].move;
+  const actualPlanMins = Math.max(1, Math.round(phases.reduce((s, p) => s + p.sec, 0) / 60));
+  let phaseIdx = 0, remaining = phases[0].sec, running = true, elapsedInStep = 0;
+  let switchPrepSec = 0; // 5-sec side-switch preparation countdown before Right side
+  let animCtrl = null;
+  requestWakeLock();
+
+  function getTotalRemainingSec() {
+    let sum = Math.max(0, remaining) + Math.max(0, switchPrepSec);
+    for (let i = phaseIdx + 1; i < phases.length; i++) sum += phases[i].sec;
+    return sum;
+  }
+
+  function paintLive() {
+    const ph = phases[phaseIdx];
+    const inPrep = switchPrepSec > 0;
+    const pct = inPrep
+      ? Math.max(0, Math.min(100, Math.round(((5 - switchPrepSec) / 5) * 100)))
+      : Math.max(0, Math.min(100, Math.round(((ph.sec - remaining) / Math.max(1, ph.sec)) * 100)));
+    const c = document.getElementById('gp-clock');
+    const bar = document.getElementById('gp-bar');
+    const br = document.getElementById('gp-breath');
+    const tot = document.getElementById('gp-total-rem');
+    if (c) c.textContent = inPrep ? `換邊 ${switchPrepSec}s` : formatMMSS(Math.max(0, remaining));
+    if (bar) bar.style.width = pct + '%';
+    if (tot) tot.textContent = `剩餘 ${formatMMSS(getTotalRemainingSec())}`;
+    if (br) {
+      if (inPrep) {
+        br.innerHTML = ic('swap', 'w-3.5 h-3.5') + '準備切換至右側（姿勢已鏡像）…';
+      } else {
+        const b2 = ((elapsedInStep % 10) + 10) % 10;
+        br.innerHTML = ic('wind', 'w-3.5 h-3.5') + (b2 < 4 ? `慢吸氣 (${4 - b2}s)` : `深呼氣放鬆 (${10 - b2}s)`);
+      }
+    }
+  }
+
+  function renderPlayer() {
+    const ph = phases[phaseIdx];
+    const st = STRETCH_MAP[ph.id];
+    if (!st) { advancePhase(); return; }
+    const pColor = STRETCH_PART_MAP[st.part]?.color || '#059669';
+    const sideColor = ph.side === 'R' ? '#d97706' : '#0284c7';
+    const sideLine = ph.side === 'L' ? `第一側（左） ${ph.sec}s · 完成後將提示換邊`
+      : ph.side === 'R' ? `第二側（右） ${ph.sec}s · 姿勢已左右鏡像`
+      : (ph.flow ? `流動 ${ph.sec}s · 跟着呼吸慢速來回` : `停留 ${ph.sec}s · 雙側同步`);
+    const nextPh = phases[phaseIdx + 1];
+    const nextLabel = switchPrepSec > 0 ? '立即開始' : (!nextPh ? '完成' : (nextPh.id === ph.id && nextPh.side === 'R' ? '換邊' : '下一個'));
+    const gpVm = getPoseViewMeta(st.pose);
+
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl ${gpVm.hasAlt ? 'max-w-xl' : 'max-w-lg'} w-full overflow-hidden shadow-2xl fade-in max-h-[94vh] overflow-y-auto">
+        <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(plan.title)}</div>
+            <div class="flex items-center gap-2 text-sm font-bold font-mono">
+              <span>動作 ${ph.move} / ${totalMoves}</span>
+              <span id="gp-total-rem" class="text-xs font-normal text-[var(--muted-foreground)]">剩餘 ${formatMMSS(getTotalRemainingSec())}</span>
+            </div>
+          </div>
+          <button id="gp-close" title="結束拉筋計時" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="flex gap-1 px-4 pt-3">${phases.map((_, i) => `<div class="h-1.5 flex-1 rounded-full" style="background:${i < phaseIdx ? '#059669' : i === phaseIdx ? pColor : 'var(--border)'}"></div>`).join('')}</div>
+        <div class="p-4 sm:p-5 space-y-3.5">
+          <div class="text-center">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold text-white" style="background:${pColor}">${STRETCH_PART_MAP[st.part]?.name || ''}</span>
+            <h2 class="text-lg font-bold mt-1.5">${escapeHtml(st.name)}</h2>
+            <div id="gp-side" class="text-xs font-bold mt-1" style="color:${sideColor}">${sideLine}</div>
+          </div>
+          <div class="rounded-xl pose-stage border border-[var(--border)] p-2.5 sm:p-3">${renderMediaOrPoseStageHTML('gp-pose', st.id, st.pose, getMediaEntry(st.id) ? 'h-48 sm:h-56' : (gpVm.hasAlt ? 'h-32 sm:h-40' : 'h-44'))}</div>
+          <div class="text-center space-y-2">
+            <div class="flex items-center justify-center gap-2">
+              <div id="gp-clock" class="text-4xl font-bold font-mono tabular-nums" style="color:${switchPrepSec > 0 ? '#d97706' : pColor}">${switchPrepSec > 0 ? `換邊 ${switchPrepSec}s` : formatMMSS(remaining)}</div>
+              ${switchPrepSec === 0 ? `<button id="gp-plus15" title="延長本段 15 秒" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono font-bold hover:border-[var(--accent)]">+15s</button>` : ''}
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div id="gp-bar" class="h-full rounded-full transition-all duration-300" style="width:0%; background:${switchPrepSec > 0 ? '#d97706' : pColor}"></div></div>
+            <div id="gp-breath" class="text-xs font-semibold text-[#059669] flex items-center justify-center gap-1.5">${ic('wind', 'w-3.5 h-3.5')}慢吸氣 (4s)</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
+            ${st.cues.map(c => `<p>· ${escapeHtml(c)}</p>`).join('')}
+            <p class="pt-1 font-semibold text-[#059669]">· ${escapeHtml(st.breathing)}</p>
+            ${ph.side === 'R' ? `<p class="text-[11px] font-semibold text-[#d97706]">· 目前為對側練習，左右方向與上述示範相反即可。</p>` : ''}
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button id="gp-prev" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 ${phaseIdx === 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevLeft', 'w-3.5 h-3.5')}上一個</button>
+            <button id="gp-toggle" class="px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:${pColor}">${running ? ic('pause', 'w-3.5 h-3.5') + '暫停' : ic('play', 'w-3.5 h-3.5') + '繼續'}</button>
+            <button id="gp-next" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1">${nextLabel}${ic('chevRight', 'w-3.5 h-3.5')}</button>
+          </div>
+        </div>
+      </div>
+    `);
+    // Prevent accidental backdrop tap from aborting an active stretch session
+    const mRoot = document.getElementById('modal-root');
+    if (mRoot) mRoot.onclick = null;
+    requestWakeLock();
+    animCtrl = startMediaOrPoseAnim('gp-pose-box', st.id, st.pose, 'bodyweight', pColor, {
+      mirror: ph.mirror,
+      motion: ph.flow ? 'flow' : 'hold',
+      altContainerId: gpVm.hasAlt ? 'gp-pose-alt-box' : null,
+      viewMode: gpVm.hasAlt ? 'dual' : 'primary'
+    });
+    bindPoseViewSwitcher('gp-pose', st.pose, animCtrl);
+    if (!running && animCtrl?.setPaused) animCtrl.setPaused(true);
+    paintLive();
+    document.getElementById('gp-close').onclick = closeModal;
+    const plus15 = document.getElementById('gp-plus15');
+    if (plus15) plus15.onclick = () => {
+      remaining += 15;
+      ph.sec += 15;
+      paintLive();
+      showToast('已延長本段伸展 +15 秒');
+    };
+    document.getElementById('gp-prev').onclick = () => {
+      if (phaseIdx <= 0) return;
+      phaseIdx--;
+      switchPrepSec = 0;
+      remaining = phases[phaseIdx].sec;
+      elapsedInStep = 0;
+      renderPlayer();
+    };
+    document.getElementById('gp-next').onclick = () => {
+      if (switchPrepSec > 0) { switchPrepSec = 0; renderPlayer(); return; }
+      advancePhase();
+    };
+    document.getElementById('gp-toggle').onclick = () => {
+      running = !running;
+      if (animCtrl?.setPaused) animCtrl.setPaused(!running);
+      const b = document.getElementById('gp-toggle');
+      if (b) b.innerHTML = running ? ic('pause', 'w-3.5 h-3.5') + '暫停' : ic('play', 'w-3.5 h-3.5') + '繼續';
+    };
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    state.timerInterval = setInterval(() => {
+      if (!running) return;
+      if (switchPrepSec > 0) {
+        switchPrepSec--;
+        if (switchPrepSec > 0 && switchPrepSec <= 3) playCountdownBeep(false);
+        if (switchPrepSec === 0) { playCountdownBeep(true); renderPlayer(); return; }
+        paintLive();
+        return;
+      }
+      remaining--;
+      elapsedInStep++;
+      if (remaining > 0 && remaining <= 3) playCountdownBeep(false);
+      if (remaining <= 0) { playCountdownBeep(true); advancePhase(); return; }
+      paintLive();
+    }, 1000);
+  }
+
+  function advancePhase() {
+    if (phaseIdx < phases.length - 1) {
+      const prev = phases[phaseIdx];
+      phaseIdx++;
+      const next = phases[phaseIdx];
+      remaining = next.sec;
+      elapsedInStep = 0;
+      if (prev.id === next.id && next.side === 'R') {
+        switchPrepSec = 5;
+        playBeep(587, 160);
+      } else {
+        switchPrepSec = 0;
+      }
+      renderPlayer();
+    } else {
+      playBeep(880, 200); setTimeout(() => playBeep(1174, 280), 200); closeModal();
+      if (plan.onComplete) plan.onComplete();
+      else { state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: formatDateISO(new Date()), title: plan.title, minutes: plan.minutes || actualPlanMins }); savePersisted(); showToast(`已完成「${plan.title}」`, 'success'); render(); }
+    }
+  }
+  renderPlayer();
+}
+
+function openCustomGoalModal() {
+  const cg = { ...DEFAULT_CUSTOM_GOAL, ...(state.customGoal || {}) };
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl fade-in max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">CUSTOM PERSONAL GOAL</div>
+          <h2 class="text-base font-bold mt-0.5">自訂個人訓練目標</h2>
+        </div>
+        <button id="cg-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs">
+        <label class="block space-y-1">
+          <span class="font-semibold">目標名稱</span>
+          <input id="cg-name" type="text" maxlength="16" value="${escapeHtml(cg.name)}" placeholder="例：備賽雕線 / 膝傷恢復期" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-semibold" />
+        </label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block space-y-1">
+            <span class="font-semibold">目標最低下數</span>
+            <input id="cg-rmin" type="number" inputmode="numeric" min="1" max="40" value="${cg.repMin}" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-sm font-bold" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold">目標最高下數（達標升重）</span>
+            <input id="cg-rmax" type="number" inputmode="numeric" min="2" max="60" value="${cg.repMax}" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-sm font-bold" />
+          </label>
+        </div>
+        <label class="block space-y-1">
+          <span class="font-semibold">預設組間休息（秒）</span>
+          <input id="cg-rest" type="number" inputmode="numeric" min="15" max="300" step="5" value="${cg.restSec}" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-sm font-bold" />
+        </label>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="block space-y-1">
+            <span class="font-semibold">單動作組數</span>
+            <select id="cg-sets" class="w-full px-2 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold">
+              <option value="0.65" ${cg.setsMult <= 0.7 ? 'selected' : ''}>65% 精簡</option>
+              <option value="0.8" ${cg.setsMult > 0.7 && cg.setsMult <= 0.9 ? 'selected' : ''}>80% 輕量</option>
+              <option value="1" ${cg.setsMult > 0.9 && cg.setsMult <= 1.05 ? 'selected' : ''}>100% 標準</option>
+              <option value="1.2" ${cg.setsMult > 1.05 && cg.setsMult <= 1.3 ? 'selected' : ''}>120% 高量</option>
+              <option value="1.35" ${cg.setsMult > 1.3 ? 'selected' : ''}>135% 極致</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold">每週肌群目標</span>
+            <select id="cg-weekly" class="w-full px-2 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold">
+              <option value="0.7" ${cg.weeklyScale <= 0.75 ? 'selected' : ''}>70% 維持</option>
+              <option value="0.85" ${cg.weeklyScale > 0.75 && cg.weeklyScale <= 0.92 ? 'selected' : ''}>85% 適中</option>
+              <option value="1" ${cg.weeklyScale > 0.92 && cg.weeklyScale <= 1.08 ? 'selected' : ''}>100% 標準</option>
+              <option value="1.2" ${cg.weeklyScale > 1.08 ? 'selected' : ''}>120% 強化</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold">有氧週目標</span>
+            <select id="cg-cardio" class="w-full px-2 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold">
+              <option value="0.6" ${cg.cardioBias <= 0.75 ? 'selected' : ''}>60% 低</option>
+              <option value="1" ${cg.cardioBias > 0.75 && cg.cardioBias <= 1.15 ? 'selected' : ''}>100% 均衡</option>
+              <option value="1.4" ${cg.cardioBias > 1.15 ? 'selected' : ''}>140% 加強</option>
+            </select>
+          </label>
+        </div>
+        <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed">儲存後將自動同步調整：新動作預設組數與次數、雙重漸進升重上限、組間休息計時器、教練週容量目標與有氧建議。</p>
+        <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+          <button id="cg-cancel" class="btn-ghost px-3.5 py-2 rounded-xl font-semibold">取消</button>
+          <button id="cg-save" class="px-4 py-2 rounded-xl text-white font-semibold" style="background:var(--accent)">套用自訂目標</button>
+        </div>
+      </div>
+    </div>
+  `);
+  document.getElementById('cg-close').onclick = closeModal;
+  document.getElementById('cg-cancel').onclick = closeModal;
+  document.getElementById('cg-save').onclick = () => {
+    const rMin = Math.max(1, Math.min(40, Math.round(Number(document.getElementById('cg-rmin').value) || 8)));
+    const rMax = Math.max(rMin, Math.min(60, Math.round(Number(document.getElementById('cg-rmax').value) || 12)));
+    const restSec = Math.max(15, Math.min(300, Math.round(Number(document.getElementById('cg-rest').value) || 90)));
+    state.customGoal = {
+      name: (document.getElementById('cg-name').value || '自訂目標').trim() || '自訂目標',
+      repMin: rMin,
+      repMax: rMax,
+      restSec,
+      setsMult: Number(document.getElementById('cg-sets').value) || 1.0,
+      weeklyScale: Number(document.getElementById('cg-weekly').value) || 1.0,
+      cardioBias: Number(document.getElementById('cg-cardio').value) || 1.0
+    };
+    setTrainingGoal('custom');
+    closeModal();
+    const gm = getActiveGoalMeta('custom');
+    showToast(`已套用自訂目標「${gm.name}」（${gm.desc}）`, 'success');
+    render();
+  };
+}
+
+function openStretchDetailModal(stId) {
+  const st = STRETCH_MAP[stId]; if (!st) return;
+  const totalSec = st.sides ? st.duration * 2 : st.duration, pColor = STRETCH_PART_MAP[st.part]?.color || '#059669';
+  const doseNote = st.sides
+    ? `計時先左側 ${st.duration} 秒，再右側 ${st.duration} 秒，右側姿勢會左右鏡像。`
+    : `單次停留 ${st.duration} 秒，不用換邊。`;
+  const sdVm = getPoseViewMeta(st.pose);
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl ${sdVm.hasAlt ? 'max-w-xl' : 'max-w-lg'} w-full overflow-hidden shadow-2xl fade-in max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <div><span class="px-2.5 py-0.5 rounded-md text-xs font-bold text-white" style="background:${pColor}">${STRETCH_PART_MAP[st.part]?.name}</span><h2 class="text-base font-bold mt-1">${escapeHtml(st.name)}</h2></div>
+        <button id="sd-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="rounded-xl pose-stage border border-[var(--border)] p-2.5 sm:p-3">
+          ${renderMediaOrPoseStageHTML('sd-pose', st.id, st.pose, getMediaEntry(st.id) ? 'h-48 sm:h-56' : (sdVm.hasAlt ? 'h-36 sm:h-44' : 'h-44'))}
+        </div>
+        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs sm:text-sm">${st.cues.map((c, i) => `<p><strong style="color:${pColor}">${i + 1}.</strong> ${escapeHtml(c)}</p>`).join('')}<p class="pt-1 text-xs font-semibold text-[#059669] flex items-center gap-1">${ic('wind', 'w-3.5 h-3.5')}${escapeHtml(st.breathing)}</p><p class="text-xs text-[var(--muted-foreground)]">${doseNote}${st.motion === 'flow' ? '這是流動動作，姿勢會來回，不要死撐。' : ''}</p></div>
+        <div class="flex justify-end"><button id="sd-timer" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:${pColor}">${ic('play', 'w-3.5 h-3.5')}立即計時伸展</button></div>
+      </div>
+    </div>
+  `);
+  const sdAnim = startMediaOrPoseAnim('sd-pose-box', st.id, st.pose, 'bodyweight', pColor, {
+    motion: st.motion === 'flow' ? 'flow' : 'hold',
+    altContainerId: sdVm.hasAlt ? 'sd-pose-alt-box' : null,
+    viewMode: sdVm.hasAlt ? 'dual' : 'primary'
+  });
+  if (!getMediaEntry(st.id)) bindPoseViewSwitcher('sd-pose', st.pose, sdAnim);
+  document.getElementById('sd-close').onclick = closeModal;
+  document.getElementById('sd-timer').onclick = () => openGuidedStretchPlayer({ title: `單項伸展：${st.name}`, minutes: Math.max(1, Math.round(totalSec / 60)), steps: [{ id: st.id, sec: totalSec }] });
+}
+
+function openPlanPreviewModal(planId) {
+  const plan = STRETCH_PLANS.find(p => p.id === planId); if (!plan) return;
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl fade-in">
+      <div class="sticky top-0 z-10 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-5 py-3.5 flex items-center justify-between gap-2">
+        <div><div class="flex items-center gap-2 text-xs"><span class="px-2.5 py-0.5 rounded-md font-bold text-white" style="background:#059669">${plan.minutes} 分鐘</span><span class="px-2 py-0.5 rounded-md bg-[var(--secondary)]">${escapeHtml(plan.focus)}</span></div><h2 class="text-base sm:text-lg font-bold mt-1">${escapeHtml(plan.title)}</h2></div>
+        <button id="pp-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${escapeHtml(plan.desc)}</p>
+        <p class="text-xs text-[var(--muted-foreground)]">需換邊的動作會拆成左右兩段，第二側姿勢圖會鏡像。計劃總長不變。動作庫與練後拉筋維持每側 30 秒。</p>
+        <div class="space-y-2">${plan.steps.map((step, i) => {
+          const st = STRETCH_MAP[step.id], pc = STRETCH_PART_MAP[st.part]?.color || '#059669';
+          const left = Math.floor(step.sec / 2);
+          const dose = st.sides ? `左 ${left}s＋右 ${step.sec - left}s` : `${step.sec}s`;
+          const kind = st.sides ? '左右分段（右側鏡像）' : (st.motion === 'flow' ? '流動來回' : '雙側同步');
+          return `<div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center gap-3"><div class="w-16 h-11 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0 overflow-hidden">${renderItemThumbHTML(st.id, st.pose, st.motion === 'flow' ? 0.35 : 0.9, 'bodyweight', pc)}</div><div class="flex-1 min-w-0"><div class="text-xs sm:text-sm font-bold truncate">${i + 1}. ${escapeHtml(st.name)}</div><div class="text-xs text-[var(--muted-foreground)]">${STRETCH_PART_MAP[st.part]?.name} · ${kind}</div></div><span class="text-xs font-mono font-semibold shrink-0" style="color:${pc}">${dose}</span></div>`;
+        }).join('')}</div>
+        <button id="pp-start" class="w-full py-2.5 rounded-xl text-white text-sm font-semibold flex items-center justify-center gap-1.5" style="background:#059669">${ic('play', 'w-4 h-4')}開始跟練計時（${plan.minutes} 分鐘）</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('pp-close').onclick = closeModal;
+  document.getElementById('pp-start').onclick = () => openGuidedStretchPlayer(plan);
+}
+
+// =========================================================================
+// HIIT / TABATA / EMOM / NORWEGIAN 4x4 INTERVAL CONDITIONING TIMER MODAL
+// =========================================================================
+const INTERVAL_PRESETS = {
+  tabata: { id: 'tabata', name: 'Tabata 經典', work: 20, rest: 10, rounds: 8, zone: 5, color: '#e11d48', desc: '20 秒極限全力 / 10 秒休 × 8 輪（共 4 分鐘）' },
+  hiit_40_20: { id: 'hiit_40_20', name: 'HIIT 燃脂 40/20', work: 40, rest: 20, rounds: 10, zone: 4, color: '#f97316', desc: '40 秒高強度輸出 / 20 秒緩和 × 10 輪（共 10 分鐘）' },
+  emom_10: { id: 'emom_10', name: 'EMOM 10 分鐘', work: 50, rest: 10, rounds: 10, zone: 4, color: '#0284c7', desc: '每分鐘做完目標下數，剩餘時間休息 × 10 輪' },
+  norwegian: { id: 'norwegian', name: '挪威 4×4 VO2max', work: 240, rest: 180, rounds: 4, zone: 5, color: '#7c3aed', desc: '4 分鐘 Zone 4–5 高強度 / 3 分鐘輕鬆 × 4 輪（28 分）' }
+};
+
+function openIntervalTimerModal(presetKey = 'tabata') {
+  const init = INTERVAL_PRESETS[presetKey] || INTERVAL_PRESETS.tabata;
+  let cfg = { work: init.work, rest: init.rest, rounds: init.rounds, zone: init.zone, name: init.name };
+  let phase = 'ready'; // ready | work | rest | done
+  let curRound = 1, remain = 5, running = false;
+
+  const paint = () => {
+    const phaseMeta = phase === 'work' ? { label: '全力輸出 (WORK)', col: '#e11d48', bg: 'rgba(225,29,72,0.12)' }
+      : phase === 'rest' ? { label: '恢復換氣 (REST)', col: '#059669', bg: 'rgba(5,150,105,0.12)' }
+      : phase === 'done' ? { label: '間歇完成！', col: '#0284c7', bg: 'rgba(2,132,199,0.12)' }
+      : { label: '預備起跑 (READY)', col: '#d97706', bg: 'rgba(217,119,6,0.12)' };
+    const totalMins = Math.max(1, Math.round(((cfg.work + cfg.rest) * cfg.rounds) / 60));
+
+    openModal(`
+      <div class="w-full max-w-md rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden fade-in max-h-[92vh] overflow-y-auto">
+        <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('flame', 'w-4 h-4 text-[#f97316]')}間歇體能計時器（HIIT / Tabata / EMOM）</h3>
+          <button id="iv-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-2 gap-1.5">
+            ${Object.values(INTERVAL_PRESETS).map(p => `
+              <button data-iv-preset="${p.id}" class="p-2 rounded-xl border text-left transition-all ${cfg.name === p.name ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${cfg.name === p.name ? `background:${p.color}; border-color:${p.color}` : ''}">
+                <div class="text-xs font-bold">${p.name}</div>
+                <div class="text-xs opacity-80 font-mono">${p.work}s / ${p.rest}s × ${p.rounds}</div>
+              </button>`).join('')}
+          </div>
+
+          <div class="rounded-2xl p-5 text-center space-y-2 border" style="background:${phaseMeta.bg}; border-color:${phaseMeta.col}">
+            <div class="text-xs font-bold tracking-wide" style="color:${phaseMeta.col}">${phaseMeta.label}</div>
+            <div class="text-5xl font-bold font-mono tabular-nums" style="color:${phaseMeta.col}">${formatMMSS(remain)}</div>
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">第 <strong>${Math.min(curRound, cfg.rounds)} / ${cfg.rounds}</strong> 輪 · 預估總長 ${totalMins} 分鐘 · 目標 Zone ${cfg.zone}</div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <label class="p-2 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <span class="text-[var(--muted-foreground)] block">衝刺(秒)</span>
+              <input id="iv-work" type="number" inputmode="numeric" min="5" max="600" value="${cfg.work}" class="w-full bg-transparent font-mono font-bold text-sm" />
+            </label>
+            <label class="p-2 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <span class="text-[var(--muted-foreground)] block">休息(秒)</span>
+              <input id="iv-rest" type="number" inputmode="numeric" min="0" max="300" value="${cfg.rest}" class="w-full bg-transparent font-mono font-bold text-sm" />
+            </label>
+            <label class="p-2 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <span class="text-[var(--muted-foreground)] block">總輪數</span>
+              <input id="iv-rounds" type="number" inputmode="numeric" min="1" max="30" value="${cfg.rounds}" class="w-full bg-transparent font-mono font-bold text-sm" />
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="iv-toggle" class="flex-1 py-2.5 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-1.5" style="background:${running ? '#d97706' : 'var(--accent)'}">${running ? ic('pause', 'w-4 h-4') : ic('play', 'w-4 h-4')}${running ? '暫停' : phase === 'done' ? '重新開始' : '開始計時'}</button>
+            <button id="iv-reset" class="btn-ghost px-3.5 py-2.5 rounded-xl text-xs font-semibold">重置</button>
+          </div>
+
+          <button id="iv-log-done" class="w-full py-2 rounded-xl border border-[#06b6d4] text-[#0891b2] text-xs font-bold flex items-center justify-center gap-1.5" style="background:color-mix(in srgb, #06b6d4 10%, var(--card))">${ic('check', 'w-3.5 h-3.5')}將本次 ${totalMins} 分鐘間歇 (Z${cfg.zone}) 記進今日日誌</button>
+        </div>
+      </div>
+    `);
+
+    document.getElementById('iv-close').onclick = closeModal;
+    document.querySelectorAll('[data-iv-preset]').forEach(b => b.onclick = () => {
+      stopModalTimers();
+      const p = INTERVAL_PRESETS[b.dataset.ivPreset];
+      cfg = { work: p.work, rest: p.rest, rounds: p.rounds, zone: p.zone, name: p.name };
+      phase = 'ready'; curRound = 1; remain = 5; running = false;
+      paint();
+    });
+    const syncInputs = () => {
+      cfg.work = Math.max(5, Math.min(600, parseInt(document.getElementById('iv-work').value, 10) || 20));
+      cfg.rest = Math.max(0, Math.min(300, parseInt(document.getElementById('iv-rest').value, 10) || 10));
+      cfg.rounds = Math.max(1, Math.min(30, parseInt(document.getElementById('iv-rounds').value, 10) || 8));
+      cfg.name = '自訂間歇';
+    };
+    ['iv-work', 'iv-rest', 'iv-rounds'].forEach(id => {
+      document.getElementById(id).onchange = () => { if (!running) { syncInputs(); phase = 'ready'; curRound = 1; remain = 5; paint(); } };
+    });
+    document.getElementById('iv-reset').onclick = () => {
+      stopModalTimers(); phase = 'ready'; curRound = 1; remain = 5; running = false; paint();
+    };
+    document.getElementById('iv-toggle').onclick = () => {
+      if (phase === 'done') { phase = 'ready'; curRound = 1; remain = 5; }
+      running = !running;
+      if (running) {
+        syncInputs();
+        playBeep(660, 120);
+        paint();
+        state.timerInterval = setInterval(() => {
+          remain--;
+          if (remain > 0 && remain <= 3) playBeep(523, 90);
+          if (remain <= 0) {
+            if (phase === 'ready') {
+              phase = 'work'; remain = cfg.work; playBeep(880, 260);
+            } else if (phase === 'work') {
+              if (curRound >= cfg.rounds) {
+                phase = 'done'; running = false; stopModalTimers(); playBeep(1046, 360);
+              } else if (cfg.rest > 0) {
+                phase = 'rest'; remain = cfg.rest; playBeep(440, 220);
+              } else {
+                curRound++; remain = cfg.work; playBeep(880, 240);
+              }
+            } else if (phase === 'rest') {
+              curRound++; phase = 'work'; remain = cfg.work; playBeep(880, 260);
+            }
+          }
+          paint();
+        }, 1000);
+      } else {
+        stopModalTimers();
+        paint();
+      }
+    };
+    document.getElementById('iv-log-done').onclick = () => {
+      stopModalTimers();
+      const totMin = Math.max(1, Math.round(((cfg.work + cfg.rest) * cfg.rounds) / 60));
+      const exId = cfg.name.includes('挪威') ? 'cardio_sprint_intervals' : 'cardio_burpee';
+      const ex = EX_MAP[exId] || EX_MAP['cardio_burpee'];
+      const entry = {
+        id: ex.id, variantId: null, weightUnit: 'kg', unit: '分', supersetNext: false,
+        sets: [{ weight: 0, reps: totMin, zone: cfg.zone, type: 'N', done: true }]
+      };
+      const existIdx = state.queue.findIndex(q => q.id === ex.id);
+      if (existIdx >= 0) state.queue[existIdx].sets.push({ weight: 0, reps: totMin, zone: cfg.zone, type: 'N', done: true });
+      else state.queue.push(entry);
+      if (!state.workoutStartTs) state.workoutStartTs = Date.now();
+      closeModal();
+      state.tab = 'train';
+      showToast(`已記錄 ${totMin} 分鐘「${cfg.name} (Z${cfg.zone})」至今日日誌`, 'success');
+      render();
+    };
+  };
+  paint();
+}
+

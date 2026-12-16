@@ -1,16 +1,20 @@
-const APP_VERSION = '9.6';
-const CACHE_NAME = 'fitlogic-pro-v9-cache-07';
+const APP_VERSION = '10.0';
+const CACHE_NAME = 'fitlogic-pro-v10-cache-01';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './css/tailwind.min.css',
   './css/app.css',
   './js/data/media-map.js',
   './js/data/exercises.js',
   './js/data/stretches.js',
-  './js/engine/pose-fallback.js',
+  './js/engine/icons-anatomy.js',
   './js/engine/media-player.js',
-  './js/app.js',
+  './js/engine/analytics.js',
+  './js/engine/sync.js',
+  './js/ui/modals.js',
+  './js/ui/tabs.js',
   './js/pwa-update.js',
   './assets/custom/wall_angel_0.webp',
   './assets/custom/wall_angel_1.webp',

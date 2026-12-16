@@ -1,0 +1,2076 @@
+// FitLogic Pro v10.0 — Engine: Sync, Persistence, Health, State & Smart Recommendations
+'use strict';
+// =========================================================================
+// 10. HEVY CSV IMPORT + STANDARD CSV EXPORT + FL7 CROSS-DEVICE SYNC
+// =========================================================================
+const HEVY_SYNONYMS = {
+  // Chest
+  'bench press (dumbbell)': 'db_bench_press', 'dumbbell bench press': 'db_bench_press', 'flat bench press (dumbbell)': 'db_bench_press',
+  'incline bench press (dumbbell)': 'db_incline_press', 'incline dumbbell press': 'db_incline_press', 'incline chest press (dumbbell)': 'db_incline_press',
+  'decline bench press (dumbbell)': 'db_decline_press', 'chest fly (dumbbell)': 'db_fly', 'dumbbell fly': 'db_fly', 'incline chest fly (dumbbell)': 'db_incline_fly',
+  'bench press (barbell)': 'bb_bench_press', 'barbell bench press': 'bb_bench_press',
+  'incline bench press (barbell)': 'bb_incline_press', 'decline bench press (barbell)': 'bb_decline_press',
+  'bench press (smith machine)': 'smith_incline_press', 'incline bench press (smith machine)': 'smith_incline_press',
+  'cable fly crossovers': 'cable_fly_mid', 'chest fly (cable)': 'cable_fly_mid', 'cable crossover': 'cable_fly_mid',
+  'low to high cable fly': 'cable_fly_low', 'high to low cable fly': 'cable_fly_high',
+  'chest press (machine)': 'machine_chest_press', 'incline chest press (machine)': 'machine_incline_press', 'decline chest press (machine)': 'machine_decline_press', 'iso-lateral chest press (machine)': 'machine_chest_press',
+  'butterfly (pec deck)': 'pec_deck_fly', 'pec deck': 'pec_deck_fly', 'chest fly (machine)': 'pec_deck_fly',
+  'push up': 'bw_pushup', 'push-up': 'bw_pushup', 'push ups': 'bw_pushup', 'incline push up': 'bw_incline_pushup', 'knee push up': 'bw_knee_pushup',
+  'chest dip': 'dip_chest', 'chest dip (assisted)': 'dip_chest', 'chest dip (weighted)': 'dip_chest', 'dips': 'dip_chest',
+  // Back
+  'pull up': 'bw_pullup', 'pull-up': 'bw_pullup', 'pull up (assisted)': 'bw_pullup', 'pull up (weighted)': 'bw_pullup',
+  'chin up': 'bw_chinup', 'chin-up': 'bw_chinup', 'chin up (assisted)': 'bw_chinup', 'chin up (weighted)': 'bw_chinup',
+  'lat pulldown (cable)': 'cable_lat_pulldown', 'lat pulldown (machine)': 'machine_lat_pulldown', 'lat pulldown - close grip (cable)': 'cable_close_pulldown',
+  'lat pulldown - wide grip (cable)': 'cable_lat_pulldown', 'reverse grip lat pulldown (cable)': 'cable_lat_pulldown',
+  'seated cable row': 'cable_seated_row', 'seated cable row - v grip (cable)': 'cable_seated_row', 'seated cable row - bar grip': 'cable_seated_row', 'seated row (cable)': 'cable_seated_row',
+  'single arm cable row': 'cable_single_arm_row', 'seated cable row - single arm': 'cable_single_arm_row',
+  'bent over row (barbell)': 'bb_bent_row', 'barbell row': 'bb_bent_row', 'pendlay row': 'bb_pendlay_row', 'pendlay row (barbell)': 'bb_pendlay_row',
+  'dumbbell row': 'db_one_arm_row', 'single arm dumbbell row': 'db_one_arm_row', 'one arm dumbbell row': 'db_one_arm_row',
+  'bent over row (dumbbell)': 'db_bent_row', 'chest supported incline row (dumbbell)': 'db_chest_supported_row', 'incline row (dumbbell)': 'db_chest_supported_row',
+  'seated row (machine)': 'machine_row', 'iso-lateral row (machine)': 'machine_row', 'iso-lateral high row (machine)': 'machine_row',
+  't bar row': 'machine_tbar_row', 'chest supported t bar row': 'machine_tbar_row', 't bar row (machine)': 'machine_tbar_row',
+  'straight arm lat pulldown (cable)': 'cable_straight_arm_pulldown', 'pullover (dumbbell)': 'db_pullover', 'pullover (machine)': 'db_pullover',
+  'shrug (dumbbell)': 'db_shrug', 'shrug (barbell)': 'db_shrug', 'shrug (smith machine)': 'db_shrug',
+  'back extension': 'bw_back_extension', 'back extension (hyperextension)': 'bw_back_extension', 'back extension (weighted hyperextension)': 'bw_back_extension',
+  'band pullaparts': 'band_pull_apart', 'superman': 'bw_superman',
+  // Shoulders
+  'shoulder press (dumbbell)': 'db_ohp', 'seated shoulder press (dumbbell)': 'db_ohp', 'overhead press (dumbbell)': 'db_ohp', 'seated overhead press (dumbbell)': 'db_ohp',
+  'arnold press (dumbbell)': 'db_arnold_press', 'overhead press (barbell)': 'bb_ohp', 'military press (barbell)': 'bb_ohp', 'seated overhead press (barbell)': 'bb_ohp',
+  'overhead press (smith machine)': 'bb_ohp', 'push press': 'bb_push_press',
+  'shoulder press (machine)': 'machine_shoulder_press', 'seated shoulder press (machine)': 'machine_shoulder_press',
+  'lateral raise (dumbbell)': 'db_lat_raise', 'lateral raise (cable)': 'cable_lat_raise', 'lateral raise (machine)': 'cable_lat_raise', 'single arm lateral raise (cable)': 'cable_lat_raise',
+  'front raise (dumbbell)': 'db_front_raise', 'front raise (cable)': 'db_front_raise', 'front raise (barbell)': 'db_front_raise',
+  'rear delt reverse fly (dumbbell)': 'db_rear_fly', 'reverse fly (dumbbell)': 'db_rear_fly',
+  'reverse fly single arm (cable)': 'cable_rear_cross', 'rear delt reverse fly (cable)': 'cable_rear_cross',
+  'reverse fly (machine)': 'reverse_pec_deck', 'rear delt reverse fly (machine)': 'reverse_pec_deck',
+  'face pull': 'cable_face_pull', 'face pull (cable)': 'cable_face_pull', 'upright row (dumbbell)': 'db_upright_row', 'upright row (barbell)': 'db_upright_row',
+  // Arms
+  'bicep curl (dumbbell)': 'db_bicep_curl', 'seated bicep curl (dumbbell)': 'db_bicep_curl', 'alternating bicep curl (dumbbell)': 'db_bicep_curl',
+  'hammer curl (dumbbell)': 'db_hammer_curl', 'incline curl (dumbbell)': 'db_incline_curl', 'seated incline curl (dumbbell)': 'db_incline_curl',
+  'concentration curl': 'db_concentration_curl', 'concentration curl (dumbbell)': 'db_concentration_curl',
+  'bicep curl (barbell)': 'bb_bicep_curl', 'ez bar biceps curl': 'bb_ez_curl', 'ez bar curl': 'bb_ez_curl',
+  'bicep curl (cable)': 'cable_bicep_curl', 'hammer curl (cable)': 'cable_hammer_curl',
+  'preacher curl (machine)': 'machine_preacher_curl', 'preacher curl (barbell)': 'machine_preacher_curl', 'preacher curl (dumbbell)': 'machine_preacher_curl', 'bicep curl (machine)': 'machine_preacher_curl',
+  'triceps extension (dumbbell)': 'db_tricep_ext', 'overhead triceps extension (dumbbell)': 'db_tricep_ext',
+  'skullcrusher (dumbbell)': 'db_skullcrusher', 'skullcrusher (barbell)': 'db_skullcrusher', 'skullcrusher (ez bar)': 'db_skullcrusher',
+  'triceps kickback (dumbbell)': 'db_tricep_kickback', 'triceps kickback (cable)': 'db_tricep_kickback',
+  'close grip bench press (barbell)': 'bb_close_bench',
+  'triceps pushdown': 'cable_tricep_pushdown', 'triceps pushdown (cable)': 'cable_tricep_pushdown', 'triceps rope pushdown': 'cable_tricep_pushdown', 'triceps rope pushdown (cable)': 'cable_tricep_pushdown',
+  'triceps extension (cable)': 'cable_overhead_tricep', 'overhead triceps extension (cable)': 'cable_overhead_tricep', 'single arm triceps extension (cable)': 'cable_overhead_tricep',
+  'triceps dip': 'dip_tricep', 'triceps dip (assisted)': 'machine_tricep_dip', 'seated dip machine': 'machine_tricep_dip', 'bench dip': 'bw_bench_dip',
+  'farmer walk': 'db_farmer_walk', 'farmers walk': 'db_farmer_walk', 'wrist curl (dumbbell)': 'db_wrist_curl',
+  // Legs & Glutes
+  'squat (barbell)': 'bb_back_squat', 'back squat (barbell)': 'bb_back_squat', 'squat (smith machine)': 'smith_squat',
+  'front squat': 'bb_front_squat', 'front squat (barbell)': 'bb_front_squat', 'goblet squat': 'db_goblet_squat', 'goblet squat (dumbbell)': 'db_goblet_squat',
+  'squat (bodyweight)': 'bw_air_squat', 'air squat': 'bw_air_squat',
+  'deadlift (barbell)': 'bb_deadlift', 'deadlift': 'bb_deadlift', 'deadlift (smith machine)': 'bb_deadlift', 'deadlift (dumbbell)': 'db_rdl', 'deadlift (trap bar)': 'bb_trap_bar_deadlift', 'trap bar deadlift': 'bb_trap_bar_deadlift', 'sumo deadlift': 'bb_sumo_deadlift', 'sumo deadlift (barbell)': 'bb_sumo_deadlift',
+  'romanian deadlift (dumbbell)': 'db_rdl', 'romanian deadlift (barbell)': 'bb_rdl', 'romanian deadlift (smith machine)': 'bb_rdl', 'romanian deadlift': 'bb_rdl', 'rdl': 'bb_rdl', 'rdl (barbell)': 'bb_rdl', 'bb rdl': 'bb_rdl', 'rdl (dumbbell)': 'db_rdl', 'db rdl': 'db_rdl', 'single leg romanian deadlift (dumbbell)': 'db_single_leg_rdl', 'single leg romanian deadlift (barbell)': 'db_single_leg_rdl', 'stiff leg deadlift (barbell)': 'bb_rdl', 'stiff legged deadlift (barbell)': 'bb_rdl', 'stiff legged deadlift': 'bb_rdl', 'straight leg deadlift': 'bb_rdl', 'straight leg deadlift (barbell)': 'bb_rdl', 'straight leg deadlift (dumbbell)': 'db_rdl',
+  'bulgarian split squat': 'db_bulgarian_split', 'bulgarian split squat (dumbbell)': 'db_bulgarian_split', 'bulgarian split squat (smith machine)': 'db_bulgarian_split', 'split squat (dumbbell)': 'db_bulgarian_split',
+  'lunge (dumbbell)': 'db_walking_lunge', 'walking lunge (dumbbell)': 'db_walking_lunge', 'walking lunge': 'db_walking_lunge', 'reverse lunge (dumbbell)': 'db_walking_lunge', 'lunge (barbell)': 'db_walking_lunge',
+  'sumo squat': 'db_sumo_squat', 'sumo squat (dumbbell)': 'db_sumo_squat', 'step up': 'db_step_up', 'step up (dumbbell)': 'db_step_up',
+  'hip thrust (barbell)': 'bb_hip_thrust', 'hip thrust (machine)': 'machine_hip_thrust', 'hip thrust (smith machine)': 'bb_hip_thrust',
+  'good morning (barbell)': 'bb_good_morning', 'back extension (machine)': 'bw_back_extension',
+  'iso-lateral chest press': 'machine_chest_press', 'iso-lateral row': 'machine_row', 'shoulder press (smith machine)': 'machine_shoulder_press',
+  'lat pulldown - underhand (cable)': 'cable_close_pulldown', 'bicep curl (ez bar)': 'bb_ez_curl', 'preacher curl (ez bar)': 'machine_preacher_curl',
+  'leg press (machine)': 'machine_leg_press', 'leg press horizontal (machine)': 'machine_leg_press', 'single leg press (machine)': 'machine_leg_press',
+  'leg extension (machine)': 'machine_leg_ext', 'hack squat (machine)': 'machine_hack_squat', 'pendulum squat (machine)': 'machine_hack_squat',
+  'belt squat (machine)': 'machine_belt_squat', 'v squat (machine)': 'machine_v_squat',
+  'lying leg curl (machine)': 'machine_leg_curl', 'seated leg curl (machine)': 'machine_seated_leg_curl', 'standing leg curl (machine)': 'machine_leg_curl',
+  'standing calf raise (dumbbell)': 'db_calf_raise', 'standing calf raise (machine)': 'db_calf_raise', 'calf press (machine)': 'db_calf_raise',
+  'seated calf raise': 'machine_seated_calf', 'seated calf raise (machine)': 'machine_seated_calf',
+  'hip abduction (machine)': 'machine_hip_abduction', 'hip adduction (machine)': 'machine_hip_adduction',
+  'glute kickback (cable)': 'cable_glute_kickback', 'glute kickback (machine)': 'machine_glute_kickback',
+  'kettlebell swing': 'kb_swing', 'glute bridge': 'bw_glute_bridge', 'jump squat': 'bw_jump_squat',
+  // Core
+  'plank': 'bw_plank', 'side plank': 'bw_side_plank', 'dead bug': 'bw_dead_bug', 'bird dog': 'bw_bird_dog',
+  'bicycle crunch': 'bw_bicycle_crunch', 'reverse crunch': 'bw_reverse_crunch', 'russian twist': 'bw_russian_twist',
+  'v up': 'bw_v_up', 'hollow body hold': 'bw_hollow_hold', 'mountain climber': 'bw_mountain_climber',
+  'ab wheel': 'bw_ab_wheel', 'hanging leg raise': 'pullup_hanging_leg_raise', 'hanging knee raise': 'pullup_hanging_knee_raise',
+  'cable crunch': 'cable_crunch', 'crunch (machine)': 'machine_ab_crunch', 'ab crunch (machine)': 'machine_ab_crunch',
+  'torso rotation (machine)': 'machine_torso_rotation',
+  'crunch': 'bw_crunch', 'sit up': 'bw_crunch', 'woodchopper': 'cable_woodchop', 'pallof press': 'cable_pallof_press',
+  // Cardio & Hybrid
+  'treadmill': 'cardio_treadmill_run', 'running': 'cardio_zone2_run', 'outdoor run': 'cardio_zone2_run', 'jogging': 'cardio_zone2_run',
+  'walking': 'cardio_brisk_walk', 'hiking': 'cardio_hiking', 'cycling': 'cardio_spin_bike', 'spinning': 'cardio_spin_bike', 'stationary bike': 'cardio_spin_bike',
+  'rowing machine': 'cardio_rowing_erg', 'rowing': 'cardio_rowing_erg', 'elliptical trainer': 'cardio_elliptical', 'elliptical': 'cardio_elliptical',
+  'stair machine (floors)': 'cardio_stair_climber', 'stair machine (steps)': 'cardio_stair_climber', 'stairmaster': 'cardio_stair_climber',
+  'jump rope': 'cardio_jump_rope', 'swimming': 'cardio_swimming_free', 'burpee': 'cardio_burpee', 'battle ropes': 'cardio_battle_ropes', 'sled push': 'sled_power_push', 'sled pull': 'cardio_sled_drag'
+};
+
+function inferMuscleFromTitle(title) {
+  const s = String(title || '').toLowerCase();
+  // 1. Cardio (guard against walking lunge / farmer walk / barbell row)
+  if (/(treadmill|\brun\b|running|\bjog|hiking|\bhike\b|cycl|bike|spin|rowing machine|\berg\b|elliptical|stair|swim|jump rope|burpee|battle rope|cardio|跑步|單車|飛輪|游泳|跳繩|有氧|划船機)/.test(s) || (/\bwalk/.test(s) && !/lunge|farmer|suitcase|carry/.test(s))) return 'cardio';
+  // 2. Power / Plyometrics
+  if (/(box jump|med.?ball|power clean|hang clean|\bsnatch\b|plyo|跳箱|藥球|爆發|高翻|抓舉)/.test(s)) return 'power';
+  // 3. Core explicit (hanging leg raise must NOT be stolen by "leg")
+  if (/(hanging leg raise|hanging knee raise|\bplank\b|crunch|sit[\s-]?up|dead bug|bird dog|russian twist|woodchop|pallof|torso rotation|ab wheel|hollow|mountain climber|v[\s-]?up|suitcase|捲腹|舉腿|棒式|平板撐|死蟲|鳥狗|腹肌|腹斜)/.test(s)) return 'core';
+  // 4. Legs & Glutes BEFORE back/arms/chest (so Back Squat, Leg Curl, Glute Kickback, Smith RDL, Walking Lunge all classify as legs!)
+  if (/(\bsquat|deadlift|\brdl\b|lunge|\bleg\b|legs|calf|calves|glute|\bhip\b|hamstring|quad|adduct|abduct|good morning|pull.?through|step[\s-]?up|kettlebell swing|kb swing|hack|pendulum|belt squat|v[\s-]?squat|深蹲|硬舉|硬拉|羅馬尼亞|弓箭步|腿|臀|小腿|髖|內收|外展|早安)/.test(s)) return 'legs';
+  // 5. Arms BEFORE chest/back (so Bench Dip, Incline Bench Curl, Close-Grip Bench classify as arms!)
+  if (/(\bcurl|tricep|bicep|skull|pushdown|kickback|wrist|forearm|farmer|bench dip|close[\s-]?grip bench|二頭|三頭|彎舉|下壓|前臂|腕|農夫|手臂)/.test(s)) return 'arms';
+  // 6. Shoulders BEFORE back/chest (so Lateral Raise doesn't match "lat" and Rear Delt Fly doesn't match "fly"!)
+  if (/(shoulder|\bohp\b|overhead press|military press|lateral raise|front raise|rear delt|reverse fly|reverse pec|\bdelt|face pull|arnold|upright row|landmine press|肩|三角肌|側平舉|前平舉|後束|面拉|臉拉|阿諾)/.test(s)) return 'shoulders';
+  // 7. Chest
+  if (/(\bbench\b|chest|\bpec\b|chest fly|butterfly|push[\s-]?up|chest dip|\bdips?\b|臥推|推胸|夾胸|蝴蝶機|胸|伏地挺身|掌上壓)/.test(s)) return 'chest';
+  // 8. Back (strict word boundaries so "machine" NEVER matches "chin" and "lateral" NEVER matches "lat"!)
+  if (/(\bpull[\s-]?up|\bchin[\s-]?up|\brow\b|\brows\b|\blat\b|\blats\b|pulldown|shrug|\bback\b|pullover|t[\s-]?bar|hyperextension|superman|背|划船|下拉|高拉|引體|聳肩|羅馬椅|山羊挺身)/.test(s)) return 'back';
+  return 'core';
+}
+
+function inferPrimaryMusclesFromTitle(title, muscle) {
+  const s = String(title || '').toLowerCase();
+  if (muscle === 'legs') {
+    if (/deadlift|\brdl\b|hamstring|leg curl|good morning|硬舉|硬拉|羅馬尼亞|腿後/.test(s)) return ['腿後側肌群（膕繩肌）', '臀大肌'];
+    if (/glute|hip thrust|kickback|abduct|bridge|臀|外展/.test(s)) return ['臀大肌', '臀中肌'];
+    if (/adduct|內收/.test(s)) return ['大腿內收肌群'];
+    if (/calf|calves|提踵|小腿/.test(s)) return ['腓腸肌', '比目魚肌'];
+    return ['股四頭肌', '臀大肌'];
+  }
+  if (muscle === 'chest') return ['胸大肌'];
+  if (muscle === 'back') {
+    if (/shrug|聳肩/.test(s)) return ['上斜方肌'];
+    if (/extension|hyper|superman|下背|羅馬椅/.test(s)) return ['豎脊肌（下背）', '臀大肌'];
+    return ['背闊肌', '菱形肌'];
+  }
+  if (muscle === 'shoulders') {
+    if (/rear|reverse|face pull|後束|面拉|臉拉/.test(s)) return ['後束三角肌'];
+    if (/lateral|側平舉/.test(s)) return ['中束三角肌'];
+    return ['前束三角肌', '中束三角肌'];
+  }
+  if (muscle === 'arms') {
+    if (/tricep|pushdown|skull|dip|三頭/.test(s)) return ['肱三頭肌'];
+    if (/wrist|farmer|forearm|前臂|農夫/.test(s)) return ['前臂屈肌（握力）'];
+    return ['肱二頭肌'];
+  }
+  if (muscle === 'core') {
+    if (/twist|rotation|oblique|woodchop|side plank|腹斜|旋轉/.test(s)) return ['腹內外斜肌'];
+    return ['腹直肌', '腹橫肌'];
+  }
+  return [MUSCLE_MAP[muscle]?.name || '核心'];
+}
+
+function inferEquipFromTitle(title) {
+  const s = String(title || '').toLowerCase();
+  if (/smith|史密斯/.test(s)) return 'machine';
+  if (/barbell|ez bar|trap bar|槓鈴/.test(s)) return 'barbell';
+  if (/dumbbell|啞鈴/.test(s)) return 'dumbbell';
+  if (/cable|rope|滑輪|繩索|龍門/.test(s)) return 'cable';
+  if (/machine|pec deck|leg press|hack|器械|機械/.test(s)) return 'machine';
+  if (/kettlebell|壺鈴/.test(s)) return 'kettlebell';
+  if (/band|彈力帶/.test(s)) return 'band';
+  return 'bodyweight';
+}
+
+function matchHevyExercise(hevyTitle) {
+  const raw = String(hevyTitle || '').trim();
+  const norm = raw.toLowerCase().replace(/\s+/g, ' ');
+  if (HEVY_SYNONYMS[norm] && EX_MAP[HEVY_SYNONYMS[norm]]) return { id: HEVY_SYNONYMS[norm], matched: true };
+  // Also try exact Chinese or English match against EXERCISES
+  const exact = EXERCISES.find(ex => ex.name.toLowerCase() === norm || ex.en.toLowerCase() === norm);
+  if (exact) return { id: exact.id, matched: true };
+
+  const hevyEquip = inferEquipFromTitle(norm);
+  const inferredMuscle = inferMuscleFromTitle(norm);
+  const hevyIncline = /incline|上斜/.test(norm);
+  const hevyDecline = /decline|下斜/.test(norm);
+  const stopWords = new Set(['the', 'and', 'with', 'for', 'bar', 'grip', 'wide', 'close', 'single', 'arm', 'seated', 'standing', 'machine', 'smith', 'cable', 'dumbbell', 'barbell']);
+  const tokens = norm.replace(/[(),-/]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w));
+
+  let best = null, bestScore = 0;
+  EXERCISES.forEach(ex => {
+    // Prevent catastrophic cross-muscle false matches (e.g., Straight Leg Deadlift -> Hanging Leg Raise, Back Extension -> Leg Extension)
+    if (inferredMuscle && ex.muscle !== inferredMuscle) return;
+    const target = (ex.en + ' ' + ex.name).toLowerCase();
+    // Prevent incline/decline mismatch on presses/flyes
+    if (hevyIncline !== /incline|上斜/.test(target) && /press|fly|bench|臥推|飛鳥/.test(norm)) return;
+    if (hevyDecline !== /decline|下斜/.test(target) && /press|fly|bench|臥推|飛鳥/.test(norm)) return;
+    let sc = 0;
+    tokens.forEach(tok => { if (target.includes(tok)) sc += 1; });
+    if (sc < 2 && tokens.length >= 2) return;
+    if (sc === 0) return;
+    let score = tokens.length ? sc / tokens.length : 0;
+    if (hevyEquip !== 'bodyweight' && ex.equipment === hevyEquip) score += 0.22;
+    else if (hevyEquip !== 'bodyweight' && ex.equipment !== hevyEquip) score -= 0.18;
+    if (score > bestScore) { bestScore = score; best = ex; }
+  });
+  if (best && bestScore >= 0.65) return { id: best.id, matched: true };
+  const slug = norm.replace(/[^a-z0-9\u4e00-\u9fff]+/g, '_').replace(/^_|_$/g, '').slice(0, 32) || ('ex_' + Math.abs(raw.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0)));
+  return {
+    id: 'hevy_' + slug,
+    customName: raw,
+    customMuscle: inferredMuscle,
+    customEquip: hevyEquip,
+    matched: false
+  };
+}
+
+function parseCSVRows(text) {
+  const rows = []; let row = [], cell = '', inQuotes = false;
+  const s = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inQuotes) {
+      if (ch === '"' && s[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n') { row.push(cell); if (row.some(c => c.trim() !== '')) rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+  }
+  if (cell.length || row.length) { row.push(cell); if (row.some(c => c.trim() !== '')) rows.push(row); }
+  return rows;
+}
+
+const HEVY_MONTHS = {
+  jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
+  may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7,
+  sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+};
+
+function buildLocalDate(y, m0, d, hh = 12, mm = 0, ss = 0, ampm = '') {
+  let h = Number(hh) || 0;
+  const ap = String(ampm || '').toLowerCase();
+  if (ap === 'pm' && h < 12) h += 12;
+  if (ap === 'am' && h === 12) h = 0;
+  return new Date(Number(y), Number(m0), Number(d), h, Number(mm) || 0, Number(ss) || 0);
+}
+
+function parseHevyDate(str) {
+  if (!str) return null;
+  const s = String(str).trim();
+  if (!s) return null;
+  // 1) Hevy standard: "12 May 2024, 18:30" or "5 Jan 2025, 6:30 PM"
+  let m = s.match(/^(\d{1,2})\s+([A-Za-z]+)\.?\s+(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?/i);
+  if (m && HEVY_MONTHS[m[2].toLowerCase()] !== undefined) {
+    return buildLocalDate(m[3], HEVY_MONTHS[m[2].toLowerCase()], m[1], m[4] ?? 12, m[5] ?? 0, m[6] ?? 0, m[7]);
+  }
+  // 2) US format: "May 12, 2024, 6:30 PM" or "Dec 8, 2026 18:30"
+  m = s.match(/^([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?/i);
+  if (m && HEVY_MONTHS[m[1].toLowerCase()] !== undefined) {
+    return buildLocalDate(m[3], HEVY_MONTHS[m[1].toLowerCase()], m[2], m[4] ?? 12, m[5] ?? 0, m[6] ?? 0, m[7]);
+  }
+  // 3) ISO / Slash YYYY-MM-DD or YYYY/MM/DD (always LOCAL time to avoid UTC -1 day shift!)
+  m = s.match(/^(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})日?(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?/i);
+  if (m) {
+    return buildLocalDate(m[1], Number(m[2]) - 1, m[3], m[4] ?? 12, m[5] ?? 0, m[6] ?? 0, m[7]);
+  }
+  // 4) DD/MM/YYYY or MM/DD/YYYY
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?/i);
+  if (m) {
+    const a = Number(m[1]), b = Number(m[2]);
+    const day = a > 12 ? a : (b > 12 ? b : a);
+    const mon = a > 12 ? b : (b > 12 ? a : b);
+    return buildLocalDate(m[3], mon - 1, day, m[4] ?? 12, m[5] ?? 0, m[6] ?? 0, m[7]);
+  }
+  // 5) Fallback native parser (replace ALL commas)
+  const d = new Date(s.replace(/,/g, ' '));
+  return !isNaN(d.getTime()) ? d : null;
+}
+
+function parseHevyCSV(csvText) {
+  const rows = parseCSVRows(csvText);
+  if (rows.length < 2) throw new Error('CSV 內容為空或缺少標題列');
+  const headers = rows[0].map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+  const col = (...names) => {
+    for (const n of names) { const idx = headers.indexOf(n); if (idx !== -1) return idx; }
+    return -1;
+  };
+  const idxTitle = col('title', 'workout_title'),
+        idxStart = col('start_time', 'date'),
+        idxEnd = col('end_time'),
+        idxDesc = col('description', 'notes'),
+        idxEx = col('exercise_title', 'exercise_name'),
+        idxType = col('set_type'),
+        idxKg = col('weight_kg', 'weight'),
+        idxLbs = col('weight_lbs'),
+        idxUnit = col('unit'),
+        idxReps = col('reps', 'reps_or_min'),
+        idxDur = col('duration_seconds');
+
+  if (idxEx === -1) throw new Error('找不到 Hevy 標準欄位 "exercise_title"，請確認是否為 Hevy 匯出的 CSV 檔案');
+
+  const sessions = new Map();
+  const unmatchedNames = new Set();
+  const matchedPairs = new Map();
+  let dateWarnings = 0;
+  const hasLbsCol = idxLbs >= 0 && idxKg === -1;
+
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const exTitle = (r[idxEx] || '').trim();
+    if (!exTitle) continue;
+    const title = (idxTitle >= 0 ? r[idxTitle] : 'Hevy Workout') || 'Hevy Workout';
+    const startRaw = idxStart >= 0 ? (r[idxStart] || '').trim() : '';
+    const endRaw = idxEnd >= 0 ? (r[idxEnd] || '').trim() : '';
+    const key = `${startRaw}__${title}`;
+
+    if (!sessions.has(key)) {
+      let startD = parseHevyDate(startRaw);
+      if (!startD) { startD = new Date(); dateWarnings++; }
+      const endD = endRaw ? parseHevyDate(endRaw) : null;
+      const durMin = endD && endD > startD ? Math.max(5, Math.min(360, Math.round((endD - startD) / 60000))) : 45;
+      sessions.set(key, {
+        title: title.trim(), date: formatDateISO(startD), completedAt: startD.getTime(),
+        durationMin: durMin, note: idxDesc >= 0 ? (r[idxDesc] || '').trim() : '', exMap: new Map()
+      });
+    }
+    const sess = sessions.get(key);
+    const match = matchHevyExercise(exTitle);
+    const rowUnit = idxUnit >= 0 ? String(r[idxUnit] || '').trim().toLowerCase() : '';
+    const useLbs = hasLbsCol || rowUnit === 'lbs' || (idxLbs >= 0 && r[idxLbs] && (!r[idxKg] || idxKg === -1));
+    if (!sess.exMap.has(match.id)) {
+      if (match.matched) matchedPairs.set(exTitle, EX_MAP[match.id]?.name || match.id);
+      else unmatchedNames.add(exTitle);
+      sess.exMap.set(match.id, {
+        id: match.id, customName: match.customName, customMuscle: match.customMuscle, customEquip: match.customEquip,
+        weightUnit: useLbs ? 'lbs' : 'kg', sets: []
+      });
+    }
+    let kgVal = 0;
+    if (useLbs && idxLbs >= 0 && r[idxLbs]) {
+      kgVal = Math.round((parseFloat(r[idxLbs]) / KG_TO_LBS) * 100) / 100;
+    } else if (idxKg >= 0 && r[idxKg]) {
+      const rawW = parseFloat(r[idxKg]);
+      kgVal = rowUnit === 'lbs' ? Math.round((rawW / KG_TO_LBS) * 100) / 100 : rawW;
+    }
+    const repsVal = idxReps >= 0 && r[idxReps] ? parseInt(r[idxReps], 10) : 0;
+    const durSec = idxDur >= 0 && r[idxDur] ? parseInt(r[idxDur], 10) : 0;
+    const rawType = (idxType >= 0 ? r[idxType] : 'normal').toLowerCase();
+    const setType = rawType.includes('warm') ? 'W' : rawType.includes('drop') ? 'D' : rawType.includes('fail') ? 'F' : 'N';
+    const exObj = EX_MAP[match.id];
+    const isCardio = (exObj && isCardioEx(exObj)) || match.customMuscle === 'cardio';
+
+    let finalReps = repsVal > 0 ? repsVal : (durSec > 0 ? durSec : 10);
+    let finalUnit = repsVal > 0 ? '下' : (durSec > 0 ? '秒' : '下');
+    if (isCardio && durSec > 0) {
+      finalReps = Math.max(1, Math.round(durSec / 60));
+      finalUnit = '分';
+    }
+
+    sess.exMap.get(match.id).sets.push({
+      weight: isNaN(kgVal) ? 0 : kgVal,
+      reps: finalReps,
+      unit: finalUnit,
+      zone: isCardio ? (exObj?.defaultZone || 2) : undefined,
+      type: setType, done: true
+    });
+  }
+
+  const logs = Array.from(sessions.values()).map((s, idx) => {
+    const items = Array.from(s.exMap.values());
+    return {
+      id: 'hevy_' + Date.now() + '_' + idx, source: 'hevy', title: s.title, date: s.date, completedAt: s.completedAt,
+      durationMin: s.durationMin, feel: 'moderate',
+      note: s.note ? `[Hevy: ${s.title}] ${s.note}` : `[Hevy 匯入] ${s.title}`,
+      stretched: false, stretchMins: 0, items, ...summarizeLogItems(items)
+    };
+  }).sort((a, b) => b.date.localeCompare(a.date));
+
+  return {
+    logs,
+    matchedEx: matchedPairs.size,
+    customEx: unmatchedNames.size,
+    matchedList: Array.from(matchedPairs.entries()).slice(0, 12),
+    unmatchedList: Array.from(unmatchedNames).slice(0, 12),
+    dateWarnings,
+    dateRange: logs.length ? `${logs[logs.length - 1].date} ~ ${logs[0].date}` : ''
+  };
+}
+
+function registerUnmatchedHevyExercises(logs) {
+  if (!Array.isArray(state.customExercises)) state.customExercises = [];
+  const existing = new Set(state.customExercises.map(c => c.id));
+  const poseByMuscle = {
+    chest: 'bench_flat_press', back: 'machine_row', shoulders: 'ohp_seated',
+    arms: 'bicep_curl', legs: 'air_squat', core: 'plank', power: 'plyo_box_jump', cardio: 'cardio_run'
+  };
+  let added = 0;
+  (logs || []).forEach(l => (l.items || []).forEach(it => {
+    if (!EX_MAP[it.id] && it.customName && !existing.has(it.id)) {
+      const mId = MUSCLE_MAP[it.customMuscle] ? it.customMuscle : 'core';
+      const eqId = EQUIP_MAP[it.customEquip] ? it.customEquip : 'bodyweight';
+      const isCardioNew = mId === 'cardio';
+      state.customExercises.push({
+        id: it.id, name: it.customName, en: it.customName,
+        muscle: mId, secondary: [], equipment: eqId,
+        type: isCardioNew ? 'cardio' : (mId === 'power' ? 'power' : 'compound'),
+        mode: isCardioNew ? 'cardio' : undefined,
+        defaultZone: isCardioNew ? 2 : undefined,
+        difficulty: 'Hevy 導入',
+        defaultSets: 3, defaultReps: 10, defaultWeight: 0, unit: isCardioNew ? '分' : '下',
+        pose: poseByMuscle[mId] || 'plank',
+        primaryMuscles: inferPrimaryMusclesFromTitle(it.customName, mId),
+        secondaryMuscles: ['核心穩定'],
+        tags: [mId === 'back' ? 'pull' : 'push'],
+        breathing: '離心吸氣 · 用力呼氣',
+        guide: {
+          setup: '由 Hevy 紀錄自動導入之自訂動作，請維持核心穩定與關節自然對位。',
+          concentric: '穩定發力至頂峰收縮停留 1 秒。',
+          eccentric: '控制 2–3 秒慢放回起始位置。'
+        },
+        mistakes: ['避免重量過重導致身體代償借力。', '維持穩定呼吸節奏切勿憋氣過久。'],
+        concepts: { antagonist: [], surrounding: ['cable_face_pull', 'bw_plank'], multiAngle: [] },
+        stretches: ['st_child_pose'],
+        isCustom: true
+      });
+      existing.add(it.id);
+      added++;
+    }
+  }));
+  if (added > 0) syncExerciseRegistry();
+}
+
+// Auto-heal legacy Hevy/custom exercises previously misclassified by old regex (e.g. Smith Machine RDL -> back)
+function repairLegacyHevyData() {
+  let changed = false;
+  const poseByMuscle = {
+    chest: 'bench_flat_press', back: 'machine_row', shoulders: 'ohp_seated',
+    arms: 'bicep_curl', legs: 'air_squat', core: 'plank', power: 'plyo_box_jump', cardio: 'cardio_run'
+  };
+  if (Array.isArray(state.customExercises)) {
+    state.customExercises.forEach(c => {
+      if (!c || !c.id) return;
+      const isHevyCustom = String(c.id).startsWith('hevy_') || c.difficulty === 'Hevy 導入';
+      if (isHevyCustom) {
+        const fixedM = inferMuscleFromTitle(c.name || c.en || c.id);
+        const fixedEq = inferEquipFromTitle(c.name || c.en || c.id);
+        if (fixedM && c.muscle !== fixedM) { c.muscle = fixedM; changed = true; }
+        if (fixedEq && (!EQUIP_MAP[c.equipment] || c.equipment === 'smith')) { c.equipment = fixedEq; changed = true; }
+        if (!c.pose || !POSE_TEMPLATES[c.pose] || changed) { c.pose = poseByMuscle[c.muscle] || 'plank'; }
+      }
+      if (!Array.isArray(c.primaryMuscles) || c.primaryMuscles.length === 0 || mapMuscleNamesToZones(c.primaryMuscles).length === 0) {
+        c.primaryMuscles = inferPrimaryMusclesFromTitle(c.name || c.en || '', c.muscle);
+        changed = true;
+      }
+      if (!Array.isArray(c.secondaryMuscles)) { c.secondaryMuscles = ['核心穩定']; changed = true; }
+      if (!c.guide) {
+        c.guide = { setup: '維持核心穩定與關節自然對位。', concentric: '穩定發力至頂峰收縮停留 1 秒。', eccentric: '控制 2–3 秒慢放回起始位置。' };
+        changed = true;
+      }
+      if (!Array.isArray(c.mistakes)) { c.mistakes = ['避免重量過重導致身體代償借力。']; changed = true; }
+    });
+  }
+  syncExerciseRegistry();
+  if (Array.isArray(state.history)) {
+    state.history.forEach(log => {
+      let logChanged = false;
+      (log.items || []).forEach(it => {
+        if (!it) return;
+        if (it.customName || String(it.id || '').startsWith('hevy_')) {
+          const title = it.customName || EX_MAP[it.id]?.name || it.id;
+          const fixedM = inferMuscleFromTitle(title);
+          if (fixedM && it.customMuscle !== fixedM) { it.customMuscle = fixedM; logChanged = true; }
+          const reMatch = matchHevyExercise(title);
+          if (reMatch.matched && EX_MAP[reMatch.id] && !EX_MAP[reMatch.id].isCustom && String(it.id).startsWith('hevy_')) {
+            it.id = reMatch.id;
+            logChanged = true;
+          }
+        }
+      });
+      if (logChanged) {
+        Object.assign(log, summarizeLogItems(log.items || []));
+        changed = true;
+      }
+    });
+  }
+  if (changed) savePersisted();
+  return changed;
+}
+
+function deleteHevyImportedLogs() {
+  const before = state.history.length;
+  state.history = state.history.filter(h => h.source !== 'hevy');
+  const removed = before - state.history.length;
+  if (removed > 0) savePersisted();
+  return removed;
+}
+
+function deleteAllWorkoutHistory() {
+  const cnt = state.history.length;
+  state.history = [];
+  state.stretchLogs = [];
+  savePersisted();
+  return cnt;
+}
+
+function buildStandardCSV() {
+  const esc = (v) => {
+    const s = String(v ?? '');
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const header = ['date', 'workout_title', 'duration_min', 'exercise_name', 'exercise_en', 'machine_variant', 'set_index', 'set_type', 'weight', 'unit', 'reps_or_min', 'rep_unit', 'hr_zone', 'est_1rm_kg', 'notes'];
+  const lines = [header.join(',')];
+  state.history.forEach(log => {
+    (log.items || []).forEach(it => {
+      const ex = EX_MAP[it.id];
+      const name = ex?.name || it.customName || it.id;
+      const en = ex?.en || it.customName || it.id;
+      const u = it.weightUnit || 'kg';
+      const isCardio = isCardioEx(ex);
+      (it.sets || []).forEach((s, idx) => {
+        const loadKg = getEffectiveSetLoadKg(ex, s);
+        const e1 = !isCardio && loadKg > 0 && s.unit !== '秒' && s.unit !== '分' ? calcEpley1RM(loadKg, s.reps) : '';
+        const hrZone = isCardio ? `Z${s.zone || ex?.defaultZone || 2}` : '';
+        const typeStr = s.type === 'W' ? 'warmup' : s.type === 'D' ? 'dropset' : s.type === 'F' ? 'failure' : 'normal';
+        lines.push([
+          log.date, log.title || 'FitLogic 訓練', log.durationMin || 0, name, en, it.variantLabel || '',
+          idx + 1, typeStr, isCardio ? '' : fmtWeight(s.weight, u), isCardio ? '' : u, s.reps || 0, s.unit || (isCardio ? '分' : '下'), hrZone, e1, log.note || ''
+        ].map(esc).join(','));
+      });
+    });
+  });
+  return '\uFEFF' + lines.join('\n');
+}
+
+function exportWorkoutsCSV() {
+  if (!state.history.length) { showToast('尚無訓練紀錄可匯出 CSV', 'error'); return; }
+  const csv = buildStandardCSV();
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `fitlogic_workouts_${formatDateISO(new Date())}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  markBackupCompleted();
+  showToast(`已匯出 ${state.history.length} 筆訓練至標準 CSV`, 'success');
+}
+
+// Canonical Strong / Hevy English Exercise Names (for Hevy "Import Strong CSV")
+const STRONG_EX_NAME_MAP = {
+  db_bench_press: 'Bench Press (Dumbbell)', db_incline_press: 'Incline Bench Press (Dumbbell)', db_decline_press: 'Decline Bench Press (Dumbbell)',
+  db_fly: 'Chest Fly (Dumbbell)', db_incline_fly: 'Incline Chest Fly (Dumbbell)', db_floor_press: 'Floor Press (Dumbbell)',
+  bb_bench_press: 'Bench Press (Barbell)', bb_incline_press: 'Incline Bench Press (Barbell)', bb_decline_press: 'Decline Bench Press (Barbell)',
+  smith_incline_press: 'Incline Bench Press (Smith Machine)', smith_squat: 'Squat (Smith Machine)',
+  cable_fly_mid: 'Cable Crossover', cable_fly_low: 'Low to High Cable Fly', cable_fly_high: 'High to Low Cable Fly',
+  machine_chest_press: 'Chest Press (Machine)', machine_incline_press: 'Incline Chest Press (Machine)', machine_decline_press: 'Decline Chest Press (Machine)',
+  pec_deck_fly: 'Butterfly (Pec Deck)', bw_pushup: 'Push Up', bw_incline_pushup: 'Incline Push Up', bw_knee_pushup: 'Knee Push Up',
+  dip_chest: 'Chest Dip', dip_tricep: 'Triceps Dip',
+  bw_pullup: 'Pull Up', bw_chinup: 'Chin Up', bw_inverted_row: 'Inverted Row',
+  cable_lat_pulldown: 'Lat Pulldown (Cable)', cable_close_pulldown: 'Lat Pulldown - Close Grip (Cable)', machine_lat_pulldown: 'Lat Pulldown (Machine)',
+  cable_seated_row: 'Seated Row (Cable)', cable_single_arm_row: 'Single Arm Cable Row', cable_straight_arm_pulldown: 'Straight Arm Lat Pulldown (Cable)',
+  bb_bent_row: 'Bent Over Row (Barbell)', bb_pendlay_row: 'Pendlay Row (Barbell)',
+  db_one_arm_row: 'Bent Over One Arm Row (Dumbbell)', db_bent_row: 'Bent Over Row (Dumbbell)', db_chest_supported_row: 'Chest Supported Incline Row (Dumbbell)',
+  db_pullover: 'Pullover (Dumbbell)', db_shrug: 'Shrug (Dumbbell)',
+  machine_row: 'Seated Row (Machine)', machine_tbar_row: 'T Bar Row', machine_assisted_pullup: 'Pull Up (Assisted)',
+  bw_back_extension: 'Back Extension', band_pull_apart: 'Band Pullaparts', bw_superman: 'Superman',
+  db_ohp: 'Shoulder Press (Dumbbell)', db_arnold_press: 'Arnold Press (Dumbbell)', bb_ohp: 'Overhead Press (Barbell)', bb_push_press: 'Push Press',
+  machine_shoulder_press: 'Shoulder Press (Machine)', db_lat_raise: 'Lateral Raise (Dumbbell)', cable_lat_raise: 'Lateral Raise (Cable)',
+  db_front_raise: 'Front Raise (Dumbbell)', db_rear_fly: 'Reverse Fly (Dumbbell)', cable_rear_cross: 'Reverse Fly (Cable)',
+  reverse_pec_deck: 'Reverse Fly (Machine)', cable_face_pull: 'Face Pull (Cable)', db_upright_row: 'Upright Row (Dumbbell)',
+  db_bicep_curl: 'Bicep Curl (Dumbbell)', db_hammer_curl: 'Hammer Curl (Dumbbell)', db_incline_curl: 'Incline Curl (Dumbbell)',
+  db_concentration_curl: 'Concentration Curl (Dumbbell)', bb_bicep_curl: 'Bicep Curl (Barbell)', bb_ez_curl: 'EZ Bar Biceps Curl',
+  cable_bicep_curl: 'Bicep Curl (Cable)', cable_hammer_curl: 'Hammer Curl (Cable)', machine_preacher_curl: 'Preacher Curl (Machine)',
+  db_tricep_ext: 'Triceps Extension (Dumbbell)', db_skullcrusher: 'Skullcrusher (Dumbbell)', db_tricep_kickback: 'Triceps Kickback (Dumbbell)',
+  bb_close_bench: 'Close Grip Bench Press (Barbell)', cable_tricep_pushdown: 'Triceps Pushdown (Cable - Straight Bar)',
+  cable_overhead_tricep: 'Triceps Extension (Cable)', machine_tricep_dip: 'Seated Dip Machine', bw_bench_dip: 'Bench Dip',
+  db_farmer_walk: 'Farmers Walk', db_wrist_curl: 'Wrist Curl (Dumbbell)',
+  bb_back_squat: 'Squat (Barbell)', bb_front_squat: 'Front Squat (Barbell)', db_goblet_squat: 'Goblet Squat (Kettlebell)',
+  bw_air_squat: 'Squat (Bodyweight)', bb_deadlift: 'Deadlift (Barbell)', bb_trap_bar_deadlift: 'Trap Bar Deadlift',
+  bb_sumo_deadlift: 'Sumo Deadlift (Barbell)', db_rdl: 'Romanian Deadlift (Dumbbell)', bb_rdl: 'Romanian Deadlift (Barbell)',
+  db_single_leg_rdl: 'Single Leg Romanian Deadlift (Dumbbell)', db_bulgarian_split: 'Bulgarian Split Squat',
+  db_walking_lunge: 'Lunge (Dumbbell)', db_sumo_squat: 'Sumo Squat (Dumbbell)', db_step_up: 'Step Up',
+  bb_hip_thrust: 'Hip Thrust (Barbell)', machine_hip_thrust: 'Hip Thrust (Machine)', bb_good_morning: 'Good Morning (Barbell)',
+  machine_leg_press: 'Leg Press', machine_leg_ext: 'Leg Extension (Machine)', machine_hack_squat: 'Hack Squat (Machine)',
+  machine_belt_squat: 'Belt Squat (Machine)', machine_v_squat: 'V Squat (Machine)',
+  machine_leg_curl: 'Lying Leg Curl (Machine)', machine_seated_leg_curl: 'Seated Leg Curl (Machine)',
+  db_calf_raise: 'Standing Calf Raise (Dumbbell)', machine_seated_calf: 'Seated Calf Raise (Plate Loaded)',
+  machine_hip_abduction: 'Hip Abduction (Machine)', machine_hip_adduction: 'Hip Adduction (Machine)',
+  cable_glute_kickback: 'Glute Kickback (Cable)', machine_glute_kickback: 'Glute Kickback (Machine)',
+  kb_swing: 'Kettlebell Swing', bw_glute_bridge: 'Glute Bridge', bw_jump_squat: 'Jump Squat',
+  bw_plank: 'Plank', bw_side_plank: 'Side Plank', bw_dead_bug: 'Dead Bug', bw_bird_dog: 'Bird Dog',
+  bw_bicycle_crunch: 'Bicycle Crunch', bw_reverse_crunch: 'Reverse Crunch', bw_russian_twist: 'Russian Twist',
+  bw_v_up: 'V Up', bw_hollow_hold: 'Hollow Body Hold', bw_mountain_climber: 'Mountain Climber', bw_ab_wheel: 'Ab Wheel',
+  pullup_hanging_leg_raise: 'Hanging Leg Raise', pullup_hanging_knee_raise: 'Hanging Knee Raise',
+  cable_crunch: 'Cable Crunch', machine_ab_crunch: 'Crunch (Machine)', machine_torso_rotation: 'Torso Rotation (Machine)',
+  bw_crunch: 'Crunch', cable_woodchop: 'Cable Twist', cable_pallof_press: 'Pallof Press',
+  cardio_treadmill_run: 'Running (Treadmill)', cardio_incline_walk: 'Walking (Treadmill)', cardio_zone2_run: 'Running',
+  cardio_brisk_walk: 'Walking', cardio_hiking: 'Hiking', cardio_spin_bike: 'Cycling (Indoor)',
+  cardio_outdoor_bike: 'Cycling', cardio_rowing_erg: 'Rowing (Machine)', cardio_elliptical: 'Elliptical Machine',
+  cardio_stair_climber: 'Stairmaster', cardio_jump_rope: 'Jump Rope', cardio_swimming_free: 'Swimming',
+  cardio_burpee: 'Burpee', cardio_battle_ropes: 'Battle Ropes', cardio_sled_drag: 'Sled Pull', sled_power_push: 'Sled Push'
+};
+
+function getStrongExerciseName(ex, customName) {
+  if (ex && STRONG_EX_NAME_MAP[ex.id]) return STRONG_EX_NAME_MAP[ex.id];
+  const fallback = (ex?.en || customName || ex?.name || 'Custom Exercise').trim();
+  return fallback;
+}
+
+function buildStrongCSV() {
+  const esc = (v) => {
+    const s = String(v ?? '');
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const fmtStrongDate = (log) => {
+    const d = log.completedAt ? new Date(log.completedAt) : parseLocalISO(log.date);
+    if (!d || Number.isNaN(d.getTime())) return `${log.date || formatDateISO(new Date())} 12:00:00`;
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  };
+  const fmtStrongDur = (mins) => {
+    const m = Math.max(1, Math.round(Number(mins) || 45));
+    if (m < 60) return `${m}m`;
+    const h = Math.floor(m / 60), rem = m % 60;
+    return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+  };
+  // Exact Strong App English CSV header (required by Hevy Import Strong CSV, weights MUST be in kg, no BOM)
+  const header = ['Date', 'Workout Name', 'Duration', 'Exercise Name', 'Set Order', 'Weight', 'Reps', 'Distance', 'Seconds', 'Notes', 'Workout Notes', 'RPE'];
+  const lines = [header.join(',')];
+  const sortedLogs = [...(state.history || [])].sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0) || String(a.date).localeCompare(String(b.date)));
+  sortedLogs.forEach(log => {
+    const dateStr = fmtStrongDate(log);
+    const workoutName = log.title || 'FitLogic Workout';
+    const durStr = fmtStrongDur(log.durationMin);
+    const workoutNotes = (log.note || '').replace(/\r?\n/g, ' ');
+    (log.items || []).forEach(it => {
+      const ex = EX_MAP[it.id];
+      const exName = getStrongExerciseName(ex, it.customName);
+      const isCardio = isCardioEx(ex);
+      const itemNote = (it.variantLabel || '').replace(/\r?\n/g, ' ');
+      let normalOrder = 0;
+      (it.sets || []).forEach(s => {
+        const stType = s.type || 'N';
+        let setOrder;
+        if (stType === 'W') setOrder = 'W';
+        else if (stType === 'D') setOrder = 'D';
+        else if (stType === 'F') setOrder = 'F';
+        else { normalOrder++; setOrder = String(normalOrder); }
+        // Strong CSV imported by Hevy MUST have weights in kg (internal s.weight is already stored in kg)
+        const rawKg = Number(s.weight) || 0;
+        const isAssistedNeg = !isCardio && rawKg < 0;
+        const kgVal = isCardio ? 0 : Math.round(Math.abs(rawKg) * 100) / 100;
+        const setNote = isAssistedNeg
+          ? [itemNote, `輔助減重 ${kgVal}kg`].filter(Boolean).join(' · ')
+          : itemNote;
+        const isTimedSec = !isCardio && s.unit === '秒';
+        const repsVal = (isCardio || isTimedSec) ? 0 : Math.max(0, Math.round(Number(s.reps) || 0));
+        const secVal = isCardio
+          ? Math.max(0, Math.round((Number(s.reps) || 0) * 60))
+          : (isTimedSec ? Math.max(0, Math.round(Number(s.reps) || 0)) : 0);
+        lines.push([
+          dateStr, workoutName, durStr, exName, setOrder,
+          kgVal, repsVal, 0, secVal, setNote, workoutNotes, ''
+        ].map(esc).join(','));
+      });
+    });
+  });
+  return lines.join('\n');
+}
+
+function exportHevyStrongCSV() {
+  if (!state.history.length) { showToast('尚無訓練紀錄可匯出至 Hevy', 'error'); return; }
+  const csv = buildStrongCSV();
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `fitlogic_strong_for_hevy_${formatDateISO(new Date())}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  markBackupCompleted();
+  showToast(`已匯出 ${state.history.length} 筆訓練（Strong CSV / kg），請至 Hevy → Import Strong CSV 匯入`, 'success');
+}
+
+// Cross-Device Sync Code (FL7: UTF-8 safe Base64 snapshot with Smart Merge, compatible with FL6!)
+function exportSyncCode() {
+  markBackupCompleted();
+  const payload = {
+    v: 8, ts: Date.now(),
+    theme: state.theme,
+    trainingGoal: state.trainingGoal || 'hypertrophy',
+    customGoal: state.customGoal || { ...DEFAULT_CUSTOM_GOAL },
+    hrProfile: state.hrProfile || { age: 30, restHR: 60 },
+    history: state.history, stretchLogs: state.stretchLogs, favorites: state.favorites,
+    bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [], exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
+    volumeUnit: state.volumeUnit, exerciseUnits: state.exerciseUnits,
+    lastVariantByEx: state.lastVariantByEx, machineProfiles: state.machineProfiles,
+    customExercises: state.customExercises, customTemplates: state.customTemplates || [], activeGym: state.activeGym,
+    mesocycle: state.mesocycle, injuryShields: state.injuryShields, repRanges: state.repRanges,
+    lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
+  };
+  return 'FL7:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+}
+
+function importSyncCode(codeStr, mode = 'merge') {
+  const clean = String(codeStr || '').trim();
+  const b64 = (clean.startsWith('FL7:') || clean.startsWith('FL6:')) ? clean.slice(4) : clean;
+  const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+  if (!data || !Array.isArray(data.history)) throw new Error('無效的同步碼格式');
+
+  let mergedLogs = 0;
+  if (mode === 'replace') {
+    state.history = data.history.filter(h => !h.isDemo);
+    state.stretchLogs = data.stretchLogs || [];
+    state.customExercises = data.customExercises || [];
+    state.customTemplates = Array.isArray(data.customTemplates) ? data.customTemplates : [];
+    state.machineProfiles = data.machineProfiles || {};
+    state.bodyweightLogs = data.bodyweightLogs || [];
+    state.healthLogs = Array.isArray(data.healthLogs) ? data.healthLogs : [];
+    state.exerciseNotes = data.exerciseNotes || {};
+    state.favorites = Array.isArray(data.favorites) ? data.favorites : [];
+    state.exerciseUnits = data.exerciseUnits || {};
+    state.lastVariantByEx = data.lastVariantByEx || {};
+    state.repRanges = data.repRanges || {};
+    state.activeGym = typeof data.activeGym === 'string' ? data.activeGym : '';
+    if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
+    mergedLogs = state.history.length;
+  } else {
+    const keys = new Set(state.history.map(h => `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`));
+    data.history.filter(h => !h.isDemo).forEach(h => {
+      const k = `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`;
+      if (!keys.has(k)) { state.history.push(h); keys.add(k); mergedLogs++; }
+    });
+    const stKeys = new Set(state.stretchLogs.map(s => s.id || `${s.date}|${s.type || ''}|${s.title}`));
+    (data.stretchLogs || []).forEach(s => {
+      const k = s.id || `${s.date}|${s.type || ''}|${s.title}`;
+      if (!stKeys.has(k)) { state.stretchLogs.push(s); stKeys.add(k); }
+    });
+    const cIds = new Set(state.customExercises.map(c => c.id));
+    (data.customExercises || []).forEach(c => { if (!cIds.has(c.id)) state.customExercises.push(c); });
+    if (!Array.isArray(state.customTemplates)) state.customTemplates = [];
+    const ctIds = new Set(state.customTemplates.map(t => t.id));
+    (data.customTemplates || []).forEach(t => { if (t && t.id && !ctIds.has(t.id)) { state.customTemplates.push(t); ctIds.add(t.id); } });
+    Object.entries(data.machineProfiles || {}).forEach(([exId, arr]) => {
+      if (!state.machineProfiles[exId]) state.machineProfiles[exId] = [];
+      const vIds = new Set(state.machineProfiles[exId].map(v => v.id));
+      (arr || []).forEach(v => { if (!vIds.has(v.id)) state.machineProfiles[exId].push(v); });
+    });
+    const bwByDate = new Map(state.bodyweightLogs.map(b => [b.date, b]));
+    (data.bodyweightLogs || []).forEach(b => {
+      const exBw = bwByDate.get(b.date);
+      if (!exBw) { state.bodyweightLogs.push(b); bwByDate.set(b.date, b); }
+      else {
+        if (exBw.bodyFatPct === undefined && b.bodyFatPct !== undefined) exBw.bodyFatPct = b.bodyFatPct;
+        if (exBw.waistCm === undefined && b.waistCm !== undefined) exBw.waistCm = b.waistCm;
+      }
+    });
+    state.bodyweightLogs.sort((a, b) => a.date.localeCompare(b.date));
+    if (!Array.isArray(state.healthLogs)) state.healthLogs = [];
+    const hlByDate = new Map(state.healthLogs.map(h => [h.date, h]));
+    (data.healthLogs || []).forEach(h => {
+      if (!h || !h.date) return;
+      const exH = hlByDate.get(h.date);
+      if (!exH) { state.healthLogs.push({ ...h }); hlByDate.set(h.date, state.healthLogs[state.healthLogs.length - 1]); }
+      else { Object.assign(exH, h); }
+    });
+    state.healthLogs.sort((a, b) => a.date.localeCompare(b.date));
+    if (data.exerciseNotes) state.exerciseNotes = { ...state.exerciseNotes, ...data.exerciseNotes };
+    if (data.lastVariantByEx) state.lastVariantByEx = { ...state.lastVariantByEx, ...data.lastVariantByEx };
+    if (typeof data.activeGym === 'string' && data.activeGym) state.activeGym = data.activeGym;
+    if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
+    if (Array.isArray(data.favorites)) state.favorites = Array.from(new Set([...state.favorites, ...data.favorites]));
+    if (data.exerciseUnits) state.exerciseUnits = { ...state.exerciseUnits, ...data.exerciseUnits };
+    if (data.repRanges) state.repRanges = { ...state.repRanges, ...data.repRanges };
+  }
+  if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
+  if (data.mesocycle) state.mesocycle = data.mesocycle;
+  if (Array.isArray(data.injuryShields)) state.injuryShields = data.injuryShields;
+  if (data.theme && THEME_MAP[data.theme]) { state.theme = applyTheme(data.theme); }
+  if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
+  if (data.customGoal && typeof data.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...data.customGoal };
+  if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
+  if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
+  syncExerciseRegistry();
+  repairLegacyHevyData();
+  markBackupCompleted();
+  return { mergedLogs, totalHistory: state.history.length };
+}
+
+// =========================================================================
+// 11. CLEAN ZERO-DEMO PERSISTENCE, PR & COACH ANALYTICS
+// =========================================================================
+const STORAGE_KEY = 'fitlogic_v7_data';
+
+function formatDateISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function daysAgoISO(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return formatDateISO(d); }
+function parseLocalISO(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12, 0, 0); }
+function daysBetween(isoA, isoB) { return Math.round((parseLocalISO(isoB) - parseLocalISO(isoA)) / 86400000); }
+function getStartOfWeek(refDate) { const d = new Date(refDate); d.setHours(0, 0, 0, 0); const day = d.getDay(); d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day)); return d; }
+
+function summarizeLogItems(items) {
+  let totalSets = 0, effectiveSets = 0, totalVolume = 0, cardioMins = 0;
+  const muscleSet = new Set();
+  items.forEach(it => {
+    const ex = EX_MAP[it.id];
+    const m = ex ? ex.muscle : (it.customMuscle || null);
+    if (m) muscleSet.add(m);
+    const setsArr = Array.isArray(it.sets) ? it.sets : [];
+    totalSets += setsArr.length;
+    effectiveSets += countEffectiveSets(setsArr);
+    if (isCardioEx(ex)) {
+      setsArr.forEach(s => { cardioMins += Math.max(0, Number(s.reps) || 0); });
+    } else {
+      setsArr.forEach(s => {
+        const loadKg = getEffectiveSetLoadKg(ex, s);
+        const effW = loadKg > 0 ? loadKg : (s.unit === '秒' ? 5 : 10);
+        totalVolume += (s.reps || 0) * effW;
+      });
+    }
+  });
+  return { totalSets, effectiveSets, totalVolume: Math.round(totalVolume), cardioMins: Math.round(cardioMins), muscles: Array.from(muscleSet) };
+}
+
+function createCleanDefaults() {
+  return {
+    theme: 'studio',
+    trainingGoal: 'hypertrophy',
+    customGoal: { ...DEFAULT_CUSTOM_GOAL },
+    hrProfile: { age: 30, restHR: 60 },
+    history: [],
+    stretchLogs: [],
+    favorites: [],
+    bodyweightLogs: [],
+    healthLogs: [],
+    exerciseNotes: {},
+    weeklySplit: getDefaultWeeklySplit(),
+    volumeUnit: 'kg',
+    exerciseUnits: {},
+    lastVariantByEx: {},
+    machineProfiles: {},
+    customExercises: [],
+    customTemplates: [],
+    activeGym: '',
+    injuryShields: [],
+    mesocycle: { enabled: true, name: '5 週漸進週期', totalWeeks: 5, currentWeek: 1, forceDeload: false, startDate: formatDateISO(new Date()) },
+    repRanges: {},
+    notifyRestEnd: false,
+    lastBackupAt: 0,
+    lastBackupCount: 0
+  };
+}
+
+function loadPersisted() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && Array.isArray(p.history)) {
+        return { ...createCleanDefaults(), ...p, history: p.history.filter(h => !h.isDemo) };
+      }
+    }
+  } catch (e) {}
+  return createCleanDefaults();
+}
+
+function savePersisted() {
+  try {
+    state.history.sort((a, b) => b.date.localeCompare(a.date));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      theme: state.theme,
+      trainingGoal: state.trainingGoal || 'hypertrophy',
+      customGoal: state.customGoal || { ...DEFAULT_CUSTOM_GOAL },
+      hrProfile: state.hrProfile || { age: 30, restHR: 60 },
+      history: state.history, stretchLogs: state.stretchLogs, favorites: state.favorites,
+      bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [], exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
+      volumeUnit: state.volumeUnit, exerciseUnits: state.exerciseUnits,
+      lastVariantByEx: state.lastVariantByEx, machineProfiles: state.machineProfiles,
+      customExercises: state.customExercises, customTemplates: state.customTemplates || [],
+      activeGym: state.activeGym || '',
+      injuryShields: state.injuryShields || [], mesocycle: state.mesocycle,
+      repRanges: state.repRanges || {}, notifyRestEnd: Boolean(state.notifyRestEnd),
+      lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
+    }));
+  } catch (e) {}
+}
+
+function markBackupCompleted() {
+  state.lastBackupAt = Date.now();
+  state.lastBackupCount = (state.history || []).length;
+  savePersisted();
+}
+
+// Backup Health Reminder: triggers when >= 10 days OR >= 3 new workouts since last backup
+function getBackupHealthStatus() {
+  const total = (state.history || []).length;
+  if (total < 3) return { needsBackup: false, daysSince: 0, newWorkouts: 0, reason: '' };
+  const lastAt = Number(state.lastBackupAt || 0);
+  const lastCnt = Number(state.lastBackupCount || 0);
+  const newWorkouts = Math.max(0, total - lastCnt);
+  const daysSince = lastAt > 0 ? Math.floor((Date.now() - lastAt) / 86400000) : 999;
+  const needsBackup = !lastAt || daysSince >= 10 || newWorkouts >= 3;
+  const reason = !lastAt
+    ? `目前已累積 ${total} 筆訓練紀錄，尚未匯出過本機備份`
+    : daysSince >= 10
+      ? `距離上次備份已過 ${daysSince} 天（新增 ${newWorkouts} 筆訓練）`
+      : `自上次備份以來已新增 ${newWorkouts} 筆訓練紀錄`;
+  return { needsBackup, daysSince, newWorkouts, reason };
+}
+
+function saveQueueAsCustomTemplate(name) {
+  const clean = String(name || '').trim();
+  if (!clean || !state.queue || state.queue.length === 0) return null;
+  if (!Array.isArray(state.customTemplates)) state.customTemplates = [];
+  const tpl = {
+    id: 'ctpl_' + Date.now(),
+    name: clean,
+    ids: state.queue.map(q => q.id),
+    goal: state.trainingGoal || 'hypertrophy',
+    createdAt: formatDateISO(new Date())
+  };
+  state.customTemplates.unshift(tpl);
+  savePersisted();
+  return tpl;
+}
+
+function deleteCustomTemplate(id) {
+  state.customTemplates = (state.customTemplates || []).filter(t => t.id !== id);
+  savePersisted();
+}
+
+function getRecentFrequentExercises(limit = 6) {
+  const freq = {};
+  (state.history || []).slice(0, 20).forEach((log, idx) => {
+    const recencyW = Math.max(1, 20 - idx);
+    (log.items || []).forEach(it => {
+      if (EX_MAP[it.id]) freq[it.id] = (freq[it.id] || 0) + recencyW;
+    });
+  });
+  (state.favorites || []).forEach(id => {
+    if (EX_MAP[id]) freq[id] = (freq[id] || 0) + 12;
+  });
+  return Object.entries(freq)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([id]) => EX_MAP[id])
+    .filter(Boolean);
+}
+
+function computeWeeklyStreak() {
+  const split = state.weeklySplit || getDefaultWeeklySplit();
+  const scheduled = (split.days || []).filter(d => d && d !== 'rest').length;
+  const targetDays = Math.max(2, Math.min(5, scheduled || 3));
+  const now = new Date();
+  const thisMon = getStartOfWeek(now);
+  const weekDaysCount = (monDate) => {
+    const s = formatDateISO(monDate);
+    const eDate = new Date(monDate); eDate.setDate(eDate.getDate() + 6);
+    const e = formatDateISO(eDate);
+    const days = new Set((state.history || []).filter(h => h.date >= s && h.date <= e).map(h => h.date));
+    const effSets = (state.history || []).filter(h => h.date >= s && h.date <= e).reduce((acc, h) => acc + (h.effectiveSets ?? h.totalSets ?? 0), 0);
+    return { days: days.size, effSets };
+  };
+  const curW = weekDaysCount(thisMon);
+  const prevMon = new Date(thisMon); prevMon.setDate(prevMon.getDate() - 7);
+  const prevW = weekDaysCount(prevMon);
+  const setsDeltaPct = prevW.effSets > 0 ? Math.round(((curW.effSets - prevW.effSets) / prevW.effSets) * 100) : (curW.effSets > 0 ? 100 : 0);
+
+  let streak = curW.days >= targetDays ? 1 : 0;
+  let probeMon = new Date(prevMon);
+  for (let i = 0; i < 52; i++) {
+    const w = weekDaysCount(probeMon);
+    if (w.days >= targetDays) { streak++; probeMon.setDate(probeMon.getDate() - 7); }
+    else break;
+  }
+  return { streak, targetDays, thisWeekDays: curW.days, thisWeekSets: curW.effSets, lastWeekSets: prevW.effSets, setsDeltaPct };
+}
+
+function quickLogMixedWorkout({ dateISO, muscles = [], durationMin = 40, feel = 'moderate', note = '' }) {
+  if (!muscles || muscles.length === 0) return null;
+  const repExByMuscle = {
+    chest: 'db_bench_press', back: 'cable_lat_pulldown', shoulders: 'db_ohp',
+    arms: 'db_bicep_curl', legs: 'db_goblet_squat', core: 'bw_plank',
+    cardio: 'cardio_zone2_run', power: 'kb_swing'
+  };
+  const perSets = feel === 'hard' ? 4 : feel === 'easy' ? 2 : 3;
+  const items = muscles.map(m => {
+    const exId = repExByMuscle[m] || 'bw_plank';
+    const ex = EX_MAP[exId];
+    const isCardio = ex && isCardioEx(ex);
+    const sets = isCardio
+      ? [{ weight: 0, reps: Math.max(10, Math.round(durationMin / Math.max(1, muscles.length))), unit: '分', zone: feel === 'hard' ? 4 : 2, type: 'N', done: true }]
+      : Array.from({ length: perSets }, () => ({ weight: ex?.defaultWeight || 0, reps: ex?.defaultReps || 10, unit: ex?.unit || '下', type: 'N', done: true }));
+    return { id: exId, weightUnit: state.volumeUnit || 'kg', sets };
+  });
+  const mNames = muscles.map(m => MUSCLE_MAP[m]?.name || m);
+  const log = {
+    id: 'q_' + Date.now(),
+    source: 'quick',
+    title: `快速補錄：${mNames.join('＋')}`,
+    date: dateISO || formatDateISO(new Date()),
+    completedAt: parseLocalISO(dateISO || formatDateISO(new Date())).getTime(),
+    durationMin: Math.max(5, Number(durationMin) || 40),
+    feel: feel || 'moderate',
+    note: note ? String(note).trim() : `自由混合快錄（${mNames.join('、')}）`,
+    stretched: false, stretchMins: 0,
+    items,
+    ...summarizeLogItems(items)
+  };
+  state.history.unshift(log);
+  savePersisted();
+  return log;
+}
+
+// =========================================================================
+// 13.5 APPLE HEALTH / GARMIN CONNECT / iOS SHORTCUTS HEALTH ENGINE
+// =========================================================================
+const HIGH_STEPS_THRESHOLD = 13500;
+
+function classifyBloodPressure(sys, dia) {
+  const s = Number(sys), d = Number(dia);
+  if (!s || !d || isNaN(s) || isNaN(d)) return null;
+  if (s >= 140 || d >= 90) return { label: '血壓偏高警戒', color: '#e11d48', tip: '建議避免大重量閉氣努責（Valsalva），改採中高次數與穩定呼吸節奏。', high: true };
+  if (s >= 130 || d >= 80) return { label: '血壓微高 (1期)', color: '#d97706', tip: '重訓時請保持呼氣發力、避免憋氣，並多安排 Zone 2 有氧。', high: true };
+  if (s >= 120 && d < 80) return { label: '略高於理想', color: '#0284c7', tip: '維持規律有氧與穩定呼吸即可安心訓練。', high: false };
+  return { label: '理想正常', color: '#059669', tip: '血壓狀態極佳，可正常進行各類肌力與心肺訓練。', high: false };
+}
+
+function upsertHealthLog(entry, silent = false) {
+  if (!entry || !entry.date) return null;
+  if (!Array.isArray(state.healthLogs)) state.healthLogs = [];
+  const d = String(entry.date).slice(0, 10);
+  let rec = state.healthLogs.find(h => h.date === d);
+  if (!rec) { rec = { date: d, source: entry.source || 'manual' }; state.healthLogs.push(rec); }
+  if (entry.source) rec.source = entry.source;
+  const setNum = (k, min, max, dec = 0) => {
+    const v = Number(entry[k]);
+    if (!isNaN(v) && v >= min && v <= max) rec[k] = dec > 0 ? Math.round(v * (10 ** dec)) / (10 ** dec) : Math.round(v);
+  };
+  setNum('steps', 1, 150000, 0);
+  setNum('restingHR', 32, 120, 0);
+  setNum('avgHR', 40, 210, 0);
+  setNum('bpSys', 70, 240, 0);
+  setNum('bpDia', 40, 150, 0);
+  setNum('sleepHrs', 1, 18, 1);
+  setNum('vo2max', 15, 90, 1);
+
+  state.healthLogs.sort((a, b) => a.date.localeCompare(b.date));
+  // Auto-sync restingHR & age into Karvonen HR Profile!
+  const ageVal = Number(entry.age);
+  const newAge = (!isNaN(ageVal) && ageVal >= 14 && ageVal <= 85) ? Math.round(ageVal) : (state.hrProfile?.age || 30);
+  const newRhr = rec.restingHR || (state.hrProfile?.restHR || 60);
+  if (rec.restingHR || (!isNaN(ageVal) && ageVal >= 14 && ageVal <= 85)) {
+    state.hrProfile = { age: newAge, restHR: newRhr };
+  }
+  // Auto-sync weight / bodyFat into Body Metrics if present!
+  if (Number(entry.weightKg) >= 25 && Number(entry.weightKg) <= 260) {
+    addBodyweightLog(Number(entry.weightKg), 'kg', d, { bodyFatPct: entry.bodyFatPct });
+  }
+  if (!silent) savePersisted();
+  return rec;
+}
+
+function getLatestHealthSnapshot() {
+  const logs = [...(state.healthLogs || [])].sort((a, b) => b.date.localeCompare(a.date));
+  const latestSteps = logs.find(l => typeof l.steps === 'number') || null;
+  const latestRhr = logs.find(l => typeof l.restingHR === 'number') || null;
+  const latestBp = logs.find(l => typeof l.bpSys === 'number' && typeof l.bpDia === 'number') || null;
+  const latestSleep = logs.find(l => typeof l.sleepHrs === 'number') || null;
+  const bpClass = latestBp ? classifyBloodPressure(latestBp.bpSys, latestBp.bpDia) : null;
+  const isHighSteps = Boolean(latestSteps && latestSteps.steps >= HIGH_STEPS_THRESHOLD);
+  const srcMap = { apple: 'Apple 健康', garmin: 'Garmin Connect', shortcut: 'iPhone 捷徑', manual: '手動記錄' };
+  const topLog = logs[0] || null;
+  return {
+    hasData: logs.length > 0, count: logs.length,
+    date: topLog?.date || '',
+    sourceLabel: topLog ? (srcMap[topLog.source] || topLog.source || '已同步') : '',
+    steps: latestSteps?.steps ?? null,
+    restingHR: latestRhr?.restingHR ?? state.hrProfile?.restHR ?? null,
+    bpSys: latestBp?.bpSys ?? null,
+    bpDia: latestBp?.bpDia ?? null,
+    age: state.hrProfile?.age || null,
+    latestSteps, latestRhr, latestBp, latestSleep, bpClass, isHighSteps
+  };
+}
+
+function deleteAllHealthLogs() {
+  const n = (state.healthLogs || []).length;
+  state.healthLogs = [];
+  savePersisted();
+  return n;
+}
+
+function getSmartStretchRecommendation() {
+  const findPlan = (id) => (typeof STRETCH_PLANS !== 'undefined' ? STRETCH_PLANS.find(p => p.id === id) : null);
+  const todayISO = formatDateISO(new Date());
+  const todayLogs = (state.history || []).filter(h => h.date === todayISO);
+  const todayMuscles = new Set(todayLogs.flatMap(l => l.muscles || []));
+  const hSnap = getLatestHealthSnapshot();
+  const isTodayHighSteps = Boolean(hSnap.latestSteps && hSnap.latestSteps.date === todayISO && hSnap.latestSteps.steps >= HIGH_STEPS_THRESHOLD);
+
+  if (todayMuscles.has('legs')) {
+    const p = findPlan('plan_15_lower_deep') || findPlan('plan_10_leg_basic');
+    if (p) return { plan: p, badge: '今日剛練下肢', reason: '你今天完成了下肢訓練，建議優先深層放鬆臀腿與髖屈肌加速恢復。', color: '#059669' };
+  }
+  if (isTodayHighSteps || hSnap.isHighSteps) {
+    const p = findPlan('plan_5_runner_calf') || findPlan('plan_15_cardio_legs');
+    if (p) return { plan: p, badge: `高步數日 ${(hSnap.steps || 0).toLocaleString()} 步`, reason: `偵測到日步數達 ${HIGH_STEPS_THRESHOLD.toLocaleString()} 步門檻，優先舒緩小腿與足踝緊繃。`, color: '#d97706' };
+  }
+  if (todayMuscles.has('cardio')) {
+    const p = findPlan('plan_15_cardio_legs') || findPlan('plan_5_runner_calf');
+    if (p) return { plan: p, badge: '今日有氧後恢復', reason: '有氧訓練後執行下肢與足踝伸展，可顯著減少隔日痠痛。', color: '#06b6d4' };
+  }
+  if (todayMuscles.has('chest') || todayMuscles.has('shoulders')) {
+    const p = findPlan('plan_5_push') || findPlan('plan_10_chest_thoracic');
+    if (p) return { plan: p, badge: '今日剛練推日肌群', reason: '開展胸大肌、前三角與胸椎活動度，避免肩關節前傾緊繃。', color: '#e11d48' };
+  }
+  if (todayMuscles.has('back') || todayMuscles.has('arms')) {
+    const p = findPlan('plan_5_pull') || findPlan('plan_15_upper_full');
+    if (p) return { plan: p, badge: '今日剛練拉日肌群', reason: '釋放背闊肌、斜方肌與握力前臂張力。', color: '#0284c7' };
+  }
+  if (todayMuscles.has('core')) {
+    const p = findPlan('plan_10_core_waist');
+    if (p) return { plan: p, badge: '今日剛練核心', reason: '延展腹斜肌與側腰，平衡核心收縮張力。', color: '#7c3aed' };
+  }
+
+  // Fallback: check most fatigued zones in 18-zone recovery map
+  const recov = computeMuscleRecoveryMap();
+  if (recov.fatiguedGroups && recov.fatiguedGroups.length > 0) {
+    const fg = recov.fatiguedGroups.join('、');
+    const isLower = /股四|腿後|臀|小腿/.test(fg);
+    const p = isLower ? (findPlan('plan_10_leg_basic') || findPlan('plan_15_lower_deep')) : (findPlan('plan_15_upper_full') || findPlan('plan_10_chest_thoracic'));
+    if (p) return { plan: p, badge: '疲勞部位優先修復', reason: `18 區熱力圖顯示「${fg}」仍在深度修復中，推薦針對性伸展。`, color: '#f59e0b' };
+  }
+
+  return null;
+}
+
+function parseHealthImportText(rawText) {
+  const txt = String(rawText || '').replace(/^\uFEFF/, '').trim();
+  if (!txt) throw new Error('內容為空');
+  const byDate = new Map();
+  let detectedAge = null;
+  let source = 'apple';
+  const ensure = (iso) => {
+    if (!byDate.has(iso)) byDate.set(iso, { date: iso, source, stepsSum: 0, rhrArr: [], hrArr: [], sysArr: [], diaArr: [], bwArr: [], bfArr: [] });
+    return byDate.get(iso);
+  };
+
+  // 1) Apple Health export.xml (attribute-order independent)
+  if (txt.includes('<HealthData') || txt.includes('HKQuantityTypeIdentifier')) {
+    source = 'apple';
+    const dobM = txt.match(/HKCharacteristicTypeIdentifierDateOfBirth="(\d{4})-(\d{2})-(\d{2})"/);
+    if (dobM) {
+      const y = Number(dobM[1]), m = Number(dobM[2]), d = Number(dobM[3]);
+      const now = new Date();
+      let age = now.getFullYear() - y;
+      if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--;
+      if (age >= 14 && age <= 85) detectedAge = age;
+    }
+    const recRe = /<Record\b([^>]+)>/g;
+    let m;
+    while ((m = recRe.exec(txt)) !== null) {
+      const attrs = m[1];
+      const tM = attrs.match(/\btype="([^"]+)"/);
+      const dM = attrs.match(/\bstartDate="(\d{4}-\d{2}-\d{2})/);
+      const vM = attrs.match(/\bvalue="([\d.]+)"/);
+      if (!tM || !dM || !vM) continue;
+      const type = tM[1], iso = dM[1], val = parseFloat(vM[1]);
+      if (isNaN(val)) continue;
+      const b = ensure(iso);
+      if (type === 'HKQuantityTypeIdentifierStepCount') b.stepsSum += val;
+      else if (type === 'HKQuantityTypeIdentifierRestingHeartRate') b.rhrArr.push(val);
+      else if (type === 'HKQuantityTypeIdentifierHeartRate') b.hrArr.push(val);
+      else if (type === 'HKQuantityTypeIdentifierBloodPressureSystolic') b.sysArr.push(val);
+      else if (type === 'HKQuantityTypeIdentifierBloodPressureDiastolic') b.diaArr.push(val);
+      else if (type === 'HKQuantityTypeIdentifierBodyMass') b.bwArr.push(val);
+      else if (type === 'HKQuantityTypeIdentifierBodyFatPercentage') b.bfArr.push(val <= 1 ? val * 100 : val);
+    }
+  } else if (txt.startsWith('{') || txt.startsWith('[')) {
+    // 2) JSON (Health Auto Export or custom JSON)
+    const obj = JSON.parse(txt);
+    const arr = Array.isArray(obj) ? obj : (obj.data?.metrics || obj.records || [obj]);
+    arr.forEach(item => {
+      if (item.name && Array.isArray(item.data)) {
+        const nm = String(item.name).toLowerCase();
+        item.data.forEach(pt => {
+          const dt = parseHevyDate(pt.date || pt.start); if (!dt) return;
+          const b = ensure(formatDateISO(dt));
+          const v = Number(pt.qty ?? pt.value ?? pt.Avg ?? 0);
+          if (nm.includes('step')) b.stepsSum += v;
+          else if (nm.includes('resting')) b.rhrArr.push(v);
+          else if (nm.includes('heart_rate') || nm.includes('heart rate')) b.hrArr.push(v);
+          else if (nm.includes('systolic')) b.sysArr.push(v);
+          else if (nm.includes('diastolic')) b.diaArr.push(v);
+          else if (nm.includes('weight') || nm.includes('body_mass')) b.bwArr.push(v);
+          else if (nm.includes('body_fat')) b.bfArr.push(v <= 1 ? v * 100 : v);
+        });
+      } else {
+        const dt = parseHevyDate(item.date || item.Date) || new Date();
+        const b = ensure(formatDateISO(dt));
+        if (item.steps) b.stepsSum += Number(item.steps);
+        if (item.restingHR || item.rhr) b.rhrArr.push(Number(item.restingHR || item.rhr));
+        if (item.bpSys) b.sysArr.push(Number(item.bpSys));
+        if (item.bpDia) b.diaArr.push(Number(item.bpDia));
+        if (item.weightKg) b.bwArr.push(Number(item.weightKg));
+        if (item.age) detectedAge = Number(item.age);
+      }
+    });
+  } else {
+    // 3) CSV (Garmin Connect Daily/Activities CSV or Health Auto Export CSV)
+    const rows = parseCSVRows(txt);
+    if (rows.length < 2) throw new Error('CSV 內容為空或格式不正確');
+    const hdr = rows[0].map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+    if (hdr.some(h => h.includes('garmin') || h.includes('activity type') || h.includes('avg hr') || h.includes('resting heart'))) source = 'garmin';
+    const findCol = (...pats) => hdr.findIndex(h => pats.some(p => h.includes(p)));
+    const iDate = findCol('date', '日期', 'time');
+    const iSteps = findCol('step', '步數');
+    const iRhr = findCol('resting', '靜息', 'rhr');
+    const iHr = findCol('avg hr', 'heart rate', '心率');
+    const iSys = findCol('systolic', '收縮壓', 'bp_sys');
+    const iDia = findCol('diastolic', '舒張壓', 'bp_dia');
+    const iBp = findCol('blood pressure', '血壓');
+    const iBw = findCol('weight', '體重');
+    const iBf = findCol('body fat', '體脂');
+    const iAge = findCol('age', '年齡');
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const dt = iDate >= 0 ? parseHevyDate(r[iDate]) : new Date();
+      if (!dt) continue;
+      const b = ensure(formatDateISO(dt));
+      b.source = source;
+      if (iSteps >= 0 && r[iSteps]) b.stepsSum += Number(String(r[iSteps]).replace(/,/g, '')) || 0;
+      if (iRhr >= 0 && r[iRhr]) { const v = parseFloat(r[iRhr]); if (!isNaN(v)) b.rhrArr.push(v); }
+      if (iHr >= 0 && r[iHr] && iHr !== iRhr) { const v = parseFloat(r[iHr]); if (!isNaN(v)) b.hrArr.push(v); }
+      if (iSys >= 0 && r[iSys]) { const v = parseFloat(r[iSys]); if (!isNaN(v)) b.sysArr.push(v); }
+      if (iDia >= 0 && r[iDia]) { const v = parseFloat(r[iDia]); if (!isNaN(v)) b.diaArr.push(v); }
+      if (iBp >= 0 && r[iBp] && String(r[iBp]).includes('/')) {
+        const [s, d] = String(r[iBp]).split('/').map(Number);
+        if (!isNaN(s) && !isNaN(d)) { b.sysArr.push(s); b.diaArr.push(d); }
+      }
+      if (iBw >= 0 && r[iBw]) { const v = parseFloat(r[iBw]); if (!isNaN(v)) b.bwArr.push(v); }
+      if (iBf >= 0 && r[iBf]) { const v = parseFloat(r[iBf]); if (!isNaN(v)) b.bfArr.push(v <= 1 ? v * 100 : v); }
+      if (iAge >= 0 && r[iAge]) { const v = parseInt(r[iAge], 10); if (v >= 14 && v <= 85) detectedAge = v; }
+    }
+  }
+
+  const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+  const entries = Array.from(byDate.values()).map(b => ({
+    date: b.date,
+    source: b.source,
+    steps: b.stepsSum > 0 ? Math.round(b.stepsSum) : undefined,
+    restingHR: b.rhrArr.length ? Math.round(avg(b.rhrArr)) : undefined,
+    avgHR: b.hrArr.length ? Math.round(avg(b.hrArr)) : undefined,
+    bpSys: b.sysArr.length ? Math.round(avg(b.sysArr)) : undefined,
+    bpDia: b.diaArr.length ? Math.round(avg(b.diaArr)) : undefined,
+    weightKg: b.bwArr.length ? Math.round(avg(b.bwArr) * 10) / 10 : undefined,
+    bodyFatPct: b.bfArr.length ? Math.round(avg(b.bfArr) * 10) / 10 : undefined,
+    age: detectedAge || undefined
+  })).filter(e => e.steps || e.restingHR || e.avgHR || e.bpSys || e.weightKg)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  if (!entries.length) throw new Error('未解析到有效的步數、心率、血壓或體重數據');
+  return { source, entries, detectedAge, dateRange: `${entries[entries.length - 1].date} ~ ${entries[0].date}` };
+}
+
+function parseHealthShortcutURL() {
+  try {
+    if (typeof window === 'undefined' || !window.location) return null;
+    const params = new URLSearchParams(window.location.search || '');
+    const hRaw = params.get('health');
+    const payload = { date: formatDateISO(new Date()), source: 'shortcut' };
+    let found = false;
+    if (hRaw) {
+      hRaw.split(',').forEach(pair => {
+        const [k, v] = pair.split(':');
+        if (!k || !v) return;
+        const key = k.trim().toLowerCase(), val = v.trim();
+        if (key === 'steps') { payload.steps = Number(val); found = true; }
+        else if (key === 'rhr') { payload.restingHR = Number(val); found = true; }
+        else if (key === 'hr') { payload.avgHR = Number(val); found = true; }
+        else if (key === 'bp' && val.includes('/')) { const [s, d] = val.split('/').map(Number); payload.bpSys = s; payload.bpDia = d; found = true; }
+        else if (key === 'bw') { payload.weightKg = Number(val); found = true; }
+        else if (key === 'bf') { payload.bodyFatPct = Number(val); found = true; }
+        else if (key === 'age') { payload.age = Number(val); found = true; }
+        else if (key === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(val)) { payload.date = val; }
+      });
+    } else {
+      ['steps', 'rhr', 'bp', 'bw', 'bf', 'age'].forEach(k => {
+        const v = params.get(k);
+        if (!v) return;
+        found = true;
+        if (k === 'steps') payload.steps = Number(v);
+        if (k === 'rhr') payload.restingHR = Number(v);
+        if (k === 'bp' && v.includes('/')) { const [s, d] = v.split('/').map(Number); payload.bpSys = s; payload.bpDia = d; }
+        if (k === 'bw') payload.weightKg = Number(v);
+        if (k === 'bf') payload.bodyFatPct = Number(v);
+        if (k === 'age') payload.age = Number(v);
+      });
+    }
+    if (!found) return null;
+    const saved = upsertHealthLog(payload, false);
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    return saved;
+  } catch (e) { return null; }
+}
+
+const DRAFT_KEY = 'fitlogic_v7_draft';
+function saveWorkoutDraft() {
+  try {
+    if (!state.queue || state.queue.length === 0) { localStorage.removeItem(DRAFT_KEY); return; }
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      ts: Date.now(),
+      sessionDate: state.sessionDate,
+      sessionNote: state.sessionNote || '',
+      sessionFeel: state.sessionFeel || 'moderate',
+      workoutStartTs: state.workoutStartTs || null,
+      workoutElapsedSec: state.workoutElapsedSec || 0,
+      queue: state.queue
+    }));
+  } catch (e) {}
+}
+function loadWorkoutDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.queue) || d.queue.length === 0) return null;
+    if (Date.now() - (d.ts || 0) > 1000 * 60 * 60 * 36) { localStorage.removeItem(DRAFT_KEY); return null; }
+    return d;
+  } catch (e) { return null; }
+}
+function clearWorkoutDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+}
+
+function clearAllUserData() {
+  const clean = createCleanDefaults();
+  clean.theme = state.theme;
+  Object.assign(state, clean);
+  state.queue = [];
+  state.workoutStartTs = null;
+  state.workoutElapsedSec = 0;
+  clearWorkoutDraft();
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('fitlogic_v6_data'); localStorage.removeItem('fitlogic_v4_data'); } catch (e) {}
+  syncExerciseRegistry();
+  savePersisted();
+}
+
+function computeAllPRs() {
+  const prs = {};
+  state.history.forEach(log => {
+    (log.items || []).forEach(it => {
+      const ex = EX_MAP[it.id];
+      if (isCardioEx(ex)) return;
+      const key = it.variantId ? `${it.id}__${it.variantId}` : it.id;
+      const unit = it.weightUnit || getPreferredUnit(it.id, it.variantId);
+      const vObj = getVariantObj(it.id, it.variantId);
+      const displayName = (ex?.name || it.customName || it.id) + (vObj ? ` (${vObj.brand})` : '');
+      (it.sets || []).forEach(s => {
+        const loadKg = getEffectiveSetLoadKg(ex, s);
+        if (!loadKg || loadKg <= 0 || s.unit === '秒' || s.unit === '分') return;
+        const e1rm = calcEpley1RM(loadKg, s.reps);
+        if (!prs[key] || e1rm > prs[key].est1RM) {
+          prs[key] = { key, id: it.id, variantId: it.variantId || null, name: displayName, maxWeight: loadKg, rawWeight: s.weight, reps: s.reps, est1RM: e1rm, unit, date: log.date };
+        }
+      });
+    });
+  });
+  return prs;
+}
+
+function computeMuscleSets(logs) {
+  const sets = { chest: 0, back: 0, shoulders: 0, arms: 0, legs: 0, core: 0 };
+  const effectiveSets = { chest: 0, back: 0, shoulders: 0, arms: 0, legs: 0, core: 0 };
+  const volume = { chest: 0, back: 0, shoulders: 0, arms: 0, legs: 0, core: 0 };
+  logs.forEach(log => {
+    (log.items || []).forEach(it => {
+      const ex = EX_MAP[it.id];
+      const m = ex ? ex.muscle : (it.customMuscle || null);
+      if (!m || sets[m] === undefined) return;
+      const setsArr = Array.isArray(it.sets) ? it.sets : [];
+      const workSets = countEffectiveSets(setsArr) || setsArr.length;
+      sets[m] += setsArr.length;
+      effectiveSets[m] += workSets;
+      setsArr.forEach(s => {
+        const loadKg = getEffectiveSetLoadKg(ex, s);
+        volume[m] += (s.reps || 0) * (loadKg > 0 ? loadKg : 10);
+      });
+      if (ex) (ex.secondary || []).forEach(sec => {
+        if (sets[sec] === undefined) return;
+        sets[sec] += Math.round(setsArr.length * 0.35 * 10) / 10;
+        effectiveSets[sec] += Math.round(workSets * 0.35 * 10) / 10;
+      });
+    });
+  });
+  return { sets, effectiveSets, volume };
+}
+
+function analyzeCoachFeedback() {
+  const todayISO = formatDateISO(new Date());
+  const last7 = state.history.filter(h => { const d = daysBetween(h.date, todayISO); return d >= 0 && d <= 6; });
+  const { sets: weekSets, effectiveSets: weekEffSets } = computeMuscleSets(last7);
+  const meso = getMesocyclePhase();
+  const activeGoal = getActiveGoalMeta();
+  const recov = computeMuscleRecoveryMap();
+  const recovery = recov.groupRecovery;
+
+  const lastTrainedDays = {};
+  ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].forEach(m => {
+    const hit = state.history.filter(h => (h.items || []).some(it => (EX_MAP[it.id]?.muscle || it.customMuscle) === m))
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+    lastTrainedDays[m] = hit ? Math.max(0, daysBetween(hit.date, todayISO)) : 99;
+  });
+
+  const deficits = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].map(m => {
+    const target = Math.max(4, Math.round(MUSCLE_MAP[m].weeklyTarget * meso.volumeScale * (activeGoal.weeklyScale || 1)));
+    const effDone = Math.round(weekEffSets[m]);
+    return { id: m, name: MUSCLE_MAP[m].name, color: MUSCLE_MAP[m].color, done: effDone, target, ratio: effDone / target };
+  }).sort((a, b) => a.ratio - b.ratio);
+
+  const insights = [];
+  if (meso.isDeload) {
+    insights.push({ type: 'info', title: `目前為減量恢復週（第 ${meso.currentWeek}/${meso.totalWeeks} 週）`, detail: '本週目標組數已自動調降至 60%、負重降至 75%，專注關節與神經系統恢復以迎接下輪突破。' });
+  }
+  if (state.injuryShields.length) {
+    insights.push({ type: 'warning', title: `傷痛保護已啟用：${state.injuryShields.map(id => INJURY_MAP[id]?.name).join('、')}`, detail: '動作庫、課表建議與練後拉筋皆已自動過濾高風險動作並優先配置復健伸展。' });
+  }
+  if (last7.length === 0) {
+    insights.push({ type: 'info', title: '尚無近 7 日訓練紀錄', detail: '開始你的第一場訓練、依今日排定分化載入課表，或使用「導入 Hevy / 補錄歷史」建立個人分析基線。' });
+  } else {
+    const weakest = deficits[0];
+    if (weakest.ratio < 0.65) {
+      insights.push({ type: 'warning', title: `優先加強部位：${weakest.name}（${weakest.done} / ${weakest.target} 正式組）`, detail: `${weakest.name}近 7 日有效正式組數落後其他肌群，且目前恢復度 ${recovery[weakest.id]}%，建議下一次優先安排為主軸。` });
+    }
+    const pushSets = weekEffSets.chest + weekEffSets.shoulders * 0.7;
+    const pullSets = weekEffSets.back;
+    if (pushSets > 6 && pullSets < pushSets * 0.7) {
+      insights.push({ type: 'alert', title: `推拉失衡提醒（推 ${Math.round(pushSets)} 組 vs 背拉 ${Math.round(pullSets)} 組）`, detail: '推舉量顯著高於背部拉力，建議補足划船、下拉與臉拉維持肩關節平衡。' });
+    } else if (pushSets >= 6 && pullSets >= 6) {
+      insights.push({ type: 'success', title: '上肢推拉張力均衡', detail: `近 7 日推（${Math.round(pushSets)} 組）與拉（${Math.round(pullSets)} 組）比例健康。` });
+    }
+  }
+
+  const eligible = deficits.filter(d => recovery[d.id] >= 80);
+  const primaryRec = eligible[0] || deficits[0];
+  const pairMap = { legs: 'core', back: 'arms', chest: 'arms', shoulders: 'core', arms: 'core', core: 'back' };
+  const secId = (recovery[pairMap[primaryRec.id]] >= 80 && pairMap[primaryRec.id] !== primaryRec.id) ? pairMap[primaryRec.id] : (eligible[1]?.id || 'core');
+
+  const chosen = [];
+  const pool = (state.filterEquip && state.filterEquip !== 'all')
+    ? EXERCISES.filter(e => e.equipment === state.filterEquip || e.equipment === 'bodyweight') : EXERCISES;
+  const pick = (mId, maxLen) => {
+    const cands = pool.filter(e => e.muscle === mId).sort((a, b) => (a.type === 'compound' ? -1 : 1) - (b.type === 'compound' ? -1 : 1));
+    for (const ex of cands) {
+      if (chosen.length >= maxLen) break;
+      if (chosen.some(c => c.id === ex.id)) continue;
+      if (checkWholeSessionConflict(chosen.map(c => ({ id: c.id, sets: Array(c.defaultSets).fill({ type: 'N' }) })), ex)) continue;
+      chosen.push(ex);
+    }
+  };
+  pick(primaryRec.id, 3); pick(secId, 5);
+  if (chosen.length < 4) {
+    for (const ex of EXERCISES.filter(e => e.muscle === primaryRec.id || e.muscle === secId)) {
+      if (chosen.length >= 4) break;
+      if (chosen.some(c => c.id === ex.id)) continue;
+      if (checkWholeSessionConflict(chosen.map(c => ({ id: c.id, sets: Array(c.defaultSets).fill({ type: 'N' }) })), ex)) continue;
+      chosen.push(ex);
+    }
+  }
+
+  const trainedToday = state.history.some(h => h.date === todayISO);
+  return {
+    weekSets, weekEffSets, lastTrainedDays, recovery, recov, deficits, insights, meso,
+    nextPlan: {
+      label: trainedToday ? '明日建議課表' : '下一次建議課表',
+      primary: MUSCLE_MAP[primaryRec.id], secondary: MUSCLE_MAP[secId],
+      reason: `${MUSCLE_MAP[primaryRec.id].name}恢復度 ${recovery[primaryRec.id]}%（近 7 日 ${primaryRec.done}/${primaryRec.target} 組），建議作為主訓並搭配${MUSCLE_MAP[secId].name}收尾${meso.isDeload ? '（減量週請降載至 75% 重量）' : ''}。`,
+      exercises: chosen
+    }
+  };
+}
+
+// =========================================================================
+// 12. GLOBAL STATE, TIMERS & MODAL ENGINE
+// =========================================================================
+const persisted = loadPersisted();
+const state = {
+  tab: 'train',
+  prevTab: 'train',
+  theme: applyTheme(persisted.theme || 'studio'),
+  trainingGoal: GOAL_MAP[persisted.trainingGoal] ? persisted.trainingGoal : 'hypertrophy',
+  customGoal: { ...DEFAULT_CUSTOM_GOAL, ...(persisted.customGoal || {}) },
+  hrProfile: persisted.hrProfile || { age: 30, restHR: 60 },
+  planTplCat: 'all',
+  filterEquip: 'all',
+  filterMuscle: 'all',
+  conceptFilter: 'all',
+  onlyFavorites: false,
+  searchQuery: '',
+  globalSearch: true,
+  showForbidden: true,
+  selectedAnchorId: null,
+  queue: [],
+  sessionDate: formatDateISO(new Date()),
+  sessionDurationOverride: '',
+  sessionStretchedBackfill: false,
+  sessionFeel: 'moderate',
+  sessionNote: '',
+  workoutStartTs: null,
+  workoutElapsedSec: 0,
+
+  restTotalSec: (persisted.trainingGoal === 'custom' ? Number(persisted.customGoal?.restSec) : GOAL_MAP[persisted.trainingGoal]?.restSec) || 90,
+  restRemainSec: 0,
+  restRunning: false,
+  autoRestOnCheck: true,
+  notifyRestEnd: Boolean(persisted.notifyRestEnd),
+
+  stretchSubTab: 'plans',
+  stretchDuration: 'all',
+  stretchFocus: 'all',
+  stretchPart: 'all',
+
+  coachChartKey: '',
+  focusedRecoveryZone: null,
+  summaryPeriod: 'week',
+  summaryOffset: 0,
+  studioSubTab: 'gyms',
+  gymOnlyFilter: true,
+  studioGymCat: 'all',
+  studioGymBrand: 'all',
+
+  history: persisted.history,
+  stretchLogs: persisted.stretchLogs,
+  favorites: persisted.favorites || [],
+  bodyweightLogs: persisted.bodyweightLogs || [],
+  healthLogs: persisted.healthLogs || [],
+  exerciseNotes: persisted.exerciseNotes || {},
+  weeklySplit: persisted.weeklySplit || getDefaultWeeklySplit(),
+  volumeUnit: persisted.volumeUnit || 'kg',
+  exerciseUnits: persisted.exerciseUnits || {},
+  lastVariantByEx: persisted.lastVariantByEx || {},
+  machineProfiles: persisted.machineProfiles || {},
+  customExercises: persisted.customExercises || [],
+  customTemplates: persisted.customTemplates || [],
+  activeGym: persisted.activeGym || '',
+  injuryShields: persisted.injuryShields || [],
+  mesocycle: persisted.mesocycle || { enabled: true, name: '5 週漸進週期', totalWeeks: 5, currentWeek: 1, forceDeload: false, startDate: formatDateISO(new Date()) },
+  repRanges: persisted.repRanges || {},
+  lastBackupAt: Number(persisted.lastBackupAt || 0),
+  lastBackupCount: Number(persisted.lastBackupCount || 0),
+  mobileSheetOpen: false,
+  openSetTypePicker: null,
+
+  poseAnimFrame: null,
+  timerInterval: null
+};
+syncExerciseRegistry();
+repairLegacyHevyData();
+if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
+
+function setTrainingGoal(goalId) {
+  const g = getActiveGoalMeta(goalId);
+  if (!g) return;
+  state.trainingGoal = g.id;
+  state.restTotalSec = g.restSec;
+  savePersisted();
+}
+
+function updateHRProfile(age, restHR) {
+  const safeAge = Math.max(14, Math.min(85, Number(age) || 30));
+  const safeRest = Math.max(38, Math.min(110, Number(restHR) || 60));
+  state.hrProfile = { age: safeAge, restHR: safeRest };
+  savePersisted();
+  return computeHRZones(safeAge, safeRest);
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const root = document.getElementById('modal-root');
+      if (root && !root.classList.contains('hidden')) closeModal();
+    }
+  });
+}
+
+function syncRestTimerNow() {
+  if (!state.restRunning || !state.restEndAt) return;
+  const prev = state.restRemainSec;
+  const rem = Math.max(0, Math.ceil((state.restEndAt - Date.now()) / 1000));
+  if (rem === prev && rem > 0) return;
+  state.restRemainSec = rem;
+  if (rem > 0 && rem <= 3 && rem < prev) playCountdownBeep(false);
+  updateRestTimerUI();
+  if (rem === 0) {
+    state.restRunning = false;
+    state.restEndAt = 0;
+    releaseWakeLock();
+    playCountdownBeep(true);
+    sendRestNotification('組間休息結束，準備開始下一組！');
+    showToast('組間休息結束，準備開始下一組', 'success');
+    updateRestTimerUI();
+  }
+}
+
+setInterval(() => {
+  if (state.workoutStartTs) {
+    state.workoutElapsedSec = Math.floor((Date.now() - state.workoutStartTs) / 1000);
+    const fmt = formatMMSS(state.workoutElapsedSec);
+    document.querySelectorAll('[data-q-role="live-stopwatch"]').forEach(sw => { sw.textContent = fmt; });
+    const hsw = document.getElementById('hero-stopwatch');
+    if (hsw) hsw.textContent = fmt;
+  }
+  syncRestTimerNow();
+}, 500);
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncRestTimerNow();
+  });
+  window.addEventListener('pageshow', syncRestTimerNow);
+}
+
+function formatMMSS(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+function startRestTimer(seconds = state.restTotalSec) {
+  const sec = Math.max(5, Math.round(Number(seconds) || 90));
+  state.restTotalSec = sec;
+  state.restRemainSec = sec;
+  state.restEndAt = Date.now() + sec * 1000;
+  state.restRunning = true;
+  requestWakeLock();
+  updateRestTimerUI();
+}
+function stopRestTimer() {
+  state.restRunning = false;
+  state.restRemainSec = 0;
+  state.restEndAt = 0;
+  releaseWakeLock();
+  updateRestTimerUI();
+}
+
+function updateRestTimerUI() {
+  const box = document.getElementById('rest-timer-pill');
+  if (!box) return;
+  if (state.restRemainSec <= 0 && !state.restRunning) {
+    box.innerHTML = `<button id="rt-quick-60" title="啟動組間休息計時 (${state.restTotalSec || 90}秒)" aria-label="組間休息計時" class="btn-ghost h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">${ic('clock', 'w-4 h-4')}<span class="hidden xl:inline">計時</span></button>`;
+    const btn = document.getElementById('rt-quick-60');
+    if (btn) btn.onclick = () => startRestTimer(state.restTotalSec || 90);
+    return;
+  }
+  box.innerHTML = `
+    <div class="flex items-center gap-1 h-9 px-2 rounded-xl border text-xs font-mono tabular-nums" style="border-color:color-mix(in srgb, var(--accent) 55%, var(--border)); background:color-mix(in srgb, var(--accent) 12%, var(--card))">
+      <span class="font-bold flex items-center gap-1" style="color:var(--accent)">${ic('clock', 'w-3.5 h-3.5')}${formatMMSS(state.restRemainSec)}</span>
+      <button id="rt-plus" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-xs font-sans">+15</button>
+      <button id="rt-toggle" class="p-1 rounded bg-[var(--card)]">${state.restRunning ? ic('pause', 'w-3 h-3') : ic('play', 'w-3 h-3')}</button>
+      <button id="rt-stop" class="p-0.5 text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('x', 'w-3.5 h-3.5')}</button>
+    </div>`;
+  document.getElementById('rt-plus').onclick = () => {
+    state.restRemainSec += 15;
+    state.restTotalSec = Math.max(state.restTotalSec, state.restRemainSec);
+    if (state.restRunning) state.restEndAt = Math.max(Date.now(), state.restEndAt || Date.now()) + 15000;
+    updateRestTimerUI();
+  };
+  document.getElementById('rt-toggle').onclick = () => {
+    if (state.restRunning) {
+      syncRestTimerNow();
+      state.restRunning = false;
+      state.restEndAt = 0;
+      releaseWakeLock();
+    } else if (state.restRemainSec > 0) {
+      state.restRunning = true;
+      state.restEndAt = Date.now() + state.restRemainSec * 1000;
+      requestWakeLock();
+    }
+    updateRestTimerUI();
+  };
+  document.getElementById('rt-stop').onclick = stopRestTimer;
+}
+
+function showToast(msg, tone = 'default') {
+  const root = document.getElementById('toast-root'); if (!root) return;
+  const el = document.createElement('div');
+  const accent = tone === 'error' ? '#e11d48' : tone === 'success' ? '#059669' : 'var(--accent)';
+  el.className = 'pointer-events-auto fade-in px-3.5 py-2.5 rounded-xl border bg-[var(--card)] text-[var(--foreground)] shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 max-w-xs';
+  el.style.borderColor = accent;
+  el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${accent}"></span><span>${escapeHtml(msg)}</span>`;
+  root.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+}
+function stopModalTimers() {
+  if (typeof window.__flStopMediaTimer === 'function') window.__flStopMediaTimer();
+  if (state.poseAnimFrame) { cancelAnimationFrame(state.poseAnimFrame); state.poseAnimFrame = null; }
+  if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+  if (!state.restRunning) releaseWakeLock();
+}
+function closeModal() {
+  stopModalTimers();
+  state.mobileSheetOpen = false;
+  const root = document.getElementById('modal-root'); if (!root) return;
+  root.classList.add('hidden'); root.innerHTML = '';
+}
+function openModal(html, isMobileSheet = false) {
+  stopModalTimers();
+  state.mobileSheetOpen = isMobileSheet;
+  const root = document.getElementById('modal-root'); if (!root) return;
+  root.innerHTML = html; root.classList.remove('hidden');
+  root.onclick = (e) => { if (e.target === root) closeModal(); };
+}
+// =========================================================================
+// 14. SMART DAY-AWARE RECOMMENDATION ENGINE (YESTERDAY -> TODAY + TOMORROW)
+// =========================================================================
+function _tplMuscles(tpl) {
+  const counts = {};
+  (tpl.ids || []).forEach(id => {
+    const ex = EX_MAP[id]; if (!ex) return;
+    counts[ex.muscle] = (counts[ex.muscle] || 0) + 1;
+  });
+  return counts;
+}
+
+function _tplSplitCode(tpl) {
+  const id = tpl.id || '';
+  if (id.includes('push')) return 'push';
+  if (id.includes('pull') || id.includes('posture_back')) return 'pull';
+  if (id.includes('legs') || id.includes('power_lower') || id.includes('runner')) return 'legs';
+  if (id.includes('upper') || id.includes('power_upper')) return 'upper';
+  if (id.includes('shoulders_arms')) return 'shoulders_arms';
+  if (id.includes('z2') || id.includes('low_impact') || id.includes('run_rope')) return 'zone2';
+  if (id.includes('hiit') || id.includes('4x4') || id.includes('erg_tri')) return 'hiit';
+  if (id.includes('power')) return 'power_strength';
+  if (id.includes('core') || id.includes('endurance')) return 'zone2';
+  return 'full_body';
+}
+
+function getSmartDayRecommendations(selectedTodayTplId) {
+  const now = new Date();
+  const yestDate = new Date(now); yestDate.setDate(now.getDate() - 1);
+  const tomDate = new Date(now); tomDate.setDate(now.getDate() + 1);
+  const yestISO = formatDateISO(yestDate);
+  const todayISO = formatDateISO(now);
+  const tomISO = formatDateISO(tomDate);
+  const toIdx = d => (d.getDay() === 0 ? 6 : d.getDay() - 1);
+  const yestIdx = toIdx(yestDate), todayIdx = toIdx(now), tomIdx = toIdx(tomDate);
+  const yestLabel = WEEKDAY_LABELS[yestIdx], todayLabel = WEEKDAY_LABELS[todayIdx], tomLabel = WEEKDAY_LABELS[tomIdx];
+
+  // 1) Analyze Yesterday's actual trained exercises & muscles
+  const yestLogs = (state.history || []).filter(h => h.date === yestISO);
+  const yestMuscles = new Set();
+  const yestExNames = [];
+  yestLogs.forEach(log => {
+    (log.items || []).forEach(it => {
+      const ex = EX_MAP[it.id]; if (!ex) return;
+      yestMuscles.add(ex.muscle);
+      if (yestExNames.length < 4 && !yestExNames.includes(ex.name)) yestExNames.push(ex.name);
+    });
+  });
+
+  // 2) Compute per-muscle-group current recovery % (0-100) using actual computeMuscleRecoveryMap().groupRecovery
+  const recMap = computeMuscleRecoveryMap();
+  const groupRec = {
+    chest: recMap.groupRecovery?.chest ?? 100,
+    back: recMap.groupRecovery?.back ?? 100,
+    shoulders: recMap.groupRecovery?.shoulders ?? 100,
+    arms: recMap.groupRecovery?.arms ?? 100,
+    legs: recMap.groupRecovery?.legs ?? 100,
+    core: recMap.groupRecovery?.core ?? 100,
+    power: recMap.groupRecovery?.legs ?? 100,
+    cardio: recMap.groupRecovery?.legs ?? 100
+  };
+
+  const split = state.weeklySplit || getDefaultWeeklySplit();
+  const isFreeform = split.presetId === 'freeform';
+  const todaySplitCode = isFreeform ? 'full_body' : (split.days?.[todayIdx] || 'rest');
+  const tomSplitCode = isFreeform ? 'full_body' : (split.days?.[tomIdx] || 'rest');
+  const goal = state.trainingGoal || 'hypertrophy';
+
+  // 2.5) Compute days since each major muscle group was last trained (Neglected Muscle Detection!)
+  const daysSinceMuscle = {};
+  const majorMuscles = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core'];
+  majorMuscles.forEach(m => { daysSinceMuscle[m] = 999; });
+  if ((state.history || []).length > 0) {
+    (state.history || []).forEach(log => {
+      const diff = daysBetween(log.date, todayISO);
+      if (diff < 0) return;
+      (log.items || []).forEach(it => {
+        const m = EX_MAP[it.id]?.muscle || it.customMuscle;
+        if (m && daysSinceMuscle[m] !== undefined && diff < daysSinceMuscle[m]) daysSinceMuscle[m] = diff;
+      });
+    });
+  }
+  const neglectedList = (state.history || []).length > 0
+    ? majorMuscles.filter(m => daysSinceMuscle[m] >= 7 && (groupRec[m] ?? 100) >= 85)
+        .sort((a, b) => daysSinceMuscle[b] - daysSinceMuscle[a])
+    : [];
+  const topNeglected = neglectedList[0] || null;
+  const neglectedBanner = topNeglected
+    ? `${MUSCLE_MAP[topNeglected]?.name || topNeglected}已 ${daysSinceMuscle[topNeglected] >= 99 ? '超過 30 天' : `${daysSinceMuscle[topNeglected]} 天`}未練 · 系統已自動加權優先推薦`
+    : '';
+
+  // Helper to score all templates given fatigued muscles & recovery map (Gym-Aware!)
+  const activeGymName = state.activeGym || '';
+  function scoreTemplates(fatiguedSet, recByGroup, preferredSplitCode, excludeIds = []) {
+    return WORKOUT_TEMPLATES.filter(t => !excludeIds.includes(t.id)).map(tpl => {
+      const gymAdapt = adaptTemplateForGym(tpl, activeGymName);
+      const effIds = gymAdapt.ids.length ? gymAdapt.ids : (tpl.ids || []);
+      const effTpl = { ...tpl, ids: effIds };
+      const mCounts = _tplMuscles(effTpl);
+      const mKeys = Object.keys(mCounts);
+      const totalEx = effIds.length || 1;
+      let injuredCnt = 0;
+      effIds.forEach(id => { const ex = EX_MAP[id]; if (ex && checkInjuryConflict(ex)) injuredCnt++; });
+      let overlapEx = 0;
+      mKeys.forEach(m => { if (fatiguedSet.has(m) && m !== 'core' && m !== 'cardio') overlapEx += mCounts[m]; });
+      const overlapRatio = overlapEx / totalEx;
+      const avgRec = mKeys.length ? Math.round(mKeys.reduce((s, m) => s + (recByGroup[m] ?? 95), 0) / mKeys.length) : 95;
+      let neglectedPts = 0;
+      const hitNeglected = [];
+      mKeys.forEach(m => {
+        const d = daysSinceMuscle[m];
+        if (d !== undefined && d >= 7 && !fatiguedSet.has(m)) {
+          const w = d >= 14 ? 28 : 14;
+          neglectedPts += w * (mCounts[m] / totalEx);
+          hitNeglected.push(MUSCLE_MAP[m]?.name || m);
+        }
+      });
+      const tSplit = _tplSplitCode(tpl);
+      const splitBonus = (!isFreeform && preferredSplitCode !== 'rest' && tSplit === preferredSplitCode && overlapRatio < 0.35) ? 18 : 0;
+      const goalBonus = tpl.goal === goal ? 8 : 0;
+      const gymBonus = activeGymName ? ((gymAdapt.compatPct >= 100 ? 6 : 0) - gymAdapt.adaptedCount * 3) : 0;
+      const score = avgRec * 0.72 - overlapRatio * 55 - injuredCnt * 35 + splitBonus + goalBonus + neglectedPts + gymBonus;
+      return { tpl, adaptedIds: effIds, gymAdapt, score, avgRec, overlapRatio, injuredCnt, mKeys, tSplit, hitNeglected, neglectedPts };
+    }).sort((a, b) => b.score - a.score);
+  }
+
+  // 3) Pick Top 3 diverse options for TODAY (Primary Strength/Split, Complementary Option, Cardio/Core Option)
+  const rankedToday = scoreTemplates(yestMuscles, groupRec, todaySplitCode);
+  const todayPrimary = rankedToday[0];
+  const todayAlt1 = rankedToday.find(r => r.tpl.id !== todayPrimary.tpl.id && r.tSplit !== todayPrimary.tSplit && r.tpl.cat !== 'cardio') || rankedToday[1];
+  const todayAlt2 = rankedToday.find(r => r.tpl.id !== todayPrimary.tpl.id && r.tpl.id !== todayAlt1?.tpl.id && (r.tpl.cat === 'cardio' || r.tpl.id.includes('core') || r.tpl.cat === 'hybrid')) || rankedToday[2];
+  const todayChoices = [todayPrimary, todayAlt1, todayAlt2].filter(Boolean);
+
+  // Build human-readable rationale for each Today choice
+  const yestMuscleNames = [...yestMuscles].map(m => MUSCLE_MAP[m]?.name || m);
+  todayChoices.forEach((c, idx) => {
+    const targetNames = c.mKeys.slice(0, 3).map(m => MUSCLE_MAP[m]?.name || m).join('、');
+    if (c.hitNeglected && c.hitNeglected.length > 0 && c.neglectedPts >= 8) {
+      c.reason = `「${c.hitNeglected.slice(0, 2).join('、')}」已超過 7 天未練且恢復度達 ${c.avgRec}%，系統優先推薦補齊長期缺口。`;
+    } else if (yestMuscles.size > 0) {
+      if (c.tpl.cat === 'cardio') {
+        c.reason = `昨日（${yestLabel}）已練${yestMuscleNames.join('／')}，今日若想保留肌力恢復，可選低干擾有氧促進循環排酸。`;
+      } else if (c.overlapRatio < 0.15) {
+        c.reason = `昨日（${yestLabel}）已刺激${yestMuscleNames.join('／')}，今日切換至「${targetNames}」（恢復度 ${c.avgRec}%），避開疲勞肌群零衝突。`;
+      } else {
+        c.reason = `綜合昨日訓練與肌群恢復度（${c.avgRec}%），安排「${targetNames}」維持本週均衡刺激。`;
+      }
+    } else if (!isFreeform && todaySplitCode !== 'rest' && c.tSplit === todaySplitCode) {
+      c.reason = `今日（${todayLabel}）週排程為「${SPLIT_DAY_MAP[todaySplitCode]?.label}」，目標肌群恢復度 ${c.avgRec}%，狀態極佳可直接開練。`;
+    } else {
+      c.reason = idx === 0
+        ? `目前全身肌群恢復度高（${c.avgRec}%），優先推薦「${targetNames}」建立本週訓練動能。`
+        : `備選方向：切換至「${targetNames}」（目標恢復度 ${c.avgRec}%），依今日體感自由挑選。`;
+    }
+  });
+
+  // 4) Determine active Today plan (user-selected choice OR current non-empty queue OR todayPrimary)
+  const chosenToday = todayChoices.find(c => c.tpl.id === selectedTodayTplId) || todayPrimary;
+  const todayMuscles = new Set();
+  if (selectedTodayTplId) {
+    Object.keys(_tplMuscles(chosenToday.tpl)).forEach(m => todayMuscles.add(m));
+  } else if (state.queue && state.queue.length > 0) {
+    state.queue.forEach(q => { const ex = EX_MAP[q.id]; if (ex) todayMuscles.add(ex.muscle); });
+  } else {
+    Object.keys(_tplMuscles(chosenToday.tpl)).forEach(m => todayMuscles.add(m));
+  }
+
+  // 5) Project TOMORROW's recovery (+24h decay for yesterday, fresh fatigue for today's muscles)
+  const tomRec = {};
+  Object.keys(groupRec).forEach(m => {
+    let r = Math.min(100, groupRec[m] + 28); // +24h natural recovery
+    if (todayMuscles.has(m) && m !== 'cardio' && m !== 'core') r = Math.max(35, r - 48);
+    else if (todayMuscles.has(m)) r = Math.max(70, r - 18);
+    tomRec[m] = Math.round(r);
+  });
+
+  const rankedTom = scoreTemplates(todayMuscles, tomRec, tomSplitCode, [chosenToday.tpl.id]);
+  const tomPrimary = rankedTom[0];
+  const tomAlt = rankedTom.find(r => r.tpl.id !== tomPrimary.tpl.id && r.tSplit !== tomPrimary.tSplit) || rankedTom[1];
+  const todayMuscleNames = [...todayMuscles].slice(0, 3).map(m => MUSCLE_MAP[m]?.name || m).join('／') || '主訓肌群';
+  [tomPrimary, tomAlt].filter(Boolean).forEach((c, idx) => {
+    const tNames = c.mKeys.slice(0, 3).map(m => MUSCLE_MAP[m]?.name || m).join('、');
+    c.reason = idx === 0
+      ? `預估完成今日「${chosenToday.tpl.name}」（${todayMuscleNames}）後，明日（${tomLabel}）銜接「${tNames}」最順暢，讓今日肌群完整修復 48 小時。`
+      : `明日備選：若明日（${tomLabel}）想換節奏，可改練「${tNames}」（預估恢復度 ${c.avgRec}%）。`;
+  });
+
+  return {
+    yestLabel, todayLabel, tomLabel, yestISO, todayISO, tomISO, tomIdx,
+    yestTrained: yestLogs.length > 0,
+    yestMuscleNames, yestExNames,
+    neglectedBanner, neglectedList,
+    todayChoices, chosenTodayId: chosenToday.tpl.id,
+    tomPrimary, tomAlt
+  };
+}
+
+// =========================================================================
+// 15. PRE-WORKOUT 5-MIN DYNAMIC WARM-UP GENERATOR (INTERCONNECTED W/ QUEUE,
+//     INJURY SHIELDS & 6-AXIS RADAR MOBILITY AXIS)
+// =========================================================================
+function hasWarmupToday() {
+  const todayISO = formatDateISO(new Date());
+  return (state.stretchLogs || []).some(s => s.date === todayISO && s.type === 'warmup');
+}
+
+function inferSplitCodeFromLogs(dayLogs) {
+  const mCounts = {};
+  (dayLogs || []).forEach(l => (l.items || []).forEach(it => {
+    const ex = EX_MAP[it.id];
+    const m = ex?.muscle || it.customMuscle || 'core';
+    mCounts[m] = (mCounts[m] || 0) + (it.sets?.length || 1);
+  }));
+  const entries = Object.entries(mCounts).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return 'full_body';
+  const distinctStrength = entries.filter(([m]) => !['core', 'cardio'].includes(m)).map(([m]) => m);
+  if (distinctStrength.length >= 3 || (distinctStrength.includes('legs') && distinctStrength.some(m => ['chest', 'back', 'shoulders'].includes(m)))) {
+    return 'full_body';
+  }
+  const top = entries[0][0];
+  if (top === 'cardio') return 'zone2';
+  if (top === 'power') return 'power_strength';
+  if (top === 'legs') return 'legs';
+  if (top === 'chest' || top === 'shoulders') return (mCounts.back >= (mCounts.chest || 0) ? 'upper' : 'push');
+  if (top === 'back') return (mCounts.chest >= (mCounts.back || 0) ? 'upper' : 'pull');
+  if (top === 'arms') return 'shoulders_arms';
+  return 'full_body';
+}
+
+function computeSmartWeekSchedule() {
+  const split = state.weeklySplit || getDefaultWeeklySplit();
+  const mon = getStartOfWeek(new Date());
+  const todayISO = formatDateISO(new Date());
+  const trainedCodesThisWeek = new Set();
+  const days = WEEKDAY_LABELS.map((lbl, i) => {
+    const d = new Date(mon); d.setDate(d.getDate() + i);
+    const iso = formatDateISO(d);
+    const dayLogs = (state.history || []).filter(h => h.date === iso);
+    const trained = dayLogs.length > 0;
+    const schedCode = split.days?.[i] || 'rest';
+    const actualCode = trained ? inferSplitCodeFromLogs(dayLogs) : null;
+    if (trained && actualCode) trainedCodesThisWeek.add(actualCode);
+    const actualMuscles = trained
+      ? Array.from(new Set(dayLogs.flatMap(l => l.muscles || []))).map(m => MUSCLE_MAP[m]?.name || m)
+      : [];
+    return {
+      idx: i, lbl, shortLbl: lbl.slice(1), iso,
+      isToday: iso === todayISO, isPast: iso < todayISO,
+      trained, dayLogs, actualCode,
+      actualMeta: actualCode ? (SPLIT_DAY_MAP[actualCode] || SPLIT_DAY_MAP.full) : null,
+      actualMuscles,
+      schedCode, sched: SPLIT_DAY_MAP[schedCode] || SPLIT_DAY_MAP.rest,
+      smartCode: schedCode, smartMeta: SPLIT_DAY_MAP[schedCode] || SPLIT_DAY_MAP.rest,
+      adapted: false, adaptReason: ''
+    };
+  });
+
+  // Smart-adapt today & remaining days based on what was ACTUALLY trained earlier this week
+  const coreCycle = ['push', 'pull', 'legs', 'cardio', 'upper', 'lower'];
+  const plannedSoFar = new Set(trainedCodesThisWeek);
+  let prevCode = null;
+  days.forEach((d, i) => {
+    if (d.trained) { prevCode = d.actualCode; return; }
+    if (d.isPast) { prevCode = null; return; }
+    if (d.schedCode === 'rest') { prevCode = null; return; }
+
+    let pick = d.schedCode;
+    let reason = '';
+    const conflictWithPrev = prevCode && prevCode === pick && pick !== 'cardio';
+    const alreadyDoneEarly = trainedCodesThisWeek.has(pick) && !plannedSoFar.has('legs') && pick !== 'cardio';
+
+    if (conflictWithPrev || alreadyDoneEarly) {
+      const nextBest = coreCycle.find(c => !plannedSoFar.has(c) && c !== prevCode && SPLIT_DAY_MAP[c])
+        || coreCycle.find(c => c !== prevCode && SPLIT_DAY_MAP[c])
+        || pick;
+      if (nextBest !== pick) {
+        reason = conflictWithPrev
+          ? `前一日已練「${SPLIT_DAY_MAP[prevCode]?.short || prevCode}」，智慧錯開改排「${SPLIT_DAY_MAP[nextBest]?.short}」`
+          : `本週已練過「${SPLIT_DAY_MAP[pick]?.short}」，智慧補齊「${SPLIT_DAY_MAP[nextBest]?.short}」`;
+        pick = nextBest;
+        d.adapted = true;
+        d.adaptReason = reason;
+      }
+    }
+    d.smartCode = pick;
+    d.smartMeta = SPLIT_DAY_MAP[pick] || SPLIT_DAY_MAP.rest;
+    plannedSoFar.add(pick);
+    prevCode = pick;
+  });
+
+  const hasAnyAdapt = days.some(d => d.adapted);
+  return { days, hasAnyAdapt };
+}
+
+function applySmartWeekSchedule() {
+  const { days } = computeSmartWeekSchedule();
+  if (!state.weeklySplit) state.weeklySplit = getDefaultWeeklySplit();
+  const nextDays = days.map(d => (d.trained || d.isPast) ? d.schedCode : d.smartCode);
+  state.weeklySplit = { presetId: 'custom', days: nextDays };
+  savePersisted();
+  return true;
+}
+
+function generateDynamicWarmup() {
+  const shields = new Set(state.injuryShields || []);
+  const muscles = new Set();
+  (state.queue || []).forEach(q => { const ex = EX_MAP[q.id]; if (ex) muscles.add(ex.muscle); });
+  let focus = '全身動態激活';
+  if (muscles.size === 0) {
+    const today = getTodaySplitInfo();
+    (today.meta?.muscles || []).forEach(m => muscles.add(m));
+  }
+  const hasLower = muscles.has('legs') || muscles.has('power') || muscles.has('cardio');
+  const hasPush = muscles.has('chest') || muscles.has('shoulders');
+  const hasPull = muscles.has('back') || muscles.has('arms');
+
+  let steps = [];
+  if (hasLower && !hasPush && !hasPull) {
+    focus = '下肢與心肺 5 分鐘動態激活';
+    steps = [
+      { name: '貓牛式脊椎流動', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '逐節活動胸椎與骨盆，吸氣開胸、呼氣拱背。' },
+      { name: '世界最偉大伸展（左右交替）', pose: 'st_world_greatest', eq: 'bodyweight', sec: 60, cue: '大弓箭步展開髖屈肌並旋轉胸椎向天。' },
+      { name: '跪姿弓箭步動態開髖', pose: 'st_hip_flexor', eq: 'bodyweight', sec: 60, cue: '夾臀微向前推，喚醒髂腰肌與骨盆穩定。' },
+      { name: '徒手臀橋激活臀大肌', pose: 'glute_bridge', eq: 'bodyweight', sec: 60, cue: '腳跟發力頂髖 15 下，確保深蹲硬舉時臀肌率先啟動。' },
+      shields.has('knee')
+        ? { name: '屈膝比目魚肌與踝關節活動', pose: 'st_soleus_calf', eq: 'bodyweight', sec: 60, cue: '護膝模式：溫和活動足踝背屈角度，免跳躍。' }
+        : { name: '徒手控制深蹲（慢下快起）', pose: 'air_squat', eq: 'bodyweight', sec: 60, cue: '全幅度 10–12 下潤滑膝髖關節並提升核心溫度。' }
+    ];
+  } else if (hasPush && !hasLower) {
+    focus = '上肢推日肩胸 5 分鐘激活';
+    steps = [
+      { name: '貓牛式胸椎預熱', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '打開僵硬胸椎，避免推舉時腰椎代償。' },
+      { name: '仰臥開書胸椎旋轉', pose: 'st_open_book', eq: 'bodyweight', sec: 60, cue: '左右各 6 次動態開展胸大肌與胸椎旋轉度。' },
+      { name: '靠牆天使肩胛滑動', pose: 'st_wall_angel', eq: 'bodyweight', sec: 60, cue: 'W 至 Y 字慢速滑動，活化下斜方肌穩定肩峰。' },
+      { name: '彈力帶水平拉開（活化後束）', pose: 'band_pull_apart', eq: 'band', sec: 60, cue: '輕阻力 15 下啟動旋轉肌袖與肩胛後收。' },
+      shields.has('wrist')
+        ? { name: '前臂屈肌溫和伸展', pose: 'st_wrist', eq: 'bodyweight', sec: 60, cue: '護腕模式：溫和活動腕關節屈伸角度。' }
+        : { name: '跪姿伏地挺身熱身組', pose: 'bw_knee_pushup', eq: 'bodyweight', sec: 60, cue: '輕快 8–10 下預熱胸大肌、前束與三頭肌。' }
+    ];
+  } else if (hasPull && !hasLower) {
+    focus = '上肢拉日背闊 5 分鐘激活';
+    steps = [
+      { name: '貓牛式脊椎流動', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '建立肩胛下沉與胸椎伸展控制感。' },
+      { name: '穿針引線胸椎旋轉', pose: 'st_thread_needle', eq: 'bodyweight', sec: 60, cue: '鬆開中上背菱形肌與肩胛內側緊繃。' },
+      { name: '靠牆天使肩胛啟動', pose: 'st_wall_angel', eq: 'bodyweight', sec: 60, cue: '強化肩胛上迴旋與下斜方肌神經募集。' },
+      { name: '彈力帶水平拉開', pose: 'band_pull_apart', eq: 'band', sec: 60, cue: '15 下預熱後三角與中斜方，找回夾背體感。' },
+      { name: '扶牆二頭與前臂動態延展', pose: 'st_wall_bicep', eq: 'bodyweight', sec: 60, cue: '輕柔拉長二頭肌腱與前臂屈肌，準備抓握負重。' }
+    ];
+  } else {
+    focus = '全身混合體能 5 分鐘激活';
+    steps = [
+      { name: '貓牛式脊椎啟動', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '從頸椎到腰椎逐節喚醒神經控制。' },
+      { name: '世界最偉大伸展', pose: 'st_world_greatest', eq: 'bodyweight', sec: 60, cue: '一次打開髖屈肌、膕繩肌與胸椎旋轉。' },
+      { name: '靠牆天使肩胛激活', pose: 'st_wall_angel', eq: 'bodyweight', sec: 60, cue: '穩定肩關節與上背姿態。' },
+      { name: '徒手臀橋啟動後側鏈', pose: 'glute_bridge', eq: 'bodyweight', sec: 60, cue: '12–15 下喚醒臀肌與核心骨盆鎖定。' },
+      shields.has('knee') || shields.has('low_back')
+        ? { name: '鳥狗式核心抗旋穩定', pose: 'bird_dog', eq: 'bodyweight', sec: 60, cue: '保護模式：無衝擊喚醒深層核心與背臀協同。' }
+        : { name: '開合跳提升心率與體溫', pose: 'cardio_jumping_jacks', eq: 'bodyweight', sec: 60, cue: '輕快節奏提升心率至暖身區間，準備進入主訓。' }
+    ];
+  }
+  const totalSec = steps.reduce((s, x) => s + x.sec, 0);
+  return { focus, totalMin: Math.round(totalSec / 60), totalSec, steps, doneToday: hasWarmupToday() };
+}
+
+function completeDynamicWarmup(focusLabel) {
+  const todayISO = formatDateISO(new Date());
+  if (!Array.isArray(state.stretchLogs)) state.stretchLogs = [];
+  if (!hasWarmupToday()) {
+    state.stretchLogs.unshift({
+      id: 'wu_' + Date.now(), date: todayISO, type: 'warmup',
+      title: `課前 5 分鐘動態暖身（${focusLabel || '全身激活'}）`, minutes: 5
+    });
+    savePersisted();
+  }
+}
+
