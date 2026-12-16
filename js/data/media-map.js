@@ -1,4 +1,4 @@
-// FitLogic Pro v9.5 — 100% Verified Media Map (246/246 built-in movements!)
+// FitLogic Pro v9.6 — 100% Verified Media Map (246/246 built-in movements!)
 // Sources: free-exercise-db (Unlicense), RepDB (repdb.co), workout-guide & Open-Exercise-Art (CC BY-SA 4.0), Custom Flat Illustrations
 const EXERCISE_MEDIA_MAP = {
   "db_bench_press": {
@@ -1601,10 +1601,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "cardio_swimming_free": {
-    "src": "wg",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/swimming/frame-1.png",
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/swimming/frame-2.png"
+      "assets/custom/freestyle.webp"
     ]
   },
   "cardio_swimming_breast": {
