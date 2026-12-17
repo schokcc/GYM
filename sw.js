@@ -1,5 +1,5 @@
-const APP_VERSION = '10.7';
-const CACHE_NAME = 'growlab-v10-cache-12';
+const APP_VERSION = '10.7.1';
+const CACHE_NAME = 'growlab-v10-cache-13';
 const CORE_ASSETS = [
   './',
   './index.html',

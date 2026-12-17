@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '10.7';
+const APP_VERSION = '10.7.1';
 const DEFAULT_CUSTOM_GOAL = { name: '自訂目標', repMin: 8, repMax: 12, restSec: 90, setsMult: 1.0, weeklyScale: 1.0, cardioBias: 1.0 };
 const TRAINING_GOALS = [
   { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, setsMult: 1.15, weeklyScale: 1.15, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 高容量組數 · 達上限自動升重', volumeBias: 1.15, cardioBias: 0.6 },
@@ -724,13 +724,16 @@ function getProgressionRecommendation(exId, variantId = null) {
 }
 
 // =========================================================================
-// 3. 18-ZONE MUSCLE RECOVERY READINESS HEATMAP
+// 3. 29-ZONE MUSCLE RECOVERY READINESS HEATMAP
 // =========================================================================
 const ALL_ZONE_IDS = Object.keys(ZONE_META);
 const GROUP_TO_ZONES = {
-  chest: ['chest'], back: ['lats', 'mid_back', 'traps', 'lower_back'],
-  shoulders: ['front_delt', 'side_delt', 'rear_delt'], arms: ['biceps', 'triceps', 'forearms'],
-  legs: ['quads', 'hamstrings', 'glutes', 'adductors', 'calves'], core: ['abs', 'obliques']
+  chest: ['upper_chest', 'mid_chest', 'lower_chest'],
+  back: ['lats', 'upper_traps', 'mid_traps', 'lower_traps', 'lower_back'],
+  shoulders: ['front_delt', 'side_delt', 'rear_delt'],
+  arms: ['biceps', 'triceps_long', 'triceps_lat', 'forearm_flex', 'forearm_ext'],
+  legs: ['quad_rectus', 'quad_lat', 'quad_vmo', 'hamstrings', 'glute_max', 'glute_med', 'adductors', 'gastroc', 'soleus', 'tibialis'],
+  core: ['upper_abs', 'lower_abs', 'obliques']
 };
 
 function computeMuscleRecoveryMap() {
@@ -794,7 +797,7 @@ function computeMuscleRecoveryMap() {
     if ((hl.date === todayISO || hl.date === yestISO) && Number(hl.steps) >= 13500) {
       const mult = hl.date === todayISO ? 1 : 0.6;
       const extra = Math.min(18, Math.round(((Number(hl.steps) - 13500) / 3000 + 8) * mult));
-      ['calves', 'quads'].forEach(z => {
+      ['gastroc', 'soleus', 'quad_rectus', 'quad_lat', 'quad_vmo'].forEach(z => {
         if (zoneFatigue[z] !== undefined) zoneFatigue[z] = Math.min(100, zoneFatigue[z] + extra);
       });
     }
