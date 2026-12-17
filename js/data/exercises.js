@@ -473,7 +473,7 @@ const EXERCISES_PART1 = [
   },
   {
     id: 'db_shrug', name: '啞鈴聳肩', en: 'Dumbbell Shrug',
-    muscle: 'back', secondary: ['arms'], equipment: 'dumbbell', type: 'isolation', difficulty: '入門', pose: 'shrug',
+    muscle: 'shoulders', secondary: ['back', 'arms'], equipment: 'dumbbell', type: 'isolation', difficulty: '入門', pose: 'shrug',
     defaultSets: 3, defaultReps: 15, defaultWeight: 20, unit: '下',
     primaryMuscles: ['上斜方肌', '提肩胛肌'], secondaryMuscles: ['前臂屈肌（握力）'],
     tags: ['pull', 'gripHeavy'], breathing: '下放吸氣 · 上聳呼氣',
@@ -510,7 +510,7 @@ const EXERCISES_PART1 = [
     stretches: ['st_child_pose', 'st_knee_to_chest', 'st_cat_cow']
   },
   {
-    id: 'bb_pendlay_row', name: '潘德雷爆發划船', en: 'Pendlay Barbell Row',
+    id: 'bb_pendlay_row', name: '潘德雷划船', en: 'Pendlay Barbell Row',
     muscle: 'back', secondary: ['arms', 'core', 'legs'], equipment: 'barbell', type: 'compound', difficulty: '進階', pose: 'pendlay_row',
     defaultSets: 4, defaultReps: 6, defaultWeight: 50, unit: '下',
     primaryMuscles: ['上背菱形肌', '背闊肌', '中斜方肌'], secondaryMuscles: ['豎脊肌', '腿後側肌群', '後束三角肌'],
@@ -1832,7 +1832,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_pigeon', 'st_figure4', 'st_90_90_hip']
   },
   {
-    id: 'kb_swing', name: '俄式壺鈴爆發擺盪', en: 'Russian Kettlebell Swing',
+    id: 'kb_swing', name: '俄式壺鈴擺盪', en: 'Russian Kettlebell Swing',
     muscle: 'legs', secondary: ['back', 'core'], equipment: 'kettlebell', type: 'compound', difficulty: '中階', pose: 'kb_swing',
     defaultSets: 4, defaultReps: 15, defaultWeight: 16, unit: '下',
     primaryMuscles: ['臀大肌', '腿後側肌群（爆發髖鉸鏈）'], secondaryMuscles: ['豎脊肌', '背闊肌', '核心與前臂握力'],
@@ -1889,7 +1889,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_figure4', 'st_pigeon', 'st_hip_flexor_lunge']
   },
   {
-    id: 'bw_jump_squat', name: '徒手爆發跳躍深蹲', en: 'Bodyweight Plyometric Jump Squat',
+    id: 'bw_jump_squat', name: '徒手跳躍深蹲', en: 'Bodyweight Plyometric Jump Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'jump_squat',
     defaultSets: 3, defaultReps: 12, defaultWeight: 0, unit: '下',
     primaryMuscles: ['股四頭肌', '臀大肌', '小腿（爆發伸展）'], secondaryMuscles: ['核心動態穩定', '腿後側肌群'],
@@ -1968,7 +1968,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_cobra', 'st_supine_twist']
   },
   {
-    id: 'bw_bird_dog', name: '鳥狗式脊椎穩定訓練', en: 'Quadruped Bird Dog',
+    id: 'bw_bird_dog', name: '鳥狗式', en: 'Quadruped Bird Dog',
     muscle: 'core', secondary: ['back', 'legs'], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'bird_dog',
     defaultSets: 3, defaultReps: 12, defaultWeight: 0, unit: '下',
     primaryMuscles: ['多裂肌與豎脊肌（脊椎深層穩定）', '腹橫肌'], secondaryMuscles: ['臀大肌', '後束三角肌'],
@@ -2063,7 +2063,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_cobra', 'st_seated_hamstring']
   },
   {
-    id: 'bw_hollow_hold', name: '體操空心體位靜態支撐', en: 'Gymnastic Hollow Body Hold',
+    id: 'bw_hollow_hold', name: '空心支撐', en: 'Gymnastic Hollow Body Hold',
     muscle: 'core', secondary: [], equipment: 'bodyweight', type: 'isolation', difficulty: '中階', pose: 'hollow_hold',
     defaultSets: 3, defaultReps: 30, defaultWeight: 0, unit: '秒',
     primaryMuscles: ['腹直肌', '腹橫肌（極致抗伸展）'], secondaryMuscles: ['前鋸肌', '髖屈肌與股四頭肌'],
@@ -2236,7 +2236,7 @@ const EXERCISES_PART2 = [
     stretches: ['st_wall_bicep', 'st_wrist_flexor']
   },
   {
-    id: 'machine_tricep_dip', name: '固定機械坐姿三頭下壓機', en: 'Seated Tricep Dip Machine',
+    id: 'machine_tricep_dip', name: '機械坐姿三頭下壓', en: 'Seated Tricep Dip Machine',
     muscle: 'arms', secondary: ['chest', 'shoulders'], equipment: 'machine', type: 'compound', difficulty: '入門', pose: 'seated_tricep_dip',
     defaultSets: 3, defaultReps: 12, defaultWeight: 40, unit: '下',
     primaryMuscles: ['肱三頭肌（外側頭與內側頭）'], secondaryMuscles: ['胸大肌下束', '前束三角肌'],
@@ -2343,7 +2343,7 @@ const EXERCISES_PART2 = [
 const EXERCISES_PART3_HYBRID = [
   // ===================== POWER / PLYOMETRICS (12) =====================
   {
-    id: 'plyo_box_jump', name: '跳箱爆發躍起', en: 'Box Jump',
+    id: 'plyo_box_jump', name: '跳箱', en: 'Box Jump',
     muscle: 'power', secondary: ['legs', 'core'], equipment: 'cardio_eq', type: 'power', difficulty: '中階', pose: 'plyo_box_jump',
     defaultSets: 4, defaultReps: 5, defaultWeight: 0, unit: '下',
     energySystem: 'ATP-PC 磷酸原爆發（休 2–3 分）', impactLevel: 'high',
@@ -2384,7 +2384,7 @@ const EXERCISES_PART3_HYBRID = [
     stretches: ['st_seated_hamstring', 'st_standing_quad', 'st_soleus_bent_calf']
   },
   {
-    id: 'plyo_lateral_bound', name: '側向滑冰爆發跳', en: 'Skater Lateral Bound',
+    id: 'plyo_lateral_bound', name: '側向滑冰跳', en: 'Skater Lateral Bound',
     muscle: 'power', secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'power', difficulty: '中階', pose: 'plyo_skater_bound',
     defaultSets: 4, defaultReps: 8, defaultWeight: 0, unit: '下',
     energySystem: '側向彈力與單腿穩定（休 90 秒）', impactLevel: 'medium',
@@ -2485,7 +2485,7 @@ const EXERCISES_PART3_HYBRID = [
     stretches: ['st_supine_twist', 'st_open_book', 'st_90_90_hip']
   },
   {
-    id: 'medball_chest_pass', name: '藥球胸前爆發推拋', en: 'Med Ball Chest Pass',
+    id: 'medball_chest_pass', name: '藥球胸前推拋', en: 'Med Ball Chest Pass',
     muscle: 'power', secondary: ['chest', 'arms', 'shoulders'], equipment: 'cardio_eq', type: 'power', difficulty: '入門', pose: 'medball_rot_throw',
     defaultSets: 4, defaultReps: 8, defaultWeight: 5, unit: '下',
     energySystem: '上肢水平推爆發（休 90 秒）', impactLevel: 'low',
@@ -2568,7 +2568,7 @@ const EXERCISES_PART3_HYBRID = [
     stretches: ['st_levator_scap', 'st_seated_hamstring', 'st_child_pose']
   },
   {
-    id: 'sled_power_push', name: '雪橇爆發衝刺推', en: 'Sled Power Push',
+    id: 'sled_power_push', name: '雪橇推', en: 'Sled Power Push',
     muscle: 'power', secondary: ['legs', 'core'], equipment: 'cardio_eq', type: 'power', difficulty: '入門', pose: 'sled_push',
     defaultSets: 5, defaultReps: 15, defaultWeight: 40, unit: '秒',
     energySystem: '無離心衝擊衝刺爆發（休 2 分）', impactLevel: 'low',
@@ -2676,7 +2676,7 @@ const EXERCISES_PART3_HYBRID = [
     stretches: ['st_child_pose', 'st_seated_hamstring', 'st_cat_cow']
   },
   {
-    id: 'cardio_assault_bike', name: '風扇單車衝刺', en: 'Air / Assault Bike',
+    id: 'cardio_assault_bike', name: '風扇單車', en: 'Air / Assault Bike',
     muscle: 'cardio', secondary: ['legs', 'chest', 'back'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'cardio_bike',
     defaultSets: 6, defaultReps: 1, defaultWeight: 0, defaultZone: 5, unit: '分',
     energySystem: '上下肢同步無氧 HIIT / Tabata', impactLevel: 'low',
@@ -2758,7 +2758,7 @@ const EXERCISES_PART3_HYBRID = [
     stretches: ['st_standing_quad', 'st_hip_flexor_lunge', 'st_wall_calf_gastroc']
   },
   {
-    id: 'cardio_jump_rope', name: '跳繩節奏燃脂', en: 'Jump Rope Conditioning',
+    id: 'cardio_jump_rope', name: '跳繩', en: 'Jump Rope Conditioning',
     muscle: 'cardio', secondary: ['legs', 'shoulders'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'cardio_jump_rope',
     defaultSets: 5, defaultReps: 2, defaultWeight: 0, defaultZone: 4, unit: '分',
     energySystem: '協調性、踝剛性與高效率燃脂', impactLevel: 'high',
@@ -2800,7 +2800,7 @@ const EXERCISES_PART3_HYBRID = [
     stretches: ['st_cross_shoulder', 'st_wrist_flexor', 'st_child_pose']
   },
   {
-    id: 'cardio_burpee', name: '波比跳體能衝刺', en: 'Burpee Conditioning',
+    id: 'cardio_burpee', name: '波比跳', en: 'Burpee Conditioning',
     muscle: 'cardio', secondary: ['legs', 'chest', 'core'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'cardio_burpee',
     defaultSets: 5, defaultReps: 1, defaultWeight: 0, defaultZone: 5, unit: '分',
     energySystem: '零器材全身極限 HIIT / Tabata', impactLevel: 'high',
@@ -2978,7 +2978,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_wall_calf_gastroc', 'st_cross_shoulder', 'st_standing_quad']
   },
   {
-    id: 'cardio_high_knees', name: '原地高抬腿衝刺', en: 'High Knees Sprint',
+    id: 'cardio_high_knees', name: '原地高抬腿', en: 'High Knees Sprint',
     muscle: 'cardio', secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'cardio_high_knees',
     defaultSets: 5, defaultReps: 1, defaultWeight: 0, defaultZone: 4, unit: '分',
     energySystem: '居家高效率 HIIT / Tabata 心肺與髖屈肌衝刺', impactLevel: 'high',
@@ -3041,7 +3041,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_door_chest', 'st_butterfly', 'st_child_pose']
   },
   {
-    id: 'cardio_shuttle_run', name: '敏捷折返衝刺跑', en: 'Shuttle Run & Agility',
+    id: 'cardio_shuttle_run', name: '折返跑', en: 'Shuttle Run & Agility',
     muscle: 'cardio', secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'shuttle_run',
     defaultSets: 6, defaultReps: 1, defaultWeight: 0, defaultZone: 5, unit: '分',
     energySystem: '球類／混合體能加速減速與變向爆發心肺', impactLevel: 'high',
@@ -3421,8 +3421,8 @@ const EXERCISES_PART4_EVERYDAY = [
     primaryMuscles: ['股四頭肌', '臀大肌'], secondaryMuscles: ['大腿內收肌', '膕繩肌'],
     tags: ['legCompound', 'quadDominant'], breathing: '下蹲吸氣 · 蹬起呼氣',
     guide: {
-      setup: '將負重皮帶固定於骨盆髖部位置並掛上連桿，雙腳踏穩防滑平台、雙手輕扶前方雙槓把手保持軀幹直立。',
-      concentric: '核心微收、膝蓋對準腳尖方向穩定下蹲至大腿平行地面，發力蹬穿踏板站起。',
+      setup: '將負重皮帶固定於骨盆髖部，雙腳踏穩防滑平台、屈膝蹲姿掛上連桿，雙手輕扶前方把手、軀幹保持直立。',
+      concentric: '由底部蹲姿啟動，腳掌發力蹬穿踏板向上站起至頂峰鎖定（膝微彎不鎖死），感受股四頭與臀部強烈收縮。',
       eccentric: '全程免去肩背與腰椎壓力，可專注股四頭與臀部離心控制 2–3 秒。'
     },
     mistakes: ['雙手死拉把手代償腿部發力。', '下蹲時膝蓋內扣或腳跟離地。', '皮帶位置過高壓迫腰部而非骨盆。'],
@@ -3475,7 +3475,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_pigeon', 'st_figure4', 'st_90_90_hip']
   },
   {
-    id: 'machine_torso_rotation', name: '軀幹旋轉腹斜肌訓練機', en: 'Torso Rotation (Machine)',
+    id: 'machine_torso_rotation', name: '機械軀幹旋轉', en: 'Torso Rotation (Machine)',
     muscle: 'core', secondary: ['back'], equipment: 'machine', type: 'isolation', difficulty: '基礎', pose: 'russian_twist',
     defaultSets: 3, defaultReps: 12, defaultWeight: 25, unit: '下',
     primaryMuscles: ['腹內外斜肌'], secondaryMuscles: ['腹直肌', '深層核心穩定肌'],
@@ -3915,5 +3915,20 @@ const EXERCISES_PART6_ESSENTIALS = [
     mistakes: ['臀部越爬越高變成倒 V 字。', '同手同腳爬行失去交叉鏈核心整合效果。', '步幅太大導致腰部劇烈晃動。'],
     concepts: ['結合原始移動模式、全身代謝燃脂與極致肩核心穩定的功能性神技。'],
     stretches: ['st_child_pose', 'st_wrist_flexor', 'st_hip_flexor_lunge']
+  },
+  {
+    id: 'band_leg_curl', name: '彈力帶站姿腿彎舉', en: 'Resistance Band Standing Leg Curl',
+    muscle: 'legs', secondary: ['core'], equipment: 'band', type: 'isolation', difficulty: '入門', pose: 'leg_curl',
+    defaultSets: 3, defaultReps: 15, defaultWeight: 0, unit: '下',
+    primaryMuscles: ['腿後側膕繩肌'], secondaryMuscles: ['小腿腓腸肌', '臀大肌穩定'],
+    tags: ['hamstring', 'unilateral', 'homeFriendly'], breathing: '勾腿呼氣 · 慢放吸氣',
+    guide: {
+      setup: '將環狀彈力帶套於雙側腳踝，單腳站穩（可輕扶牆面或椅背保持平衡），核心微收、骨盆中立。',
+      concentric: '呼氣固定大腿位置不前移，單側腿後側發力將腳跟往臀部方向勾起至膝蓋約 90°，頂峰停頓 1 秒。',
+      eccentric: '吸氣對抗彈力帶拉力控制 2–3 秒緩慢下放回原位，雙側交替完成。'
+    },
+    mistakes: ['勾腿時骨盆前傾或腰部反弓代償。', '大腿跟著往後擺動變成髖伸而非膝屈。', '下放太快任由彈力帶彈回。'],
+    concepts: { antagonist: ['machine_leg_ext', 'bw_air_squat'], surrounding: ['bw_glute_bridge', 'band_monster_walk'], multiAngle: ['machine_leg_curl', 'db_rdl'] },
+    stretches: ['st_seated_hamstring', 'st_band_hamstring', 'st_soleus_bent_calf']
   }
 ];

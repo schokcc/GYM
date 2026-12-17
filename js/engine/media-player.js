@@ -54,6 +54,18 @@ function renderItemThumbHTML(itemId, poseKey, t = 0.72, equip = 'bodyweight', co
   return renderPoseSVG(poseKey, t, equip, color);
 }
 
+function getMediaFrameLabel(itemId, idx, total, entry) {
+  if (entry && Array.isArray(entry.frameLabels) && entry.frameLabels[idx]) return entry.frameLabels[idx];
+  if (total <= 1) return '標準姿勢';
+  if (idx === 0) return '1. 起始姿勢';
+  const id = String(itemId || '');
+  if (id.startsWith('st_')) return total === 2 ? '2. 伸展到位' : `${idx + 1}. 伸展階段`;
+  if (total > 2) return `${idx + 1}. 動作階段 ${idx + 1}`;
+  // Eccentric-start exercises where frame 0 is standing/top and frame 1 is bottom
+  const isBottomFrame = id !== 'machine_belt_squat' && /(squat|lunge|split|rdl|good_morning|bench|dip|pushup|push_up|decline_press|incline_press)/i.test(id);
+  return isBottomFrame ? '2. 動作底部' : '2. 頂峰收縮';
+}
+
 function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 sm:h-56', extraRightHtml = '') {
   const m = getMediaEntry(itemId);
   if (!m) {
@@ -61,11 +73,12 @@ function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 s
       ? window.renderDualPoseStageHTML(prefix, poseKey, heightCls, extraRightHtml)
       : `<div id="${prefix}-box" class="w-full ${heightCls} max-w-sm mx-auto"></div>`;
   }
-  const isDual = m.frames.length >= 2;
+  const total = m.frames.length;
+  const isMulti = total >= 2;
   const srcLabel = m.src === 'fe' ? '實拍示範' : (m.src === 'wm' ? '動畫示範' : '插畫示範');
   const srcBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">${srcLabel}</span>`;
-  const phaseBadge = isDual
-    ? `<span id="${prefix}-phase-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white transition-colors" style="background:var(--accent)">1. 起始姿勢</span>`
+  const phaseBadge = isMulti
+    ? `<span id="${prefix}-phase-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white transition-colors" style="background:var(--accent)">${getMediaFrameLabel(itemId, 0, total, m)}</span>`
     : `<span id="${prefix}-phase-badge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">標準姿勢</span>`;
   const lightBg = isFlatLightMedia(m.src);
   const bgStyle = lightBg ? 'background:#ffffff' : 'background:#0f172a';
@@ -77,12 +90,12 @@ function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 s
       ${extraRightHtml}
     </div>
     <div id="${prefix}-box" data-media-id="${itemId}" class="fl-media-stage relative w-full ${heightCls} max-w-md mx-auto rounded-xl overflow-hidden border border-[var(--border)] select-none" style="${bgStyle}">
-      <img id="${prefix}-img-0" src="${m.frames[0]}" alt="起始姿勢" decoding="async" onerror="handleMediaImgError(this,'示範圖離線暫無法載入')" class="fl-media-frame absolute inset-0 w-full h-full ${fitCls} transition-opacity duration-300 opacity-100" />
-      ${isDual ? `<img id="${prefix}-img-1" src="${m.frames[1]}" alt="頂峰姿勢" decoding="async" onerror="this.style.display='none'" class="fl-media-frame absolute inset-0 w-full h-full ${fitCls} transition-opacity duration-300 opacity-0" />` : ''}
-      ${isDual ? `
+      ${m.frames.map((src, i) => `
+        <img id="${prefix}-img-${i}" src="${src}" alt="${getMediaFrameLabel(itemId, i, total, m)}" decoding="async" onerror="${i === 0 ? "handleMediaImgError(this,'示範圖離線暫無法載入')" : "this.style.display='none'"}" class="fl-media-frame absolute inset-0 w-full h-full ${fitCls} transition-opacity duration-300 ${i === 0 ? 'opacity-100' : 'opacity-0'}" />
+      `).join('')}
+      ${isMulti ? `
         <div class="absolute bottom-2 inset-x-0 flex justify-center gap-1.5 pointer-events-none">
-          <span id="${prefix}-dot-0" class="w-5 h-1.5 rounded-full transition-all" style="background:var(--accent)"></span>
-          <span id="${prefix}-dot-1" class="w-2 h-1.5 rounded-full bg-slate-400/60 transition-all"></span>
+          ${m.frames.map((_, i) => `<span id="${prefix}-dot-${i}" class="${i === 0 ? 'w-5' : 'w-2'} h-1.5 rounded-full transition-all" style="background:${i === 0 ? 'var(--accent)' : 'rgba(148,163,184,0.6)'}"></span>`).join('')}
         </div>
       ` : ''}
     </div>`;
@@ -100,8 +113,10 @@ function startMediaOrPoseAnim(containerId, itemId, poseKey, equip, color, animOp
   const prefix = containerId.replace(/-box$/, '');
   const mirror = Boolean(animOpts && animOpts.mirror);
   const isStretch = String(itemId || '').startsWith('st_');
-  const isDual = m.frames.length >= 2;
-  const intervalMs = isStretch ? 2200 : 1450;
+  const total = m.frames.length;
+  const isMulti = total >= 2;
+  const intervalMs = isStretch ? 2200 : (total >= 3 ? 1150 : 1450);
+  const phaseColors = ['#0284c7', '#e11d48', '#d97706', '#059669'];
 
   let activeIdx = 0;
   let paused = false;
@@ -109,39 +124,36 @@ function startMediaOrPoseAnim(containerId, itemId, poseKey, equip, color, animOp
 
   function applyFrame(idx) {
     const img0 = document.getElementById(`${prefix}-img-0`);
-    const img1 = document.getElementById(`${prefix}-img-1`);
-    const badge = document.getElementById(`${prefix}-phase-badge`);
-    const dot0 = document.getElementById(`${prefix}-dot-0`);
-    const dot1 = document.getElementById(`${prefix}-dot-1`);
     if (!img0) {
       if (timerId) { clearInterval(timerId); timerId = null; }
       return;
     }
     const flip = mirror ? 'scaleX(-1)' : '';
-    img0.style.transform = flip;
-    if (img1) img1.style.transform = flip;
-    if (isDual && img1) {
-      img0.style.opacity = idx === 0 ? '1' : '0';
-      img1.style.opacity = idx === 1 ? '1' : '0';
-      if (badge) {
-        badge.textContent = idx === 0 ? '1. 起始姿勢' : (isStretch ? '2. 伸展到位' : '2. 頂峰收縮');
-        badge.style.background = idx === 0 ? '#0284c7' : '#e11d48';
+    for (let i = 0; i < total; i++) {
+      const im = document.getElementById(`${prefix}-img-${i}`);
+      if (im) {
+        im.style.transform = flip;
+        if (isMulti) im.style.opacity = i === idx ? '1' : '0';
       }
-      if (dot0 && dot1) {
-        dot0.style.width = idx === 0 ? '20px' : '8px';
-        dot0.style.background = idx === 0 ? 'var(--accent)' : 'rgba(148,163,184,0.6)';
-        dot1.style.width = idx === 1 ? '20px' : '8px';
-        dot1.style.background = idx === 1 ? '#e11d48' : 'rgba(148,163,184,0.6)';
+      const dot = document.getElementById(`${prefix}-dot-${i}`);
+      if (dot) {
+        dot.style.width = i === idx ? '20px' : '8px';
+        dot.style.background = i === idx ? (i === 0 ? 'var(--accent)' : phaseColors[i % phaseColors.length]) : 'rgba(148,163,184,0.6)';
       }
+    }
+    const badge = document.getElementById(`${prefix}-phase-badge`);
+    if (badge && isMulti) {
+      badge.textContent = getMediaFrameLabel(itemId, idx, total, m);
+      badge.style.background = phaseColors[idx % phaseColors.length];
     }
   }
 
   function startLoop() {
     if (timerId) clearInterval(timerId);
-    if (!isDual) return;
+    if (!isMulti) return;
     timerId = setInterval(() => {
       if (paused) return;
-      activeIdx = activeIdx === 0 ? 1 : 0;
+      activeIdx = (activeIdx + 1) % total;
       applyFrame(activeIdx);
     }, intervalMs);
   }
@@ -151,11 +163,11 @@ function startMediaOrPoseAnim(containerId, itemId, poseKey, equip, color, animOp
   };
 
   const box = document.getElementById(containerId);
-  if (box && isDual) {
+  if (box && isMulti) {
     box.style.cursor = 'pointer';
-    box.title = '點擊切換起始 / 頂峰畫面';
+    box.title = total > 2 ? '點擊切換下一個動作階段' : '點擊切換起始 / 終點畫面';
     box.onclick = () => {
-      activeIdx = activeIdx === 0 ? 1 : 0;
+      activeIdx = (activeIdx + 1) % total;
       applyFrame(activeIdx);
     };
   }
@@ -170,7 +182,7 @@ function startMediaOrPoseAnim(containerId, itemId, poseKey, equip, color, animOp
         startLoop();
       } else {
         paused = true;
-        activeIdx = Number(val) >= 0.5 && isDual ? 1 : 0;
+        activeIdx = isMulti ? Math.min(total - 1, Math.max(0, Math.round(Number(val) * (total - 1)))) : 0;
         applyFrame(activeIdx);
       }
     },

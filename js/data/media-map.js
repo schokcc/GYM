@@ -1514,10 +1514,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "band_bicep_curl": {
-    "src": "rp",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/banded-standing-curl-start.webp",
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/banded-standing-curl-peak.webp"
+      "assets/custom/band_bicep_0.webp",
+      "assets/custom/band_bicep_1.webp"
     ]
   },
   "band_tricep_pushdown": {
@@ -1583,8 +1583,8 @@ const EXERCISE_MEDIA_MAP = {
   "machine_belt_squat": {
     "src": "custom",
     "frames": [
-      "assets/custom/belt_squat_0.webp",
-      "assets/custom/belt_squat_1.webp"
+      "assets/custom/belt_squat_1.webp",
+      "assets/custom/belt_squat_0.webp"
     ]
   },
   "cardio_shadow_box": {
@@ -1811,6 +1811,13 @@ const EXERCISE_MEDIA_MAP = {
     "src": "custom",
     "frames": [
       "./assets/custom/iastm_quad.webp"
+    ]
+  },
+  "band_leg_curl": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/banded-standing-curl-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/banded-standing-curl-peak.webp"
     ]
   }
 };

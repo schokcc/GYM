@@ -9,7 +9,7 @@ const STRETCH_PARTS = [
   { id: 'arms', name: '手臂', color: '#6366f1' },
   { id: 'hips_glutes', name: '臀髖', color: '#f59e0b' },
   { id: 'legs', name: '大腿', color: '#10b981' },
-  { id: 'calves', name: '小腿足', color: '#14b8a6' },
+  { id: 'calves', name: '小腿足踝', color: '#14b8a6' },
   { id: 'core', name: '核心', color: '#ec4899' }
 ];
 

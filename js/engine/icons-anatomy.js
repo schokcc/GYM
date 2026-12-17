@@ -148,8 +148,10 @@ function mapMuscleNamesToZones(names) {
   return Array.from(zones);
 }
 
-// High-Detail 18-Zone Sculpted Front & Back Anatomical Human Body Map
+// High-Detail 18-Zone Sculpted Front & Back Anatomical Human Body Map (v10.7 Lab Edition)
+let __flAnatUid = 0;
 function renderAnatomicalBodyMap(primaryZones = [], secondaryZones = [], focusedZone = null, compact = false, zoneColors = null) {
+  const uid = 'anat' + (++__flAnatUid);
   const pSet = new Set(primaryZones);
   const sSet = new Set(secondaryZones);
 
@@ -157,110 +159,182 @@ function renderAnatomicalBodyMap(primaryZones = [], secondaryZones = [], focused
     const isFocus = focusedZone && focusedZone === id;
     if (zoneColors && zoneColors[id]) {
       const zc = zoneColors[id];
-      return `fill="${zc.fill}" stroke="${isFocus ? '#ffffff' : (zc.stroke || 'var(--card)')}" stroke-width="${isFocus ? '1.8' : '0.85'}" opacity="${isFocus ? '1' : (zc.opacity || '0.92')}" class="muscle-zone cursor-pointer"`;
+      return `fill="${zc.fill}" stroke="${isFocus ? '#ffffff' : (zc.stroke || 'rgba(15,23,42,0.45)')}" stroke-width="${isFocus ? '1.6' : '0.75'}" opacity="${isFocus ? '1' : (zc.opacity || '0.94')}" ${isFocus ? `filter="url(#${uid}-glow)"` : ''} class="muscle-zone cursor-pointer transition-opacity"`;
     }
     const isP = pSet.has(id);
     const isS = !isP && sSet.has(id);
-    if (isFocus) return `fill="#e11d48" stroke="#ffffff" stroke-width="1.6" opacity="1" class="muscle-zone cursor-pointer"`;
-    if (isP) return `fill="#f43f5e" stroke="#be123c" stroke-width="0.9" opacity="0.95" class="muscle-zone cursor-pointer"`;
-    if (isS) return `fill="#f59e0b" stroke="#b45309" stroke-width="0.8" opacity="0.85" class="muscle-zone cursor-pointer"`;
-    return `fill="#94a3b8" stroke="var(--card)" stroke-width="0.7" opacity="0.32" class="muscle-zone cursor-pointer"`;
+    if (isFocus) return `fill="url(#${uid}-focus)" stroke="#ffffff" stroke-width="1.5" opacity="1" filter="url(#${uid}-glow)" class="muscle-zone cursor-pointer"`;
+    if (isP) return `fill="url(#${uid}-prim)" stroke="#ff8fa3" stroke-width="0.65" opacity="0.98" filter="url(#${uid}-glow)" class="muscle-zone cursor-pointer"`;
+    if (isS) return `fill="url(#${uid}-sec)" stroke="#fcd34d" stroke-width="0.55" opacity="0.9" class="muscle-zone cursor-pointer"`;
+    return `fill="url(#${uid}-idle)" stroke="rgba(148,163,184,0.32)" stroke-width="0.55" opacity="0.72" class="muscle-zone cursor-pointer hover:opacity-95"`;
   }
 
-  const hClass = compact ? 'h-48 sm:h-52' : 'h-56 sm:h-64';
+  const hClass = compact ? 'h-52 sm:h-56' : 'h-60 sm:h-72';
+  // Sculpted athletic human body silhouette path (centered at x=95 for Front; mirrored/translated +190 for Back)
+  const frontSilhouette = `
+    M 95,25
+    C 103,25 107,31 107,39 C 107,46 103,51 100,53 L 100,59
+    C 108,61 118,63 125,68 C 131,72 134,80 135,91
+    C 136,104 139,117 143,131 C 145,137 147,143 146,149
+    C 145,153 141,154 139,151 C 137,147 136,141 134,134
+    C 130,121 126,109 124,96 L 122,90
+    C 120,104 117,118 115,131 C 118,142 121,155 120,171
+    C 119,185 116,197 114,209 C 116,222 117,237 114,251
+    C 113,260 112,268 113,273 C 117,276 119,280 115,282
+    C 110,284 103,282 101,277 C 100,271 101,262 100,252
+    C 98,237 97,223 99,209 C 98,197 97,183 96,166 L 95,163 L 94,166
+    C 93,183 92,197 91,209 C 93,223 92,237 90,252
+    C 89,262 90,271 89,277 C 87,282 80,284 75,282
+    C 71,280 73,276 77,273 C 78,268 77,260 76,251
+    C 73,237 74,222 76,209 C 74,197 71,185 70,171
+    C 69,155 72,142 75,131 C 73,118 70,104 68,90 L 66,96
+    C 64,109 60,121 56,134 C 54,141 53,147 51,151
+    C 49,154 45,153 44,149 C 43,143 45,137 47,131
+    C 51,117 54,104 55,91 C 56,80 59,72 65,68
+    C 72,63 82,61 90,59 L 90,53
+    C 87,51 83,46 83,39 C 83,31 87,25 95,25 Z`;
 
   return `
-    <svg viewBox="0 0 340 235" class="w-full ${hClass} mx-auto select-none" role="img" aria-label="前後視圖解剖肌肉分布圖">
-      <!-- Column Headers -->
-      <text x="85" y="15" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="700">正面 Front</text>
-      <text x="255" y="15" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="700">背面 Back</text>
+    <svg viewBox="0 0 380 296" class="w-full ${hClass} mx-auto select-none" role="img" aria-label="前後視圖解剖肌肉分布圖">
+      <defs>
+        <linearGradient id="${uid}-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.22" />
+          <stop offset="50%" stop-color="#64748b" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#475569" stop-opacity="0.24" />
+        </linearGradient>
+        <linearGradient id="${uid}-idle" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.40" />
+          <stop offset="100%" stop-color="#64748b" stop-opacity="0.28" />
+        </linearGradient>
+        <linearGradient id="${uid}-prim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff5c7c" />
+          <stop offset="100%" stop-color="#e11d48" />
+        </linearGradient>
+        <linearGradient id="${uid}-sec" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fbbf24" />
+          <stop offset="100%" stop-color="#d97706" />
+        </linearGradient>
+        <linearGradient id="${uid}-focus" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff2e63" />
+          <stop offset="100%" stop-color="#be123c" />
+        </linearGradient>
+        <filter id="${uid}-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="0" stdDeviation="2.2" flood-color="#f43f5e" flood-opacity="0.45" />
+        </filter>
+      </defs>
 
-      <!-- ================= FRONT BODY (cx = 85) ================= -->
+      <!-- Subtle Lab Stage Headers -->
       <g>
-        <!-- Head & Neck base -->
-        <ellipse cx="85" cy="36" rx="11" ry="13" fill="#94a3b8" opacity="0.35" />
-        <rect x="80" y="48" width="10" height="8" rx="3" fill="#94a3b8" opacity="0.35" />
-        <!-- Traps front upper -->
-        <path data-zone="traps" d="M67,56 L80,50 L80,58 L66,60 Z M103,56 L90,50 L90,58 L104,60 Z" ${zStyle('traps')}><title>斜方肌</title></path>
-        <!-- Front & Side Delts -->
-        <ellipse data-zone="side_delt" cx="58" cy="64" rx="6" ry="8" ${zStyle('side_delt')}><title>中束三角肌</title></ellipse>
-        <ellipse data-zone="side_delt" cx="112" cy="64" rx="6" ry="8" ${zStyle('side_delt')}><title>中束三角肌</title></ellipse>
-        <ellipse data-zone="front_delt" cx="63" cy="63" rx="5.5" ry="7" ${zStyle('front_delt')}><title>前束三角肌</title></ellipse>
-        <ellipse data-zone="front_delt" cx="107" cy="63" rx="5.5" ry="7" ${zStyle('front_delt')}><title>前束三角肌</title></ellipse>
-        <!-- Chest (Pecs L & R) -->
-        <path data-zone="chest" d="M67,59 Q76,57 84,61 L84,78 Q73,80 66,73 Z" ${zStyle('chest')}><title>胸大肌</title></path>
-        <path data-zone="chest" d="M103,59 Q94,57 86,61 L86,78 Q97,80 104,73 Z" ${zStyle('chest')}><title>胸大肌</title></path>
-        <!-- Biceps -->
-        <rect data-zone="biceps" x="52" y="72" width="10" height="24" rx="5" ${zStyle('biceps')}><title>肱二頭肌</title></rect>
-        <rect data-zone="biceps" x="108" y="72" width="10" height="24" rx="5" ${zStyle('biceps')}><title>肱二頭肌</title></rect>
-        <!-- Forearms -->
-        <path data-zone="forearms" d="M52,97 L61,97 L57,124 L50,124 Z" ${zStyle('forearms')}><title>前臂肌群</title></path>
-        <path data-zone="forearms" d="M109,97 L118,97 L120,124 L113,124 Z" ${zStyle('forearms')}><title>前臂肌群</title></path>
-        <!-- Abs (6-pack segmented) -->
-        <rect data-zone="abs" x="76" y="81" width="8.5" height="9" rx="2.5" ${zStyle('abs')}><title>腹直肌 / 核心</title></rect>
-        <rect data-zone="abs" x="85.5" y="81" width="8.5" height="9" rx="2.5" ${zStyle('abs')}><title>腹直肌 / 核心</title></rect>
-        <rect data-zone="abs" x="76" y="92" width="8.5" height="9" rx="2.5" ${zStyle('abs')}><title>腹直肌 / 核心</title></rect>
-        <rect data-zone="abs" x="85.5" y="92" width="8.5" height="9" rx="2.5" ${zStyle('abs')}><title>腹直肌 / 核心</title></rect>
-        <rect data-zone="abs" x="77" y="103" width="16" height="12" rx="4" ${zStyle('abs')}><title>腹直肌下段</title></rect>
-        <!-- Obliques -->
-        <path data-zone="obliques" d="M67,78 L74,82 L75,112 L68,108 Z" ${zStyle('obliques')}><title>腹斜肌</title></path>
-        <path data-zone="obliques" d="M103,78 L96,82 L95,112 L102,108 Z" ${zStyle('obliques')}><title>腹斜肌</title></path>
-        <!-- Pelvis base -->
-        <path d="M68,115 L102,115 L98,128 L72,128 Z" fill="#94a3b8" opacity="0.22" />
-        <!-- Adductors (Inner Thigh) -->
-        <path data-zone="adductors" d="M77,127 L84,129 L82,160 L77,156 Z" ${zStyle('adductors')}><title>大腿內收肌</title></path>
-        <path data-zone="adductors" d="M93,127 L86,129 L88,160 L93,156 Z" ${zStyle('adductors')}><title>大腿內收肌</title></path>
-        <!-- Quads -->
-        <path data-zone="quads" d="M66,124 Q63,146 69,169 L79,169 Q78,145 77,126 Z" ${zStyle('quads')}><title>股四頭肌</title></path>
-        <path data-zone="quads" d="M104,124 Q107,146 101,169 L91,169 Q92,145 93,126 Z" ${zStyle('quads')}><title>股四頭肌</title></path>
-        <!-- Shins / Lower Legs -->
-        <path data-zone="calves" d="M69,173 L79,173 L77,214 L70,214 Z" ${zStyle('calves')}><title>小腿肌群</title></path>
-        <path data-zone="calves" d="M91,173 L101,173 L100,214 L93,214 Z" ${zStyle('calves')}><title>小腿肌群</title></path>
-        <!-- Feet -->
-        <ellipse cx="73" cy="220" rx="6" ry="3.5" fill="#94a3b8" opacity="0.35" />
-        <ellipse cx="97" cy="220" rx="6" ry="3.5" fill="#94a3b8" opacity="0.35" />
+        <rect x="61" y="4" width="68" height="16" rx="8" fill="var(--secondary)" opacity="0.85" />
+        <text x="95" y="15" text-anchor="middle" fill="var(--muted-foreground)" font-size="9.5" font-weight="700" letter-spacing="0.04em">正面 FRONT</text>
+        <rect x="251" y="4" width="68" height="16" rx="8" fill="var(--secondary)" opacity="0.85" />
+        <text x="285" y="15" text-anchor="middle" fill="var(--muted-foreground)" font-size="9.5" font-weight="700" letter-spacing="0.04em">背面 BACK</text>
       </g>
 
-      <!-- Center Divider -->
-      <line x1="170" y1="26" x2="170" y2="222" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3" />
-
-      <!-- ================= BACK BODY (cx = 255) ================= -->
+      <!-- ================= FRONT BODY (cx = 95) ================= -->
       <g>
-        <!-- Head & Neck -->
-        <ellipse cx="255" cy="36" rx="11" ry="13" fill="#94a3b8" opacity="0.35" />
-        <rect x="250" y="48" width="10" height="7" rx="3" fill="#94a3b8" opacity="0.35" />
-        <!-- Traps (Upper & Mid Diamond) -->
-        <path data-zone="traps" d="M249,51 L261,51 L274,60 L255,74 L236,60 Z" ${zStyle('traps')}><title>斜方肌</title></path>
-        <!-- Side & Rear Delts -->
-        <ellipse data-zone="side_delt" cx="228" cy="64" rx="5.5" ry="7.5" ${zStyle('side_delt')}><title>中束三角肌</title></ellipse>
-        <ellipse data-zone="side_delt" cx="282" cy="64" rx="5.5" ry="7.5" ${zStyle('side_delt')}><title>中束三角肌</title></ellipse>
-        <ellipse data-zone="rear_delt" cx="234" cy="63" rx="6" ry="7" ${zStyle('rear_delt')}><title>後束三角肌 / 肩袖</title></ellipse>
-        <ellipse data-zone="rear_delt" cx="276" cy="63" rx="6" ry="7" ${zStyle('rear_delt')}><title>後束三角肌 / 肩袖</title></ellipse>
-        <!-- Mid Back (Rhomboids / Mid-Lower Traps) -->
-        <path data-zone="mid_back" d="M244,68 L266,68 L263,90 L247,90 Z" ${zStyle('mid_back')}><title>菱形肌 / 中背</title></path>
-        <!-- Lats (Broad V-Taper Wing L & R) -->
-        <path data-zone="lats" d="M236,71 L244,72 L246,104 L238,98 Z" ${zStyle('lats')}><title>背闊肌 / 大圓肌</title></path>
-        <path data-zone="lats" d="M274,71 L266,72 L264,104 L272,98 Z" ${zStyle('lats')}><title>背闊肌 / 大圓肌</title></path>
-        <!-- Lower Back (Erector Spinae) -->
-        <path data-zone="lower_back" d="M246,92 L264,92 L266,113 L244,113 Z" ${zStyle('lower_back')}><title>豎脊肌 / 下背</title></path>
-        <!-- Triceps -->
-        <rect data-zone="triceps" x="222" y="72" width="10" height="25" rx="5" ${zStyle('triceps')}><title>肱三頭肌</title></rect>
-        <rect data-zone="triceps" x="278" y="72" width="10" height="25" rx="5" ${zStyle('triceps')}><title>肱三頭肌</title></rect>
-        <!-- Forearms Back -->
-        <path data-zone="forearms" d="M222,98 L231,98 L227,124 L220,124 Z" ${zStyle('forearms')}><title>前臂肌群</title></path>
-        <path data-zone="forearms" d="M279,98 L288,98 L290,124 L283,124 Z" ${zStyle('forearms')}><title>前臂肌群</title></path>
-        <!-- Glutes (L & R rounded sculpted) -->
-        <path data-zone="glutes" d="M238,114 Q246,112 254,117 L254,138 Q242,140 237,130 Z" ${zStyle('glutes')}><title>臀大肌 / 臀中肌</title></path>
-        <path data-zone="glutes" d="M272,114 Q264,112 256,117 L256,138 Q268,140 273,130 Z" ${zStyle('glutes')}><title>臀大肌 / 臀中肌</title></path>
+        <!-- Athletic Silhouette Base -->
+        <path d="${frontSilhouette}" fill="url(#${uid}-body)" stroke="var(--muted-foreground)" stroke-opacity="0.32" stroke-width="1" stroke-linejoin="round" />
+        <!-- Subtle Clavicle & Knee Landmarks -->
+        <path d="M 75,67 Q 85,69 95,67 Q 105,69 115,67" fill="none" stroke="var(--muted-foreground)" stroke-opacity="0.22" stroke-width="0.9" stroke-linecap="round" />
+        <path d="M 80,206 Q 84,210 88,206 M 102,206 Q 106,210 110,206" fill="none" stroke="var(--muted-foreground)" stroke-opacity="0.25" stroke-width="0.9" stroke-linecap="round" />
+
+        <!-- Upper Traps (Front) -->
+        <path data-zone="traps" d="M 72,66 Q 82,61 90,57 L 91,64 Q 82,67 72,68 Z" ${zStyle('traps')}><title>斜方肌</title></path>
+        <path data-zone="traps" d="M 118,66 Q 108,61 100,57 L 99,64 Q 108,67 118,68 Z" ${zStyle('traps')}><title>斜方肌</title></path>
+
+        <!-- Lateral & Anterior Deltoids -->
+        <path data-zone="side_delt" d="M 65,69 C 58,72 56,81 58,89 C 61,87 64,82 66,75 Z" ${zStyle('side_delt')}><title>中束三角肌</title></path>
+        <path data-zone="side_delt" d="M 125,69 C 132,72 134,81 132,89 C 129,87 126,82 124,75 Z" ${zStyle('side_delt')}><title>中束三角肌</title></path>
+        <path data-zone="front_delt" d="M 66,68 C 72,68 74,74 72,82 C 68,85 63,86 60,84 C 60,77 62,71 66,68 Z" ${zStyle('front_delt')}><title>前束三角肌</title></path>
+        <path data-zone="front_delt" d="M 124,68 C 118,68 116,74 118,82 C 122,85 127,86 130,84 C 130,77 128,71 124,68 Z" ${zStyle('front_delt')}><title>前束三角肌</title></path>
+
+        <!-- Sculpted Pectorals (L & R) -->
+        <path data-zone="chest" d="M 73,69 C 81,67 89,69 94,73 L 94,91 C 85,93 74,90 71,82 C 70,76 71,71 73,69 Z" ${zStyle('chest')}><title>胸大肌</title></path>
+        <path data-zone="chest" d="M 117,69 C 109,67 101,69 96,73 L 96,91 C 105,93 116,90 119,82 C 120,76 119,71 117,69 Z" ${zStyle('chest')}><title>胸大肌</title></path>
+
+        <!-- Biceps -->
+        <path data-zone="biceps" d="M 59,87 C 64,86 67,90 67,98 C 66,106 62,113 58,113 C 55,108 55,95 59,87 Z" ${zStyle('biceps')}><title>肱二頭肌 / 肱肌</title></path>
+        <path data-zone="biceps" d="M 131,87 C 126,86 123,90 123,98 C 124,106 128,113 132,113 C 135,108 135,95 131,87 Z" ${zStyle('biceps')}><title>肱二頭肌 / 肱肌</title></path>
+
+        <!-- Forearms -->
+        <path data-zone="forearms" d="M 55,114 C 60,113 62,117 60,126 C 58,133 55,139 52,141 C 49,138 49,129 51,122 Z" ${zStyle('forearms')}><title>前臂肌群</title></path>
+        <path data-zone="forearms" d="M 135,114 C 130,113 128,117 130,126 C 132,133 135,139 138,141 C 141,138 141,129 139,122 Z" ${zStyle('forearms')}><title>前臂肌群</title></path>
+
+        <!-- Sculpted Abs (Segmented Tapered 6-Pack + Lower) -->
+        <path data-zone="abs" d="M 85,95 C 88,94 92,94 94,95 L 94,105 C 91,106 87,106 85,104 Z" ${zStyle('abs')}><title>腹直肌 / 核心</title></path>
+        <path data-zone="abs" d="M 105,95 C 102,94 98,94 96,95 L 96,105 C 99,106 103,106 105,104 Z" ${zStyle('abs')}><title>腹直肌 / 核心</title></path>
+        <path data-zone="abs" d="M 85,108 C 88,107 92,107 94,108 L 94,118 C 91,119 88,119 86,117 Z" ${zStyle('abs')}><title>腹直肌 / 核心</title></path>
+        <path data-zone="abs" d="M 105,108 C 102,107 98,107 96,108 L 96,118 C 99,119 102,119 104,117 Z" ${zStyle('abs')}><title>腹直肌 / 核心</title></path>
+        <path data-zone="abs" d="M 86,121 C 89,120 92,120 94,121 L 94,132 C 91,133 88,132 87,129 Z" ${zStyle('abs')}><title>腹直肌 / 核心</title></path>
+        <path data-zone="abs" d="M 104,121 C 101,120 98,120 96,121 L 96,132 C 99,133 102,132 103,129 Z" ${zStyle('abs')}><title>腹直肌 / 核心</title></path>
+        <path data-zone="abs" d="M 88,134 L 102,134 L 99,147 Q 95,150 91,147 Z" ${zStyle('abs')}><title>腹直肌下段</title></path>
+
+        <!-- Obliques -->
+        <path data-zone="obliques" d="M 73,93 C 77,94 82,96 83,100 L 84,133 C 80,136 76,133 75,127 C 74,115 72,104 73,93 Z" ${zStyle('obliques')}><title>腹斜肌</title></path>
+        <path data-zone="obliques" d="M 117,93 C 113,94 108,96 107,100 L 106,133 C 110,136 114,133 115,127 C 116,115 118,104 117,93 Z" ${zStyle('obliques')}><title>腹斜肌</title></path>
+
+        <!-- Inner Thigh Adductors -->
+        <path data-zone="adductors" d="M 86,154 L 93,157 C 93,172 91,185 88,195 C 85,187 84,172 86,154 Z" ${zStyle('adductors')}><title>大腿內收肌</title></path>
+        <path data-zone="adductors" d="M 104,154 L 97,157 C 97,172 99,185 102,195 C 105,187 106,172 104,154 Z" ${zStyle('adductors')}><title>大腿內收肌</title></path>
+
+        <!-- Sculpted Quadriceps (Teardrop sweep) -->
+        <path data-zone="quads" d="M 75,148 C 70,162 71,184 77,202 C 81,204 86,202 87,196 C 84,182 85,164 85,151 Z" ${zStyle('quads')}><title>股四頭肌</title></path>
+        <path data-zone="quads" d="M 115,148 C 120,162 119,184 113,202 C 109,204 104,202 103,196 C 106,182 105,164 105,151 Z" ${zStyle('quads')}><title>股四頭肌</title></path>
+
+        <!-- Front Calves / Shins -->
+        <path data-zone="calves" d="M 78,215 C 74,228 76,246 80,263 L 86,263 C 89,246 90,228 87,215 Z" ${zStyle('calves')}><title>小腿肌群</title></path>
+        <path data-zone="calves" d="M 112,215 C 116,228 114,246 110,263 L 104,263 C 101,246 100,228 103,215 Z" ${zStyle('calves')}><title>小腿肌群</title></path>
+      </g>
+
+      <!-- Subtle Lab Center Divider -->
+      <line x1="190" y1="26" x2="190" y2="282" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 4" opacity="0.7" />
+
+      <!-- ================= BACK BODY (cx = 285, translated +190) ================= -->
+      <g transform="translate(190, 0)">
+        <!-- Athletic Silhouette Base -->
+        <path d="${frontSilhouette}" fill="url(#${uid}-body)" stroke="var(--muted-foreground)" stroke-opacity="0.32" stroke-width="1" stroke-linejoin="round" />
+
+        <!-- Sculpted Kite Traps (Upper & Mid) -->
+        <path data-zone="traps" d="M 88,56 L 102,56 C 109,62 117,65 120,69 L 104,88 L 95,97 L 86,88 L 70,69 C 73,65 81,62 88,56 Z" ${zStyle('traps')}><title>斜方肌</title></path>
+
+        <!-- Lateral & Rear Deltoids -->
+        <path data-zone="side_delt" d="M 65,69 C 58,72 56,81 58,89 C 61,87 63,82 65,75 Z" ${zStyle('side_delt')}><title>中束三角肌</title></path>
+        <path data-zone="side_delt" d="M 125,69 C 132,72 134,81 132,89 C 129,87 127,82 125,75 Z" ${zStyle('side_delt')}><title>中束三角肌</title></path>
+        <path data-zone="rear_delt" d="M 66,69 C 72,70 76,76 74,84 C 70,87 64,87 60,84 C 61,77 63,72 66,69 Z" ${zStyle('rear_delt')}><title>後束三角肌 / 肩袖</title></path>
+        <path data-zone="rear_delt" d="M 124,69 C 118,70 114,76 116,84 C 120,87 126,87 130,84 C 129,77 127,72 124,69 Z" ${zStyle('rear_delt')}><title>後束三角肌 / 肩袖</title></path>
+
+        <!-- Mid Back (Rhomboids / Infraspinatus / Mid-Lower Traps) -->
+        <path data-zone="mid_back" d="M 79,84 L 94,97 L 94,114 L 82,110 C 79,102 78,92 79,84 Z" ${zStyle('mid_back')}><title>菱形肌 / 中背</title></path>
+        <path data-zone="mid_back" d="M 111,84 L 96,97 L 96,114 L 108,110 C 111,102 112,92 111,84 Z" ${zStyle('mid_back')}><title>菱形肌 / 中背</title></path>
+
+        <!-- Broad V-Taper Latissimus Dorsi Wings -->
+        <path data-zone="lats" d="M 71,86 C 74,85 77,86 78,89 C 78,101 80,111 85,123 L 82,130 C 75,122 71,106 71,86 Z" ${zStyle('lats')}><title>背闊肌 / 大圓肌</title></path>
+        <path data-zone="lats" d="M 119,86 C 116,85 113,86 112,89 C 112,101 110,111 105,123 L 108,130 C 115,122 119,106 119,86 Z" ${zStyle('lats')}><title>背闊肌 / 大圓肌</title></path>
+
+        <!-- Lower Back (Erector Spinae Columns) -->
+        <path data-zone="lower_back" d="M 85,115 L 94,117 L 94,140 L 82,137 C 83,129 84,122 85,115 Z" ${zStyle('lower_back')}><title>豎脊肌 / 下背</title></path>
+        <path data-zone="lower_back" d="M 105,115 L 96,117 L 96,140 L 108,137 C 107,129 106,122 105,115 Z" ${zStyle('lower_back')}><title>豎脊肌 / 下背</title></path>
+
+        <!-- Horseshoe Triceps -->
+        <path data-zone="triceps" d="M 59,87 C 64,86 68,90 67,99 C 66,107 62,114 58,114 C 54,108 55,95 59,87 Z" ${zStyle('triceps')}><title>肱三頭肌</title></path>
+        <path data-zone="triceps" d="M 131,87 C 126,86 122,90 123,99 C 124,107 128,114 132,114 C 136,108 135,95 131,87 Z" ${zStyle('triceps')}><title>肱三頭肌</title></path>
+
+        <!-- Dorsal Forearms -->
+        <path data-zone="forearms" d="M 55,115 C 60,114 62,118 60,127 C 58,134 55,140 52,141 C 49,138 49,129 51,122 Z" ${zStyle('forearms')}><title>前臂肌群</title></path>
+        <path data-zone="forearms" d="M 135,115 C 130,114 128,118 130,127 C 132,134 135,140 138,141 C 141,138 141,129 139,122 Z" ${zStyle('forearms')}><title>前臂肌群</title></path>
+
+        <!-- Sculpted Glutes (Maximus + Medius) -->
+        <path data-zone="glutes" d="M 76,140 C 82,138 89,140 94,144 L 94,167 C 85,171 75,167 73,157 C 72,150 74,144 76,140 Z" ${zStyle('glutes')}><title>臀大肌 / 臀中肌</title></path>
+        <path data-zone="glutes" d="M 114,140 C 108,138 101,140 96,144 L 96,167 C 105,171 115,167 117,157 C 118,150 116,144 114,140 Z" ${zStyle('glutes')}><title>臀大肌 / 臀中肌</title></path>
+
         <!-- Hamstrings -->
-        <path data-zone="hamstrings" d="M238,138 L253,139 L251,170 L240,170 Z" ${zStyle('hamstrings')}><title>腿後側膕繩肌</title></path>
-        <path data-zone="hamstrings" d="M272,138 L257,139 L259,170 L270,170 Z" ${zStyle('hamstrings')}><title>腿後側膕繩肌</title></path>
-        <!-- Calves (Gastroc + Soleus) -->
-        <path data-zone="calves" d="M239,174 Q236,188 242,214 L249,214 Q253,188 250,174 Z" ${zStyle('calves')}><title>小腿肌群</title></path>
-        <path data-zone="calves" d="M271,174 Q274,188 268,214 L261,214 Q257,188 260,174 Z" ${zStyle('calves')}><title>小腿肌群</title></path>
-        <!-- Feet -->
-        <ellipse cx="245" cy="220" rx="5.5" ry="3.5" fill="#94a3b8" opacity="0.35" />
-        <ellipse cx="265" cy="220" rx="5.5" ry="3.5" fill="#94a3b8" opacity="0.35" />
+        <path data-zone="hamstrings" d="M 74,168 C 80,171 87,171 92,169 L 90,203 C 85,205 79,204 76,199 C 73,189 73,178 74,168 Z" ${zStyle('hamstrings')}><title>腿後側膕繩肌</title></path>
+        <path data-zone="hamstrings" d="M 116,168 C 110,171 103,171 98,169 L 100,203 C 105,205 111,204 114,199 C 117,189 117,178 116,168 Z" ${zStyle('hamstrings')}><title>腿後側膕繩肌</title></path>
+
+        <!-- Dual-Head Gastrocnemius & Soleus Calves -->
+        <path data-zone="calves" d="M 77,214 C 81,211 86,211 89,215 C 92,226 91,240 87,254 L 84,264 L 80,264 L 78,252 C 74,239 74,225 77,214 Z" ${zStyle('calves')}><title>小腿肌群</title></path>
+        <path data-zone="calves" d="M 113,214 C 109,211 104,211 101,215 C 98,226 99,240 103,254 L 106,264 L 110,264 L 112,252 C 116,239 116,225 113,214 Z" ${zStyle('calves')}><title>小腿肌群</title></path>
       </g>
     </svg>
   `;

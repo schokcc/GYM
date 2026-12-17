@@ -1,5 +1,5 @@
-const APP_VERSION = '10.6.2';
-const CACHE_NAME = 'growlab-v10-cache-11';
+const APP_VERSION = '10.7';
+const CACHE_NAME = 'growlab-v10-cache-12';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -30,6 +30,8 @@ const CORE_ASSETS = [
   './assets/custom/heel_goblet_squat_1.webp',
   './assets/custom/shadow_boxing_0.webp',
   './assets/custom/shadow_boxing_1.webp',
+  './assets/custom/band_bicep_0.webp',
+  './assets/custom/band_bicep_1.webp',
   './assets/custom/sleeper_stretch.webp',
   './assets/custom/breaststroke.webp',
   './assets/custom/freestyle.webp',
