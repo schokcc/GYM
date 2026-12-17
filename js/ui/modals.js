@@ -2870,21 +2870,30 @@ function openShareWorkoutCardModal(logId) {
     const W = 1080, H = 1350;
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
-    const bg1 = darkCard ? '#0b1220' : '#f8fafc';
-    const bg2 = darkCard ? '#162033' : '#e2e8f0';
-    const cardBg = darkCard ? 'rgba(255,255,255,0.06)' : '#ffffff';
-    const borderCol = darkCard ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.10)';
-    const fg = darkCard ? '#f8fafc' : '#0f172a';
-    const muted = darkCard ? '#94a3b8' : '#475569';
-    const accent = '#3b82f6';
+    const bg1 = darkCard ? '#141416' : '#f8fafc';
+    const bg2 = darkCard ? '#1b1c20' : '#e2e8f0';
+    const cardBg = darkCard ? 'rgba(255,255,255,0.045)' : '#ffffff';
+    const borderCol = darkCard ? 'rgba(255,179,0,0.22)' : 'rgba(15,23,42,0.10)';
+    const fg = darkCard ? '#ede4e8' : '#0f172a';
+    const muted = darkCard ? '#9a98a0' : '#475569';
+    const accent = darkCard ? '#ffb300' : '#d97706';
+    const volt = darkCard ? '#e2ff00' : '#059669';
 
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, bg1); grad.addColorStop(1, bg2);
     ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
 
-    // Subtle accent glow
-    const glow = ctx.createRadialGradient(W * 0.82, H * 0.14, 20, W * 0.82, H * 0.14, 420);
-    glow.addColorStop(0, darkCard ? 'rgba(59,130,246,0.28)' : 'rgba(37,99,235,0.14)');
+    // Subtle telemetry grid in dark mode
+    if (darkCard) {
+      ctx.strokeStyle = 'rgba(237,228,232,0.035)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      for (let gy = 0; gy < H; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    }
+
+    // Subtle amber/volt glow
+    const glow = ctx.createRadialGradient(W * 0.84, H * 0.12, 20, W * 0.84, H * 0.12, 440);
+    glow.addColorStop(0, darkCard ? 'rgba(255,179,0,0.22)' : 'rgba(217,119,6,0.12)');
     glow.addColorStop(1, 'transparent');
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
@@ -2895,21 +2904,23 @@ function openShareWorkoutCardModal(logId) {
       ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     };
 
-    // Header
-    ctx.fillStyle = accent;
-    roundRect(72, 72, 76, 76, 20); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('GL', 110, 112);
+    // GrowLab concentric G emblem
+    const cx = 112, cy = 112;
+    ctx.fillStyle = '#141416';
+    roundRect(72, 72, 80, 80, 22); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,179,0,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, 26, 0.25, Math.PI * 1.82); ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 6.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 17, 0.15, Math.PI * 1.72); ctx.strokeStyle = '#e2ff00'; ctx.lineWidth = 5.5; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 21, cy); ctx.strokeStyle = '#f8ff9c'; ctx.lineWidth = 5.5; ctx.stroke();
 
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = fg;
     ctx.font = 'bold 42px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText('GrowLab', 172, 108);
+    ctx.fillText('GrowLab', 174, 108);
     ctx.fillStyle = muted;
-    ctx.font = '600 26px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText(`${log.date || ''}${log.gym ? ' · ' + log.gym : ''}`, 172, 144);
+    ctx.font = '600 24px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(`${log.date || ''}${log.gym ? ' · ' + log.gym : ''}`, 174, 144);
 
     // Title
     ctx.fillStyle = fg;
@@ -2918,9 +2929,9 @@ function openShareWorkoutCardModal(logId) {
 
     // 3 KPI Cards
     const kpis = [
-      { l: '總容量', v: log.totalVolume > 0 ? `${fmtVolume(log.totalVolume)} ${state.volumeUnit || 'kg'}` : `${log.cardioMins || 0} 分` },
-      { l: '有效組數', v: `${log.effectiveSets ?? log.totalSets ?? 0} 組` },
-      { l: '訓練時長', v: `${log.durationMin || 0} 分鐘` }
+      { l: '總容量', v: log.totalVolume > 0 ? `${fmtVolume(log.totalVolume)} ${state.volumeUnit || 'kg'}` : `${log.cardioMins || 0} 分`, c: accent },
+      { l: '有效組數', v: `${log.effectiveSets ?? log.totalSets ?? 0} 組`, c: volt },
+      { l: '訓練時長', v: `${log.durationMin || 0} 分鐘`, c: fg }
     ];
     kpis.forEach((k, idx) => {
       const x = 72 + idx * 320, y = 290, w = 296, h = 156;
@@ -2928,7 +2939,7 @@ function openShareWorkoutCardModal(logId) {
       ctx.strokeStyle = borderCol; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = muted; ctx.font = '600 24px -apple-system, sans-serif';
       ctx.fillText(k.l, x + 28, y + 54);
-      ctx.fillStyle = fg; ctx.font = 'bold 42px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = k.c; ctx.font = 'bold 42px ui-monospace, SFMono-Regular, monospace';
       ctx.fillText(k.v, x + 28, y + 118);
     });
 
@@ -2965,7 +2976,7 @@ function openShareWorkoutCardModal(logId) {
       ctx.fillStyle = fg; ctx.font = 'bold 30px -apple-system, sans-serif';
       const nameStr = (ex?.name || it.customName || it.id).slice(0, 18);
       ctx.fillText(`${idx + 1}. ${nameStr}`, 108, rowY);
-      ctx.fillStyle = accent; ctx.font = 'bold 26px ui-monospace, monospace';
+      ctx.fillStyle = idx === 0 ? volt : accent; ctx.font = 'bold 26px ui-monospace, monospace';
       ctx.textAlign = 'right';
       ctx.fillText(rightTxt, W - 108, rowY);
       ctx.textAlign = 'left';
@@ -2973,7 +2984,7 @@ function openShareWorkoutCardModal(logId) {
 
     // Footer
     ctx.fillStyle = muted; ctx.font = '600 24px -apple-system, sans-serif';
-    ctx.fillText(`GrowLab v${APP_VERSION} · 全能混合體能系統`, 72, H - 64);
+    ctx.fillText(`GrowLab v${APP_VERSION} · TRAINING · ANALYSIS · RECOVERY`, 72, H - 64);
   };
 
   const paint = () => {
@@ -3345,10 +3356,13 @@ function openWrappedReportModal(initPeriod = 'month') {
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#090d16'); g.addColorStop(0.55, '#131d33'); g.addColorStop(1, '#1e1b4b');
+    g.addColorStop(0, '#141416'); g.addColorStop(0.55, '#191a1f'); g.addColorStop(1, '#141416');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const glow = ctx.createRadialGradient(W * 0.2, H * 0.2, 30, W * 0.2, H * 0.2, 480);
-    glow.addColorStop(0, 'rgba(99,102,241,0.34)'); glow.addColorStop(1, 'transparent');
+    ctx.strokeStyle = 'rgba(237,228,232,0.035)'; ctx.lineWidth = 1;
+    for (let gx = 0; gx < W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (let gy = 0; gy < H; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    const glow = ctx.createRadialGradient(W * 0.2, H * 0.18, 30, W * 0.2, H * 0.18, 520);
+    glow.addColorStop(0, 'rgba(255,179,0,0.22)'); glow.addColorStop(1, 'transparent');
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
     const rr = (x, y, w, h, r) => {
@@ -3356,66 +3370,67 @@ function openWrappedReportModal(initPeriod = 'month') {
       ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     };
 
-    ctx.fillStyle = '#6366f1'; rr(72, 72, 295, 48, 24); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 24px -apple-system, sans-serif';
+    ctx.fillStyle = '#ffb300'; rr(72, 72, 295, 48, 24); ctx.fill();
+    ctx.fillStyle = '#141416'; ctx.font = 'bold 24px -apple-system, sans-serif';
     ctx.fillText('GROWLAB WRAPPED', 102, 105);
 
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 62px -apple-system, sans-serif';
+    ctx.fillStyle = '#ede4e8'; ctx.font = 'bold 62px -apple-system, sans-serif';
     ctx.fillText(st.titleLabel, 72, 200);
 
     // Big hero tonnage card
-    ctx.fillStyle = 'rgba(255,255,255,0.08)'; rr(72, 246, W - 144, 240, 32); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#94a3b8'; ctx.font = '600 28px -apple-system, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.05)'; rr(72, 246, W - 144, 240, 32); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,179,0,0.28)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#9a98a0'; ctx.font = '600 28px -apple-system, sans-serif';
     ctx.fillText('累計舉起總重量', 112, 306);
-    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 84px ui-monospace, monospace';
+    ctx.fillStyle = '#e2ff00'; ctx.font = 'bold 84px ui-monospace, monospace';
     ctx.fillText(`${st.tons} 公噸`, 112, 404);
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 28px -apple-system, sans-serif';
+    ctx.fillStyle = '#f8ff9c'; ctx.font = '600 28px -apple-system, sans-serif';
     ctx.fillText(`相當於舉起約 ${st.cars} 台房車（${Math.round(st.totalVolKg).toLocaleString()} kg）`, 112, 456);
 
     // 3 Stats
     const cols = [
-      { l: '訓練場次', v: `${st.totalWorkouts} 場`, c: '#f59e0b' },
-      { l: '有效組數', v: `${st.totalSets} 組`, c: '#10b981' },
-      { l: '投入時長', v: `${Math.round(st.totalMins / 60 * 10) / 10} 小時`, c: '#a78bfa' }
+      { l: '訓練場次', v: `${st.totalWorkouts} 場`, c: '#ffb300' },
+      { l: '有效組數', v: `${st.totalSets} 組`, c: '#e2ff00' },
+      { l: '投入時長', v: `${Math.round(st.totalMins / 60 * 10) / 10} 小時`, c: '#f8ff9c' }
     ];
     cols.forEach((k, i) => {
       const x = 72 + i * 320, y = 524, w = 296, h = 160;
-      ctx.fillStyle = 'rgba(255,255,255,0.06)'; rr(x, y, w, h, 26); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.stroke();
-      ctx.fillStyle = '#94a3b8'; ctx.font = '600 24px -apple-system, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.045)'; rr(x, y, w, h, 26); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,179,0,0.20)'; ctx.stroke();
+      ctx.fillStyle = '#9a98a0'; ctx.font = '600 24px -apple-system, sans-serif';
       ctx.fillText(k.l, x + 28, y + 54);
       ctx.fillStyle = k.c; ctx.font = 'bold 44px ui-monospace, monospace';
       ctx.fillText(k.v, x + 28, y + 120);
     });
 
     // Top 3 Exercises
-    ctx.fillStyle = 'rgba(255,255,255,0.06)'; rr(72, 724, W - 144, 340, 28); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.stroke();
-    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 26px -apple-system, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.045)'; rr(72, 724, W - 144, 340, 28); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,179,0,0.20)'; ctx.stroke();
+    ctx.fillStyle = '#9a98a0'; ctx.font = 'bold 26px -apple-system, sans-serif';
     ctx.fillText('最常練動作 TOP 3', 112, 782);
     if (st.topEx.length) {
       st.topEx.forEach((e, i) => {
         const y = 854 + i * 82;
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px -apple-system, sans-serif';
+        ctx.fillStyle = '#ede4e8'; ctx.font = 'bold 34px -apple-system, sans-serif';
         ctx.fillText(`#${i + 1}  ${e.name.slice(0, 18)}`, 112, y);
-        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 30px ui-monospace, monospace';
+        ctx.fillStyle = i === 0 ? '#e2ff00' : '#ffb300'; ctx.font = 'bold 30px ui-monospace, monospace';
         ctx.textAlign = 'right'; ctx.fillText(`${e.sets} 組`, W - 112, y); ctx.textAlign = 'left';
       });
     } else {
-      ctx.fillStyle = '#94a3b8'; ctx.font = '600 30px -apple-system, sans-serif';
+      ctx.fillStyle = '#9a98a0'; ctx.font = '600 30px -apple-system, sans-serif';
       ctx.fillText('此期間尚無訓練紀錄，開始第一練吧！', 112, 880);
     }
 
     // Favorite Gym
-    ctx.fillStyle = 'rgba(255,255,255,0.06)'; rr(72, 1098, W - 144, 118, 24); ctx.fill();
-    ctx.fillStyle = '#94a3b8'; ctx.font = '600 24px -apple-system, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.045)'; rr(72, 1098, W - 144, 118, 24); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,179,0,0.18)'; ctx.stroke();
+    ctx.fillStyle = '#9a98a0'; ctx.font = '600 24px -apple-system, sans-serif';
     ctx.fillText('最常報到場館', 112, 1144);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 32px -apple-system, sans-serif';
+    ctx.fillStyle = '#ede4e8'; ctx.font = 'bold 32px -apple-system, sans-serif';
     ctx.fillText(st.favGym, 112, 1190);
 
-    ctx.fillStyle = '#64748b'; ctx.font = '600 24px -apple-system, sans-serif';
-    ctx.fillText(`GrowLab v${APP_VERSION} · 全能混合體能系統`, 72, H - 56);
+    ctx.fillStyle = '#9a98a0'; ctx.font = '600 24px -apple-system, sans-serif';
+    ctx.fillText(`GrowLab v${APP_VERSION} · TRAINING · ANALYSIS · RECOVERY`, 72, H - 56);
   };
 
   const paint = () => {

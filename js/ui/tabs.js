@@ -1185,7 +1185,7 @@ function renderStretchTab() {
     { id: '15', label: `15 分鐘 (${STRETCH_PLANS.filter(p => p.durationCat === '15').length})`, col: '#d97706' },
     { id: '20+', label: `20+ 分鐘 (${STRETCH_PLANS.filter(p => p.durationCat === '20+').length})`, col: '#4f46e5' }
   ];
-  const focusTags = ['all', '練後恢復', '滾筒放鬆', '久坐辦公', '體態改善', '睡前助眠', '全身深度', '日常喚醒'];
+  const focusTags = ['all', '練後恢復', '筋膜放鬆', '久坐辦公', '體態改善', '睡前助眠', '全身活動'];
   const filteredPlans = STRETCH_PLANS.filter(p => (state.stretchDuration === 'all' || p.durationCat === state.stretchDuration) && (state.stretchFocus === 'all' || p.focus === state.stretchFocus));
   const pf = state.stretchPropFilter || 'all';
   const filteredStretches = STRETCHES.filter(s => {
@@ -1197,56 +1197,49 @@ function renderStretchTab() {
   const rehabList = getActiveRehabStretches();
 
   return `
-    <div class="space-y-5 fade-in">
-      <section class="hero-panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">${ic('stretch', 'w-5 h-5 text-[#10b981]')}放鬆拉筋與身體修復中心</h2>
-          <p class="text-xs sm:text-sm opacity-80 mt-0.5">${STRETCH_PLANS.length} 套計劃 ＋ ${STRETCHES.length} 個伸展／滾筒圖解。換邊拆成左右兩段並鏡像姿勢；動作庫與練後維持每側 30 秒。</p>
-        </div>
-        <div class="inline-flex p-1 rounded-xl bg-black/20 border border-white/15">
-          <button data-st-tab="plans" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${state.stretchSubTab === 'plans' ? 'text-white' : 'opacity-75'}" style="${state.stretchSubTab === 'plans' ? 'background:#059669' : ''}">推介計劃 (${STRETCH_PLANS.length})</button>
-          <button data-st-tab="library" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${state.stretchSubTab === 'library' ? 'text-white' : 'opacity-75'}" style="${state.stretchSubTab === 'library' ? 'background:#059669' : ''}">分部位動作庫 (${STRETCHES.length})</button>
-        </div>
-      </section>
+    <div class="space-y-4 fade-in">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl surface-card border border-[var(--border)]">
+        <button data-st-tab="library" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${state.stretchSubTab === 'library' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'library' ? 'background:#059669' : ''}">動作庫 (${STRETCHES.length})</button>
+        <button data-st-tab="plans" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${state.stretchSubTab === 'plans' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'plans' ? 'background:#059669' : ''}">推介計劃 (${STRETCH_PLANS.length})</button>
+      </div>
 
       ${rehabList.length ? `
-        <section class="surface-card rounded-2xl p-4 space-y-3" style="border-left: 3.5px solid #e11d48">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+        <section class="surface-card rounded-2xl p-3.5 space-y-2.5" style="border-left: 3.5px solid #e11d48">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div>
-              <div class="text-xs font-bold text-[#e11d48] flex items-center gap-1.5">${ic('shieldAlert', 'w-4 h-4')}傷痛保護專屬復健流程（${state.injuryShields.map(id => INJURY_MAP[id]?.name).join('＋')}）</div>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">已依據你開啟的關節保護，優先配置 ${rehabList.length} 個低張力舒緩伸展動作。</p>
+              <div class="text-xs font-bold text-[#e11d48] flex items-center gap-1.5">${ic('shieldAlert', 'w-4 h-4')}傷痛保護復健流程（${state.injuryShields.map(id => INJURY_MAP[id]?.name).join('＋')}）</div>
+              <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">已優先配置 ${rehabList.length} 個低張力舒緩伸展動作。</p>
             </div>
-            <button id="start-rehab-player" class="px-4 py-2 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5 shrink-0" style="background:#e11d48">${ic('play', 'w-3.5 h-3.5')}立即開始復健跟練</button>
+            <button id="start-rehab-player" class="px-3.5 py-1.5 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5 shrink-0" style="background:#e11d48">${ic('play', 'w-3.5 h-3.5')}開始跟練</button>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            ${rehabList.map(st => `<button data-st-detail="${st.id}" class="px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[#e11d48] text-xs font-semibold">${escapeHtml(st.name)}</button>`).join('')}
+            ${rehabList.map(st => `<button data-st-detail="${st.id}" class="px-2.5 py-1 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[#e11d48] text-xs font-semibold">${escapeHtml(st.name)}</button>`).join('')}
           </div>
         </section>
       ` : ''}
 
-      ${(() => {
-        const recSt = typeof getSmartStretchRecommendation === 'function' ? getSmartStretchRecommendation() : null;
-        if (!recSt) return '';
-        return `
-        <section class="surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3" style="border-left: 3.5px solid ${recSt.color}">
-          <div class="space-y-1 min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold" style="background:color-mix(in srgb, ${recSt.color} 14%, transparent); color:${recSt.color}">${escapeHtml(recSt.badge)}</span>
-              <span class="text-xs sm:text-sm font-bold truncate">今日推薦放鬆：${escapeHtml(recSt.plan.title)}</span>
-            </div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml(recSt.reason)}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button data-plan-preview="${recSt.plan.id}" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold">清單</button>
-            <button data-plan-start="${recSt.plan.id}" class="px-3.5 py-1.5 rounded-xl text-white text-xs font-semibold flex items-center gap-1" style="background:${recSt.color}">${ic('play', 'w-3.5 h-3.5')}開始跟練 (${recSt.plan.minutes}分)</button>
-          </div>
-        </section>`;
-      })()}
-
       ${state.stretchSubTab === 'plans' ? `
-        <section class="space-y-2.5">
-          <div class="flex flex-wrap gap-1.5">${durationBuckets.map(b => `<button data-st-dur="${b.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${state.stretchDuration === b.id ? 'text-white' : 'surface-card'}" style="${state.stretchDuration === b.id ? `background:${b.col}; border-color:${b.col}` : ''}">${b.label}</button>`).join('')}</div>
-          <div class="flex flex-wrap gap-1.5">${focusTags.map(f => `<button data-st-focus="${f}" class="px-2.5 py-1 rounded-lg text-xs font-medium border ${state.stretchFocus === f ? 'border-[#059669] font-semibold text-[#059669] bg-[var(--card)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}">${f === 'all' ? '全部情境' : f}</button>`).join('')}</div>
+        ${(() => {
+          const recSt = typeof getSmartStretchRecommendation === 'function' ? getSmartStretchRecommendation() : null;
+          if (!recSt) return '';
+          return `
+          <section class="surface-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3" style="border-left: 3.5px solid ${recSt.color}">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold" style="background:color-mix(in srgb, ${recSt.color} 14%, transparent); color:${recSt.color}">${escapeHtml(recSt.badge)}</span>
+                <span class="text-xs sm:text-sm font-bold truncate">今日推薦：${escapeHtml(recSt.plan.title)}</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml(recSt.reason)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-plan-preview="${recSt.plan.id}" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold">清單</button>
+              <button data-plan-start="${recSt.plan.id}" class="px-3.5 py-1.5 rounded-xl text-white text-xs font-semibold flex items-center gap-1" style="background:${recSt.color}">${ic('play', 'w-3.5 h-3.5')}跟練 (${recSt.plan.minutes}分)</button>
+            </div>
+          </section>`;
+        })()}
+        <section class="space-y-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">${durationBuckets.map(b => `<button data-st-dur="${b.id}" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold border ${state.stretchDuration === b.id ? 'text-white' : 'surface-card'}" style="${state.stretchDuration === b.id ? `background:${b.col}; border-color:${b.col}` : ''}">${b.label}</button>`).join('')}</div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">${focusTags.map(f => `<button data-st-focus="${f}" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-medium border ${state.stretchFocus === f ? 'border-[#059669] font-semibold text-[#059669] bg-[var(--card)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}">${f === 'all' ? '全部情境' : f}</button>`).join('')}</div>
         </section>
         ${(() => {
           const vis = state.stretchShowAll ? filteredPlans : filteredPlans.slice(0, 6);
@@ -1272,13 +1265,14 @@ function renderStretchTab() {
           `;
         })()}
       ` : `
-        <div class="flex flex-wrap gap-1.5">${STRETCH_PARTS.map(p => `<button data-st-part="${p.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${state.stretchPart === p.id ? 'text-white' : 'surface-card'}" style="${state.stretchPart === p.id ? `background:${p.color}; border-color:${p.color}` : ''}">${p.name}</button>`).join('')}</div>
-        <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <span class="text-[var(--muted-foreground)] font-semibold">輔具篩選：</span>
-          ${[{ id: 'all', name: '全部', color: '#475569' }, { id: 'none', name: '純徒手', color: '#059669' }, ...STRETCH_PROPS].map(pr => {
-            const on = pf === pr.id;
-            return `<button data-st-prop="${pr.id}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all ${on ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${on ? `background:${pr.color}; border-color:${pr.color}` : ''}">${pr.name}</button>`;
-          }).join('')}
+        <div class="space-y-2">
+          <div class="stretch-part-grid">${STRETCH_PARTS.map(p => `<button data-st-part="${p.id}" class="py-1.5 px-1 rounded-xl text-xs font-semibold border text-center truncate transition-all ${state.stretchPart === p.id ? 'text-white shadow-sm' : 'surface-card'}" style="${state.stretchPart === p.id ? `background:${p.color}; border-color:${p.color}` : ''}">${p.name}</button>`).join('')}</div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-xs">
+            ${[{ id: 'all', name: '全部方式', color: '#475569' }, { id: 'none', name: '純徒手', color: '#059669' }, ...STRETCH_PROPS].map(pr => {
+              const on = pf === pr.id;
+              return `<button data-st-prop="${pr.id}" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all ${on ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${on ? `background:${pr.color}; border-color:${pr.color}` : ''}">${pr.name}</button>`;
+            }).join('')}
+          </div>
         </div>
         ${(() => {
           const vis = state.stretchShowAll ? filteredStretches : filteredStretches.slice(0, 6);
@@ -1785,12 +1779,15 @@ function renderFourWeekTrendHTML() {
   const plot = 108;
   const any = weeks.some(w => (w.totalEff || 0) > 0 || (w.totalVol || 0) > 0);
   if (!any) return `<div class="py-8 text-center text-xs text-[var(--muted-foreground)]">近 4 週尚無訓練紀錄</div>`;
+  const isLab = state.theme === 'growlab';
+  const effCol = isLab ? '#ffb300' : '#0284c7';
+  const volCol = isLab ? '#e2ff00' : '#4f46e5';
   return `
     <div class="space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--muted-foreground)]">
         <div class="flex items-center gap-3">
-          <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#0284c7"></span>正式組</span>
-          <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#4f46e5"></span>容量（${state.volumeUnit}）</span>
+          <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:${effCol}"></span>正式組</span>
+          <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:${volCol}"></span>容量（${state.volumeUnit}）</span>
         </div>
         <span>兩組柱各自對比，不共用刻度</span>
       </div>
@@ -1804,12 +1801,12 @@ function renderFourWeekTrendHTML() {
             <div class="min-w-0" title="${escapeHtml(`${w.label} ${w.range} · ${w.workouts} 次訓練 · ${w.totalEff} 正式組 · ${volStr}${state.volumeUnit}${w.cardioMins ? ` · 有氧 ${w.cardioMins} 分` : ''}${w.incomplete ? ' · 本週尚未結束' : ''}`)}">
               <div class="flex items-end justify-center gap-1 border-b border-[var(--border)]" style="height:${plot + 18}px">
                 <div class="flex flex-col items-center justify-end w-[46%] h-full">
-                  <span class="text-[10px] font-mono font-bold leading-none mb-0.5" style="color:#0284c7">${w.totalEff}</span>
-                  <div class="w-full rounded-t-md" style="height:${effPx}px; background:#0284c7; opacity:${w.totalEff ? (isNow ? 1 : 0.62) : 0.2}"></div>
+                  <span class="text-[10px] font-mono font-bold leading-none mb-0.5" style="color:${effCol}">${w.totalEff}</span>
+                  <div class="w-full rounded-t-md" style="height:${effPx}px; background:${effCol}; opacity:${w.totalEff ? (isNow ? 1 : 0.62) : 0.2}"></div>
                 </div>
                 <div class="flex flex-col items-center justify-end w-[46%] h-full">
-                  <span class="text-[10px] font-mono font-bold leading-none mb-0.5 truncate max-w-full" style="color:#4f46e5">${volStr}</span>
-                  <div class="w-full rounded-t-md" style="height:${volPx}px; background:#4f46e5; opacity:${w.totalVol ? (isNow ? 1 : 0.62) : 0.2}"></div>
+                  <span class="text-[10px] font-mono font-bold leading-none mb-0.5 truncate max-w-full" style="color:${volCol}">${volStr}</span>
+                  <div class="w-full rounded-t-md" style="height:${volPx}px; background:${volCol}; opacity:${w.totalVol ? (isNow ? 1 : 0.62) : 0.2}"></div>
                 </div>
               </div>
               <div class="pt-1 text-center leading-tight">
@@ -2877,7 +2874,7 @@ function render() {
 function downloadJSONBackup() {
   markBackupCompleted();
   const blob = new Blob([JSON.stringify({
-    v: 8, theme: state.theme,
+    v: 8, theme: state.theme, themeMigratedV106: true,
     trainingGoal: state.trainingGoal || 'hypertrophy',
     customGoal: state.customGoal || { ...DEFAULT_CUSTOM_GOAL },
     hrProfile: state.hrProfile || { age: 30, restHR: 60 },

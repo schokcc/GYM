@@ -1271,9 +1271,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_door_chest": {
-    "src": "rp",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/doorway-chest-stretch-main.webp"
+      "./assets/custom/door_chest.webp"
     ]
   },
   "st_cross_shoulder": {
@@ -1315,23 +1315,21 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_overhead_tricep": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Triceps/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Triceps/1.jpg"
+      "./assets/custom/overhead_tricep.webp"
     ]
   },
   "st_wall_bicep": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Stretch/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Stretch/1.jpg"
+      "./assets/custom/wall_bicep.webp"
     ]
   },
   "st_wrist_flexor": {
-    "src": "rp",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/kneeling-wrist-stretch-main.webp"
+      "./assets/custom/wrist_flexor.webp"
     ]
   },
   "st_pigeon": {
@@ -1386,10 +1384,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_world_greatest": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Worlds_Greatest_Stretch/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Worlds_Greatest_Stretch/1.jpg"
+      "./assets/custom/world_greatest_0.webp",
+      "./assets/custom/world_greatest_1.webp"
     ]
   },
   "st_wall_calf_gastroc": {
@@ -1544,17 +1542,15 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_neck_chest_open": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chest_And_Front_Of_Shoulder_Stretch/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chest_And_Front_Of_Shoulder_Stretch/1.jpg"
+      "./assets/custom/neck_chest_open.webp"
     ]
   },
   "st_wrist_extensor": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Wrist_Pull/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Wrist_Pull/1.jpg"
+      "./assets/custom/wrist_extensor.webp"
     ]
   },
   "st_wall_angel": {
@@ -1585,16 +1581,17 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "machine_belt_squat": {
-    "src": "wg",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/belt-squat/frame-1.png",
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/belt-squat/frame-3.png"
+      "assets/custom/belt_squat_0.webp",
+      "assets/custom/belt_squat_1.webp"
     ]
   },
   "cardio_shadow_box": {
-    "src": "wg",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/AlexMollard/Open-Exercise-Art@main/png/boxing.png"
+      "assets/custom/shadow_boxing_0.webp",
+      "assets/custom/shadow_boxing_1.webp"
     ]
   },
   "cardio_swimming_free": {
@@ -1631,10 +1628,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "db_heel_elevated_goblet": {
-    "src": "wg",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/heel-elevated-goblet-squat/frame-1.png",
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/heel-elevated-goblet-squat/frame-3.png"
+      "assets/custom/heel_goblet_squat_0.webp",
+      "assets/custom/heel_goblet_squat_1.webp"
     ]
   },
   "band_monster_walk": {
@@ -1687,10 +1684,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bw_plank_shoulder_tap": {
-    "src": "wg",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/plank-shoulder-tap/frame-1.png",
-      "https://cdn.jsdelivr.net/gh/bryllim/workout-guide@main/packages/workout-guide/assets/plank-shoulder-tap/frame-3.png"
+      "assets/custom/plank_shoulder_tap_0.webp",
+      "assets/custom/plank_shoulder_tap_1.webp"
     ]
   },
   "bw_bear_crawl": {
@@ -1700,13 +1697,48 @@ const EXERCISE_MEDIA_MAP = {
       "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bear-crawl-peak.webp"
     ]
   },
-  "st_block_thoracic_fish": { "src": "custom", "frames": ["./assets/custom/block_fish.webp"] },
-  "st_block_supported_bridge": { "src": "custom", "frames": ["./assets/custom/block_bridge.webp"] },
-  "st_block_pigeon": { "src": "custom", "frames": ["./assets/custom/block_pigeon.webp"] },
-  "st_block_seated_hamstring": { "src": "custom", "frames": ["./assets/custom/block_hamstring.webp"] },
-  "st_block_squeeze_bridge": { "src": "custom", "frames": ["./assets/custom/block_squeeze_bridge.webp"] },
-  "st_band_dislocates": { "src": "custom", "frames": ["./assets/custom/band_dislocates.webp"] },
-  "st_band_supine_hamstring": { "src": "custom", "frames": ["./assets/custom/band_hamstring.webp"] },
+  "st_block_thoracic_fish": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/block_fish.webp"
+    ]
+  },
+  "st_block_supported_bridge": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/block_bridge.webp"
+    ]
+  },
+  "st_block_pigeon": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/block_pigeon.webp"
+    ]
+  },
+  "st_block_seated_hamstring": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/block_hamstring.webp"
+    ]
+  },
+  "st_block_squeeze_bridge": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/block_squeeze_bridge.webp"
+    ]
+  },
+  "st_band_dislocates": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/band_dislocates.webp"
+    ]
+  },
+  "st_band_supine_hamstring": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/band_hamstring.webp"
+    ]
+  },
   "st_band_hip_distraction": {
     "src": "fe",
     "frames": [
@@ -1714,11 +1746,71 @@ const EXERCISE_MEDIA_MAP = {
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hip_Flexion_with_Band/1.jpg"
     ]
   },
-  "st_band_lat_stretch": { "src": "custom", "frames": ["./assets/custom/band_lat_stretch.webp"] },
-  "st_band_ankle_dorsi": { "src": "custom", "frames": ["./assets/custom/band_ankle_dorsi.webp"] },
-  "st_ball_pec_minor": { "src": "custom", "frames": ["./assets/custom/ball_pec_minor.webp"] },
-  "st_ball_piriformis": { "src": "custom", "frames": ["./assets/custom/ball_piriformis.webp"] },
-  "st_ball_rhomboid": { "src": "custom", "frames": ["./assets/custom/ball_rhomboid.webp"] },
-  "st_ball_plantar": { "src": "custom", "frames": ["./assets/custom/ball_plantar.webp"] },
-  "st_ball_forearm": { "src": "custom", "frames": ["./assets/custom/ball_forearm.webp"] }
+  "st_band_lat_stretch": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/band_lat_stretch.webp"
+    ]
+  },
+  "st_band_ankle_dorsi": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/band_ankle_dorsi.webp"
+    ]
+  },
+  "st_ball_pec_minor": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/ball_pec_minor.webp"
+    ]
+  },
+  "st_ball_piriformis": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/ball_piriformis.webp"
+    ]
+  },
+  "st_ball_rhomboid": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/ball_rhomboid.webp"
+    ]
+  },
+  "st_ball_plantar": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/ball_plantar.webp"
+    ]
+  },
+  "st_ball_forearm": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/ball_forearm.webp"
+    ]
+  },
+  "st_behind_back_bicep": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Stretch/1.jpg"
+    ]
+  },
+  "st_iastm_forearm": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/iastm_forearm.webp"
+    ]
+  },
+  "st_iastm_calf": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/iastm_calf.webp"
+    ]
+  },
+  "st_iastm_quad": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/iastm_quad.webp"
+    ]
+  }
 };

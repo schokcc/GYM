@@ -833,7 +833,7 @@ function summarizeLogItems(items) {
 
 function createCleanDefaults() {
   return {
-    theme: 'studio',
+    theme: 'growlab',
     trainingGoal: 'hypertrophy',
     customGoal: { ...DEFAULT_CUSTOM_GOAL },
     hrProfile: { age: 30, restHR: 60 },
@@ -878,6 +878,7 @@ function savePersisted() {
     state.history.sort((a, b) => b.date.localeCompare(a.date));
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       theme: state.theme,
+      themeMigratedV106: true,
       trainingGoal: state.trainingGoal || 'hypertrophy',
       customGoal: state.customGoal || { ...DEFAULT_CUSTOM_GOAL },
       hrProfile: state.hrProfile || { age: 30, restHR: 60 },
@@ -1513,7 +1514,8 @@ const persisted = loadPersisted();
 const state = {
   tab: 'train',
   prevTab: 'train',
-  theme: applyTheme(persisted.theme || 'studio'),
+  theme: applyTheme((persisted.themeMigratedV106 ? persisted.theme : null) || 'growlab'),
+  themeMigratedV106: true,
   trainingGoal: GOAL_MAP[persisted.trainingGoal] ? persisted.trainingGoal : 'hypertrophy',
   customGoal: { ...DEFAULT_CUSTOM_GOAL, ...(persisted.customGoal || {}) },
   hrProfile: persisted.hrProfile || { age: 30, restHR: 60 },
@@ -1541,7 +1543,7 @@ const state = {
   autoRestOnCheck: true,
   notifyRestEnd: Boolean(persisted.notifyRestEnd),
 
-  stretchSubTab: 'plans',
+  stretchSubTab: 'library',
   stretchDuration: 'all',
   stretchFocus: 'all',
   stretchPart: 'all',

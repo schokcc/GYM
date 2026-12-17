@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '10.4';
+const APP_VERSION = '10.6.1';
 const DEFAULT_CUSTOM_GOAL = { name: '自訂目標', repMin: 8, repMax: 12, restSec: 90, setsMult: 1.0, weeklyScale: 1.0, cardioBias: 1.0 };
 const TRAINING_GOALS = [
   { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, setsMult: 1.15, weeklyScale: 1.15, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 高容量組數 · 達上限自動升重', volumeBias: 1.15, cardioBias: 0.6 },
@@ -87,6 +87,7 @@ const CARDIO_ZONES = [
 const CARDIO_ZONE_MAP = Object.fromEntries(CARDIO_ZONES.map(z => [z.zone, z]));
 
 const THEMES = [
+  { id: 'growlab', name: 'GrowLab 實驗室暗黑', short: 'Lab黑', desc: '碳黑底色、琥珀金與螢光黃綠旗艦品牌配色', metaColor: '#141416', statusBar: 'black', accent: '#ffb300', preview: ['#141416', '#ffb300', '#e2ff00'] },
   { id: 'studio', name: '都會霧灰', short: '霧灰', desc: '霧灰底色搭配深石墨重點卡片，清晰高層次', metaColor: '#ffffff', statusBar: 'default', accent: '#2563eb', preview: ['#eef2f7', '#0f172a', '#2563eb'] },
   { id: 'titanium', name: '鈦黑健身房', short: '鈦黑', desc: '深炭黑金屬質感與電光青藍焦點，暗光健身房首選', metaColor: '#121a2a', statusBar: 'black', accent: '#0ea5e9', preview: ['#090d16', '#162033', '#0ea5e9'] },
   { id: 'editorial', name: '瑞士競賽誌', short: '雜誌', desc: '暖石紙白底色、墨黑框線與競賽橘焦點色', metaColor: '#fcfbf7', statusBar: 'default', accent: '#ea580c', preview: ['#f5f1e8', '#141414', '#ea580c'] }
@@ -136,7 +137,7 @@ function syncExerciseRegistry() {
 }
 
 function applyTheme(themeId) {
-  const valid = THEME_MAP[themeId] ? themeId : 'studio';
+  const valid = THEME_MAP[themeId] ? themeId : 'growlab';
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', valid);
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -1991,6 +1992,10 @@ function renderAnnualHeatmapHTML(history) {
     prevTs = ts;
   });
 
+  const isLab = typeof state !== 'undefined' && state.theme === 'growlab';
+  const hmPalette = isLab
+    ? ['#222328', '#5e4510', '#b87f00', '#ffb300', '#e2ff00']
+    : ['var(--secondary)', 'color-mix(in srgb, #10b981 30%, var(--card))', 'color-mix(in srgb, #10b981 55%, var(--card))', '#10b981', '#047857'];
   let activeDays = 0;
   const cols = [];
   for (let w = 0; w < WEEKS; w++) {
@@ -2002,11 +2007,7 @@ function renderAnnualHeatmapHTML(history) {
       const rec = byDate[iso];
       if (rec) activeDays++;
       const lvl = !rec ? 0 : rec.sets >= 18 ? 4 : rec.sets >= 12 ? 3 : rec.sets >= 6 ? 2 : 1;
-      const bg = isFuture ? 'transparent'
-        : lvl === 0 ? 'var(--secondary)'
-        : lvl === 1 ? 'color-mix(in srgb, #10b981 30%, var(--card))'
-        : lvl === 2 ? 'color-mix(in srgb, #10b981 55%, var(--card))'
-        : lvl === 3 ? '#10b981' : '#047857';
+      const bg = isFuture ? 'transparent' : hmPalette[lvl];
       const title = isFuture ? '' : rec ? `${iso}：${rec.count} 場 · ${rec.sets} 組` : `${iso}：休息日`;
       cells.push(`<div title="${title}" class="w-3 h-3 rounded-[3px] ${isFuture ? 'opacity-0' : ''}" style="background:${bg}"></div>`);
     }
@@ -2017,11 +2018,11 @@ function renderAnnualHeatmapHTML(history) {
     <div class="surface-card rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm font-bold flex items-center gap-1.5">${ic('calendar', 'w-4 h-4 text-[#059669]')}近半年訓練熱力方格 & 連續週數</h3>
+          <h3 class="text-sm font-bold flex items-center gap-1.5">${ic('calendar', isLab ? 'w-4 h-4 text-[#ffb300]' : 'w-4 h-4 text-[#059669]')}近半年訓練熱力方格 & 連續週數</h3>
           <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">近 26 週共訓練 <strong class="font-mono text-[var(--foreground)]">${activeDays}</strong> 天</p>
         </div>
         <div class="flex items-center gap-2 text-xs">
-          <span class="px-2.5 py-1 rounded-xl font-bold" style="background:color-mix(in srgb, #f97316 14%, var(--card)); color:#ea580c">連續 ${curStreak} 週</span>
+          <span class="px-2.5 py-1 rounded-xl font-bold" style="background:color-mix(in srgb, ${isLab ? '#ffb300' : '#f97316'} 16%, var(--card)); color:${isLab ? '#ffb300' : '#ea580c'}">連續 ${curStreak} 週</span>
           <span class="px-2.5 py-1 rounded-xl font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">最佳 ${bestStreak} 週</span>
         </div>
       </div>
@@ -2032,11 +2033,7 @@ function renderAnnualHeatmapHTML(history) {
         <span>26 週前</span>
         <div class="flex items-center gap-1">
           <span>少</span>
-          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:var(--secondary)"></span>
-          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:color-mix(in srgb, #10b981 30%, var(--card))"></span>
-          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:color-mix(in srgb, #10b981 55%, var(--card))"></span>
-          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:#10b981"></span>
-          <span class="w-2.5 h-2.5 rounded-[2px]" style="background:#047857"></span>
+          ${hmPalette.map(c => `<span class="w-2.5 h-2.5 rounded-[2px]" style="background:${c}"></span>`).join('')}
           <span>多</span>
         </div>
       </div>
@@ -2085,17 +2082,17 @@ function estimateTemplatePreview(ids) {
 // v10.3 ZERO-FRICTION PROP LINKAGE ENGINE (BLOCK / BAND / BALL / ROLLER)
 // =========================================================================
 const STRETCH_PROPS = [
-  { id: 'roller', name: '滾筒', short: '滾筒', color: '#0d9488' },
-  { id: 'block',  name: '瑜珈磚', short: '瑜珈磚', color: '#0284c7' },
-  { id: 'band',   name: '彈力帶', short: '彈力帶', color: '#ea580c' },
-  { id: 'ball',   name: '筋膜球', short: '筋膜球', color: '#7c3aed' }
+  { id: 'roller',  name: '滾筒', short: '滾筒', color: '#0d9488' },
+  { id: 'ball',    name: '筋膜球', short: '筋膜球', color: '#7c3aed' },
+  { id: 'scraper', name: '筋膜刀', short: '筋膜刀', color: '#e11d48' },
+  { id: 'block',   name: '瑜珈磚', short: '瑜珈磚', color: '#0284c7' },
+  { id: 'band',    name: '彈力帶', short: '彈力帶', color: '#ea580c' }
 ];
 const STRETCH_PROP_MAP = Object.fromEntries(STRETCH_PROPS.map(p => [p.id, p]));
 
 function getStretchProp(st) {
   if (!st) return 'none';
   if (st.prop) return st.prop;
-  if (st.part === 'foam_roll') return 'roller';
   return 'none';
 }
 
