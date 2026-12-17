@@ -2285,30 +2285,6 @@ function renderStudioTab() {
         </div>
       ` : `
         <div class="space-y-5">
-          <!-- 3-Theme Studio Style Picker -->
-          <section class="surface-card rounded-2xl p-5 space-y-3.5">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('palette', 'w-4 h-4')}介面視覺風格（3 種風格任意即時切換）</h3>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">無須區分日夜模式，隨時一鍵切換至最符合當下訓練場域的質感風格</p>
-            </div>
-            <div class="grid sm:grid-cols-3 gap-3.5">
-              ${THEMES.map(th => {
-                const act = state.theme === th.id;
-                return `
-                  <button data-set-theme="${th.id}" class="text-left p-4 rounded-2xl border-2 transition-all space-y-3 ${act ? 'shadow-md' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--foreground)]/30'}" style="${act ? `border-color:${th.accent}; background:color-mix(in srgb, ${th.accent} 8%, var(--card))` : ''}">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-sm font-bold">${th.name}</span>
-                      ${act ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold text-white" style="background:${th.accent}">使用中</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1.5 h-8 rounded-xl overflow-hidden border border-black/10 p-1 bg-white/50">
-                      ${th.preview.map(c => `<div class="flex-1 h-full rounded-lg" style="background:${c}"></div>`).join('')}
-                    </div>
-                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${th.desc}</p>
-                  </button>`;
-              }).join('')}
-            </div>
-          </section>
-
           <div class="grid lg:grid-cols-12 gap-5 items-start">
             <section class="lg:col-span-7 surface-card rounded-2xl p-5 space-y-4">
               <div>
@@ -2898,7 +2874,7 @@ function downloadJSONBackup() {
   render();
 }
 
-function handleJSONRestoreFile(f) {
+function handleJSONRestoreFile(f, inputEl = null) {
   if (!f) return;
   const rd = new FileReader();
   rd.onload = () => {
@@ -2936,9 +2912,11 @@ function handleJSONRestoreFile(f) {
       if (data.customGoal && typeof data.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...data.customGoal };
       if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
       if (data.lastBackupAt) state.lastBackupAt = Number(data.lastBackupAt);
+      repairLegacyHevyData();
       markBackupCompleted();
       savePersisted(); showToast(`成功還原 ${state.history.length} 筆紀錄`, 'success'); render();
     } catch { showToast('JSON 格式無效', 'error'); }
+    if (inputEl) inputEl.value = '';
   };
   rd.readAsText(f);
 }
@@ -3119,6 +3097,7 @@ function bindTabEvents() {
         return entry;
       }).filter(Boolean);
       state.sessionDate = formatDateISO(new Date()); state.workoutStartTs = Date.now();
+      saveWorkoutDraft();
       state.tab = 'train'; state.trainFocusMode = 'queue';
       showToast(`已載入我的課表「${ct.name}」`, 'success'); render();
     });
@@ -3318,53 +3297,7 @@ function bindTabEvents() {
     const csvBtn = document.getElementById('export-csv-btn'); if (csvBtn) csvBtn.onclick = exportWorkoutsCSV;
     const expBtn = document.getElementById('export-json-btn'); if (expBtn) expBtn.onclick = downloadJSONBackup;
     const impIn = document.getElementById('import-json-input');
-    if (impIn) impIn.onchange = (e) => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const rd = new FileReader();
-      rd.onload = () => {
-        try {
-          const data = JSON.parse(rd.result); if (!Array.isArray(data.history)) throw new Error();
-          state.history = data.history.filter(h => !h.isDemo);
-          if (Array.isArray(data.stretchLogs)) state.stretchLogs = data.stretchLogs;
-          if (Array.isArray(data.favorites)) state.favorites = data.favorites;
-          if (Array.isArray(data.bodyweightLogs)) state.bodyweightLogs = data.bodyweightLogs;
-          if (Array.isArray(data.healthLogs)) state.healthLogs = data.healthLogs;
-          if (Array.isArray(data.bodyMeasurements)) state.bodyMeasurements = data.bodyMeasurements;
-          if (data.exerciseNotes) state.exerciseNotes = data.exerciseNotes;
-          if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
-          if (data.machineProfiles) state.machineProfiles = data.machineProfiles;
-          if (data.exerciseUnits) state.exerciseUnits = data.exerciseUnits;
-          if (data.lastVariantByEx) state.lastVariantByEx = data.lastVariantByEx;
-          if (data.repRanges) state.repRanges = data.repRanges;
-          if (data.exRestPrefs) state.exRestPrefs = data.exRestPrefs;
-          if (data.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(data.restAlertMode)) state.restAlertMode = data.restAlertMode;
-          if (data.unilateralModeByEx) state.unilateralModeByEx = data.unilateralModeByEx;
-          if (typeof data.enableSetEffortTag === 'boolean') state.enableSetEffortTag = data.enableSetEffortTag;
-          if (Array.isArray(data.ownedProps)) state.ownedProps = data.ownedProps;
-          if (typeof data.ownedPropsTouched === 'boolean') state.ownedPropsTouched = data.ownedPropsTouched;
-          if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
-          if (Array.isArray(data.customExercises)) { state.customExercises = data.customExercises; syncExerciseRegistry(); }
-          if (Array.isArray(data.customTemplates)) state.customTemplates = data.customTemplates;
-          if (typeof data.activeGym === 'string') {
-            state.activeGym = data.activeGym;
-            if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
-          }
-          if (data.mesocycle) state.mesocycle = data.mesocycle;
-          if (Array.isArray(data.injuryShields)) state.injuryShields = data.injuryShields;
-          if (data.theme && THEME_MAP[data.theme]) state.theme = applyTheme(data.theme);
-          if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
-          if (data.customGoal && typeof data.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...data.customGoal };
-          if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
-          if (data.lastBackupAt) state.lastBackupAt = Number(data.lastBackupAt);
-          if (data.lastBackupCount != null) state.lastBackupCount = Number(data.lastBackupCount);
-          else state.lastBackupCount = (state.history || []).length;
-          repairLegacyHevyData();
-          markBackupCompleted(); // reset reminder after successful restore
-          savePersisted(); showToast(`成功還原 ${state.history.length} 筆紀錄`, 'success'); render();
-        } catch { showToast('JSON 格式無效', 'error'); }
-      };
-      rd.readAsText(f);
-    };
+    if (impIn) impIn.onchange = (e) => handleJSONRestoreFile(e.target.files?.[0], e.target);
     document.querySelectorAll('[data-replay-log]').forEach(b => b.onclick = () => {
       const log = state.history.find(h => h.id === b.dataset.replayLog); if (!log) return;
       state.queue = log.items.filter(it => EX_MAP[it.id]).map(it => ({
@@ -3373,6 +3306,7 @@ function bindTabEvents() {
         sets: (it.sets || []).map(s => ({ weight: s.weight, reps: s.reps, zone: s.zone, type: s.type || 'N', done: false }))
       }));
       state.sessionDate = formatDateISO(new Date()); state.workoutStartTs = Date.now();
+      saveWorkoutDraft();
       state.tab = 'train'; state.trainFocusMode = 'queue'; showToast('已載入歷史課表至今日日誌', 'success'); render();
     });
     document.querySelectorAll('[data-share-log]').forEach(b => b.onclick = () => openShareWorkoutCardModal(b.dataset.shareLog));
@@ -3459,14 +3393,6 @@ function bindTabEvents() {
       syncExerciseRegistry(); savePersisted(); showToast('已刪除自訂動作'); render();
     });
 
-    // 3-Theme Studio Switcher Cards
-    document.querySelectorAll('[data-set-theme]').forEach(b => b.onclick = () => {
-      state.theme = applyTheme(b.dataset.setTheme);
-      savePersisted();
-      showToast(`已切換介面風格：${THEME_MAP[state.theme].name}`, 'success');
-      render();
-    });
-
     // Sync, CSV, JSON, Notification & Wipe Data
     const copyBtn = document.getElementById('sync-copy-btn');
     if (copyBtn) copyBtn.onclick = () => {
@@ -3478,7 +3404,7 @@ function bindTabEvents() {
     const dlCsv = document.getElementById('sync-dl-csv'); if (dlCsv) dlCsv.onclick = exportWorkoutsCSV;
     const dlJson = document.getElementById('sync-dl-json'); if (dlJson) dlJson.onclick = downloadJSONBackup;
     const syncImpIn = document.getElementById('sync-import-json-input');
-    if (syncImpIn) syncImpIn.onchange = (e) => handleJSONRestoreFile(e.target.files?.[0]);
+    if (syncImpIn) syncImpIn.onchange = (e) => handleJSONRestoreFile(e.target.files?.[0], e.target);
     const syncClrBtn = document.getElementById('sync-clear-data-btn');
     if (syncClrBtn) syncClrBtn.onclick = openTieredDeleteDataModal;
     const doSyncImport = (mode) => {

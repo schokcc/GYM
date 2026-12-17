@@ -701,7 +701,8 @@ function exportSyncCode() {
 
 function importSyncCode(codeStr, mode = 'merge') {
   const clean = String(codeStr || '').trim();
-  const b64 = (clean.startsWith('FL7:') || clean.startsWith('FL6:')) ? clean.slice(4) : clean;
+  const rawB64 = (clean.startsWith('FL7:') || clean.startsWith('FL6:')) ? clean.slice(4) : clean;
+  const b64 = rawB64.replace(/\s+/g, '');
   const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
   if (!data || !Array.isArray(data.history)) throw new Error('無效的同步碼格式');
 
@@ -738,6 +739,7 @@ function importSyncCode(codeStr, mode = 'merge') {
       const k = s.id || `${s.date}|${s.type || ''}|${s.title}`;
       if (!stKeys.has(k)) { state.stretchLogs.push(s); stKeys.add(k); }
     });
+    state.stretchLogs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     const cIds = new Set(state.customExercises.map(c => c.id));
     (data.customExercises || []).forEach(c => { if (!cIds.has(c.id)) state.customExercises.push(c); });
     if (!Array.isArray(state.customTemplates)) state.customTemplates = [];

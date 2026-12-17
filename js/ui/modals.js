@@ -264,6 +264,7 @@ function toggleSupersetWithNext(qIdx) {
 function applyAutoOptimizeOrder() {
   state.queue = optimizeQueueOrder(state.queue).map(q => ({ ...q, supersetNext: false }));
   state.openSetTypePicker = null;
+  saveWorkoutDraft();
   showToast('已依生物力學順序自動重排（大複合 → 機械／單邊 → 孤立 → 核心）', 'success');
   render();
 }
@@ -446,6 +447,7 @@ function loadTemplate(tplId) {
   const skipped = adapted.ids.length - filtered.length;
   state.queue = filtered.map(ex => createQueueEntry(ex));
   if (state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
+  saveWorkoutDraft();
   const gymMsg = adapted.adaptedCount > 0 ? `，已依「${adapted.gymShort}」器械替換 ${adapted.adaptedCount} 項` : (gymName ? `（已套用 ${adapted.gymShort} 器械）` : '');
   showToast(`已載入「${tpl.name}」（${filtered.length} 項動作${gymMsg}${skipped ? `，略過 ${skipped} 項傷痛鎖定` : ''}）`, 'success');
   render();
@@ -483,6 +485,7 @@ function loadTodaySplitWorkout() {
       state.queue = resolvedItems.map(r => createQueueEntry(r.ex, r.variantId));
       state.sessionDate = formatDateISO(new Date());
       state.workoutStartTs = Date.now();
+      saveWorkoutDraft();
       const preset = getGymPreset(gymName);
       showToast(`已載入上次同分化課表（${prevMatch.date} · ${resolvedItems.length} 項${replaced ? `，依${preset?.shortName || gymName}替換 ${replaced} 項` : ''}）`, 'success');
       render();
@@ -591,8 +594,7 @@ function finishWorkout() {
   state.sessionDate = todayISO;
   state.workoutStartTs = null;
   state.workoutElapsedSec = 0;
-  state.restRunning = false;
-  state.restRemainSec = 0;
+  stopRestTimer();
   state.trainFocusMode = 'catalog';
   savePersisted();
 

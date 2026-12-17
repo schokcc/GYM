@@ -25,6 +25,20 @@ function renderCustomNoMediaThumbHTML(color = '#4f46e5') {
   </div>`;
 }
 
+function handleMediaImgError(imgEl, label = '離線暫無圖示') {
+  if (!imgEl || imgEl.dataset.errHandled) return;
+  imgEl.dataset.errHandled = '1';
+  imgEl.style.display = 'none';
+  const p = imgEl.parentElement;
+  if (p && !p.querySelector('.fl-media-fallback')) {
+    const fb = document.createElement('div');
+    fb.className = 'fl-media-fallback absolute inset-0 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-[var(--muted-foreground)] bg-[var(--secondary)]/80 select-none';
+    fb.innerHTML = `${typeof ic === 'function' ? ic('dumbbell', 'w-5 h-5 opacity-60') : ''}<span>${label}</span>`;
+    if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
+    p.appendChild(fb);
+  }
+}
+
 function renderItemThumbHTML(itemId, poseKey, t = 0.72, equip = 'bodyweight', color = '#2563eb', isCustom = false) {
   const m = getMediaEntry(itemId);
   if (m) {
@@ -32,7 +46,7 @@ function renderItemThumbHTML(itemId, poseKey, t = 0.72, equip = 'bodyweight', co
     const fitCls = isFlatLightMedia(m.src)
       ? 'object-contain bg-white p-0.5'
       : (m.src === 'wg' ? 'object-contain bg-[#0f172a] p-1' : 'object-cover');
-    return `<img src="${imgSrc}" alt="" loading="lazy" decoding="async" class="w-full h-full ${fitCls} block" />`;
+    return `<img src="${imgSrc}" alt="" loading="lazy" decoding="async" onerror="handleMediaImgError(this,'')" class="w-full h-full ${fitCls} block" />`;
   }
   if (isCustom) {
     return renderCustomNoMediaThumbHTML(color);
@@ -63,8 +77,8 @@ function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 s
       ${extraRightHtml}
     </div>
     <div id="${prefix}-box" data-media-id="${itemId}" class="fl-media-stage relative w-full ${heightCls} max-w-md mx-auto rounded-xl overflow-hidden border border-[var(--border)] select-none" style="${bgStyle}">
-      <img id="${prefix}-img-0" src="${m.frames[0]}" alt="起始姿勢" decoding="async" class="fl-media-frame absolute inset-0 w-full h-full ${fitCls} transition-opacity duration-300 opacity-100" />
-      ${isDual ? `<img id="${prefix}-img-1" src="${m.frames[1]}" alt="頂峰姿勢" decoding="async" class="fl-media-frame absolute inset-0 w-full h-full ${fitCls} transition-opacity duration-300 opacity-0" />` : ''}
+      <img id="${prefix}-img-0" src="${m.frames[0]}" alt="起始姿勢" decoding="async" onerror="handleMediaImgError(this,'示範圖離線暫無法載入')" class="fl-media-frame absolute inset-0 w-full h-full ${fitCls} transition-opacity duration-300 opacity-100" />
+      ${isDual ? `<img id="${prefix}-img-1" src="${m.frames[1]}" alt="頂峰姿勢" decoding="async" onerror="this.style.display='none'" class="fl-media-frame absolute inset-0 w-full h-full ${fitCls} transition-opacity duration-300 opacity-0" />` : ''}
       ${isDual ? `
         <div class="absolute bottom-2 inset-x-0 flex justify-center gap-1.5 pointer-events-none">
           <span id="${prefix}-dot-0" class="w-5 h-1.5 rounded-full transition-all" style="background:var(--accent)"></span>
