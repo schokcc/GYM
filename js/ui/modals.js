@@ -2795,14 +2795,28 @@ function openSetTimerModal(qIdx, sIdx) {
   const s = item?.sets?.[sIdx];
   if (!item || !s) return;
   const ex = EX_MAP[item.id];
-  let mode = 'up'; // 'up' stopwatch | 'down' countdown
+  const isUnilateralDefault = Boolean(ex && (ex.unilateral || /side_plank|copenhagen|單邊|單腳|單腿|側棒|單手|單臂/i.test((ex.id || '') + (ex.name || ''))));
+  let mode = isUnilateralDefault ? 'down' : 'up'; // 'up' stopwatch | 'down' countdown
+  let bilateralSwitch = isUnilateralDefault; // Left -> 5s prep -> Right
+  let phase = 'left'; // 'left' | 'prep' | 'right' | 'done'
   let targetSec = Math.max(10, Number(s.reps) || 45);
+  const PREP_SEC = 5;
   let elapsed = 0;
   let running = false;
   let startedAt = 0;
 
   const paint = () => {
-    const shown = mode === 'up' ? elapsed : Math.max(0, targetSec - elapsed);
+    const phaseTarget = (mode === 'down' && bilateralSwitch)
+      ? (phase === 'prep' ? PREP_SEC : targetSec)
+      : targetSec;
+    const shown = mode === 'up' ? elapsed : Math.max(0, phaseTarget - elapsed);
+    const phaseBanner = (mode === 'down' && bilateralSwitch)
+      ? (phase === 'left' ? { text: '第 1 側 · 左邊計時', col: '#ffb300' }
+        : phase === 'prep' ? { text: '換邊準備（請轉向右側）', col: '#f43f5e' }
+        : phase === 'right' ? { text: '第 2 側 · 右邊計時', col: '#10b981' }
+        : { text: '✓ 左右兩側皆已完成', col: '#10b981' })
+      : null;
+
     openModal(`
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl fade-in">
         <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
@@ -2812,17 +2826,25 @@ function openSetTimerModal(qIdx, sIdx) {
           </div>
           <button id="st-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
         </div>
-        <div class="p-5 space-y-4 text-center">
+        <div class="p-5 space-y-3.5 text-center">
           <div class="inline-flex rounded-xl p-1 bg-[var(--secondary)] text-xs font-semibold">
             <button id="st-m-up" class="px-3 py-1 rounded-lg ${mode === 'up' ? 'bg-[var(--card)] shadow-sm text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">正數碼錶</button>
             <button id="st-m-down" class="px-3 py-1 rounded-lg ${mode === 'down' ? 'bg-[var(--card)] shadow-sm text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">倒數計時 (${targetSec}s)</button>
           </div>
-          <div id="st-readout" class="font-mono text-5xl font-extrabold tabular-nums tracking-tight" style="color:var(--accent)">${formatMMSS(shown)}</div>
+          ${mode === 'down' ? `
+            <div>
+              <button id="st-toggle-sides" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors" style="${bilateralSwitch ? 'background:color-mix(in srgb, var(--accent) 16%, var(--background)); border-color:var(--accent); color:var(--accent)' : 'background:var(--background); border-color:var(--border); color:var(--muted-foreground)'}">
+                ${bilateralSwitch ? '✓ 已啟用：左邊 → 5秒換邊 → 右邊' : '開啟單邊左右切換（左 → 5s → 右）'}
+              </button>
+            </div>
+          ` : ''}
+          ${phaseBanner ? `<div id="st-phase-pill" class="inline-block px-3 py-1 rounded-full text-xs font-bold" style="background:color-mix(in srgb, ${phaseBanner.col} 18%, var(--background)); color:${phaseBanner.col}">${phaseBanner.text}</div>` : ''}
+          <div id="st-readout" class="font-mono text-5xl font-extrabold tabular-nums tracking-tight" style="color:${phaseBanner ? phaseBanner.col : 'var(--accent)'}">${formatMMSS(shown)}</div>
           <div class="flex items-center justify-center gap-2">
-            <button id="st-toggle" class="px-5 py-2.5 rounded-xl text-white text-sm font-bold shadow-sm" style="background:var(--accent)">${running ? '暫停' : (elapsed > 0 ? '繼續' : '開始計時')}</button>
+            <button id="st-toggle" class="px-5 py-2.5 rounded-xl text-white text-sm font-bold shadow-sm" style="background:var(--accent)">${running ? '暫停' : (elapsed > 0 || phase !== 'left' ? '繼續' : '開始計時')}</button>
             <button id="st-reset" class="btn-ghost px-3.5 py-2.5 rounded-xl text-xs font-semibold">歸零</button>
           </div>
-          <button id="st-apply" class="w-full py-2.5 rounded-xl text-white text-xs font-bold" style="background:#059669">寫入 ${Math.max(1, mode === 'up' ? elapsed : (elapsed > 0 ? elapsed : targetSec))} 秒並完成此組</button>
+          <button id="st-apply" class="w-full py-2.5 rounded-xl text-white text-xs font-bold" style="background:#059669">寫入 ${Math.max(1, mode === 'up' ? (elapsed || targetSec) : targetSec)} 秒並完成此組</button>
         </div>
       </div>
     `);
@@ -2832,35 +2854,63 @@ function openSetTimerModal(qIdx, sIdx) {
       startedAt = Date.now() - elapsed * 1000;
       state.timerInterval = setInterval(() => {
         elapsed = Math.floor((Date.now() - startedAt) / 1000);
-        const cur = mode === 'up' ? elapsed : Math.max(0, targetSec - elapsed);
+        const curTarget = (mode === 'down' && bilateralSwitch) ? (phase === 'prep' ? PREP_SEC : targetSec) : targetSec;
+        const cur = mode === 'up' ? elapsed : Math.max(0, curTarget - elapsed);
         const el = document.getElementById('st-readout');
         if (el) el.textContent = formatMMSS(cur);
-        const ap = document.getElementById('st-apply');
-        if (ap) ap.textContent = `寫入 ${Math.max(1, elapsed)} 秒並完成此組`;
+        if (mode === 'up') {
+          const ap = document.getElementById('st-apply');
+          if (ap) ap.textContent = `寫入 ${Math.max(1, elapsed)} 秒並完成此組`;
+        }
         if (mode === 'down' && cur <= 0) {
-          stopTick();
-          running = false;
-          triggerRestAlert(true);
-          showToast('目標秒數達成！', 'success');
-          paint();
+          if (bilateralSwitch && phase === 'left') {
+            phase = 'prep';
+            elapsed = 0;
+            startedAt = Date.now();
+            triggerRestAlert(true);
+            showToast('左側完成！5 秒後自動開始右側', 'info');
+            paint();
+            startTick();
+          } else if (bilateralSwitch && phase === 'prep') {
+            phase = 'right';
+            elapsed = 0;
+            startedAt = Date.now();
+            triggerRestAlert(true);
+            showToast('開始右側靜態計時！', 'success');
+            paint();
+            startTick();
+          } else {
+            stopTick();
+            running = false;
+            phase = bilateralSwitch ? 'done' : 'left';
+            triggerRestAlert(true);
+            showToast(bilateralSwitch ? '左右雙側靜態目標皆已完成！' : '目標秒數達成！', 'success');
+            paint();
+          }
         }
       }, 250);
     };
     document.getElementById('st-close').onclick = () => { stopTick(); closeModal(); };
-    document.getElementById('st-m-up').onclick = () => { stopTick(); running = false; mode = 'up'; elapsed = 0; paint(); };
-    document.getElementById('st-m-down').onclick = () => { stopTick(); running = false; mode = 'down'; elapsed = 0; paint(); };
-    document.getElementById('st-reset').onclick = () => { stopTick(); running = false; elapsed = 0; paint(); };
+    document.getElementById('st-m-up').onclick = () => { stopTick(); running = false; mode = 'up'; elapsed = 0; phase = 'left'; paint(); };
+    document.getElementById('st-m-down').onclick = () => { stopTick(); running = false; mode = 'down'; elapsed = 0; phase = 'left'; paint(); };
+    const sideBtn = document.getElementById('st-toggle-sides');
+    if (sideBtn) sideBtn.onclick = () => { stopTick(); running = false; bilateralSwitch = !bilateralSwitch; elapsed = 0; phase = 'left'; paint(); };
+    document.getElementById('st-reset').onclick = () => { stopTick(); running = false; elapsed = 0; phase = 'left'; paint(); };
     document.getElementById('st-toggle').onclick = () => {
       if (running) { stopTick(); running = false; paint(); }
-      else { running = true; paint(); startTick(); }
+      else {
+        if (phase === 'done') { phase = 'left'; elapsed = 0; }
+        running = true; paint(); startTick();
+      }
     };
     document.getElementById('st-apply').onclick = () => {
       stopTick();
-      const val = Math.max(1, elapsed > 0 ? elapsed : targetSec);
+      const val = Math.max(1, mode === 'up' ? (elapsed > 0 ? elapsed : targetSec) : targetSec);
       s.reps = val;
       if (!s.done) toggleSetDone(qIdx, sIdx);
       else { saveWorkoutDraft(); render(); }
       closeModal();
+      if (state.focusModeActive && typeof renderFocusWorkoutOverlay === 'function') renderFocusWorkoutOverlay();
       showToast(`已填入 ${val} 秒並標記完成`, 'success');
     };
   };

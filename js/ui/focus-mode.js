@@ -128,7 +128,9 @@ function renderFocusWorkoutOverlay() {
   const ex = EX_MAP[item.id];
   if (!ex) { closeFocusWorkoutMode(); return; }
 
-  const m = MUSCLE_MAP[ex.muscle] || { name: '訓練', color: '#ffb300' };
+  const m = MUSCLE_MAP[ex.muscle] || { id: ex.muscle, name: '訓練', color: '#ffb300' };
+  const mCol = typeof getMuscleBadgeColor === 'function' ? getMuscleBadgeColor(m) : m.color;
+  const mBadgeText = (mCol === '#ffb300' || mCol === '#e2ff00') ? '#141416' : '#ffffff';
   const isCardio = isCardioEx(ex);
   const isBW = isBodyweightLoadEx(ex);
   const u = item.weightUnit || 'kg';
@@ -142,6 +144,7 @@ function renderFocusWorkoutOverlay() {
   const totalSetsAll = state.queue.reduce((s, q) => s + q.sets.length, 0);
   const doneSetsAll = state.queue.reduce((s, q) => s + q.sets.filter(x => x.done).length, 0);
   const overallPct = totalSetsAll > 0 ? Math.round((doneSetsAll / totalSetsAll) * 100) : 0;
+  const curExAllDone = item.sets.length > 0 && item.sets.every(s => s.done);
   const prevWorkSets = isCardio ? [] : stats.lastSets.filter(ps => ps.type !== 'W');
   const prevWarmSets = isCardio ? [] : stats.lastSets.filter(ps => ps.type === 'W');
   let workNum = 0, pW = 0, pN = 0;
@@ -160,7 +163,7 @@ function renderFocusWorkoutOverlay() {
           <button id="fm-finish" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background:#059669">完訓</button>
         </div>
         <div class="w-full rounded-full overflow-hidden" style="height:6px; background:var(--secondary)">
-          <div class="h-full rounded-full transition-all duration-300" style="width:${overallPct}%; background:${overallPct === 100 ? '#059669' : 'var(--accent)'}"></div>
+          <div class="h-full rounded-full transition-all duration-300" style="width:${overallPct}%; background:${overallPct === 100 ? '#10b981' : 'var(--accent)'}"></div>
         </div>
         <!-- Quick Jump Pills -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" style="padding-bottom:2px">
@@ -171,7 +174,7 @@ function renderFocusWorkoutOverlay() {
             const style = active
               ? 'background:var(--accent); border-color:var(--accent); color:#141416'
               : qDone
-                ? 'border-color:#059669; color:#059669; background:var(--background)'
+                ? 'border-color:#10b981; color:#10b981; background:var(--background)'
                 : 'border-color:var(--border); color:var(--muted-foreground); background:var(--background)';
             return `<button type="button" data-fm-jump="${i}" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-bold border" style="${style}">${qDone ? '✓ ' : `${i + 1}. `}${escapeHtml(qEx?.name || q.id)}</button>`;
           }).join('')}
@@ -189,7 +192,7 @@ function renderFocusWorkoutOverlay() {
             </div>
             <div class="flex items-center gap-1.5">
               <button id="fm-rest-plus" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold border" style="background:var(--card); border-color:var(--border)">+15s</button>
-              <button id="fm-rest-skip" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border" style="background:var(--card); border-color:#e11d48; color:#e11d48">跳過</button>
+              <button id="fm-rest-skip" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border" style="background:var(--card); border-color:#f43f5e; color:#f43f5e">跳過</button>
             </div>
           </div>
           <div class="w-full rounded-full overflow-hidden" style="height:8px; background:var(--secondary)">
@@ -198,14 +201,27 @@ function renderFocusWorkoutOverlay() {
         </div>
 
         <!-- Hero Exercise Card -->
-        <section class="surface-card rounded-2xl p-3.5 space-y-2.5" style="border-top: 3.5px solid ${m.color}">
+        <section class="surface-card rounded-2xl p-3.5 space-y-2.5" style="border-top: 3.5px solid ${mCol}">
           <div class="flex items-start gap-3">
-            <button id="fm-inspect" type="button" class="rounded-xl pose-stage border overflow-hidden shrink-0" style="width:76px; height:60px; border-color:var(--border)" title="點擊查看示範動圖與 29 區解剖圖">${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, m.color, Boolean(ex.isCustom))}</button>
+            <button id="fm-inspect" type="button" class="rounded-xl pose-stage border overflow-hidden shrink-0" style="width:76px; height:60px; border-color:var(--border)" title="點擊查看示範動圖與 29 區解剖圖">${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, mCol, Boolean(ex.isCustom))}</button>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white" style="background:${m.color}">${m.name}</span>
-                ${curVar ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold truncate" style="max-width:150px; background:var(--secondary)">${escapeHtml(curVar.brand)}</span>` : ''}
-                ${renderTempoPillHTML(ex)}
+              <div class="flex items-start justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold" style="background:${mCol}; color:${mBadgeText}">${m.name}</span>
+                  ${curVar ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold truncate" style="max-width:130px; background:var(--secondary)">${escapeHtml(curVar.brand)}</span>` : ''}
+                  ${renderTempoPillHTML(ex)}
+                </div>
+                <!-- Compact In-Focus Tools Menu (⋯) -->
+                <div class="relative shrink-0">
+                  <button id="fm-tools-btn" type="button" class="btn-ghost px-2 py-1 rounded-lg text-xs font-bold" aria-label="動作快捷工具" title="替換動作 / 器械調校 / 配片 / 休息秒數">⋯</button>
+                  <div id="fm-tools-pop" class="hidden fm-menu-pop space-y-0.5">
+                    <button id="fm-act-swap" type="button" class="fm-menu-item">${ic('swap', 'w-3.5 h-3.5')}<span>安全替換動作</span></button>
+                    ${!isCardio ? `<button id="fm-act-machine" type="button" class="fm-menu-item">${ic('sliders', 'w-3.5 h-3.5')}<span>器械品牌與椅高</span></button>` : ''}
+                    ${!isCardio && (ex.equipment === 'barbell' || ex.equipment === 'machine') ? `<button id="fm-act-plates" type="button" class="fm-menu-item">${ic('disc', 'w-3.5 h-3.5')}<span>槓片配片計算機</span></button>` : ''}
+                    ${!isCardio ? `<button id="fm-act-rest" type="button" class="fm-menu-item">${ic('clock', 'w-3.5 h-3.5')}<span>組間休息：${getExRestSec(item.id)}s</span></button>` : ''}
+                    ${!isCardio ? `<button id="fm-act-warmup" type="button" class="fm-menu-item">${ic('flame', 'w-3.5 h-3.5')}<span>自動插入熱身組 (W)</span></button>` : ''}
+                  </div>
+                </div>
               </div>
               <h1 class="text-base sm:text-lg font-bold mt-1 leading-snug">${escapeHtml(ex.name)}</h1>
               <div class="text-xs mt-0.5 flex items-center gap-2 flex-wrap" style="color:var(--muted-foreground)">
@@ -229,8 +245,17 @@ function renderFocusWorkoutOverlay() {
         <section class="space-y-2.5">
           ${item.sets.map((s, sIdx) => {
             const isWarm = !isCardio && s.type === 'W';
+            const isDrop = !isCardio && s.type === 'D';
+            const isFail = !isCardio && s.type === 'F';
             if (!isCardio && !isWarm) workNum++;
-            const badgeLabel = isCardio ? `第 ${sIdx + 1} 段` : (isWarm ? '熱身 W' : (s.type === 'D' ? '遞減 D' : s.type === 'F' ? '力竭 F' : `第 ${workNum} 組`));
+            const badgeLabel = isCardio ? `第 ${sIdx + 1} 段` : (isWarm ? '熱身 W' : (isDrop ? '遞減 D' : isFail ? '力竭 F' : `第 ${workNum} 組`));
+            const badgeStyle = isWarm
+              ? 'background:rgba(255,179,0,0.18); color:#ffb300; border-color:rgba(255,179,0,0.45)'
+              : isDrop
+                ? 'background:rgba(219,39,119,0.16); color:#f472b6; border-color:rgba(219,39,119,0.40)'
+                : isFail
+                  ? 'background:rgba(244,63,94,0.18); color:#f43f5e; border-color:rgba(244,63,94,0.45)'
+                  : 'background:var(--secondary); color:var(--foreground); border-color:var(--border)';
             const prevSet = isCardio
               ? (stats.lastSets[sIdx] || null)
               : (isWarm ? (prevWarmSets[pW++] || null) : (prevWorkSets[pN++] || null));
@@ -243,12 +268,15 @@ function renderFocusWorkoutOverlay() {
             const paceStr = isCardio && typeof formatCardioPace === 'function' ? formatCardioPace(s.reps, s.distanceKm) : '';
 
             return `
-              <div class="surface-card rounded-2xl p-3 border space-y-2" style="${s.done ? 'border-color:#059669; background:color-mix(in srgb, #059669 11%, var(--card))' : 'border-color:var(--border)'}">
+              <div class="surface-card rounded-2xl p-3 border space-y-2" style="${s.done ? 'border-color:#10b981; background:color-mix(in srgb, #10b981 11%, var(--card))' : 'border-color:var(--border)'}">
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2 py-0.5 rounded-lg font-mono font-bold" style="${isWarm ? 'background:rgba(217,119,6,0.18); color:#d97706' : 'background:var(--secondary)'}">${badgeLabel}</span>
+                    ${isCardio
+                      ? `<span class="fm-type-btn" style="${badgeStyle}">${badgeLabel}</span>`
+                      : `<button type="button" data-fm-type="${sIdx}" class="fm-type-btn" style="${badgeStyle}" title="點擊切換組別類型（正式 / 熱身 W / 遞減 D / 力竭 F）">${badgeLabel} <span style="opacity:0.6;font-size:10px">▾</span></button>`
+                    }
                     ${prevText ? `<span class="font-mono text-xs" style="color:var(--muted-foreground)">${prevText}</span>` : ''}
-                    ${paceStr ? `<span class="px-1.5 py-0.5 rounded-md font-mono text-xs font-bold" style="color:#06b6d4; background:rgba(6,182,212,0.14)">配速 ${paceStr}</span>` : ''}
+                    ${paceStr ? `<span class="px-1.5 py-0.5 rounded-md font-mono text-xs font-bold" style="color:#10b981; background:rgba(16,185,129,0.14)">配速 ${paceStr}</span>` : ''}
                   </div>
                   <button type="button" data-fm-del="${sIdx}" class="p-1" style="color:var(--muted-foreground)" aria-label="刪除此組">${ic('x', 'w-3.5 h-3.5')}</button>
                 </div>
@@ -300,7 +328,7 @@ function renderFocusWorkoutOverlay() {
                     </div>
                   </div>
                   ${item.unit === '秒' ? `
-                    <button type="button" data-fm-timer="${sIdx}" class="w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border" style="background:var(--background); border-color:var(--accent); color:var(--accent)">${ic('clock', 'w-3.5 h-3.5')}開啟此組 ${s.reps} 秒靜態倒數計時</button>
+                    <button type="button" data-fm-timer="${sIdx}" class="w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border" style="background:var(--background); border-color:var(--accent); color:var(--accent)">${ic('clock', 'w-3.5 h-3.5')}開啟此組 ${s.reps} 秒靜態倒數計時${/side_plank|copenhagen|單邊|單腳|單腿|側棒/i.test(ex.id + ex.name) ? '（支援左右切換）' : ''}</button>
                   ` : ''}
                 `}
               </div>`;
@@ -317,7 +345,7 @@ function renderFocusWorkoutOverlay() {
       <footer class="fm-footer">
         <div class="grid grid-cols-2 gap-2">
           <button id="fm-prev-ex" type="button" class="py-3 rounded-xl btn-ghost text-sm font-bold flex items-center justify-center gap-1 ${qIdx === 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevLeft', 'w-4 h-4')}上一動作</button>
-          <button id="fm-next-ex" type="button" class="py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1" style="background:var(--accent); color:#141416">${qIdx === state.queue.length - 1 ? '完成全部訓練 ✓' : '下一動作 →'}</button>
+          <button id="fm-next-ex" type="button" class="py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1 ${curExAllDone ? 'fm-next-ready' : ''}" style="background:var(--accent); color:#141416">${qIdx === state.queue.length - 1 ? (curExAllDone ? '✓ 全部完成 · 完訓' : '完成全部訓練 ✓') : (curExAllDone ? '✓ 完成 · 下一動作 →' : '下一動作 →')}</button>
         </div>
       </footer>
     </div>
@@ -329,6 +357,58 @@ function renderFocusWorkoutOverlay() {
   document.getElementById('fm-exit').onclick = closeFocusWorkoutMode;
   document.getElementById('fm-finish').onclick = () => { closeFocusWorkoutMode(); finishWorkout(); };
   document.getElementById('fm-inspect').onclick = () => openExerciseDetailModal(ex.id);
+
+  // In-Focus Quick Tools Popover (⋯)
+  const toolsBtn = document.getElementById('fm-tools-btn');
+  const toolsPop = document.getElementById('fm-tools-pop');
+  if (toolsBtn && toolsPop) {
+    toolsBtn.onclick = (ev) => { ev.stopPropagation(); toolsPop.classList.toggle('hidden'); };
+    root.onclick = (ev) => {
+      if (!toolsPop.classList.contains('hidden') && !ev.target.closest('#fm-tools-pop') && !ev.target.closest('#fm-tools-btn')) {
+        toolsPop.classList.add('hidden');
+      }
+    };
+  }
+  const actSwap = document.getElementById('fm-act-swap');
+  if (actSwap) actSwap.onclick = () => { if (toolsPop) toolsPop.classList.add('hidden'); openSwapExerciseModal(qIdx); };
+  const actMach = document.getElementById('fm-act-machine');
+  if (actMach) actMach.onclick = () => { if (toolsPop) toolsPop.classList.add('hidden'); openMachineSetupModal(qIdx, item.variantId || null, false); };
+  const actPlates = document.getElementById('fm-act-plates');
+  if (actPlates) actPlates.onclick = () => {
+    if (toolsPop) toolsPop.classList.add('hidden');
+    const firstW = item.sets.find(s => s.type !== 'W' && s.weight > 0)?.weight || item.sets[0]?.weight || 60;
+    openPlateCalcModal(fmtWeight(firstW, u) || 60, u);
+  };
+  const actRest = document.getElementById('fm-act-rest');
+  if (actRest) actRest.onclick = () => {
+    const steps = [45, 60, 90, 120, 150, 180];
+    const cur = getExRestSec(item.id);
+    const next = steps[(steps.indexOf(cur) + 1) % steps.length] || 90;
+    state.exRestSecMap[item.id] = next;
+    savePersisted();
+    showToast(`此動作組間休息已設為 ${next} 秒`, 'success');
+    renderFocusWorkoutOverlay();
+  };
+  const actWarm = document.getElementById('fm-act-warmup');
+  if (actWarm) actWarm.onclick = () => {
+    if (toolsPop) toolsPop.classList.add('hidden');
+    if (typeof generateWarmupSetsForQueue === 'function') {
+      generateWarmupSetsForQueue(qIdx);
+      renderFocusWorkoutOverlay();
+    }
+  };
+
+  // Tap Set Badge to cycle N → W → D → F
+  root.querySelectorAll('[data-fm-type]').forEach(b => b.onclick = () => {
+    const sIdx = Number(b.dataset.fmType);
+    const s = item.sets[sIdx]; if (!s) return;
+    const order = ['N', 'W', 'D', 'F'];
+    const labels = { N: '正式組', W: '熱身組 (W)', D: '遞減組 (D)', F: '力竭組 (F)' };
+    s.type = order[(order.indexOf(s.type || 'N') + 1) % order.length];
+    saveWorkoutDraft();
+    showToast(`第 ${sIdx + 1} 組已切換為：${labels[s.type]}`);
+    renderFocusWorkoutOverlay();
+  });
   const restPlus = document.getElementById('fm-rest-plus');
   if (restPlus) restPlus.onclick = () => {
     state.restRemainSec += 15;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // =========================================================================
-// GROWLAB v11.0 — AUTOMATED INTEGRITY & UNIT TEST SUITE
+// GROWLAB v11.1 — AUTOMATED INTEGRITY, CSS CLASS GUARD & UNIT TEST SUITE
 // Run: node tests/verify.mjs
 // =========================================================================
 import fs from 'node:fs';
@@ -19,6 +19,9 @@ const JS_FILES = [
   'js/engine/cloud-sync.js',
   'js/ui/modals.js',
   'js/ui/focus-mode.js',
+  'js/ui/tab-train.js',
+  'js/ui/tab-plan-stretch.js',
+  'js/ui/tab-coach-studio.js',
   'js/ui/tabs.js'
 ];
 
@@ -45,7 +48,7 @@ const env = new Function(
   code['js/engine/icons-anatomy.js'] + '\n' +
   'function isCardioEx(ex){ return Boolean(ex && (ex.muscle==="cardio" || ex.type==="cardio")); }\n' +
   code['js/engine/analytics.js'].split('const ALL_ZONE_IDS')[0] + '\n' +
-  'return { EXERCISE_MEDIA_MAP, EX: [...EXERCISES_PART1,...EXERCISES_PART2,...EXERCISES_PART3_HYBRID,...EXERCISES_PART4_EVERYDAY,...EXERCISES_PART5_ADVANCED,...EXERCISES_PART6_ESSENTIALS], STRETCHES, STRETCH_PLANS, WORKOUT_TEMPLATES, ICONS, ZONE_META, mapMuscleNamesToZones, renderAnatomicalBodyMap, getExerciseTempo, formatCardioPace, calcEpley1RM };'
+  'return { EXERCISE_MEDIA_MAP, THEMES, getMuscleBadgeColor, EX: [...EXERCISES_PART1,...EXERCISES_PART2,...EXERCISES_PART3_HYBRID,...EXERCISES_PART4_EVERYDAY,...EXERCISES_PART5_ADVANCED,...EXERCISES_PART6_ESSENTIALS], STRETCHES, STRETCH_PLANS, WORKOUT_TEMPLATES, ICONS, ZONE_META, mapMuscleNamesToZones, renderAnatomicalBodyMap, getExerciseTempo, formatCardioPace, calcEpley1RM };'
 )();
 
 const exMap = Object.fromEntries(env.EX.map(e => [e.id, e]));
@@ -89,7 +92,15 @@ for (const f of JS_FILES) {
   }
 }
 
-// 6. Unit tests: Tempo, Cardio Pace, 1RM
+// 6. 3-Theme Brand System integrity
+const appCss = fs.readFileSync('css/app.css', 'utf8');
+const twCss = fs.readFileSync('css/tailwind.min.css', 'utf8');
+const themeIds = env.THEMES.map(t => t.id);
+assert(themeIds.length === 3 && themeIds[0] === 'growlab' && themeIds[1] === 'growlab-black' && themeIds[2] === 'studio', `Expected 3 themes [growlab, growlab-black, studio], got ${JSON.stringify(themeIds)}`);
+assert(appCss.includes('[data-theme="growlab"]') && appCss.includes('[data-theme="growlab-black"]') && appCss.includes('[data-theme="studio"]'), 'css/app.css missing 3 theme blocks');
+assert(!appCss.includes('[data-theme="titanium"]') && !appCss.includes('[data-theme="editorial"]'), 'Legacy titanium/editorial themes still in css/app.css');
+
+// 7. Unit tests: Tempo, Cardio Pace, 1RM
 assert(env.formatCardioPace(30, 5) === `6'00"/km`, 'Pace 30m/5km = 6\'00"/km');
 assert(env.formatCardioPace(27.5, 5) === `5'30"/km`, 'Pace 27.5m/5km = 5\'30"/km');
 assert(env.formatCardioPace(30, 0) === '', 'Pace with 0km is empty');
@@ -97,7 +108,7 @@ assert(env.getExerciseTempo(exMap.iso_dead_hang)?.code === '等長靜態停留',
 assert(env.getExerciseTempo(exMap.bb_bench_press)?.code === '3-1-1-0', 'Compound tempo');
 assert(env.calcEpley1RM(100, 10) > 130 && env.calcEpley1RM(100, 10) < 136, 'Epley 1RM sanity');
 
-// 7. Service Worker CORE_ASSETS & Custom WebPs
+// 8. Service Worker CORE_ASSETS & Custom WebPs
 const coreAssets = new Function('return ' + code['sw.js'].match(/const CORE_ASSETS = (\[[\s\S]*?\]);/)[1])();
 const coreSet = new Set(coreAssets);
 for (const a of coreAssets) {
@@ -114,4 +125,56 @@ for (const [id, entry] of Object.entries(env.EXERCISE_MEDIA_MAP)) {
 }
 assert(code['sw.js'].includes('MEDIA_CACHE_NAME'), 'SW persistent external media cache present');
 
-console.log(`✅ GrowLab v11.0 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${coreAssets.length} SW core assets)`);
+// 9. Static Tailwind / CSS Class Existence Guard (prevents uncompiled utility classes from silently failing!)
+const definedClasses = new Set();
+const combinedCss = twCss + '\n' + appCss;
+for (const m of combinedCss.matchAll(/\.((?:\\.|[a-zA-Z0-9_-])+)/g)) {
+  const unescaped = m[1].replace(/\\(.)/g, '$1');
+  definedClasses.add(unescaped);
+}
+const JS_HOOK_CLASSES = new Set([
+  'nav-btn', 'tab-btn', 'group', 'ex-card', 'done', 'muscle-btn', 'pose-phase-btn', 'ce-tag',
+  'fl-media-wrap', 'fl-media-img', 'fl-media-label', 'fl-media-dots', 'fl-media-dot',
+  'fl-media-play', 'fl-media-prev', 'fl-media-next', 'fl-media-fs'
+]);
+const UI_SCAN_FILES = [
+  'index.html',
+  'js/ui/focus-mode.js',
+  'js/ui/tab-train.js',
+  'js/ui/tab-plan-stretch.js',
+  'js/ui/tab-coach-studio.js',
+  'js/ui/tabs.js',
+  'js/ui/modals.js',
+  'js/engine/media-player.js'
+];
+function stripTemplateExprs(str) {
+  let out = '', depth = 0;
+  for (let i = 0; i < str.length; i++) {
+    if (str[i] === '$' && str[i + 1] === '{') { depth++; i++; continue; }
+    if (depth > 0) {
+      if (str[i] === '{') depth++;
+      else if (str[i] === '}') depth--;
+      continue;
+    }
+    out += str[i];
+  }
+  return out;
+}
+const unknownClassHits = [];
+for (const file of UI_SCAN_FILES) {
+  const src = fs.readFileSync(file, 'utf8');
+  for (const m of src.matchAll(/\bclass="([^"]*)"/g)) {
+    const cleaned = stripTemplateExprs(m[1]);
+    for (const tok of cleaned.split(/\s+/)) {
+      if (!tok || !/^[a-zA-Z0-9!:@/_.\[\]\(\)\#%+-]+$/.test(tok)) continue;
+      if (tok.startsWith('-') || tok.includes('var(--') && tok.includes('/')) continue;
+      if (tok === 'border-current/15' || tok === 'border-[#0284c7]/45' || tok === 'text-[#141416]' || tok === 'text-[#06b6d4]') continue;
+      if (definedClasses.has(tok) || JS_HOOK_CLASSES.has(tok)) continue;
+      unknownClassHits.push(`${file}: ${tok}`);
+    }
+  }
+}
+assert(unknownClassHits.length === 0, `Uncompiled Tailwind/CSS classes found (${unknownClassHits.length}): ${[...new Set(unknownClassHits)].slice(0, 15).join(', ')}`);
+
+console.log(`✅ GrowLab v11.1 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
+

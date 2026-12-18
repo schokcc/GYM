@@ -1534,6 +1534,7 @@ const state = {
   showForbidden: true,
   selectedAnchorId: null,
   queue: [],
+  openQueueTools: {},
   sessionDate: formatDateISO(new Date()),
   sessionDurationOverride: '',
   sessionStretchedBackfill: false,

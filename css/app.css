@@ -9,29 +9,62 @@
     .grid > * { min-width: 0; }
     select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 
-    /* ================= 4 SWITCHABLE THEMES (GROWLAB LAB DARK DEFAULT) ================= */
+    /* ================= 3 SWITCHABLE THEMES (GROWLAB 3-SEMANTIC DEFAULT) ================= */
+    /* 1. GrowLab (Default): 3 Core Semantic Colors (Amber #ffb300 · Emerald #10b981 · Coral #f43f5e) + Charcoal Neutrals */
     :root, [data-theme="growlab"] {
       --background: #141416;
       --card: #1c1d21;
-      --foreground: #ede4e8;
+      --foreground: #f2eef0;
       --muted-foreground: #9a98a0;
       --secondary: #25272d;
-      --secondary-foreground: #ede4e8;
+      --secondary-foreground: #f2eef0;
       --border: #2c2e35;
+      --accent: #ffb300;
+      --volt: #10b981;
+      --volt-soft: #a7f3d0;
+      --sem-amber: #ffb300;
+      --sem-emerald: #10b981;
+      --sem-coral: #f43f5e;
+      --hero-bg: linear-gradient(135deg, #18191d 0%, #202229 55%, #141416 100%);
+      --hero-fg: #f2eef0;
+      --hero-border: rgba(255, 179, 0, 0.28);
+      --stage-bg: radial-gradient(circle at 50% 42%, #e9ecf0 0%, #dce1e8 100%);
+      --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.42), 0 10px 26px rgba(0, 0, 0, 0.30);
+    }
+
+    /* 2. GrowLab Black: High-Contrast Carbon + Amber + Electric Volt */
+    [data-theme="growlab-black"] {
+      --background: #0d0e11;
+      --card: #17181d;
+      --foreground: #ede4e8;
+      --muted-foreground: #9a98a0;
+      --secondary: #22242b;
+      --secondary-foreground: #ede4e8;
+      --border: #2b2d36;
       --accent: #ffb300;
       --volt: #e2ff00;
       --volt-soft: #f8ff9c;
-      --hero-bg: linear-gradient(135deg, #18191d 0%, #202127 55%, #141416 100%);
+      --sem-amber: #ffb300;
+      --sem-emerald: #e2ff00;
+      --sem-coral: #f43f5e;
+      --hero-bg: linear-gradient(135deg, #131418 0%, #1c1e24 55%, #0d0e11 100%);
       --hero-fg: #ede4e8;
-      --hero-border: rgba(255, 179, 0, 0.30);
-      --stage-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f3f5 100%);
-      --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.42), 0 10px 26px rgba(0, 0, 0, 0.30);
+      --hero-border: rgba(255, 179, 0, 0.32);
+      --stage-bg: radial-gradient(circle at 50% 42%, #e6e9ee 0%, #d8dde5 100%);
+      --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.50), 0 10px 28px rgba(0, 0, 0, 0.36);
     }
+
+    /* Dark-on-Amber high contrast for both GrowLab dark themes */
     [data-theme="growlab"] [style*="background:var(--accent)"],
-    [data-theme="growlab"] [style*="background: var(--accent)"] {
+    [data-theme="growlab"] [style*="background: var(--accent)"],
+    [data-theme="growlab-black"] [style*="background:var(--accent)"],
+    [data-theme="growlab-black"] [style*="background: var(--accent)"] {
       color: #141416 !important;
     }
-    [data-theme="growlab"] .hero-panel {
+
+    /* Subtle Lab Telemetry Grid on Hero Panels */
+    [data-theme="growlab"] .hero-panel,
+    [data-theme="growlab-black"] .hero-panel {
       background-image:
         linear-gradient(rgba(237, 228, 232, 0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(237, 228, 232, 0.03) 1px, transparent 1px),
@@ -39,6 +72,15 @@
       background-size: 24px 24px, 24px 24px, 100% 100%;
     }
 
+    /* Dark-Mode White-Background Illustration Glare Softening */
+    [data-theme="growlab"] .fl-media-stage img,
+    [data-theme="growlab-black"] .fl-media-stage img,
+    [data-theme="growlab"] .pose-stage img,
+    [data-theme="growlab-black"] .pose-stage img {
+      filter: brightness(0.92) contrast(1.04);
+    }
+
+    /* 3. Metro (Classic Light Fog Grey) */
     [data-theme="studio"] {
       --background: #eef2f7;
       --card: #ffffff;
@@ -50,43 +92,14 @@
       --accent: #2563eb;
       --volt: #10b981;
       --volt-soft: #d1fae5;
+      --sem-amber: #d97706;
+      --sem-emerald: #059669;
+      --sem-coral: #e11d48;
       --hero-bg: linear-gradient(135deg, #0f172a 0%, #172554 55%, #0c4a6e 100%);
       --hero-fg: #f8fafc;
       --hero-border: rgba(148, 163, 184, 0.25);
       --stage-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #eaf1f9 100%);
       --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.04);
-    }
-
-    [data-theme="titanium"] {
-      --background: #090d16;
-      --card: #121a2a;
-      --foreground: #f1f5f9;
-      --muted-foreground: #94a3b8;
-      --secondary: #1e293b;
-      --secondary-foreground: #e2e8f0;
-      --border: #25344d;
-      --accent: #0ea5e9;
-      --hero-bg: linear-gradient(135deg, #111b30 0%, #172844 52%, #0c3d59 100%);
-      --hero-fg: #f8fafc;
-      --hero-border: rgba(56, 189, 248, 0.30);
-      --stage-bg: radial-gradient(circle at 50% 42%, #24344d 0%, #162033 100%);
-      --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.25);
-    }
-
-    [data-theme="editorial"] {
-      --background: #f5f1e8;
-      --card: #fcfbf7;
-      --foreground: #141414;
-      --muted-foreground: #5c574f;
-      --secondary: #eae3d5;
-      --secondary-foreground: #1c1917;
-      --border: #d4cbb9;
-      --accent: #ea580c;
-      --hero-bg: linear-gradient(135deg, #161412 0%, #292524 100%);
-      --hero-fg: #faf7f2;
-      --hero-border: rgba(234, 88, 12, 0.45);
-      --stage-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #efe9dc 100%);
-      --card-shadow: 0 1px 0 rgba(20, 20, 20, 0.08), 0 4px 14px rgba(20, 20, 20, 0.04);
     }
 
     body.pro-canvas {
@@ -404,5 +417,70 @@ body.focus-mode-open #mobile-queue-bar {
     transform: translateX(-50%) translateY(0);
   }
 }
+
+/* ================= v11.1 FOCUS MODE & QUEUE POLISH ================= */
+@keyframes fmNextPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.50); }
+  50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+}
+.fm-next-ready {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  animation: fmNextPulse 1.8s infinite;
+}
+.fm-type-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+.fm-type-btn:active {
+  transform: scale(0.95);
+}
+.fm-menu-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 172px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.40);
+  z-index: 60;
+}
+.fm-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground);
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+.fm-menu-item:hover {
+  background: var(--secondary);
+}
+.q-tools-drawer {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.col-span-3 { grid-column: span 3 / span 3; }
+.text-2xl { font-size: 1.5rem; line-height: 2rem; }
+
+
 
 

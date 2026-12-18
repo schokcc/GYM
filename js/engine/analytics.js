@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '11.0.1';
+const APP_VERSION = '11.1.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -113,14 +113,23 @@ const CARDIO_ZONES = [
 const CARDIO_ZONE_MAP = Object.fromEntries(CARDIO_ZONES.map(z => [z.zone, z]));
 
 const THEMES = [
-  { id: 'growlab', name: 'GrowLab 實驗室暗黑', short: 'Lab黑', desc: '碳黑底色、琥珀金與螢光黃綠旗艦品牌配色', metaColor: '#141416', statusBar: 'black', accent: '#ffb300', preview: ['#141416', '#ffb300', '#e2ff00'] },
-  { id: 'studio', name: '都會霧灰', short: '霧灰', desc: '霧灰底色搭配深石墨重點卡片，清晰高層次', metaColor: '#ffffff', statusBar: 'default', accent: '#2563eb', preview: ['#eef2f7', '#0f172a', '#2563eb'] },
-  { id: 'titanium', name: '鈦黑健身房', short: '鈦黑', desc: '深炭黑金屬質感與電光青藍焦點，暗光健身房首選', metaColor: '#121a2a', statusBar: 'black', accent: '#0ea5e9', preview: ['#090d16', '#162033', '#0ea5e9'] },
-  { id: 'editorial', name: '瑞士競賽誌', short: '雜誌', desc: '暖石紙白底色、墨黑框線與競賽橘焦點色', metaColor: '#fcfbf7', statusBar: 'default', accent: '#ea580c', preview: ['#f5f1e8', '#141414', '#ea580c'] }
+  { id: 'growlab', name: 'GrowLab', short: 'GrowLab', desc: '3 核心語意色旗艦實驗室主題（琥珀金 · 翠綠 · 珊瑚紅）', metaColor: '#141416', statusBar: 'black', accent: '#ffb300', preview: ['#141416', '#ffb300', '#10b981'] },
+  { id: 'growlab-black', name: 'GrowLab Black', short: 'Lab黑', desc: '深碳黑底色、琥珀金與螢光黃綠多彩分區版', metaColor: '#0d0e11', statusBar: 'black', accent: '#ffb300', preview: ['#0d0e11', '#ffb300', '#e2ff00'] },
+  { id: 'studio', name: 'Metro', short: 'Metro', desc: '都會霧灰淺色底搭配深石墨重點卡片，日間清晰閱讀', metaColor: '#ffffff', statusBar: 'default', accent: '#2563eb', preview: ['#eef2f7', '#0f172a', '#2563eb'] }
 ];
 const THEME_MAP = Object.fromEntries(THEMES.map(t => [t.id, t]));
 
-const TAB_COLORS = { train: 'var(--accent)', plan: '#0284c7', stretch: '#059669', coach: '#4f46e5', summary: '#d97706', studio: '#475569' };
+function getMuscleBadgeColor(muscleOrId) {
+  const m = typeof muscleOrId === 'string' ? (MUSCLE_MAP[muscleOrId] || { id: muscleOrId, color: '#475569' }) : (muscleOrId || { id: 'all', color: '#475569' });
+  const isFlagship3 = typeof state !== 'undefined' && state.theme === 'growlab';
+  if (!isFlagship3) return m.color || '#475569';
+  if (m.id === 'cardio' || m.id === 'legs') return '#10b981';
+  if (m.id === 'power' || m.id === 'core') return '#f43f5e';
+  if (m.id === 'all') return '#64748b';
+  return '#ffb300';
+}
+
+const TAB_COLORS = { train: 'var(--accent)', plan: 'var(--accent)', stretch: 'var(--volt)', coach: 'var(--accent)', summary: 'var(--accent)', studio: 'var(--muted-foreground)' };
 
 const CARDIO_PRIORITY_ORDER = [
   'cardio_zone2_run', 'cardio_treadmill_run', 'cardio_incline_walk', 'cardio_jump_rope',

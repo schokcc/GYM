@@ -1,5 +1,5 @@
-const APP_VERSION = '11.0.1';
-const CACHE_NAME = 'growlab-v11-cache-02';
+const APP_VERSION = '11.1.0';
+const CACHE_NAME = 'growlab-v11-cache-03';
 const MEDIA_CACHE_NAME = 'growlab-media-cache-v1';
 const MAX_MEDIA_CACHE_ITEMS = 160;
 
@@ -29,6 +29,9 @@ const CORE_ASSETS = [
   './js/engine/cloud-sync.js',
   './js/ui/modals.js',
   './js/ui/focus-mode.js',
+  './js/ui/tab-train.js',
+  './js/ui/tab-plan-stretch.js',
+  './js/ui/tab-coach-studio.js',
   './js/ui/tabs.js',
   './js/pwa-update.js',
   './assets/custom/wall_angel_0.webp',
