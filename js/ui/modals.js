@@ -1002,8 +1002,8 @@ function openExerciseDetailModal(exId) {
           <!-- 1. Hero Motion Stage (Immediately Visible First!) -->
           <section class="rounded-2xl border border-[var(--border)] pose-stage p-3 sm:p-4">
             ${(() => {
-              const tp = typeof getExerciseTempo === 'function' ? getExerciseTempo(ex) : null;
-              const rightMeta = `<div class="flex items-center gap-1.5 flex-wrap justify-end">${tp ? `<span class="px-1.5 py-0.5 rounded-md font-mono text-[11px] font-bold border border-[var(--border)] bg-[var(--card)]" title="${escapeHtml(tp.desc)}">節奏 ${tp.code}</span>` : ''}<span class="font-mono text-[11px] text-[var(--muted-foreground)] truncate flex items-center gap-1">${ic('wind', 'w-3 h-3 text-[#059669]')}${escapeHtml(ex.breathing || '離心吸氣 · 用力呼氣')}</span></div>`;
+              const tpHtml = typeof renderTempoPillHTML === 'function' ? renderTempoPillHTML(ex) : '';
+              const rightMeta = `<div class="flex items-center gap-1.5 flex-wrap justify-end">${tpHtml}<span class="font-mono text-[11px] text-[var(--muted-foreground)] truncate flex items-center gap-1">${ic('wind', 'w-3 h-3 text-[#059669]')}${escapeHtml(ex.breathing || '離心吸氣 · 用力呼氣')}</span></div>`;
               return renderMediaOrPoseStageHTML('live-pose', ex.id, ex.pose, getMediaEntry(ex.id) ? 'h-52 sm:h-64' : (viewMeta.hasAlt ? 'h-36 sm:h-48' : 'h-44 sm:h-52'), rightMeta);
             })()}
             ${showDevPose ? `

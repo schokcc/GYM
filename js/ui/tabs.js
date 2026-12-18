@@ -1005,7 +1005,7 @@ function renderQueuePanelHTML(isMobileSheet = false) {
                           : `<span class="text-[var(--muted-foreground)]">首次紀錄</span>`}
                       </button>
                       ${isBW && bwKg > 0 ? `<span class="px-1.5 py-0.5 rounded font-mono text-[#059669]" style="background:color-mix(in srgb, #059669 12%, transparent)" title="系統將自動以體重 ${fmtWeight(bwKg, u)}${u} + 附加負重計算真實容量與 1RM">自重${fmtWeight(bwKg, u)}${u}</span>` : ''}
-                      ${(() => { const tp = typeof getExerciseTempo === 'function' ? getExerciseTempo(ex) : null; return tp ? `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]" title="${escapeHtml(tp.desc)}">節奏 ${tp.code}</span>` : ''; })()}
+                      ${typeof renderTempoPillHTML === 'function' ? renderTempoPillHTML(ex) : ''}
                       ${specsMeta ? `<span class="text-[var(--muted-foreground)] truncate max-w-[175px]" title="${escapeHtml(specsMeta)}">· ${escapeHtml(specsMeta)}</span>` : ''}
                     </div>
                     <div class="flex items-center gap-1 flex-wrap shrink-0">

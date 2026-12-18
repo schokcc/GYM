@@ -1,9 +1,72 @@
 // =========================================================================
-// GROWLAB v11.0 — FULL-SCREEN GYM FOCUS WORKOUT MODE (專注開練模式)
-// Designed from an athlete's perspective: zero clutter, one-hand thumb controls,
-// giant ±2.5kg / ±1 rep steppers, live rest progress bar, Tempo & last-session cue.
+// GROWLAB v11.0.1 — FULL-SCREEN GYM FOCUS WORKOUT MODE & TEMPO GUIDE POPUP
+// Uses dedicated flex-column 100dvh layout (.fm-shell / .fm-header / .fm-body / .fm-footer)
+// and hides #app-header & #mobile-bottom-nav cleanly via body.focus-mode-open
+// so nothing ever overlaps or blocks exit / next-exercise controls on iOS Safari!
 // =========================================================================
 'use strict';
+
+function openTempoGuideModal(exId) {
+  const ex = EX_MAP[exId];
+  const tp = typeof getExerciseTempo === 'function' ? getExerciseTempo(ex) : null;
+  if (!tp) return;
+  const parts = String(tp.code || '').split('-');
+  const isFourDigit = parts.length === 4;
+  const fmtDigit = (val, zeroText, xText) => {
+    if (val === 'X' || val === 'x') return xText;
+    if (val === '0') return zeroText;
+    return `${val} 秒`;
+  };
+  const rows = isFourDigit ? [
+    { num: parts[0], title: '第 1 碼 · 離心下放', color: '#0284c7', desc: `受控慢放／拉長肌肉 ${fmtDigit(parts[0], '不刻意放慢', '快速下放')}（決定肌肥大張力）` },
+    { num: parts[1], title: '第 2 碼 · 底部停頓', color: '#d97706', desc: `${fmtDigit(parts[1], '不停頓直接銜接', '瞬間轉換')}（消除慣性與借力反彈）` },
+    { num: parts[2], title: '第 3 碼 · 向心發力', color: '#e11d48', desc: `用力推起／拉起 ${fmtDigit(parts[2], '立即完成', '全力爆發加速')}` },
+    { num: parts[3], title: '第 4 碼 · 頂峰停頓', color: '#059669', desc: `${fmtDigit(parts[3], '頂端不刻意停頓', '頂峰擠壓')}（強化目標肌群收縮感）` }
+  ] : [];
+
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-5 shadow-2xl fade-in space-y-3.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">TEMPO GUIDE · 動作節奏解讀</div>
+          <h2 class="text-base font-bold mt-0.5">${escapeHtml(ex?.name || '動作節奏')}</h2>
+        </div>
+        <button id="tg-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-center">
+        <div class="text-xs text-[var(--muted-foreground)]">建議節奏標記</div>
+        <div class="font-mono text-2xl font-extrabold mt-0.5" style="color:var(--accent)">${escapeHtml(tp.code)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">${escapeHtml(tp.desc)}</div>
+      </div>
+      ${isFourDigit ? `
+        <div class="space-y-2 text-xs">
+          ${rows.map(r => `
+            <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg font-mono text-sm font-extrabold text-white flex items-center justify-center shrink-0" style="background:${r.color}">${escapeHtml(r.num)}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-[var(--foreground)]">${r.title}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${r.desc}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : `
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+          此動作屬於<strong>靜態等長訓練（Isometric）</strong>：不計次上下移動，而是進入標準姿勢後<strong>靜止維持張力</strong>至目標秒數，全程保持均勻呼吸切勿憋氣。
+        </div>
+      `}
+      <button id="tg-ok" class="w-full py-2.5 rounded-xl font-bold text-xs" style="background:var(--accent); color:#141416">知道了</button>
+    </div>
+  `);
+  const c1 = document.getElementById('tg-close'); if (c1) c1.onclick = closeModal;
+  const c2 = document.getElementById('tg-ok'); if (c2) c2.onclick = closeModal;
+}
+
+function renderTempoPillHTML(ex) {
+  const tp = typeof getExerciseTempo === 'function' ? getExerciseTempo(ex) : null;
+  if (!tp) return '';
+  return `<button type="button" data-tempo-info="${ex.id}" data-tooltip="${escapeHtml(tp.desc)}（點擊看詳解）" class="tempo-pill" aria-label="節奏 ${escapeHtml(tp.code)}，點擊查看說明"><span>節奏 ${escapeHtml(tp.code)}</span><span style="opacity:0.75;font-family:sans-serif">ⓘ</span></button>`;
+}
 
 function openFocusWorkoutMode(startIdx = null) {
   if (!state.queue || state.queue.length === 0) {
@@ -14,18 +77,19 @@ function openFocusWorkoutMode(startIdx = null) {
   if (typeof startIdx === 'number' && startIdx >= 0 && startIdx < state.queue.length) {
     state.focusExIdx = startIdx;
   } else {
-    // Auto-select first exercise with an incomplete set
     const firstOpen = state.queue.findIndex(q => (q.sets || []).some(s => !s.done));
     state.focusExIdx = firstOpen >= 0 ? firstOpen : 0;
   }
   if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) {
     state.workoutStartTs = Date.now();
   }
+  document.body.classList.add('focus-mode-open');
   renderFocusWorkoutOverlay();
 }
 
 function closeFocusWorkoutMode() {
   state.focusModeActive = false;
+  document.body.classList.remove('focus-mode-open');
   const root = document.getElementById('focus-root');
   if (root) {
     root.classList.add('hidden');
@@ -55,9 +119,7 @@ function renderFocusWorkoutOverlay() {
   const root = document.getElementById('focus-root');
   if (!root) return;
   if (!state.focusModeActive || !state.queue || state.queue.length === 0) {
-    state.focusModeActive = false;
-    root.classList.add('hidden');
-    root.innerHTML = '';
+    closeFocusWorkoutMode();
     return;
   }
   const qIdx = Math.max(0, Math.min(state.queue.length - 1, Number(state.focusExIdx) || 0));
@@ -76,7 +138,6 @@ function renderFocusWorkoutOverlay() {
   const specsStr = formatVariantSpecs(curVar);
   const stats = getExerciseHistoryStats(ex.id, item.variantId);
   const prog = getProgressionRecommendation(ex.id, item.variantId);
-  const tempo = typeof getExerciseTempo === 'function' ? getExerciseTempo(ex) : null;
   const cueNote = getExerciseNote(ex.id);
   const totalSetsAll = state.queue.reduce((s, q) => s + q.sets.length, 0);
   const doneSetsAll = state.queue.reduce((s, q) => s + q.sets.filter(x => x.done).length, 0);
@@ -87,63 +148,68 @@ function renderFocusWorkoutOverlay() {
 
   root.classList.remove('hidden');
   root.innerHTML = `
-    <div class="min-h-screen flex flex-col max-w-xl mx-auto pb-24" style="padding-top: env(safe-area-inset-top, 0px)">
-      <!-- Sticky Top Focus Bar -->
-      <header class="sticky top-0 z-20 px-4 py-3 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur space-y-2.5">
+    <div class="fm-shell">
+      <!-- Fixed Top Header (Never covered by #app-header) -->
+      <header class="fm-header space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <button id="fm-exit" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">${ic('chevLeft', 'w-4 h-4')}退出專注</button>
-          <div class="text-center">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">專注開練 · ${qIdx + 1} / ${state.queue.length}</div>
-            <div class="font-mono text-xs font-bold text-[var(--foreground)]"><span data-q-role="live-stopwatch">${formatMMSS(state.workoutElapsedSec)}</span> · 完成 ${doneSetsAll}/${totalSetsAll} 組</div>
+          <button id="fm-exit" type="button" class="btn-ghost px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1" style="border:1px solid var(--border)">${ic('x', 'w-4 h-4')}退出專注</button>
+          <div class="text-center min-w-0">
+            <div class="text-xs font-bold" style="color:var(--muted-foreground)">動作 ${qIdx + 1} / ${state.queue.length}</div>
+            <div class="font-mono text-xs font-bold"><span data-q-role="live-stopwatch">${formatMMSS(state.workoutElapsedSec)}</span> · 完成 ${doneSetsAll}/${totalSetsAll} 組</div>
           </div>
-          <button id="fm-finish" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-white" style="background:#059669">完訓</button>
+          <button id="fm-finish" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background:#059669">完訓</button>
         </div>
-        <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+        <div class="w-full rounded-full overflow-hidden" style="height:6px; background:var(--secondary)">
           <div class="h-full rounded-full transition-all duration-300" style="width:${overallPct}%; background:${overallPct === 100 ? '#059669' : 'var(--accent)'}"></div>
         </div>
-        <!-- Exercise Quick Switcher Strip -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Quick Jump Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" style="padding-bottom:2px">
           ${state.queue.map((q, i) => {
             const qEx = EX_MAP[q.id];
             const qDone = q.sets.length > 0 && q.sets.every(s => s.done);
             const active = i === qIdx;
-            return `<button data-fm-jump="${i}" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${active ? 'text-[#141416] shadow-sm' : qDone ? 'border-[#059669]/45 text-[#059669] bg-[var(--background)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'}" style="${active ? 'background:var(--accent); border-color:var(--accent)' : ''}">${qDone ? '✓ ' : `${i + 1}. `}${escapeHtml(qEx?.name || q.id)}</button>`;
+            const style = active
+              ? 'background:var(--accent); border-color:var(--accent); color:#141416'
+              : qDone
+                ? 'border-color:#059669; color:#059669; background:var(--background)'
+                : 'border-color:var(--border); color:var(--muted-foreground); background:var(--background)';
+            return `<button type="button" data-fm-jump="${i}" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-bold border" style="${style}">${qDone ? '✓ ' : `${i + 1}. `}${escapeHtml(qEx?.name || q.id)}</button>`;
           }).join('')}
         </div>
       </header>
 
-      <!-- Live Rest Countdown Progress Banner (Auto-Visible When Resting) -->
-      <div id="focus-rest-banner" class="${state.restRunning || state.restRemainSec > 0 ? '' : 'hidden'} mx-4 mt-3 p-3.5 rounded-2xl border shadow-md space-y-2" style="border-color:color-mix(in srgb, var(--accent) 60%, var(--border)); background:color-mix(in srgb, var(--accent) 12%, var(--card))">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full animate-pulse" style="background:var(--accent)"></span>
-            <span class="text-xs font-bold text-[var(--muted-foreground)]">組間休息倒數</span>
-            <span id="focus-rest-clock" class="font-mono text-2xl font-extrabold tabular-nums" style="color:var(--accent)">${formatMMSS(state.restRemainSec)}</span>
+      <!-- Scrollable Middle Area -->
+      <div class="fm-body space-y-3">
+        <!-- Live Rest Countdown Progress Banner -->
+        <div id="focus-rest-banner" class="${state.restRunning || state.restRemainSec > 0 ? '' : 'hidden'} p-3 rounded-2xl border space-y-2" style="border-color:var(--accent); background:color-mix(in srgb, var(--accent) 13%, var(--card))">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold" style="color:var(--muted-foreground)">休息倒數</span>
+              <span id="focus-rest-clock" class="font-mono font-bold tabular-nums" style="font-size:24px; line-height:1; color:var(--accent)">${formatMMSS(state.restRemainSec)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="fm-rest-plus" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold border" style="background:var(--card); border-color:var(--border)">+15s</button>
+              <button id="fm-rest-skip" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border" style="background:var(--card); border-color:#e11d48; color:#e11d48">跳過</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="fm-rest-plus" class="px-2.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-mono font-bold">+15s</button>
-            <button id="fm-rest-skip" class="px-2.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold text-[#e11d48]">跳過</button>
+          <div class="w-full rounded-full overflow-hidden" style="height:8px; background:var(--secondary)">
+            <div id="focus-rest-fill" class="h-full rounded-full transition-all duration-300" style="width:0%; background:var(--accent)"></div>
           </div>
         </div>
-        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
-          <div id="focus-rest-fill" class="h-full rounded-full transition-all duration-300" style="width:0%; background:var(--accent)"></div>
-        </div>
-      </div>
 
-      <!-- Main Hero Exercise Card -->
-      <div class="p-4 space-y-4 flex-1">
-        <section class="surface-card rounded-2xl p-4 space-y-3" style="border-top: 3.5px solid ${m.color}">
+        <!-- Hero Exercise Card -->
+        <section class="surface-card rounded-2xl p-3.5 space-y-2.5" style="border-top: 3.5px solid ${m.color}">
           <div class="flex items-start gap-3">
-            <button id="fm-inspect" class="w-20 h-16 rounded-xl pose-stage border border-[var(--border)] overflow-hidden shrink-0" title="點擊查看示範動圖與 29 區解剖圖">${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, m.color, Boolean(ex.isCustom))}</button>
+            <button id="fm-inspect" type="button" class="rounded-xl pose-stage border overflow-hidden shrink-0" style="width:76px; height:60px; border-color:var(--border)" title="點擊查看示範動圖與 29 區解剖圖">${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, m.color, Boolean(ex.isCustom))}</button>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background:${m.color}">${m.name}</span>
-                ${curVar ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--secondary)] text-[var(--foreground)] truncate max-w-[160px]">${escapeHtml(curVar.brand)}</span>` : ''}
-                ${tempo ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" title="${escapeHtml(tempo.desc)}">節奏 ${tempo.code}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white" style="background:${m.color}">${m.name}</span>
+                ${curVar ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold truncate" style="max-width:150px; background:var(--secondary)">${escapeHtml(curVar.brand)}</span>` : ''}
+                ${renderTempoPillHTML(ex)}
               </div>
-              <h1 class="text-lg font-extrabold mt-1 leading-snug">${escapeHtml(ex.name)}</h1>
-              <div class="text-xs text-[var(--muted-foreground)] mt-0.5 flex items-center gap-2 flex-wrap">
-                ${stats.bestSet ? `<span class="font-mono font-bold text-[#ffb300]">最佳 ${fmtWeight(stats.bestSet.effectiveLoadKg || stats.bestSet.weight, u)}${u} × ${stats.bestSet.reps}</span>` : '<span>首次紀錄</span>'}
+              <h1 class="text-base sm:text-lg font-bold mt-1 leading-snug">${escapeHtml(ex.name)}</h1>
+              <div class="text-xs mt-0.5 flex items-center gap-2 flex-wrap" style="color:var(--muted-foreground)">
+                ${stats.bestSet ? `<span class="font-mono font-bold" style="color:var(--accent)">最佳 ${fmtWeight(stats.bestSet.effectiveLoadKg || stats.bestSet.weight, u)}${u} × ${stats.bestSet.reps}</span>` : '<span>首次紀錄</span>'}
                 ${specsStr ? `<span class="truncate">· ${escapeHtml(specsStr)}</span>` : ''}
               </div>
             </div>
@@ -152,14 +218,14 @@ function renderFocusWorkoutOverlay() {
           ${prog && prog.status !== 'baseline' && !isCardio ? `
             <div class="px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs" style="background:color-mix(in srgb, ${prog.color} 12%, var(--background)); border:1px solid color-mix(in srgb, ${prog.color} 35%, transparent)">
               <span class="font-bold flex items-center gap-1.5" style="color:${prog.color}">${ic('trendingUp', 'w-4 h-4')}${escapeHtml(prog.badge)}</span>
-              <button id="fm-apply-prog" class="px-2.5 py-1 rounded-lg text-white font-bold shrink-0" style="background:${prog.color}">套用建議</button>
+              <button id="fm-apply-prog" type="button" class="px-2.5 py-1 rounded-lg text-white font-bold shrink-0" style="background:${prog.color}">套用</button>
             </div>
           ` : ''}
 
-          ${cueNote ? `<div class="px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">${ic('bookmark', 'w-3.5 h-3.5 shrink-0')}<span>${escapeHtml(cueNote)}</span></div>` : ''}
+          ${cueNote ? `<div class="px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 border" style="background:var(--background); border-color:var(--border); color:var(--muted-foreground)">${ic('bookmark', 'w-3.5 h-3.5 shrink-0')}<span>${escapeHtml(cueNote)}</span></div>` : ''}
         </section>
 
-        <!-- Giant One-Hand Thumb-Friendly Set Rows -->
+        <!-- Giant Thumb-Friendly Set Rows -->
         <section class="space-y-2.5">
           ${item.sets.map((s, sIdx) => {
             const isWarm = !isCardio && s.type === 'W';
@@ -177,82 +243,81 @@ function renderFocusWorkoutOverlay() {
             const paceStr = isCardio && typeof formatCardioPace === 'function' ? formatCardioPace(s.reps, s.distanceKm) : '';
 
             return `
-              <div class="surface-card rounded-2xl p-3.5 border transition-all space-y-2.5 ${s.done ? 'border-[#059669]/60' : 'border-[var(--border)]'}" style="${s.done ? 'background:color-mix(in srgb, #059669 10%, var(--card))' : ''}">
+              <div class="surface-card rounded-2xl p-3 border space-y-2" style="${s.done ? 'border-color:#059669; background:color-mix(in srgb, #059669 11%, var(--card))' : 'border-color:var(--border)'}">
                 <div class="flex items-center justify-between gap-2 text-xs">
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-lg font-mono font-bold ${isWarm ? 'bg-[#d97706]/20 text-[#d97706]' : 'bg-[var(--secondary)] text-[var(--foreground)]'}">${badgeLabel}</span>
-                    ${prevText ? `<span class="font-mono text-[11px] text-[var(--muted-foreground)]">${prevText}</span>` : ''}
-                    ${paceStr ? `<span class="px-1.5 py-0.5 rounded-md font-mono text-[11px] font-bold text-[#06b6d4]" style="background:color-mix(in srgb, #06b6d4 14%, transparent)">配速 ${paceStr}</span>` : ''}
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-lg font-mono font-bold" style="${isWarm ? 'background:rgba(217,119,6,0.18); color:#d97706' : 'background:var(--secondary)'}">${badgeLabel}</span>
+                    ${prevText ? `<span class="font-mono text-xs" style="color:var(--muted-foreground)">${prevText}</span>` : ''}
+                    ${paceStr ? `<span class="px-1.5 py-0.5 rounded-md font-mono text-xs font-bold" style="color:#06b6d4; background:rgba(6,182,212,0.14)">配速 ${paceStr}</span>` : ''}
                   </div>
-                  <button data-fm-del="${sIdx}" class="text-[var(--muted-foreground)] hover:text-[#e11d48] p-1" aria-label="刪除此組">${ic('x', 'w-3.5 h-3.5')}</button>
+                  <button type="button" data-fm-del="${sIdx}" class="p-1" style="color:var(--muted-foreground)" aria-label="刪除此組">${ic('x', 'w-3.5 h-3.5')}</button>
                 </div>
 
                 ${isCardio ? `
-                  <div class="grid grid-cols-12 gap-2 items-center">
-                    <div class="col-span-4 space-y-1">
-                      <div class="text-[10px] font-bold text-[var(--muted-foreground)] text-center">分鐘</div>
+                  <div class="grid grid-cols-12 gap-2 items-end">
+                    <div class="col-span-5 space-y-1">
+                      <div class="text-xs font-bold text-center" style="color:var(--muted-foreground)">分鐘</div>
                       <div class="flex items-center gap-1">
-                        <button data-fm-rstep="${sIdx}:-5" class="w-8 h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold text-sm">−</button>
-                        <input data-fm-reps="${sIdx}" type="number" inputmode="numeric" min="1" max="600" value="${s.reps}" class="ios-num-input flex-1 min-w-0 h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-base font-extrabold text-center" />
-                        <button data-fm-rstep="${sIdx}:5" class="w-8 h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold text-sm">＋</button>
+                        <button type="button" data-fm-rstep="${sIdx}:-5" class="fm-step-btn">−</button>
+                        <input data-fm-reps="${sIdx}" type="number" inputmode="numeric" min="1" max="600" value="${s.reps}" class="fm-num-in" />
+                        <button type="button" data-fm-rstep="${sIdx}:5" class="fm-step-btn">＋</button>
                       </div>
                     </div>
-                    <div class="col-span-4 space-y-1">
-                      <div class="text-[10px] font-bold text-[var(--muted-foreground)] text-center">距離 (km)</div>
-                      <input data-fm-dist="${sIdx}" type="number" inputmode="decimal" min="0" max="200" step="0.1" placeholder="選填" value="${s.distanceKm || ''}" class="ios-num-input w-full h-11 px-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-base font-extrabold text-center" />
+                    <div class="col-span-3 space-y-1">
+                      <div class="text-xs font-bold text-center" style="color:var(--muted-foreground)">距離 km</div>
+                      <input data-fm-dist="${sIdx}" type="number" inputmode="decimal" min="0" max="200" step="0.1" placeholder="選填" value="${s.distanceKm || ''}" class="fm-num-in w-full" />
                     </div>
                     <div class="col-span-2 space-y-1">
-                      <div class="text-[10px] font-bold text-[var(--muted-foreground)] text-center">區間</div>
-                      <select data-fm-zone="${sIdx}" class="w-full h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-xs font-extrabold text-center">
+                      <div class="text-xs font-bold text-center" style="color:var(--muted-foreground)">區間</div>
+                      <select data-fm-zone="${sIdx}" class="fm-num-in w-full" style="font-size:13px">
                         ${CARDIO_ZONES.map(z => `<option value="${z.zone}" ${curZone === z.zone ? 'selected' : ''}>Z${z.zone}</option>`).join('')}
                       </select>
                     </div>
-                    <div class="col-span-2 flex justify-end pt-4">
-                      <button data-fm-done="${sIdx}" class="w-12 h-11 rounded-xl border-2 flex items-center justify-center transition-all ${s.done ? 'border-[#059669] text-white' : 'border-[var(--border)] bg-[var(--background)]'}" style="${s.done ? 'background:#059669' : ''}">${ic('check', 'w-5 h-5')}</button>
+                    <div class="col-span-2 flex justify-end">
+                      <button type="button" data-fm-done="${sIdx}" class="fm-check-btn ${s.done ? 'done' : ''}">${ic('check', 'w-5 h-5')}</button>
                     </div>
                   </div>
                 ` : `
-                  <div class="grid grid-cols-12 gap-2 items-center">
+                  <div class="grid grid-cols-12 gap-2 items-end">
                     <div class="col-span-5 space-y-1">
-                      <div class="text-[10px] font-bold text-[var(--muted-foreground)] text-center">${isBW ? `附加 ±${u}` : `重量 (${u})`}</div>
+                      <div class="text-xs font-bold text-center" style="color:var(--muted-foreground)">${isBW ? `附加 ±${u}` : `重量 (${u})`}</div>
                       <div class="flex items-center gap-1">
-                        <button data-fm-wstep="${sIdx}:-${weightStep}" class="w-9 h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold text-base active:scale-95">−</button>
-                        <input data-fm-weight="${sIdx}" type="number" inputmode="decimal" ${isBW ? 'min="-120"' : 'min="0"'} max="999" step="0.5" value="${fmtWeight(s.weight, u)}" class="ios-num-input flex-1 min-w-0 h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-base font-extrabold text-center" />
-                        <button data-fm-wstep="${sIdx}:${weightStep}" class="w-9 h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold text-base active:scale-95">＋</button>
+                        <button type="button" data-fm-wstep="${sIdx}:-${weightStep}" class="fm-step-btn">−</button>
+                        <input data-fm-weight="${sIdx}" type="number" inputmode="decimal" ${isBW ? 'min="-120"' : 'min="0"'} max="999" step="0.5" value="${fmtWeight(s.weight, u)}" class="fm-num-in" />
+                        <button type="button" data-fm-wstep="${sIdx}:${weightStep}" class="fm-step-btn">＋</button>
                       </div>
                     </div>
                     <div class="col-span-5 space-y-1">
-                      <div class="text-[10px] font-bold text-[var(--muted-foreground)] text-center">${item.unit === '秒' ? '停留秒數' : '次數 (下)'}</div>
+                      <div class="text-xs font-bold text-center" style="color:var(--muted-foreground)">${item.unit === '秒' ? '秒數' : '次數'}</div>
                       <div class="flex items-center gap-1">
-                        <button data-fm-rstep="${sIdx}:-${repStep}" class="w-9 h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold text-base active:scale-95">−</button>
-                        <input data-fm-reps="${sIdx}" type="number" inputmode="numeric" min="1" max="600" value="${s.reps}" class="ios-num-input flex-1 min-w-0 h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-base font-extrabold text-center" />
-                        <button data-fm-rstep="${sIdx}:${repStep}" class="w-9 h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold text-base active:scale-95">＋</button>
+                        <button type="button" data-fm-rstep="${sIdx}:-${repStep}" class="fm-step-btn">−</button>
+                        <input data-fm-reps="${sIdx}" type="number" inputmode="numeric" min="1" max="600" value="${s.reps}" class="fm-num-in" />
+                        <button type="button" data-fm-rstep="${sIdx}:${repStep}" class="fm-step-btn">＋</button>
                       </div>
                     </div>
-                    <div class="col-span-2 flex justify-end pt-4">
-                      <button data-fm-done="${sIdx}" aria-label="完成此組" class="w-12 h-11 rounded-xl border-2 flex items-center justify-center transition-all active:scale-95 ${s.done ? 'border-[#059669] text-white' : 'border-[var(--border)] bg-[var(--background)] hover:border-[#059669]'}" style="${s.done ? 'background:#059669' : ''}">${ic('check', 'w-5 h-5')}</button>
+                    <div class="col-span-2 flex justify-end">
+                      <button type="button" data-fm-done="${sIdx}" aria-label="完成此組" class="fm-check-btn ${s.done ? 'done' : ''}">${ic('check', 'w-5 h-5')}</button>
                     </div>
                   </div>
                   ${item.unit === '秒' ? `
-                    <button data-fm-timer="${sIdx}" class="w-full py-2 rounded-xl bg-[var(--background)] border border-[var(--accent)]/45 text-[var(--accent)] text-xs font-bold flex items-center justify-center gap-1.5">${ic('clock', 'w-3.5 h-3.5')}開啟此組 ${s.reps} 秒靜態倒數計時</button>
+                    <button type="button" data-fm-timer="${sIdx}" class="w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border" style="background:var(--background); border-color:var(--accent); color:var(--accent)">${ic('clock', 'w-3.5 h-3.5')}開啟此組 ${s.reps} 秒靜態倒數計時</button>
                   ` : ''}
                 `}
               </div>`;
           }).join('')}
 
-          <!-- Quick Add / Duplicate Last Set -->
           <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="fm-dup-set" class="py-3 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold hover:border-[var(--accent)] flex items-center justify-center gap-1.5">${ic('copy', 'w-3.5 h-3.5')}複製上一組</button>
-            <button id="fm-add-set" class="py-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)] text-xs font-bold hover:border-[var(--accent)] flex items-center justify-center gap-1.5">${ic('plus', 'w-3.5 h-3.5')}新增空白組</button>
+            <button id="fm-dup-set" type="button" class="py-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5" style="background:var(--card); border-color:var(--border)">${ic('copy', 'w-3.5 h-3.5')}複製上一組</button>
+            <button id="fm-add-set" type="button" class="py-3 rounded-xl border border-dashed text-xs font-bold flex items-center justify-center gap-1.5" style="background:var(--card); border-color:var(--border)">${ic('plus', 'w-3.5 h-3.5')}新增空白組</button>
           </div>
         </section>
       </div>
 
-      <!-- Sticky Bottom Exercise Navigation -->
-      <footer class="fixed bottom-0 inset-x-0 z-20 border-t border-[var(--border)] bg-[var(--card)]/95 backdrop-blur px-4 py-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px))">
-        <div class="max-w-xl mx-auto grid grid-cols-2 gap-2.5">
-          <button id="fm-prev-ex" class="py-3 rounded-xl btn-ghost text-sm font-bold flex items-center justify-center gap-1 ${qIdx === 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevLeft', 'w-4 h-4')}上一動作</button>
-          <button id="fm-next-ex" class="py-3 rounded-xl text-sm font-extrabold text-[#141416] flex items-center justify-center gap-1" style="background:var(--accent)">${qIdx === state.queue.length - 1 ? '完成全部訓練 ✓' : '下一動作 →'}</button>
+      <!-- Fixed Bottom Exercise Navigation (Never covered by #mobile-bottom-nav) -->
+      <footer class="fm-footer">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="fm-prev-ex" type="button" class="py-3 rounded-xl btn-ghost text-sm font-bold flex items-center justify-center gap-1 ${qIdx === 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevLeft', 'w-4 h-4')}上一動作</button>
+          <button id="fm-next-ex" type="button" class="py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1" style="background:var(--accent); color:#141416">${qIdx === state.queue.length - 1 ? '完成全部訓練 ✓' : '下一動作 →'}</button>
         </div>
       </footer>
     </div>
@@ -398,4 +463,22 @@ function renderFocusWorkoutOverlay() {
     if (qIdx < state.queue.length - 1) { state.focusExIdx = qIdx + 1; renderFocusWorkoutOverlay(); }
     else { closeFocusWorkoutMode(); finishWorkout(); }
   };
+}
+
+// Global click delegation for Tempo info pills (works in Queue, Focus Mode & Exercise Detail!)
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-tempo-info]') : null;
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openTempoGuideModal(btn.dataset.tempoInfo);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.focusModeActive) {
+      const mRoot = document.getElementById('modal-root');
+      if (!mRoot || mRoot.classList.contains('hidden')) closeFocusWorkoutMode();
+    }
+  });
 }
