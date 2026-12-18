@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '11.1.0';
+const APP_VERSION = '11.1.1';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -113,20 +113,28 @@ const CARDIO_ZONES = [
 const CARDIO_ZONE_MAP = Object.fromEntries(CARDIO_ZONES.map(z => [z.zone, z]));
 
 const THEMES = [
-  { id: 'growlab', name: 'GrowLab', short: 'GrowLab', desc: '3 核心語意色旗艦實驗室主題（琥珀金 · 翠綠 · 珊瑚紅）', metaColor: '#141416', statusBar: 'black', accent: '#ffb300', preview: ['#141416', '#ffb300', '#10b981'] },
-  { id: 'growlab-black', name: 'GrowLab Black', short: 'Lab黑', desc: '深碳黑底色、琥珀金與螢光黃綠多彩分區版', metaColor: '#0d0e11', statusBar: 'black', accent: '#ffb300', preview: ['#0d0e11', '#ffb300', '#e2ff00'] },
-  { id: 'studio', name: 'Metro', short: 'Metro', desc: '都會霧灰淺色底搭配深石墨重點卡片，日間清晰閱讀', metaColor: '#ffffff', statusBar: 'default', accent: '#2563eb', preview: ['#eef2f7', '#0f172a', '#2563eb'] }
+  { id: 'growlab', name: 'GrowLab', short: 'GrowLab', desc: '深炭黑底色＋3 核心語意色旗艦主題（琥珀金 · 翠綠 · 珊瑚紅）', metaColor: '#141416', statusBar: 'black', accent: '#ffb300', preview: ['#141416', '#ffb300', '#10b981'] },
+  { id: 'growlab-day', name: 'GrowLab Day', short: 'Lab日', desc: '暖白日間高對比＋GrowLab 3 核心語意色，戶外與明亮場館首選', metaColor: '#ffffff', statusBar: 'default', accent: '#d97706', preview: ['#f5f4f0', '#d97706', '#059669'] },
+  { id: 'studio', name: 'Metro', short: 'Metro', desc: '都會霧灰淺色底搭配深石墨重點卡片，經典清晰高層次', metaColor: '#ffffff', statusBar: 'default', accent: '#2563eb', preview: ['#eef2f7', '#0f172a', '#2563eb'] }
 ];
 const THEME_MAP = Object.fromEntries(THEMES.map(t => [t.id, t]));
 
 function getMuscleBadgeColor(muscleOrId) {
   const m = typeof muscleOrId === 'string' ? (MUSCLE_MAP[muscleOrId] || { id: muscleOrId, color: '#475569' }) : (muscleOrId || { id: 'all', color: '#475569' });
-  const isFlagship3 = typeof state !== 'undefined' && state.theme === 'growlab';
-  if (!isFlagship3) return m.color || '#475569';
-  if (m.id === 'cardio' || m.id === 'legs') return '#10b981';
-  if (m.id === 'power' || m.id === 'core') return '#f43f5e';
-  if (m.id === 'all') return '#64748b';
-  return '#ffb300';
+  const th = typeof state !== 'undefined' ? state.theme : 'growlab';
+  if (th === 'growlab') {
+    if (m.id === 'cardio' || m.id === 'legs') return '#10b981';
+    if (m.id === 'power' || m.id === 'core') return '#f43f5e';
+    if (m.id === 'all') return '#64748b';
+    return '#ffb300';
+  }
+  if (th === 'growlab-day') {
+    if (m.id === 'cardio' || m.id === 'legs') return '#059669';
+    if (m.id === 'power' || m.id === 'core') return '#e11d48';
+    if (m.id === 'all') return '#64748b';
+    return '#d97706';
+  }
+  return m.color || '#475569';
 }
 
 const TAB_COLORS = { train: 'var(--accent)', plan: 'var(--accent)', stretch: 'var(--volt)', coach: 'var(--accent)', summary: 'var(--accent)', studio: 'var(--muted-foreground)' };

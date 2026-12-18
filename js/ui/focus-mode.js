@@ -276,7 +276,7 @@ function renderFocusWorkoutOverlay() {
                       : `<button type="button" data-fm-type="${sIdx}" class="fm-type-btn" style="${badgeStyle}" title="點擊切換組別類型（正式 / 熱身 W / 遞減 D / 力竭 F）">${badgeLabel} <span style="opacity:0.6;font-size:10px">▾</span></button>`
                     }
                     ${prevText ? `<span class="font-mono text-xs" style="color:var(--muted-foreground)">${prevText}</span>` : ''}
-                    ${paceStr ? `<span class="px-1.5 py-0.5 rounded-md font-mono text-xs font-bold" style="color:#10b981; background:rgba(16,185,129,0.14)">配速 ${paceStr}</span>` : ''}
+                    ${isCardio ? `<span data-fm-pace="${sIdx}" class="${paceStr ? '' : 'hidden '}px-1.5 py-0.5 rounded-md font-mono text-xs font-bold" style="color:#10b981; background:rgba(16,185,129,0.14)">${paceStr ? `配速 ${paceStr}` : ''}</span>` : ''}
                   </div>
                   <button type="button" data-fm-del="${sIdx}" class="p-1" style="color:var(--muted-foreground)" aria-label="刪除此組">${ic('x', 'w-3.5 h-3.5')}</button>
                 </div>
@@ -439,14 +439,25 @@ function renderFocusWorkoutOverlay() {
     renderFocusWorkoutOverlay();
   });
 
+  const syncPacePill = (sIdx) => {
+    if (!isCardio) return;
+    const s = item.sets[sIdx]; if (!s) return;
+    const pill = root.querySelector(`[data-fm-pace="${sIdx}"]`);
+    if (!pill) return;
+    const p = typeof formatCardioPace === 'function' ? formatCardioPace(s.reps, s.distanceKm) : '';
+    pill.textContent = p ? `配速 ${p}` : '';
+    pill.classList.toggle('hidden', !p);
+  };
+
   root.querySelectorAll('[data-fm-wstep]').forEach(b => b.onclick = () => {
     const [sIdx, delta] = b.dataset.fmWstep.split(':').map(Number);
     const s = item.sets[sIdx]; if (!s) return;
     const curDisp = u === 'lbs' ? s.weight * 2.20462 : s.weight;
     const nextDisp = isBW ? Math.max(-120, curDisp + delta) : Math.max(0, curDisp + delta);
     s.weight = Math.round((u === 'lbs' ? nextDisp / 2.20462 : nextDisp) * 100) / 100;
+    const inp = root.querySelector(`[data-fm-weight="${sIdx}"]`);
+    if (inp) inp.value = fmtWeight(s.weight, u);
     saveWorkoutDraft();
-    renderFocusWorkoutOverlay();
   });
 
   root.querySelectorAll('[data-fm-weight]').forEach(inp => inp.onchange = () => {
@@ -464,16 +475,26 @@ function renderFocusWorkoutOverlay() {
     const [sIdx, delta] = b.dataset.fmRstep.split(':').map(Number);
     const s = item.sets[sIdx]; if (!s) return;
     s.reps = Math.max(1, Math.min(600, (Number(s.reps) || 1) + delta));
+    const inp = root.querySelector(`[data-fm-reps="${sIdx}"]`);
+    if (inp) inp.value = s.reps;
+    if (item.unit === '秒') {
+      const tBtn = root.querySelector(`[data-fm-timer="${sIdx}"]`);
+      if (tBtn) tBtn.innerHTML = `${ic('clock', 'w-3.5 h-3.5')}開啟此組 ${s.reps} 秒靜態倒數計時${/side_plank|copenhagen|單邊|單腳|單腿|側棒/i.test(ex.id + ex.name) ? '（支援左右切換）' : ''}`;
+    }
+    syncPacePill(sIdx);
     saveWorkoutDraft();
-    renderFocusWorkoutOverlay();
   });
 
   root.querySelectorAll('[data-fm-reps]').forEach(inp => inp.onchange = () => {
     const sIdx = Number(inp.dataset.fmReps);
     const s = item.sets[sIdx]; if (!s) return;
     s.reps = Math.max(1, Math.min(600, parseInt(inp.value, 10) || 1));
+    if (item.unit === '秒') {
+      const tBtn = root.querySelector(`[data-fm-timer="${sIdx}"]`);
+      if (tBtn) tBtn.innerHTML = `${ic('clock', 'w-3.5 h-3.5')}開啟此組 ${s.reps} 秒靜態倒數計時${/side_plank|copenhagen|單邊|單腳|單腿|側棒/i.test(ex.id + ex.name) ? '（支援左右切換）' : ''}`;
+    }
+    syncPacePill(sIdx);
     saveWorkoutDraft();
-    if (isCardio) renderFocusWorkoutOverlay();
   });
 
   root.querySelectorAll('[data-fm-dist]').forEach(inp => inp.onchange = () => {
@@ -481,8 +502,8 @@ function renderFocusWorkoutOverlay() {
     const s = item.sets[sIdx]; if (!s) return;
     const val = parseFloat(inp.value);
     s.distanceKm = (!isNaN(val) && val > 0) ? Math.round(val * 100) / 100 : 0;
+    syncPacePill(sIdx);
     saveWorkoutDraft();
-    renderFocusWorkoutOverlay();
   });
 
   root.querySelectorAll('[data-fm-zone]').forEach(sel => sel.onchange = () => {

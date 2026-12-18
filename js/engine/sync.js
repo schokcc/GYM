@@ -1729,6 +1729,7 @@ function stopRestTimer() {
 function updateRestTimerUI() {
   if (typeof updateFocusRestBar === 'function') updateFocusRestBar();
   const box = document.getElementById('rest-timer-pill');
+  const mobSub = document.getElementById('mobile-rest-subbar');
   if (!box) return;
   const mode = state.restAlertMode || 'both';
   const modeMeta = {
@@ -1737,28 +1738,13 @@ function updateRestTimerUI() {
     sound: { label: '聲音', title: '僅提示音（點擊切換）' },
     silent: { label: '靜音', title: '靜音（點擊切換）' }
   }[mode] || { label: '聲+震', title: '提示模式' };
-  if (state.restRemainSec <= 0 && !state.restRunning) {
-    box.innerHTML = `<button id="rt-quick-60" title="啟動組間休息計時 (${state.restTotalSec || 90}秒)" aria-label="組間休息計時" class="btn-ghost h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">${ic('clock', 'w-4 h-4')}<span class="hidden xl:inline">計時</span></button>`;
-    const btn = document.getElementById('rt-quick-60');
-    if (btn) btn.onclick = () => startRestTimer(state.restTotalSec || 90);
-    return;
-  }
-  box.innerHTML = `
-    <div class="flex items-center gap-1 h-9 px-2 rounded-xl border text-xs font-mono tabular-nums" style="border-color:color-mix(in srgb, var(--accent) 55%, var(--border)); background:color-mix(in srgb, var(--accent) 12%, var(--card))">
-      <span class="font-bold flex items-center gap-1" style="color:var(--accent)">${ic('clock', 'w-3.5 h-3.5')}${formatMMSS(state.restRemainSec)}</span>
-      <button id="rt-plus" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-xs font-sans">+15</button>
-      <button id="rt-mode" title="${modeMeta.title}" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-[10px] font-sans font-semibold text-[var(--muted-foreground)]">${modeMeta.label}</button>
-      <button id="rt-toggle" class="p-1 rounded bg-[var(--card)]">${state.restRunning ? ic('pause', 'w-3 h-3') : ic('play', 'w-3 h-3')}</button>
-      <button id="rt-stop" class="p-0.5 text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('x', 'w-3.5 h-3.5')}</button>
-    </div>`;
-  document.getElementById('rt-plus').onclick = () => {
+  const add15 = () => {
     state.restRemainSec += 15;
     state.restTotalSec = Math.max(state.restTotalSec, state.restRemainSec);
     if (state.restRunning) state.restEndAt = Math.max(Date.now(), state.restEndAt || Date.now()) + 15000;
     updateRestTimerUI();
   };
-  document.getElementById('rt-mode').onclick = cycleRestAlertMode;
-  document.getElementById('rt-toggle').onclick = () => {
+  const toggleRun = () => {
     if (state.restRunning) {
       syncRestTimerNow();
       state.restRunning = false;
@@ -1771,7 +1757,62 @@ function updateRestTimerUI() {
     }
     updateRestTimerUI();
   };
-  document.getElementById('rt-stop').onclick = stopRestTimer;
+
+  if (state.restRemainSec <= 0 && !state.restRunning) {
+    box.innerHTML = `<button id="rt-quick-60" title="啟動組間休息計時 (${state.restTotalSec || 90}秒)" aria-label="組間休息計時" class="btn-ghost h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">${ic('clock', 'w-4 h-4')}<span class="hidden xl:inline">計時</span></button>`;
+    const btn = document.getElementById('rt-quick-60');
+    if (btn) btn.onclick = () => startRestTimer(state.restTotalSec || 90);
+    if (mobSub) { mobSub.classList.add('hidden'); mobSub.innerHTML = ''; }
+    if (typeof document !== 'undefined') document.body.classList.remove('rest-subbar-open');
+    return;
+  }
+
+  const total = Math.max(1, state.restTotalSec || 90);
+  const pct = Math.max(0, Math.min(100, Math.round(((total - Math.max(0, state.restRemainSec)) / total) * 100)));
+
+  // Desktop (>=640px): full inline pill; Mobile (<640px): compact fixed-width icon button so gym selector stays 100% full width!
+  box.innerHTML = `
+    <button id="rt-mob-ind" type="button" title="組間休息倒數中（點擊暫停／繼續）" aria-label="組間休息倒數中" class="mobile-only h-9 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center" style="border-color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, var(--card)); color:var(--accent)">${ic('clock', 'w-4 h-4')}</button>
+    <div class="desktop-only-flex items-center gap-1 h-9 px-2 rounded-xl border text-xs font-mono tabular-nums" style="border-color:color-mix(in srgb, var(--accent) 55%, var(--border)); background:color-mix(in srgb, var(--accent) 12%, var(--card))">
+      <span class="font-bold flex items-center gap-1" style="color:var(--accent)">${ic('clock', 'w-3.5 h-3.5')}${formatMMSS(state.restRemainSec)}</span>
+      <button id="rt-plus" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-xs font-sans">+15</button>
+      <button id="rt-mode" title="${modeMeta.title}" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-[10px] font-sans font-semibold text-[var(--muted-foreground)]">${modeMeta.label}</button>
+      <button id="rt-toggle" class="p-1 rounded bg-[var(--card)]">${state.restRunning ? ic('pause', 'w-3 h-3') : ic('play', 'w-3 h-3')}</button>
+      <button id="rt-stop" class="p-0.5 text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('x', 'w-3.5 h-3.5')}</button>
+    </div>`;
+
+  const mobInd = document.getElementById('rt-mob-ind');
+  if (mobInd) mobInd.onclick = toggleRun;
+  const rtPlus = document.getElementById('rt-plus'); if (rtPlus) rtPlus.onclick = add15;
+  const rtMode = document.getElementById('rt-mode'); if (rtMode) rtMode.onclick = cycleRestAlertMode;
+  const rtToggle = document.getElementById('rt-toggle'); if (rtToggle) rtToggle.onclick = toggleRun;
+  const rtStop = document.getElementById('rt-stop'); if (rtStop) rtStop.onclick = stopRestTimer;
+
+  if (mobSub) {
+    mobSub.classList.remove('hidden');
+    if (typeof document !== 'undefined') document.body.classList.add('rest-subbar-open');
+    mobSub.innerHTML = `
+      <div class="border-t border-[var(--border)] px-3 py-1.5 flex items-center justify-between gap-2 text-xs" style="background:color-mix(in srgb, var(--accent) 10%, var(--card))">
+        <div class="flex items-center gap-1.5 font-mono tabular-nums font-bold" style="color:var(--accent)">
+          ${ic('clock', 'w-3.5 h-3.5')}
+          <span style="font-size:15px">${formatMMSS(state.restRemainSec)}</span>
+          <span class="font-sans text-[11px] font-semibold" style="color:var(--muted-foreground)">休息倒數</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="rt-mob-plus" type="button" class="px-2 py-1 rounded-lg border text-xs font-mono font-bold" style="background:var(--card); border-color:var(--border)">+15s</button>
+          <button id="rt-mob-mode" type="button" title="${modeMeta.title}" class="px-2 py-1 rounded-lg border text-[11px] font-semibold" style="background:var(--card); border-color:var(--border); color:var(--muted-foreground)">${modeMeta.label}</button>
+          <button id="rt-mob-toggle" type="button" class="p-1.5 rounded-lg border" style="background:var(--card); border-color:var(--border)">${state.restRunning ? ic('pause', 'w-3.5 h-3.5') : ic('play', 'w-3.5 h-3.5')}</button>
+          <button id="rt-mob-stop" type="button" class="p-1.5 rounded-lg border" style="background:var(--card); border-color:var(--border); color:#e11d48">${ic('x', 'w-3.5 h-3.5')}</button>
+        </div>
+      </div>
+      <div class="w-full overflow-hidden" style="height:3px; background:var(--secondary)">
+        <div style="height:100%; width:${pct}%; background:var(--accent); transition:width 0.3s ease"></div>
+      </div>`;
+    const mPlus = document.getElementById('rt-mob-plus'); if (mPlus) mPlus.onclick = add15;
+    const mMode = document.getElementById('rt-mob-mode'); if (mMode) mMode.onclick = cycleRestAlertMode;
+    const mTog = document.getElementById('rt-mob-toggle'); if (mTog) mTog.onclick = toggleRun;
+    const mStop = document.getElementById('rt-mob-stop'); if (mStop) mStop.onclick = stopRestTimer;
+  }
 }
 
 function showToast(msg, tone = 'default') {

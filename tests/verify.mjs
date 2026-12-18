@@ -96,9 +96,9 @@ for (const f of JS_FILES) {
 const appCss = fs.readFileSync('css/app.css', 'utf8');
 const twCss = fs.readFileSync('css/tailwind.min.css', 'utf8');
 const themeIds = env.THEMES.map(t => t.id);
-assert(themeIds.length === 3 && themeIds[0] === 'growlab' && themeIds[1] === 'growlab-black' && themeIds[2] === 'studio', `Expected 3 themes [growlab, growlab-black, studio], got ${JSON.stringify(themeIds)}`);
-assert(appCss.includes('[data-theme="growlab"]') && appCss.includes('[data-theme="growlab-black"]') && appCss.includes('[data-theme="studio"]'), 'css/app.css missing 3 theme blocks');
-assert(!appCss.includes('[data-theme="titanium"]') && !appCss.includes('[data-theme="editorial"]'), 'Legacy titanium/editorial themes still in css/app.css');
+assert(themeIds.length === 3 && themeIds[0] === 'growlab' && themeIds[1] === 'growlab-day' && themeIds[2] === 'studio', `Expected 3 themes [growlab, growlab-day, studio], got ${JSON.stringify(themeIds)}`);
+assert(appCss.includes('[data-theme="growlab"]') && appCss.includes('[data-theme="growlab-day"]') && appCss.includes('[data-theme="studio"]'), 'css/app.css missing 3 theme blocks');
+assert(!appCss.includes('[data-theme="titanium"]') && !appCss.includes('[data-theme="editorial"]') && !appCss.includes('[data-theme="growlab-black"]'), 'Legacy themes still in css/app.css');
 
 // 7. Unit tests: Tempo, Cardio Pace, 1RM
 assert(env.formatCardioPace(30, 5) === `6'00"/km`, 'Pace 30m/5km = 6\'00"/km');
@@ -145,7 +145,8 @@ const UI_SCAN_FILES = [
   'js/ui/tab-coach-studio.js',
   'js/ui/tabs.js',
   'js/ui/modals.js',
-  'js/engine/media-player.js'
+  'js/engine/media-player.js',
+  'js/engine/sync.js'
 ];
 function stripTemplateExprs(str) {
   let out = '', depth = 0;
