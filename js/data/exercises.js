@@ -2584,33 +2584,13 @@ const EXERCISES_PART3_HYBRID = [
       '只用小碎步墊腳尖走而沒完整伸髖蹬地：無法發揮臀腿水平推力。',
       '負重過重導致幾乎推不動卡在原地：爆發衝刺負重應能維持流暢加速步頻。'
     ],
-    concepts: { antagonist: ['cardio_sled_drag', 'db_rdl'], surrounding: ['bw_plank', 'bw_glute_bridge'], multiAngle: ['plyo_broad_jump', 'cardio_sprint_intervals'] },
+    concepts: { antagonist: ['cardio_sled_drag', 'db_rdl'], surrounding: ['bw_plank', 'bw_glute_bridge'], multiAngle: ['plyo_broad_jump', 'cardio_zone2_run'] },
     stretches: ['st_wall_calf_gastroc', 'st_hip_flexor_lunge', 'st_standing_quad']
   },
 
   // ===================== CARDIO / CONDITIONING (14) =====================
   {
-    id: 'cardio_incline_walk', name: '跑步機斜坡快走', en: 'Incline Treadmill Walk',
-    muscle: 'cardio', secondary: ['legs'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_incline_walk',
-    defaultSets: 1, defaultReps: 30, defaultWeight: 0, defaultZone: 2, unit: '分',
-    energySystem: 'Zone 2 粒線體有氧燃脂（低干擾首選）', impactLevel: 'low',
-    fatigueMuscles: ['legs'],
-    primaryMuscles: ['心肺有氧系統', '臀大肌', '小腿肌群'], secondaryMuscles: ['膕繩肌', '股四頭肌'],
-    tags: ['cardioLowImpact', 'zone2', 'aerobic'], breathing: '鼻吸口吐 · 可講完整句子的輕鬆節奏',
-    guide: {
-      setup: '將跑步機坡度調至 8%–12%、速度設於 4.2–5.5 km/h（確保心率落於 Zone 2），抬頭挺胸自然擺臂，切勿手抓扶手。',
-      concentric: '腳跟至全掌穩定踏步，利用臀大肌與腿後側主動將身體向上推進，維持平穩呼吸節奏 25–45 分鐘。',
-      eccentric: '最後 3–5 分鐘逐步降坡度至 1% 慢走收操，讓心率平穩回落再下機。'
-    },
-    mistakes: [
-      '雙手緊抓跑步機前方扶手、身體後仰掛在機器上：會抵消超過 40% 的斜坡熱量消耗並造成聳肩。',
-      '速度開太快導致喘不過氣進入無氧區：若想練 Zone 2 基礎有氧，應以能順暢對話為強度上限。'
-    ],
-    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_spin_bike'], surrounding: ['bw_plank', 'bw_glute_bridge'], multiAngle: ['cardio_zone2_run', 'cardio_stair_climber'] },
-    stretches: ['st_wall_calf_gastroc', 'st_hip_flexor_lunge', 'st_seated_hamstring']
-  },
-  {
-    id: 'cardio_zone2_run', name: '戶外跑步／輕鬆慢跑 (Zone 2)', en: 'Outdoor Jogging / Zone 2 Run',
+    id: 'cardio_zone2_run', name: '戶外跑步', en: 'Outdoor Running',
     muscle: 'cardio', secondary: ['legs'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_outdoor_run',
     defaultSets: 1, defaultReps: 30, defaultWeight: 0, defaultZone: 2, unit: '分',
     energySystem: 'Zone 2 基礎耐力與心輸出量', impactLevel: 'medium',
@@ -2629,32 +2609,11 @@ const EXERCISES_PART3_HYBRID = [
       '落腳點遠在身體重心前方（過度跨大步＋腳跟重煞），每一步都產生劇烈煞車反作用力傷膝蓋。',
       '配速失控讓心率長期飄進 Zone 3–4「灰色垃圾區間」，失去有氧粒線體增生與低疲勞恢復價值。'
     ],
-    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['plyo_lateral_bound', 'db_calf_raise'], multiAngle: ['cardio_incline_walk', 'cardio_sprint_intervals'] },
+    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['plyo_lateral_bound', 'db_calf_raise'], multiAngle: ['cardio_treadmill_run', 'cardio_zone2_run'] },
     stretches: ['st_wall_calf_gastroc', 'st_standing_quad', 'st_pigeon']
   },
   {
-    id: 'cardio_sprint_intervals', name: '間歇衝刺跑 (HIIT / 4x4)', en: 'Sprint Intervals HIIT',
-    muscle: 'cardio', secondary: ['legs', 'core'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '進階', pose: 'cardio_run',
-    defaultSets: 4, defaultReps: 4, defaultWeight: 0, defaultZone: 5, unit: '分',
-    energySystem: 'VO2max 最大攝氧量與無氧閾值', impactLevel: 'high',
-    fatigueMuscles: ['legs', 'core'],
-    primaryMuscles: ['心肺最大攝氧量', '膕繩肌', '臀大肌'], secondaryMuscles: ['股四頭肌', '小腿肌群', '核心'],
-    tags: ['hiit', 'cnsHeavy', 'runningImpact', 'plyometric'], breathing: '衝刺期強力深呼氣 · 恢復期鼻吸慢吐',
-    guide: {
-      setup: '務必先慢跑熱身 5–8 分鐘並做高抬腿喚醒腿後肌，設定 4×4 挪威法（4 分鐘 Zone 4–5 / 3 分鐘慢走）或 30 秒衝刺 / 60 秒休。',
-      concentric: '高強度段落中保持積極擺臂、高抬膝、核心穩定，將心率推升至 Zone 4–5（無法完整說出長句的強度）。',
-      eccentric: '恢復段落切勿完全站定不動，維持慢走主動排酸，全數完成後務必做 5 分鐘冷卻慢走。'
-    },
-    mistakes: [
-      '未充分熱身直接全力衝刺：極易造成大腿後側膕繩肌拉傷。',
-      '每週做超過 3 次極限衝刺且疊加重訓腿日：中樞神經與皮質醇過載，反而不利增肌與表現。',
-      '重訓前先做 HIIT 衝刺：會嚴重削弱後續重量訓練的力量輸出（干擾效應）。'
-    ],
-    concepts: { antagonist: ['cardio_incline_walk', 'cardio_swimming_free'], surrounding: ['db_rdl', 'bw_glute_bridge'], multiAngle: ['cardio_assault_bike', 'cardio_rowing_erg'] },
-    stretches: ['st_supine_hamstring', 'st_standing_quad', 'st_soleus_bent_calf']
-  },
-  {
-    id: 'cardio_rowing_erg', name: '划船機全身有氧', en: 'Rowing Machine Ergometer',
+    id: 'cardio_rowing_erg', name: '划船機', en: 'Rowing Machine',
     muscle: 'cardio', secondary: ['legs', 'back', 'core'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_row',
     defaultSets: 1, defaultReps: 20, defaultWeight: 0, defaultZone: 3, unit: '分',
     energySystem: '85% 全身肌群低衝擊有氧／間歇', impactLevel: 'low',
@@ -2672,7 +2631,7 @@ const EXERCISES_PART3_HYBRID = [
       '回槳時太早彎膝蓋導致把手繞過膝蓋上下起伏：應養成「手先過膝、再屈膝」的流暢直線軌跡。',
       '回漿時太早屈膝導致膝蓋頂到拉柄、手臂被迫繞過膝蓋，回程口訣必須是「先伸手→再前傾→最後屈膝」。'
     ],
-    concepts: { antagonist: ['cardio_incline_walk', 'cardio_spin_bike'], surrounding: ['bw_plank', 'cable_face_pull'], multiAngle: ['cardio_assault_bike', 'cardio_battle_ropes'] },
+    concepts: { antagonist: ['cardio_treadmill_run', 'cardio_spin_bike'], surrounding: ['bw_plank', 'cable_face_pull'], multiAngle: ['cardio_assault_bike', 'cardio_battle_ropes'] },
     stretches: ['st_child_pose', 'st_seated_hamstring', 'st_cat_cow']
   },
   {
@@ -2693,11 +2652,11 @@ const EXERCISES_PART3_HYBRID = [
       '衝刺時雙肩聳高、上半身大幅左右搖晃：應穩定軀幹，讓胸背推拉與腿部踩踏形成高效合力。',
       '剛開始第一輪就用 100% 死力把乳酸爆滿：多輪間歇應控制在 85–90% 可持續配速。'
     ],
-    concepts: { antagonist: ['cardio_incline_walk', 'cardio_elliptical'], surrounding: ['bw_plank', 'bw_glute_bridge'], multiAngle: ['cardio_rowing_erg', 'cardio_battle_ropes'] },
+    concepts: { antagonist: ['cardio_treadmill_run', 'cardio_elliptical'], surrounding: ['bw_plank', 'bw_glute_bridge'], multiAngle: ['cardio_rowing_erg', 'cardio_battle_ropes'] },
     stretches: ['st_standing_quad', 'st_door_chest', 'st_hip_flexor_lunge']
   },
   {
-    id: 'cardio_spin_bike', name: '室內飛輪耐力騎行', en: 'Indoor Cycling / Spin Bike',
+    id: 'cardio_spin_bike', name: '室內飛輪', en: 'Indoor Cycling',
     muscle: 'cardio', secondary: ['legs'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'spin_bike',
     defaultSets: 1, defaultReps: 35, defaultWeight: 0, defaultZone: 2, unit: '分',
     energySystem: 'Zone 2–3 零衝擊有氧耐力', impactLevel: 'low',
@@ -2713,11 +2672,11 @@ const EXERCISES_PART3_HYBRID = [
       '阻力開為零空轉猛踩：膝關節缺乏控制且無法有效拉高心輸出量。',
       '上身整個趴壓在手把上把重量壓在手腕：應由核心支撐軀幹，雙手輕扶手把即可。'
     ],
-    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['bw_glute_bridge', 'bw_dead_bug'], multiAngle: ['cardio_incline_walk', 'cardio_elliptical'] },
+    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['bw_glute_bridge', 'bw_dead_bug'], multiAngle: ['cardio_treadmill_run', 'cardio_elliptical'] },
     stretches: ['st_hip_flexor_lunge', 'st_standing_quad', 'st_figure4']
   },
   {
-    id: 'cardio_stair_climber', name: '登階機心肺攀爬', en: 'Stair Climber',
+    id: 'cardio_stair_climber', name: '登階機', en: 'Stair Climber',
     muscle: 'cardio', secondary: ['legs'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'cardio_stair',
     defaultSets: 1, defaultReps: 20, defaultWeight: 0, defaultZone: 3, unit: '分',
     energySystem: 'Zone 2–3 心肺與臀腿耐力', impactLevel: 'low',
@@ -2734,11 +2693,11 @@ const EXERCISES_PART3_HYBRID = [
       '只用腳尖踮腳登階：會讓小腿快速抽筋痠痛，臀肌幾乎無感。',
       '登階時骨盆過度左右傾斜晃動：需刻意收緊核心與臀中肌穩定骨盆。'
     ],
-    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_battle_ropes'], surrounding: ['bw_glute_bridge', 'bw_side_plank'], multiAngle: ['cardio_incline_walk', 'cardio_spin_bike'] },
+    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_battle_ropes'], surrounding: ['bw_glute_bridge', 'bw_side_plank'], multiAngle: ['cardio_treadmill_run', 'cardio_spin_bike'] },
     stretches: ['st_hip_flexor_lunge', 'st_wall_calf_gastroc', 'st_pigeon']
   },
   {
-    id: 'cardio_elliptical', name: '滑步機低衝擊有氧', en: 'Elliptical Cross-Trainer',
+    id: 'cardio_elliptical', name: '滑步機', en: 'Elliptical',
     muscle: 'cardio', secondary: ['legs', 'arms'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_elliptical',
     defaultSets: 1, defaultReps: 30, defaultWeight: 0, defaultZone: 2, unit: '分',
     energySystem: 'Zone 2 關節零衝擊全身恢復有氧', impactLevel: 'low',
@@ -2754,7 +2713,7 @@ const EXERCISES_PART3_HYBRID = [
       '阻力調太輕靠機器慣性空轉：心率拉不上來且容易讓膝蓋過度超伸。',
       '踮著腳尖滑行：會使前腳掌發麻與小腿緊繃，應盡量讓腳跟保持接觸踏板。'
     ],
-    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['bw_plank', 'bw_bird_dog'], multiAngle: ['cardio_incline_walk', 'cardio_spin_bike'] },
+    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['bw_plank', 'bw_bird_dog'], multiAngle: ['cardio_treadmill_run', 'cardio_spin_bike'] },
     stretches: ['st_standing_quad', 'st_hip_flexor_lunge', 'st_wall_calf_gastroc']
   },
   {
@@ -2779,7 +2738,7 @@ const EXERCISES_PART3_HYBRID = [
     stretches: ['st_wall_calf_gastroc', 'st_soleus_bent_calf', 'st_wrist_flexor']
   },
   {
-    id: 'cardio_battle_ropes', name: '戰繩波浪間歇', en: 'Battle Rope Waves',
+    id: 'cardio_battle_ropes', name: '戰繩', en: 'Battle Ropes',
     muscle: 'cardio', secondary: ['shoulders', 'core', 'back'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'cardio_battle_rope',
     defaultSets: 6, defaultReps: 1, defaultWeight: 0, defaultZone: 4, unit: '分',
     energySystem: '上肢無氧糖解 HIIT（30 秒全力 / 30 秒休）', impactLevel: 'low',
@@ -2796,7 +2755,7 @@ const EXERCISES_PART3_HYBRID = [
       '把戰繩拉得死緊毫無餘量：無法產生流暢波浪，應往前跨半步讓繩子自然呈微弧垂地。',
       '全力甩繩時全程憋氣：會使血壓飆升且 15 秒就力竭，務必保持有節奏呼氣。'
     ],
-    concepts: { antagonist: ['cardio_incline_walk', 'cardio_spin_bike'], surrounding: ['cable_face_pull', 'bw_glute_bridge'], multiAngle: ['cardio_assault_bike', 'cardio_rowing_erg'] },
+    concepts: { antagonist: ['cardio_treadmill_run', 'cardio_spin_bike'], surrounding: ['cable_face_pull', 'bw_glute_bridge'], multiAngle: ['cardio_assault_bike', 'cardio_rowing_erg'] },
     stretches: ['st_cross_shoulder', 'st_wrist_flexor', 'st_child_pose']
   },
   {
@@ -2817,11 +2776,11 @@ const EXERCISES_PART3_HYBRID = [
       '收腿時腳掌沒踩平而膝蓋頂過腳尖過多：收腿時雙腳應略寬於手掌外緣全掌著地。',
       '追求極速而全程姿勢鬆散：維持穩定每分鐘 10–15 下標準動作比 25 下塌腰更安全有效。'
     ],
-    concepts: { antagonist: ['cardio_incline_walk', 'cardio_elliptical'], surrounding: ['bw_plank', 'bw_dead_bug'], multiAngle: ['cardio_jump_rope', 'cardio_shadow_box'] },
+    concepts: { antagonist: ['cardio_treadmill_run', 'cardio_elliptical'], surrounding: ['bw_plank', 'bw_dead_bug'], multiAngle: ['cardio_jump_rope', 'cardio_shadow_box'] },
     stretches: ['st_cobra', 'st_standing_quad', 'st_door_chest']
   },
   {
-    id: 'cardio_shadow_box', name: '空擊拳擊心肺間歇', en: 'Shadow Boxing Intervals',
+    id: 'cardio_shadow_box', name: '空擊拳擊', en: 'Shadow Boxing',
     muscle: 'cardio', secondary: ['shoulders', 'core', 'legs'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_shadow_box',
     defaultSets: 5, defaultReps: 3, defaultWeight: 0, defaultZone: 4, unit: '分',
     energySystem: '高敏捷上肢旋轉心肺（3 分鐘 × 5 回合）', impactLevel: 'low',
@@ -2838,11 +2797,11 @@ const EXERCISES_PART3_HYBRID = [
       '出拳時雙手垂在腰部不回防且身體僵硬不動：失去核心與步法協調訓練。',
       '雙肩緊繃聳起出拳：2 分鐘內肩頸就會僵硬痠痛，應放鬆肩帶、在擊出末端瞬間發力。'
     ],
-    concepts: { antagonist: ['cardio_incline_walk', 'cardio_spin_bike'], surrounding: ['cable_face_pull', 'bw_side_plank'], multiAngle: ['cardio_battle_ropes', 'cardio_jump_rope'] },
+    concepts: { antagonist: ['cardio_treadmill_run', 'cardio_spin_bike'], surrounding: ['cable_face_pull', 'bw_side_plank'], multiAngle: ['cardio_battle_ropes', 'cardio_jump_rope'] },
     stretches: ['st_cross_shoulder', 'st_open_book', 'st_wall_calf_gastroc']
   },
   {
-    id: 'cardio_sled_drag', name: '倒退雪橇拖行', en: 'Backward Sled Drag',
+    id: 'cardio_sled_drag', name: '倒退雪橇', en: 'Backward Sled Drag',
     muscle: 'cardio', secondary: ['legs'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'sled_drag',
     defaultSets: 5, defaultReps: 2, defaultWeight: 30, defaultZone: 3, unit: '分',
     energySystem: '護膝股四頭耐力與低衝擊代謝體能', impactLevel: 'low',
@@ -2859,11 +2818,11 @@ const EXERCISES_PART3_HYBRID = [
       '用雙手猛拉繩索彎舉取代腿部倒走：手臂只需保持固定張力，動力全由雙腿向後拉動。',
       '負重過重導致每步只挪動幾公分且腰部後折：應選能維持穩定連貫步伐的中等負重。'
     ],
-    concepts: { antagonist: ['db_rdl', 'machine_leg_curl'], surrounding: ['bw_glute_bridge', 'bw_plank'], multiAngle: ['sled_power_push', 'cardio_incline_walk'] },
+    concepts: { antagonist: ['db_rdl', 'machine_leg_curl'], surrounding: ['bw_glute_bridge', 'bw_plank'], multiAngle: ['sled_power_push', 'cardio_treadmill_run'] },
     stretches: ['st_standing_quad', 'st_hip_flexor_lunge', 'st_soleus_bent_calf']
   },
   {
-    id: 'cardio_swimming_free', name: '自由式低衝擊游泳', en: 'Freestyle Swimming',
+    id: 'cardio_swimming_free', name: '自由式游泳', en: 'Freestyle Swimming',
     muscle: 'cardio', secondary: ['back', 'shoulders', 'core'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'cardio_swim',
     defaultSets: 1, defaultReps: 30, defaultWeight: 0, defaultZone: 2, unit: '分',
     energySystem: '零關節衝擊全身心肺與恢復有氧', impactLevel: 'low',
@@ -2880,7 +2839,7 @@ const EXERCISES_PART3_HYBRID = [
       '手臂入水時越過身體中線交叉劃水：易造成肩峰夾擠與身體左右蛇行。',
       '只在大腿膝蓋彎曲硬踢水：正確打水應由髖部發動、膝蓋僅微彎如鞭狀輕拍。'
     ],
-    concepts: { antagonist: ['cardio_incline_walk', 'cardio_spin_bike'], surrounding: ['cable_face_pull', 'band_pull_apart'], multiAngle: ['cardio_rowing_erg', 'cardio_elliptical'] },
+    concepts: { antagonist: ['cardio_treadmill_run', 'cardio_spin_bike'], surrounding: ['cable_face_pull', 'band_pull_apart'], multiAngle: ['cardio_rowing_erg', 'cardio_elliptical'] },
     stretches: ['st_door_chest', 'st_child_pose', 'st_open_book']
   }
 ];
@@ -2896,7 +2855,7 @@ const EXERCISES_PART3_HYBRID = [
 const EXERCISES_PART4_EVERYDAY = [
   // ===================== EVERYDAY & CONDITIONING CARDIO (+8 -> 22) =====================
   {
-    id: 'cardio_treadmill_run', name: '跑步機平地慢跑', en: 'Treadmill Flat Run',
+    id: 'cardio_treadmill_run', name: '跑步機', en: 'Treadmill',
     muscle: 'cardio', secondary: ['legs'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_run',
     defaultSets: 1, defaultReps: 30, defaultWeight: 0, defaultZone: 2, unit: '分',
     energySystem: '日常有氧慢跑 · 穩定配速心肺', impactLevel: 'medium',
@@ -2913,31 +2872,11 @@ const EXERCISES_PART4_EVERYDAY = [
       '一邊跑步一邊低頭滑手機或雙手扶住握把：破壞自然步態與骨盆穩定，容易引起肩頸僵硬。',
       '跑完立刻按緊急停止站著不動：下肢靜脈血液驟降易頭暈，務必保留 3 分鐘慢走冷卻。'
     ],
-    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_spin_bike'], surrounding: ['bw_wall_sit', 'db_calf_raise'], multiAngle: ['cardio_zone2_run', 'cardio_incline_walk'] },
+    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_spin_bike'], surrounding: ['bw_wall_sit', 'db_calf_raise'], multiAngle: ['cardio_zone2_run', 'cardio_treadmill_run'] },
     stretches: ['st_wall_calf_gastroc', 'st_standing_quad', 'st_hip_flexor_lunge']
   },
   {
-    id: 'cardio_brisk_walk', name: '戶外健走／日常快走', en: 'Brisk Outdoor Walking',
-    muscle: 'cardio', secondary: ['legs'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_outdoor_walk',
-    defaultSets: 1, defaultReps: 35, defaultWeight: 0, defaultZone: 1, unit: '分',
-    energySystem: 'Zone 1–2 零壓力日常燃脂與主動恢復', impactLevel: 'low',
-    fatigueMuscles: ['legs'],
-    primaryMuscles: ['心肺有氧系統', '臀大肌', '小腿肌群'], secondaryMuscles: ['股四頭肌', '核心肌群'],
-    tags: ['cardioLowImpact', 'zone2', 'aerobic'], breathing: '自然深沉鼻吸口吐',
-    guide: {
-      setup: '穿著具基本緩震的運動鞋，抬頭挺胸、微收下腹，雙肘微彎自然擺臂，步速約 5.5–6.5 km/h（略快於散步、微出汗但可順暢交談）。',
-      concentric: '腳跟輕觸地後順暢滾動至前足蹬離地面，感受臀部微微發力推進，非常適合重訓休息日或減脂期累積日常消耗（NEAT）。',
-      eccentric: '避免刻意跨超大步導致骨盆扭動，結束前放慢步伐 2 分鐘收操。'
-    },
-    mistakes: [
-      '含胸駝背邊走邊低頭看手機：不僅步速過慢達不到心肺刺激，還會造成烏龜頸與下背緊繃。',
-      '步幅拉得太長用腳跟重重敲擊地面：易導致脛前肌發炎痠痛，應以加快步頻為主。'
-    ],
-    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['bw_plank', 'bw_glute_bridge'], multiAngle: ['cardio_hiking', 'cardio_incline_walk'] },
-    stretches: ['st_wall_calf_gastroc', 'st_hip_flexor_lunge', 'st_seated_hamstring']
-  },
-  {
-    id: 'cardio_hiking', name: '登山健行／爬坡行山', en: 'Hiking & Trail Incline',
+    id: 'cardio_hiking', name: '行山健行', en: 'Hiking',
     muscle: 'cardio', secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_hiking',
     defaultSets: 1, defaultReps: 45, defaultWeight: 0, defaultZone: 2, unit: '分',
     energySystem: 'Zone 2–3 戶外長程心肺與臀腿耐力', impactLevel: 'low',
@@ -2954,11 +2893,11 @@ const EXERCISES_PART4_EVERYDAY = [
       '上坡一步跨兩階硬扯膝蓋：會讓大腿前側提早抽筋力竭，應採小碎步穩步攀升。',
       '長程行山忽略電解質與水分補給：高溫下極易導致小腿抽筋與疲勞。'
     ],
-    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['db_step_up', 'bw_wall_sit'], multiAngle: ['cardio_brisk_walk', 'cardio_stair_climber'] },
+    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['db_step_up', 'bw_wall_sit'], multiAngle: ['cardio_zone2_run', 'cardio_stair_climber'] },
     stretches: ['st_standing_quad', 'st_wall_calf_gastroc', 'st_pigeon']
   },
   {
-    id: 'cardio_jumping_jacks', name: '開合跳全身有氧', en: 'Jumping Jacks',
+    id: 'cardio_jumping_jacks', name: '開合跳', en: 'Jumping Jacks',
     muscle: 'cardio', secondary: ['legs', 'shoulders'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_jumping_jacks',
     defaultSets: 4, defaultReps: 2, defaultWeight: 0, defaultZone: 3, unit: '分',
     energySystem: '居家零器材全身燃脂與動態暖身', impactLevel: 'medium',
@@ -2978,7 +2917,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_wall_calf_gastroc', 'st_cross_shoulder', 'st_standing_quad']
   },
   {
-    id: 'cardio_high_knees', name: '原地高抬腿', en: 'High Knees Sprint',
+    id: 'cardio_high_knees', name: '高抬腿', en: 'High Knees',
     muscle: 'cardio', secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'cardio_high_knees',
     defaultSets: 5, defaultReps: 1, defaultWeight: 0, defaultZone: 4, unit: '分',
     energySystem: '居家高效率 HIIT / Tabata 心肺與髖屈肌衝刺', impactLevel: 'high',
@@ -2999,7 +2938,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_hip_flexor_lunge', 'st_wall_calf_gastroc', 'st_standing_quad']
   },
   {
-    id: 'cardio_outdoor_bike', name: '戶外單車／公路車騎行', en: 'Outdoor Road Cycling',
+    id: 'cardio_outdoor_bike', name: '戶外單車', en: 'Outdoor Cycling',
     muscle: 'cardio', secondary: ['legs'], equipment: 'cardio_eq', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_outdoor_bike',
     defaultSets: 1, defaultReps: 45, defaultWeight: 0, defaultZone: 2, unit: '分',
     energySystem: 'Zone 2 戶外長距離耐力與低衝擊有氧', impactLevel: 'low',
@@ -3020,7 +2959,7 @@ const EXERCISES_PART4_EVERYDAY = [
     stretches: ['st_hip_flexor_lunge', 'st_standing_quad', 'st_seated_hamstring']
   },
   {
-    id: 'cardio_swimming_breast', name: '蛙式輕鬆有氧游泳', en: 'Breaststroke Swimming',
+    id: 'cardio_swimming_breast', name: '蛙式游泳', en: 'Breaststroke Swimming',
     muscle: 'cardio', secondary: ['legs', 'chest', 'back'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '入門', pose: 'cardio_breaststroke',
     defaultSets: 1, defaultReps: 30, defaultWeight: 0, defaultZone: 2, unit: '分',
     energySystem: '零關節衝擊入門全身有氧與恢復', impactLevel: 'low',
@@ -3037,11 +2976,11 @@ const EXERCISES_PART4_EVERYDAY = [
       '划手與蹬腿同時一起做：互相抵消推進力，正確節奏為「先划手、後蹬腿、再滑行」。',
       '雙膝已有內側不適時過度猛力外翻夾水：蛙泳蹬夾對膝內側副韌帶有扭轉張力，不適時可改游自由式。'
     ],
-    concepts: { antagonist: ['cardio_incline_walk', 'cardio_spin_bike'], surrounding: ['bw_plank', 'cable_face_pull'], multiAngle: ['cardio_swimming_free', 'cardio_elliptical'] },
+    concepts: { antagonist: ['cardio_treadmill_run', 'cardio_spin_bike'], surrounding: ['bw_plank', 'cable_face_pull'], multiAngle: ['cardio_swimming_free', 'cardio_elliptical'] },
     stretches: ['st_door_chest', 'st_butterfly', 'st_child_pose']
   },
   {
-    id: 'cardio_shuttle_run', name: '折返跑', en: 'Shuttle Run & Agility',
+    id: 'cardio_shuttle_run', name: '折返跑', en: 'Shuttle Run',
     muscle: 'cardio', secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'cardio', mode: 'cardio', difficulty: '中階', pose: 'shuttle_run',
     defaultSets: 6, defaultReps: 1, defaultWeight: 0, defaultZone: 5, unit: '分',
     energySystem: '球類／混合體能加速減速與變向爆發心肺', impactLevel: 'high',
@@ -3058,7 +2997,7 @@ const EXERCISES_PART4_EVERYDAY = [
       '穿厚底慢跑鞋或底紋磨平的鞋子急停折返：鞋底過厚易側翻扭傷腳踝，建議改穿穩定訓練鞋或球鞋。',
       '大重量腿日之後馬上排折返衝刺：下肢疲勞會讓減速控制崩潰，建議獨立日或重訓前輕量暖身執行。'
     ],
-    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_battle_ropes'], surrounding: ['plyo_lateral_bound', 'bw_side_plank'], multiAngle: ['cardio_sprint_intervals', 'plyo_broad_jump'] },
+    concepts: { antagonist: ['cardio_rowing_erg', 'cardio_battle_ropes'], surrounding: ['plyo_lateral_bound', 'bw_side_plank'], multiAngle: ['cardio_zone2_run', 'plyo_broad_jump'] },
     stretches: ['st_wall_calf_gastroc', 'st_pigeon', 'st_seated_hamstring']
   },
 

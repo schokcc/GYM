@@ -1,5 +1,5 @@
-const APP_VERSION = '11.1.1';
-const CACHE_NAME = 'growlab-v11-cache-04';
+const APP_VERSION = '11.1.2';
+const CACHE_NAME = 'growlab-v11-cache-05';
 const MEDIA_CACHE_NAME = 'growlab-media-cache-v1';
 const MAX_MEDIA_CACHE_ITEMS = 160;
 
@@ -34,6 +34,7 @@ const CORE_ASSETS = [
   './js/ui/tab-coach-studio.js',
   './js/ui/tabs.js',
   './js/pwa-update.js',
+  './assets/custom/outdoor_run.webp',
   './assets/custom/wall_angel_0.webp',
   './assets/custom/wall_angel_1.webp',
   './assets/custom/open_book_0.webp',

@@ -240,8 +240,8 @@ const WORKOUT_TEMPLATES = [
   { id: 'tpl_runner_strength', cat: 'power', goal: 'power', name: '跑者單腿穩定與彈力強化', desc: '強化步態側向穩定、小腿肌腱剛性與單腿推進力。', color: '#f59e0b', ids: ['plyo_lateral_bound', 'db_bulgarian_split', 'db_rdl', 'db_calf_raise', 'bw_side_plank'] },
 
   // --- 心肺與 HIIT 體能 (5) ---
-  { id: 'tpl_cardio_z2_45', cat: 'cardio', goal: 'endurance', name: 'Zone 2 粒線體基礎有氧（45分）', desc: '低干擾燃脂經典：30 分斜坡快走 ＋ 15 分划船機穩定 Zone 2。', color: '#06b6d4', ids: ['cardio_incline_walk', 'cardio_rowing_erg'] },
-  { id: 'tpl_cardio_norwegian_4x4', cat: 'cardio', goal: 'endurance', name: '挪威 4×4 最大攝氧量衝刺', desc: '科學實證提升 VO2max 效率最高的 4 分鐘高強度 / 3 分鐘緩和循環。', color: '#e11d48', intervalPreset: 'norwegian', ids: ['cardio_sprint_intervals', 'cardio_incline_walk'] },
+  { id: 'tpl_cardio_z2_45', cat: 'cardio', goal: 'endurance', name: 'Zone 2 粒線體基礎有氧（45分）', desc: '低干擾燃脂經典：30 分跑步機 ＋ 15 分划船機穩定 Zone 2。', color: '#06b6d4', ids: ['cardio_treadmill_run', 'cardio_rowing_erg'] },
+  { id: 'tpl_cardio_norwegian_4x4', cat: 'cardio', goal: 'endurance', name: '挪威 4×4 最大攝氧量衝刺', desc: '科學實證提升 VO2max 效率最高的 4 分鐘高強度 / 3 分鐘緩和循環。', color: '#e11d48', intervalPreset: 'norwegian', ids: ['cardio_zone2_run', 'cardio_treadmill_run'] },
   { id: 'tpl_cardio_hiit_12', cat: 'cardio', goal: 'endurance', name: '12 分鐘零器材燃脂 HIIT', desc: '波比跳、空擊拳擊與跳繩交錯，配合間歇計時器高效飆汗。', color: '#db2777', intervalPreset: 'hiit_40_20', ids: ['cardio_jump_rope', 'cardio_shadow_box', 'cardio_burpee'] },
   { id: 'tpl_cardio_erg_tri', cat: 'cardio', goal: 'endurance', name: '健身房三鐵體能循環', desc: '划船機 ＋ 風扇單車 ＋ 雪橇衝刺推，低關節衝擊極致體能考驗。', color: '#0891b2', intervalPreset: 'emom_10', ids: ['sled_power_push', 'cardio_rowing_erg', 'cardio_assault_bike'] },
   { id: 'tpl_cardio_low_impact', cat: 'cardio', goal: 'endurance', name: '護膝零跳躍低衝擊有氧', desc: '膝蓋敏感或重腿隔天首選：倒退雪橇 ＋ 飛輪 ＋ 滑步機。', color: '#0d9488', ids: ['cardio_sled_drag', 'cardio_spin_bike', 'cardio_elliptical'] },
@@ -253,7 +253,7 @@ const WORKOUT_TEMPLATES = [
 
   // --- 混合體能（重訓＋有氧收尾）& 全民日常 (4) ---
   { id: 'tpl_hybrid_push_hiit', cat: 'hybrid', goal: 'hypertrophy', name: '上肢推拉 ＋ 戰繩 HIIT 收尾', desc: '先完成上肢複合主訓，最後接 6 分鐘戰繩間歇不干擾力量。', color: '#7c3aed', intervalPreset: 'tabata', ids: ['db_bench_press', 'cable_seated_row', 'db_lat_raise', 'cardio_battle_ropes'] },
-  { id: 'tpl_hybrid_legs_z2', cat: 'hybrid', goal: 'hypertrophy', name: '下肢肌力 ＋ Zone 2 斜坡排酸', desc: '腿臀重訓後接 20 分鐘低衝擊斜坡快走，促循環兼累積有氧量。', color: '#0284c7', ids: ['machine_hack_squat', 'bb_hip_thrust', 'machine_seated_leg_curl', 'cardio_incline_walk'] },
+  { id: 'tpl_hybrid_legs_z2', cat: 'hybrid', goal: 'hypertrophy', name: '下肢肌力 ＋ Zone 2 斜坡排酸', desc: '腿臀重訓後接 20 分鐘跑步機低衝擊斜坡快走，促循環兼累積有氧量。', color: '#0284c7', ids: ['machine_hack_squat', 'bb_hip_thrust', 'machine_seated_leg_curl', 'cardio_treadmill_run'] },
   { id: 'tpl_hybrid_upper_run', cat: 'hybrid', goal: 'recomp', name: '上肢推拉 ＋ Zone 2 跑步', desc: '上肢重訓後接 25–35 分鐘 Zone 2 跑步，低干擾增肌同時累積有氧基礎。建議完訓後做胸椎與髖屈肌伸展。', color: '#0ea5e9', ids: ['db_bench_press', 'cable_seated_row', 'db_lat_raise', 'cardio_zone2_run'] },
   { id: 'tpl_hybrid_legs_row', cat: 'hybrid', goal: 'cut', name: '下肢肌力 ＋ 划船機 Zone 2', desc: '腿臀主訓後接 15–20 分鐘划船機穩定 Zone 2，低衝擊全身代謝。完訓優先放鬆髖屈肌與腿後。', color: '#0891b2', ids: ['machine_hack_squat', 'bb_hip_thrust', 'machine_leg_curl', 'cardio_rowing_erg'] },
   { id: 'tpl_everyday_home_bw', cat: 'endurance', goal: 'endurance', name: '全民居家零器材入門（20 分）', desc: '完全免器材，涵蓋深蹲、跪姿伏地挺身、臀橋、捲腹與開合跳。', color: '#059669', ids: ['bw_air_squat', 'bw_knee_pushup', 'bw_glute_bridge', 'bw_crunch', 'cardio_jumping_jacks'] },

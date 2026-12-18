@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '11.1.1';
+const APP_VERSION = '11.1.2';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -140,11 +140,11 @@ function getMuscleBadgeColor(muscleOrId) {
 const TAB_COLORS = { train: 'var(--accent)', plan: 'var(--accent)', stretch: 'var(--volt)', coach: 'var(--accent)', summary: 'var(--accent)', studio: 'var(--muted-foreground)' };
 
 const CARDIO_PRIORITY_ORDER = [
-  'cardio_zone2_run', 'cardio_treadmill_run', 'cardio_incline_walk', 'cardio_jump_rope',
-  'cardio_brisk_walk', 'cardio_jumping_jacks', 'cardio_hiking', 'cardio_high_knees',
+  'cardio_zone2_run', 'cardio_treadmill_run', 'cardio_jump_rope',
+  'cardio_jumping_jacks', 'cardio_hiking', 'cardio_high_knees',
   'cardio_spin_bike', 'cardio_outdoor_bike', 'cardio_rowing_erg', 'cardio_elliptical',
   'cardio_stair_climber', 'cardio_swimming_free', 'cardio_swimming_breast',
-  'cardio_sprint_intervals', 'cardio_assault_bike', 'cardio_battle_ropes',
+  'cardio_assault_bike', 'cardio_battle_ropes',
   'cardio_burpee', 'cardio_shadow_box', 'cardio_sled_drag', 'cardio_shuttle_run'
 ];
 const _rawBaseExercises = [
@@ -414,7 +414,7 @@ const GYM_PRESETS = [
       { id: 'wc_lf_vkr_dip', brand: 'Life Fitness', name: '抬腿訓練器', cat: '腹肌', exIds: ['pullup_hanging_leg_raise', 'pullup_hanging_knee_raise', 'dip_chest', 'dip_tricep'], unit: 'kg' },
       // 有氧器械
       { id: 'wc_lf_stair', brand: 'Life Fitness', name: '樓梯機', cat: '有氧器械', exIds: ['cardio_stair_climber'], unit: 'kg' },
-      { id: 'wc_cy_treadmill', brand: 'CYBEX', name: '跑步機(V系列 LED屏)', cat: '有氧器械', exIds: ['cardio_treadmill_run', 'cardio_incline_walk', 'cardio_sprint_intervals'], unit: 'kg' },
+      { id: 'wc_cy_treadmill', brand: 'CYBEX', name: '跑步機(V系列 LED屏)', cat: '有氧器械', exIds: ['cardio_treadmill_run'], unit: 'kg' },
       { id: 'wc_cy_upright_bike', brand: 'CYBEX', name: '立式健身車(V系列 LED屏)', cat: '有氧器械', exIds: ['cardio_spin_bike'], unit: 'kg' },
       { id: 'wc_cy_recumbent_bike', brand: 'CYBEX', name: '臥式健身車(V系列 LED屏)', cat: '有氧器械', exIds: ['cardio_spin_bike'], unit: 'kg' },
       { id: 'wc_cy_elliptical', brand: 'CYBEX', name: '交叉訓練機(V系列 LED屏)', cat: '有氧器械', exIds: ['cardio_elliptical'], unit: 'kg' },

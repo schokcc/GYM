@@ -55,7 +55,7 @@ const exMap = Object.fromEntries(env.EX.map(e => [e.id, e]));
 const stMap = Object.fromEntries(env.STRETCHES.map(s => [s.id, s]));
 
 // 3. Exercises integrity
-assert(env.EX.length >= 206, `Expected >=206 exercises, got ${env.EX.length}`);
+assert(env.EX.length >= 203, `Expected >=203 exercises, got ${env.EX.length}`);
 for (const e of env.EX) {
   assert(typeof e.defaultReps === 'number' && isFinite(e.defaultReps) && e.defaultReps > 0, `Bad defaultReps: ${e.id}`);
   assert(['下', '秒', '分', '公尺', '步'].includes(e.unit), `Bad unit: ${e.id}=${e.unit}`);

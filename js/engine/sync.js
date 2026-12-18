@@ -91,7 +91,7 @@ const HEVY_SYNONYMS = {
   'crunch': 'bw_crunch', 'sit up': 'bw_crunch', 'woodchopper': 'cable_woodchop', 'pallof press': 'cable_pallof_press',
   // Cardio & Hybrid
   'treadmill': 'cardio_treadmill_run', 'running': 'cardio_zone2_run', 'outdoor run': 'cardio_zone2_run', 'jogging': 'cardio_zone2_run',
-  'walking': 'cardio_brisk_walk', 'hiking': 'cardio_hiking', 'cycling': 'cardio_spin_bike', 'spinning': 'cardio_spin_bike', 'stationary bike': 'cardio_spin_bike',
+  'walking': 'cardio_zone2_run', 'hiking': 'cardio_hiking', 'cycling': 'cardio_spin_bike', 'spinning': 'cardio_spin_bike', 'stationary bike': 'cardio_spin_bike',
   'rowing machine': 'cardio_rowing_erg', 'rowing': 'cardio_rowing_erg', 'elliptical trainer': 'cardio_elliptical', 'elliptical': 'cardio_elliptical',
   'stair machine (floors)': 'cardio_stair_climber', 'stair machine (steps)': 'cardio_stair_climber', 'stairmaster': 'cardio_stair_climber',
   'jump rope': 'cardio_jump_rope', 'swimming': 'cardio_swimming_free', 'burpee': 'cardio_burpee', 'battle ropes': 'cardio_battle_ropes', 'sled push': 'sled_power_push', 'sled pull': 'cardio_sled_drag'

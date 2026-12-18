@@ -901,24 +901,10 @@ const EXERCISE_MEDIA_MAP = {
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sled_Push/1.jpg"
     ]
   },
-  "cardio_incline_walk": {
-    "src": "rp",
-    "frames": [
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/incline-treadmill-walk-main.webp"
-    ]
-  },
   "cardio_zone2_run": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/1.jpg"
-    ]
-  },
-  "cardio_sprint_intervals": {
-    "src": "fe",
-    "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/1.jpg"
+      "assets/custom/outdoor_run.webp"
     ]
   },
   "cardio_rowing_erg": {
@@ -994,13 +980,6 @@ const EXERCISE_MEDIA_MAP = {
     "frames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/1.jpg"
-    ]
-  },
-  "cardio_brisk_walk": {
-    "src": "fe",
-    "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/1.jpg"
     ]
   },
   "cardio_hiking": {
@@ -1543,8 +1522,8 @@ const EXERCISE_MEDIA_MAP = {
   "cardio_shuttle_run": {
     "src": "fe",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wind_Sprints/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wind_Sprints/1.jpg"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Cone_Sprint_Drill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Cone_Sprint_Drill/1.jpg"
     ]
   },
   "st_neck_chest_open": {

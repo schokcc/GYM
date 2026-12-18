@@ -2591,7 +2591,7 @@ function openIntervalTimerModal(presetKey = 'tabata') {
     document.getElementById('iv-log-done').onclick = () => {
       stopModalTimers();
       const totMin = Math.max(1, Math.round(((cfg.work + cfg.rest) * cfg.rounds) / 60));
-      const exId = cfg.name.includes('挪威') ? 'cardio_sprint_intervals' : 'cardio_burpee';
+      const exId = cfg.name.includes('挪威') ? 'cardio_treadmill_run' : 'cardio_burpee';
       const ex = EX_MAP[exId] || EX_MAP['cardio_burpee'];
       const entry = {
         id: ex.id, variantId: null, weightUnit: 'kg', unit: '分', supersetNext: false,
