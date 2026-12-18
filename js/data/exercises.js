@@ -3501,7 +3501,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bw_nordic_curl', name: '北歐腿後彎舉', en: 'Nordic Hamstring Curl',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'isolation', difficulty: '進階', pose: 'leg_curl',
-    defaultSets: 3, defaultReps: '5-8', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 7, defaultWeight: 0, unit: '下',
     primaryMuscles: ['膕繩肌（離心強化）'], secondaryMuscles: ['臀大肌', '腓腸肌', '核心'],
     tags: ['hinge', 'hamstring', 'eccentric', 'injury_prevention'],
     breathing: '慢速前傾離心吸氣 · 推回或拉起呼氣',
@@ -3517,7 +3517,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bw_pistol_squat', name: '手槍單腳深蹲', en: 'Pistol Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'compound', difficulty: '進階', pose: 'squat',
-    defaultSets: 3, defaultReps: '5-8', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 7, defaultWeight: 0, unit: '下',
     primaryMuscles: ['股四頭肌', '臀大肌'], secondaryMuscles: ['臀中肌（骨盆穩定）', '踝關節活動度', '核心'],
     tags: ['squat', 'unilateral', 'calisthenics', 'balance'],
     breathing: '下蹲吸氣 · 單腳蹬起呼氣',
@@ -3533,7 +3533,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bw_sissy_squat', name: '西斯深蹲', en: 'Sissy Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'isolation', difficulty: '進階', pose: 'squat',
-    defaultSets: 3, defaultReps: '10-15', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 13, defaultWeight: 0, unit: '下',
     primaryMuscles: ['股四頭肌（股直肌極致拉伸）'], secondaryMuscles: ['核心抗伸展', '小腿穩定'],
     tags: ['squat', 'quad', 'stretch_mediated'],
     breathing: '後仰下放吸氣 · 股四頭收縮拉起呼氣',
@@ -3549,7 +3549,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bb_zercher_squat', name: '澤奇深蹲', en: 'Zercher Squat',
     muscle: 'legs', secondary: ['core', 'back'], equipment: 'barbell', type: 'compound', difficulty: '進階', pose: 'squat',
-    defaultSets: 4, defaultReps: '6-10', defaultWeight: 40, unit: 'kg',
+    defaultSets: 4, defaultReps: 8, defaultWeight: 40, unit: '下',
     primaryMuscles: ['股四頭肌', '臀大肌'], secondaryMuscles: ['上背豎脊肌', '核心前側', '二頭肌等長'],
     tags: ['squat', 'barbell', 'anterior_load'],
     breathing: '深吸氣腹內壓鎖緊下蹲 · 站起後段呼氣',
@@ -3565,7 +3565,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'cable_pull_through', name: '纜繩胯下硬舉', en: 'Cable Pull-Through',
     muscle: 'legs', secondary: ['back', 'core'], equipment: 'cable', type: 'compound', difficulty: '入門', pose: 'rdl',
-    defaultSets: 3, defaultReps: '12-15', defaultWeight: 25, unit: 'kg',
+    defaultSets: 3, defaultReps: 14, defaultWeight: 25, unit: '下',
     primaryMuscles: ['臀大肌', '膕繩肌'], secondaryMuscles: ['下背穩定肌群', '核心'],
     tags: ['hinge', 'glute', 'low_back_friendly'],
     breathing: '屈髖向後吸氣 · 夾臀伸髖呼氣',
@@ -3583,7 +3583,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bw_copenhagen_plank', name: '哥本哈根側棒式', en: 'Copenhagen Plank',
     muscle: 'core', secondary: ['legs'], equipment: 'bodyweight', type: 'isolation', difficulty: '進階', pose: 'side_plank',
-    defaultSets: 3, defaultReps: '20-35s', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 28, defaultWeight: 0, unit: '秒',
     primaryMuscles: ['大腿內收肌群', '腹斜肌'], secondaryMuscles: ['核心深層穩定', '肩胛穩定'],
     tags: ['core', 'anti_lateral', 'adductor', 'injury_prevention'],
     breathing: '保持均勻鼻吸口吐，切勿憋氣',
@@ -3599,7 +3599,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bw_dragon_flag', name: '龍旗', en: 'Dragon Flag',
     muscle: 'core', secondary: ['back'], equipment: 'bodyweight', type: 'compound', difficulty: '進階', pose: 'reverse_crunch',
-    defaultSets: 3, defaultReps: '5-8', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 7, defaultWeight: 0, unit: '下',
     primaryMuscles: ['腹直肌（全段極限負荷）'], secondaryMuscles: ['背闊肌穩定', '髖屈肌', '臀大肌'],
     tags: ['core', 'anti_extension', 'calisthenics'],
     breathing: '下放前深吸鎖核心 · 下放與拉起時短促控氣呼氣',
@@ -3615,7 +3615,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bw_l_sit', name: 'L 字支撐', en: 'L-Sit Hold',
     muscle: 'core', secondary: ['arms', 'shoulders', 'legs'], equipment: 'pullup_bar', type: 'compound', difficulty: '進階', pose: 'hanging_leg_raise',
-    defaultSets: 3, defaultReps: '15-30s', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 23, defaultWeight: 0, unit: '秒',
     primaryMuscles: ['腹直肌', '髂腰肌與股四頭肌'], secondaryMuscles: ['三頭肌', '下斜方肌壓肩', '前臂握力'],
     tags: ['core', 'calisthenics', 'isometric'],
     breathing: '保持短促平穩呼吸，維持壓肩與繃腹',
@@ -3631,7 +3631,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bb_jefferson_curl', name: '傑佛遜捲背', en: 'Jefferson Curl',
     muscle: 'core', secondary: ['back', 'legs'], equipment: 'barbell', type: 'isolation', difficulty: '中階', pose: 'rdl',
-    defaultSets: 3, defaultReps: '6-10', defaultWeight: 10, unit: 'kg',
+    defaultSets: 3, defaultReps: 8, defaultWeight: 10, unit: '下',
     primaryMuscles: ['豎脊肌（節段控制）', '膕繩肌深度拉伸'], secondaryMuscles: ['深層核心', '小腿後側'],
     tags: ['mobility', 'spine', 'posterior_chain'],
     breathing: '逐節下捲緩慢呼氣 · 逐節捲回吸氣',
@@ -3649,7 +3649,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'kb_turkish_getup', name: '壺鈴土耳其起身', en: 'Kettlebell Turkish Get-Up',
     muscle: 'power', secondary: ['shoulders', 'core', 'legs'], equipment: 'kettlebell', type: 'compound', difficulty: '進階', pose: 'ohp',
-    defaultSets: 3, defaultReps: '3-5', defaultWeight: 12, unit: 'kg',
+    defaultSets: 3, defaultReps: 4, defaultWeight: 12, unit: '下',
     primaryMuscles: ['肩袖與肩部動態穩定', '全核心控制'], secondaryMuscles: ['臀腿單邊發力', '胸椎與髖活動度'],
     tags: ['full_body', 'kettlebell', 'stability', 'shoulder_health'],
     breathing: '每個轉換階段吸氣穩核、發力推起時呼氣',
@@ -3665,7 +3665,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bw_handstand_pushup', name: '倒立撐', en: 'Handstand Push-Up',
     muscle: 'shoulders', secondary: ['arms', 'core'], equipment: 'bodyweight', type: 'compound', difficulty: '進階', pose: 'pike_pushup',
-    defaultSets: 3, defaultReps: '5-8', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 7, defaultWeight: 0, unit: '下',
     primaryMuscles: ['三角肌前束與中束', '肱三頭肌'], secondaryMuscles: ['上斜方肌', '核心抗伸展'],
     tags: ['vertical_push', 'calisthenics', 'overhead'],
     breathing: '受控下放吸氣 · 全力垂直推起呼氣',
@@ -3681,7 +3681,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bw_muscle_up', name: '雙力臂', en: 'Muscle-Up',
     muscle: 'power', secondary: ['back', 'chest', 'arms', 'core'], equipment: 'pullup_bar', type: 'power', difficulty: '進階', pose: 'pullup',
-    defaultSets: 4, defaultReps: '3-5', defaultWeight: 0, unit: 'kg',
+    defaultSets: 4, defaultReps: 4, defaultWeight: 0, unit: '下',
     primaryMuscles: ['背闊肌（高拉爆發）', '胸大肌與三頭肌（過槓推起）'], secondaryMuscles: ['前臂與假握力', '核心擺動控制'],
     tags: ['vertical_pull', 'vertical_push', 'calisthenics', 'explosive'],
     breathing: '起拉前吸氣 · 爆發高拉過槓與推起時呼氣',
@@ -3697,7 +3697,7 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bb_clean_and_jerk', name: '挺舉', en: 'Clean and Jerk',
     muscle: 'power', secondary: ['legs', 'shoulders', 'back', 'core'], equipment: 'barbell', type: 'power', difficulty: '進階', pose: 'power_clean',
-    defaultSets: 5, defaultReps: '2-3', defaultWeight: 40, unit: 'kg',
+    defaultSets: 5, defaultReps: 3, defaultWeight: 40, unit: '下',
     primaryMuscles: ['下肢三關節爆發（髖膝踝）', '上肢過頭鎖定'], secondaryMuscles: ['斜方肌與上背', '核心剛性'],
     tags: ['olympic', 'powerCompound', 'full_body', 'explosive'],
     breathing: '提槓前深吸腹壓 · 接槓與上挺鎖定後呼氣',
@@ -3721,7 +3721,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'db_reverse_lunge', name: '後跨步弓箭步', en: 'Reverse Lunge',
     muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'lunge',
-    defaultSets: 3, defaultReps: '10-12', defaultWeight: 12, unit: 'kg',
+    defaultSets: 3, defaultReps: 11, defaultWeight: 12, unit: '下',
     primaryMuscles: ['臀大肌', '股四頭肌'], secondaryMuscles: ['膕繩肌', '臀中肌（骨盆穩定）', '核心'],
     tags: ['lunge', 'unilateral', 'knee_friendly', 'glute'],
     breathing: '後跨下蹲吸氣 · 前腳蹬起呼氣',
@@ -3737,7 +3737,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'bw_cossack_squat', name: '哥薩克側蹲', en: 'Cossack Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'squat',
-    defaultSets: 3, defaultReps: '8-10', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 9, defaultWeight: 0, unit: '下',
     primaryMuscles: ['大腿內收肌群', '股四頭肌', '臀大肌'], secondaryMuscles: ['髖關節活動度', '踝背屈', '核心'],
     tags: ['squat', 'frontal_plane', 'mobility', 'unilateral'],
     breathing: '側蹲下沉吸氣 · 蹬地換邊呼氣',
@@ -3753,7 +3753,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'db_heel_elevated_goblet', name: '墊高腳跟高腳杯深蹲', en: 'Heel-Elevated Goblet Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'squat',
-    defaultSets: 4, defaultReps: '10-12', defaultWeight: 16, unit: 'kg',
+    defaultSets: 4, defaultReps: 11, defaultWeight: 16, unit: '下',
     primaryMuscles: ['股四頭肌（全行程拉伸）'], secondaryMuscles: ['臀大肌', '上背核心穩定'],
     tags: ['squat', 'quad', 'ankle_friendly'],
     breathing: '深蹲到底吸氣 · 垂直蹬起呼氣',
@@ -3769,7 +3769,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'band_monster_walk', name: '彈力帶側走／怪獸走', en: 'Monster Walk',
     muscle: 'legs', secondary: ['core'], equipment: 'band', type: 'isolation', difficulty: '入門', pose: 'squat',
-    defaultSets: 3, defaultReps: '15-20', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 18, defaultWeight: 0, unit: '下',
     primaryMuscles: ['臀中肌', '臀小肌'], secondaryMuscles: ['髖外旋肌群', '核心穩定'],
     tags: ['glute', 'activation', 'knee_friendly', 'band'],
     breathing: '保持平順自然呼吸，維持髖部穩定',
@@ -3785,7 +3785,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'band_clamshell', name: '彈力帶蚌殼式', en: 'Banded Clamshell',
     muscle: 'legs', secondary: ['core'], equipment: 'band', type: 'isolation', difficulty: '入門', pose: 'glute_bridge',
-    defaultSets: 3, defaultReps: '15-20', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 18, defaultWeight: 0, unit: '下',
     primaryMuscles: ['臀中肌', '臀大肌上束'], secondaryMuscles: ['髖深層外旋肌群'],
     tags: ['glute', 'activation', 'rehab', 'band'],
     breathing: '開膝呼氣 · 慢放回原位吸氣',
@@ -3803,7 +3803,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'cable_external_rotation', name: '纜繩肩外旋', en: 'Cable External Rotation',
     muscle: 'shoulders', secondary: ['back'], equipment: 'cable', type: 'isolation', difficulty: '入門', pose: 'face_pull',
-    defaultSets: 3, defaultReps: '15-20', defaultWeight: 5, unit: 'kg',
+    defaultSets: 3, defaultReps: 18, defaultWeight: 5, unit: '下',
     primaryMuscles: ['棘下肌', '小圓肌（肩袖外旋）'], secondaryMuscles: ['三角肌後束', '中下斜方肌'],
     tags: ['shoulder_health', 'rotator_cuff', 'rehab', 'cable'],
     breathing: '向外旋轉呼氣 · 慢放還原吸氣',
@@ -3819,7 +3819,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'bw_scapular_pullup', name: '肩胛引體向上', en: 'Scapular Pull-Up',
     muscle: 'back', secondary: ['shoulders', 'arms'], equipment: 'pullup_bar', type: 'isolation', difficulty: '入門', pose: 'pullup',
-    defaultSets: 3, defaultReps: '10-15', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 13, defaultWeight: 0, unit: '下',
     primaryMuscles: ['下斜方肌', '背闊肌起始啟動'], secondaryMuscles: ['菱形肌', '前臂握力'],
     tags: ['vertical_pull', 'scapular', 'calisthenics', 'shoulder_health'],
     breathing: '沉肩上提呼氣 · 放鬆回懸垂吸氣',
@@ -3837,7 +3837,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'db_spider_curl', name: '蜘蛛彎舉', en: 'Spider Curl',
     muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'bicep_curl',
-    defaultSets: 3, defaultReps: '10-12', defaultWeight: 8, unit: 'kg',
+    defaultSets: 3, defaultReps: 11, defaultWeight: 8, unit: '下',
     primaryMuscles: ['肱二頭肌（短頭頂峰收縮）'], secondaryMuscles: ['肱肌', '前臂屈肌'],
     tags: ['bicep', 'isolation', 'strict'],
     breathing: '彎舉擠壓呼氣 · 慢放伸直吸氣',
@@ -3853,7 +3853,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'db_zottman_curl', name: '佐特曼彎舉', en: 'Zottman Curl',
     muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'bicep_curl',
-    defaultSets: 3, defaultReps: '10-12', defaultWeight: 10, unit: 'kg',
+    defaultSets: 3, defaultReps: 11, defaultWeight: 10, unit: '下',
     primaryMuscles: ['肱二頭肌', '肱橈肌（前臂厚實）'], secondaryMuscles: ['肱肌', '前臂伸肌群'],
     tags: ['bicep', 'forearm', 'eccentric'],
     breathing: '正手舉起呼氣 · 翻掌反手慢放吸氣',
@@ -3869,7 +3869,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'bb_reverse_curl', name: '反手槓鈴彎舉', en: 'Reverse Barbell Curl',
     muscle: 'arms', secondary: [], equipment: 'barbell', type: 'isolation', difficulty: '入門', pose: 'bicep_curl',
-    defaultSets: 3, defaultReps: '10-15', defaultWeight: 15, unit: 'kg',
+    defaultSets: 3, defaultReps: 13, defaultWeight: 15, unit: '下',
     primaryMuscles: ['肱橈肌', '前臂伸肌群'], secondaryMuscles: ['肱肌', '肱二頭肌'],
     tags: ['forearm', 'bicep', 'grip'],
     breathing: '反手舉起呼氣 · 控制下放吸氣',
@@ -3887,7 +3887,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'bw_plank_shoulder_tap', name: '棒式交替摸肩', en: 'Plank Shoulder Tap',
     muscle: 'core', secondary: ['shoulders'], equipment: 'bodyweight', type: 'compound', difficulty: '入門', pose: 'plank',
-    defaultSets: 3, defaultReps: '16-20', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 18, defaultWeight: 0, unit: '下',
     primaryMuscles: ['腹橫肌', '腹斜肌（抗旋轉）'], secondaryMuscles: ['前鋸肌', '肩胛穩定肌群'],
     tags: ['core', 'anti_rotation', 'bodyweight'],
     breathing: '抬手輕觸時短呼氣 · 落掌時吸氣',
@@ -3903,7 +3903,7 @@ const EXERCISES_PART6_ESSENTIALS = [
   {
     id: 'bw_bear_crawl', name: '熊爬', en: 'Bear Crawl',
     muscle: 'core', secondary: ['shoulders', 'legs'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'plank',
-    defaultSets: 3, defaultReps: '20-30s', defaultWeight: 0, unit: 'kg',
+    defaultSets: 3, defaultReps: 25, defaultWeight: 0, unit: '秒',
     primaryMuscles: ['全核心抗旋轉穩定', '前鋸肌與肩胛控制'], secondaryMuscles: ['股四頭肌等長耐力', '髖膝協調'],
     tags: ['core', 'full_body', 'conditioning', 'locomotion'],
     breathing: '維持穩定節奏呼吸，核心全程微繃',
@@ -3929,6 +3929,51 @@ const EXERCISES_PART6_ESSENTIALS = [
     },
     mistakes: ['勾腿時骨盆前傾或腰部反弓代償。', '大腿跟著往後擺動變成髖伸而非膝屈。', '下放太快任由彈力帶彈回。'],
     concepts: { antagonist: ['machine_leg_ext', 'bw_air_squat'], surrounding: ['bw_glute_bridge', 'band_monster_walk'], multiAngle: ['machine_leg_curl', 'db_rdl'] },
-    stretches: ['st_seated_hamstring', 'st_band_hamstring', 'st_soleus_bent_calf']
+    stretches: ['st_seated_hamstring', 'st_band_supine_hamstring', 'st_soleus_bent_calf']
+  },
+  {
+    id: 'iso_dead_hang', name: '單槓靜態懸垂（死掛）', en: 'Dead Hang (Isometric)',
+    muscle: 'back', secondary: ['arms', 'shoulders'], equipment: 'pullup_bar', type: 'isolation', difficulty: '基礎', pose: 'pullup',
+    defaultSets: 3, defaultReps: 45, defaultWeight: 0, unit: '秒', tempo: '等長靜態停留',
+    primaryMuscles: ['前臂屈肌（握力）', '背闊肌', '下斜方肌'], secondaryMuscles: ['肩袖與肩帶穩定', '深層核心'],
+    tags: ['isometric', 'gripHeavy', 'pull'], breathing: '深長平穩鼻吸口呼，全程不憋氣',
+    guide: {
+      setup: '雙手正握單槓與肩同寬或略寬，手臂完全伸直雙腳離地懸垂，可選被動減壓（肩自然上提）或主動懸垂（微沉肩胛）。',
+      concentric: '維持身體垂直穩定不前後擺盪，手指緊扣單槓感受前臂握力與脊椎溫和牽引減壓。',
+      eccentric: '達目標秒數後屈膝有控制地雙腳落地，避免直接放手高處跳落。'
+    },
+    mistakes: ['憋氣導致血壓上升。', '身體劇烈左右搖晃。', '肩部已有急性夾擠疼痛卻勉強全放鬆懸掛。'],
+    concepts: { antagonist: ['bw_pushup', 'db_bench_press'], surrounding: ['bw_scapular_pullup', 'cable_external_rotation'], multiAngle: ['iso_flexed_arm_hang', 'db_farmer_walk'] },
+    stretches: ['st_wrist_flexor', 'st_band_lat_stretch', 'st_child_pose']
+  },
+  {
+    id: 'iso_flexed_arm_hang', name: '單槓屈臂懸垂支撐', en: 'Flexed-Arm Hang (Isometric)',
+    muscle: 'arms', secondary: ['back', 'core'], equipment: 'pullup_bar', type: 'compound', difficulty: '中階', pose: 'chinup',
+    defaultSets: 3, defaultReps: 25, defaultWeight: 0, unit: '秒', tempo: '等長頂峰停留',
+    primaryMuscles: ['肱二頭肌', '背闊肌'], secondaryMuscles: ['前臂屈肌（握力）', '腹直肌'],
+    tags: ['isometric', 'pull', 'gripHeavy'], breathing: '短促平穩呼吸，核心微繃',
+    guide: {
+      setup: '採反手或對握握住單槓，踩箱或微跳至下巴高於單槓的頂峰位置（手肘充分屈曲靠近肋骨）。',
+      concentric: '全身繃緊、雙腳併攏微前伸，用二頭肌與背闊肌全力對抗重力把下巴穩住於槓上。',
+      eccentric: '力竭前控制 3 秒慢速離心下放至手臂伸直落地，切忌突然墜落拉傷手肘。'
+    },
+    mistakes: ['下巴仰頭硬撐但肩胛聳起。', '雙腿交叉亂踢借力。', '結束時直接放掉張力瞬間墜落。'],
+    concepts: { antagonist: ['dip_tricep', 'bw_pushup'], surrounding: ['iso_dead_hang', 'bw_hollow_hold'], multiAngle: ['bw_chinup', 'db_hammer_curl'] },
+    stretches: ['st_wall_bicep', 'st_wrist_flexor', 'st_child_pose']
+  },
+  {
+    id: 'iso_glute_bridge_hold', name: '臀橋頂峰靜態支撐', en: 'Isometric Glute Bridge Hold',
+    muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'glute_bridge',
+    defaultSets: 3, defaultReps: 40, defaultWeight: 0, unit: '秒', tempo: '等長頂峰停留',
+    primaryMuscles: ['臀大肌', '腿後側膕繩肌'], secondaryMuscles: ['豎脊肌（下背）', '腹橫肌'],
+    tags: ['isometric', 'gluteFocus', 'homeFriendly'], breathing: '頂峰平穩呼氣收肋骨，維持骨盆後傾',
+    guide: {
+      setup: '仰躺屈膝，雙腳與髖同寬平踩地面、腳跟距臀部約一腳掌距離，雙手平放體側。',
+      concentric: '腳跟發力推地將臀部抬至肩、髖、膝呈一直線，夾緊臀部並微收下肋骨防止腰部反弓，靜態停留。',
+      eccentric: '計時結束後一節一節緩慢將脊椎與臀部放回瑜珈墊。'
+    },
+    mistakes: ['過度頂高導致下背反弓痠痛而非臀部發力。', '膝蓋向內塌陷。', '忘記呼吸憋氣。'],
+    concepts: { antagonist: ['bw_wall_sit', 'bw_l_sit'], surrounding: ['bw_plank', 'band_clamshell'], multiAngle: ['bb_hip_thrust', 'bw_glute_bridge'] },
+    stretches: ['st_figure4', 'st_pigeon', 'st_hip_flexor_lunge']
   }
 ];

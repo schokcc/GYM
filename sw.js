@@ -1,5 +1,18 @@
-const APP_VERSION = '10.7.1';
-const CACHE_NAME = 'growlab-v10-cache-13';
+const APP_VERSION = '11.0';
+const CACHE_NAME = 'growlab-v11-cache-01';
+const MEDIA_CACHE_NAME = 'growlab-media-cache-v1';
+const MAX_MEDIA_CACHE_ITEMS = 160;
+
+async function trimCache(cacheName, maxItems) {
+  try {
+    const cache = await caches.open(cacheName);
+    const keys = await cache.keys();
+    if (keys.length > maxItems) {
+      await Promise.all(keys.slice(0, keys.length - maxItems).map((k) => cache.delete(k)));
+    }
+  } catch (e) {}
+}
+
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,7 +26,9 @@ const CORE_ASSETS = [
   './js/engine/media-player.js',
   './js/engine/analytics.js',
   './js/engine/sync.js',
+  './js/engine/cloud-sync.js',
   './js/ui/modals.js',
+  './js/ui/focus-mode.js',
   './js/ui/tabs.js',
   './js/pwa-update.js',
   './assets/custom/wall_angel_0.webp',
@@ -32,6 +47,12 @@ const CORE_ASSETS = [
   './assets/custom/shadow_boxing_1.webp',
   './assets/custom/band_bicep_0.webp',
   './assets/custom/band_bicep_1.webp',
+  './assets/custom/cable_fly_mid_0.webp',
+  './assets/custom/cable_fly_mid_1.webp',
+  './assets/custom/farmer_walk_0.webp',
+  './assets/custom/burpee_0.webp',
+  './assets/custom/burpee_1.webp',
+  './assets/custom/burpee_2.webp',
   './assets/custom/sleeper_stretch.webp',
   './assets/custom/breaststroke.webp',
   './assets/custom/freestyle.webp',
@@ -98,7 +119,11 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((k) => k !== CACHE_NAME && k !== MEDIA_CACHE_NAME).map((k) => caches.delete(k))
+      ))
+      .then(() => trimCache(MEDIA_CACHE_NAME, MAX_MEDIA_CACHE_ITEMS))
       .then(() => self.clients.claim())
   );
 });
@@ -110,30 +135,48 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request)));
     return;
   }
-  // Immutable exercise media assets (jsDelivr CDN, Wikimedia Commons, or local custom): pure Cache-First
-  const isExerciseMedia =
-    url.pathname.includes('/assets/custom/') ||
+  // Never cache GitHub API calls (Gist sync)
+  if (url.hostname === 'api.github.com') return;
+
+  // Local custom WebP illustrations: pure Cache-First from versioned CORE cache
+  if (url.pathname.includes('/assets/custom/')) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => cached || fetch(event.request).then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      }))
+    );
+    return;
+  }
+
+  // External exercise media (jsDelivr CDN / Wikimedia): persistent Cache-First surviving app upgrades (160-item cap)
+  const isExternalMedia =
     url.hostname === 'upload.wikimedia.org' ||
     (url.hostname === 'cdn.jsdelivr.net' &&
       (url.pathname.includes('/gh/yuhonas/free-exercise-db') ||
        url.pathname.includes('/gh/RepDB/exercise-dataset') ||
        url.pathname.includes('/gh/bryllim/workout-guide') ||
        url.pathname.includes('/gh/AlexMollard/Open-Exercise-Art')));
-  if (isExerciseMedia) {
+  if (isExternalMedia) {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached;
-        return fetch(event.request).then((res) => {
-          if (res && (res.status === 200 || res.type === 'opaque')) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return res;
-        });
-      })
+      caches.open(MEDIA_CACHE_NAME).then((mediaCache) =>
+        mediaCache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((res) => {
+            if (res && (res.status === 200 || res.type === 'opaque')) {
+              mediaCache.put(event.request, res.clone()).then(() => trimCache(MEDIA_CACHE_NAME, MAX_MEDIA_CACHE_ITEMS));
+            }
+            return res;
+          });
+        })
+      )
     );
     return;
   }
+
   const isNav = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isNav) {
     event.respondWith(

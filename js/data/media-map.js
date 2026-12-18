@@ -86,10 +86,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "cable_fly_mid": {
-    "src": "rp",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cable-fly-start.webp",
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cable-fly-peak.webp"
+      "assets/custom/cable_fly_mid_0.webp",
+      "assets/custom/cable_fly_mid_1.webp"
     ]
   },
   "machine_chest_press": {
@@ -506,10 +506,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "db_farmer_walk": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Farmers_Walk/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Farmers_Walk/1.jpg"
+      "assets/custom/farmer_walk_0.webp"
     ]
   },
   "db_goblet_squat": {
@@ -971,9 +970,16 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "cardio_burpee": {
-    "src": "rp",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/burpees-main.webp"
+      "assets/custom/burpee_0.webp",
+      "assets/custom/burpee_1.webp",
+      "assets/custom/burpee_2.webp"
+    ],
+    "frameLabels": [
+      "1. 站姿預備",
+      "2. 後跳高棒式",
+      "3. 伏地挺身"
     ]
   },
   "cardio_sled_drag": {
@@ -1818,6 +1824,24 @@ const EXERCISE_MEDIA_MAP = {
     "frames": [
       "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/banded-standing-curl-start.webp",
       "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/banded-standing-curl-peak.webp"
+    ]
+  },
+  "iso_dead_hang": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/dead-hang-main.webp"
+    ]
+  },
+  "iso_flexed_arm_hang": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/flexed-arm-hang-main.webp"
+    ]
+  },
+  "iso_glute_bridge_hold": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/glute-bridge-peak.webp"
     ]
   }
 };

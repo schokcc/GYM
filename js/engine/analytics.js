@@ -38,7 +38,33 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '10.7.1';
+const APP_VERSION = '11.0';
+
+function getExerciseTempo(ex) {
+  if (!ex || isCardioEx(ex)) return null;
+  if (ex.tempo) return { code: ex.tempo, desc: '動作節奏建議' };
+  if (ex.unit === '秒' || (Array.isArray(ex.tags) && ex.tags.includes('isometric')) || /hold|plank|wall_sit|l_sit|dead_hang/i.test(ex.id || '')) {
+    return { code: '等長靜態', desc: '全程穩定收縮停留，保持均勻呼吸不憋氣' };
+  }
+  if (ex.muscle === 'power' || ex.type === 'power' || (Array.isArray(ex.tags) && ex.tags.some(t => /power|plyo/i.test(t)))) {
+    return { code: 'X-0-X-0', desc: '快速爆發發力，受控落地緩衝' };
+  }
+  if (ex.type === 'isolation') {
+    return { code: '3-0-1-1', desc: '離心慢放 3 秒 · 底部不停 · 發力 1 秒 · 頂峰停頓 1 秒' };
+  }
+  return { code: '3-1-1-0', desc: '離心控制 3 秒 · 底部停頓 1 秒 · 有力推拉 1 秒 · 頂端微停' };
+}
+
+function formatCardioPace(mins, km) {
+  const m = Number(mins) || 0;
+  const d = Number(km) || 0;
+  if (m <= 0 || d <= 0) return '';
+  const secPerKm = Math.round((m * 60) / d);
+  if (!isFinite(secPerKm) || secPerKm < 90 || secPerKm > 1800) return '';
+  const pm = Math.floor(secPerKm / 60);
+  const ps = secPerKm % 60;
+  return `${pm}'${String(ps).padStart(2, '0')}"/km`;
+}
 const DEFAULT_CUSTOM_GOAL = { name: '自訂目標', repMin: 8, repMax: 12, restSec: 90, setsMult: 1.0, weeklyScale: 1.0, cardioBias: 1.0 };
 const TRAINING_GOALS = [
   { id: 'hypertrophy', name: '肌肥大', short: '增肌', repRange: [8, 12], restSec: 90, setsMult: 1.15, weeklyScale: 1.15, color: '#2563eb', desc: '目標 8–12 下 · 休 90 秒 · 高容量組數 · 達上限自動升重', volumeBias: 1.15, cardioBias: 0.6 },
@@ -254,7 +280,7 @@ function releaseWakeLock() {
 function sendRestNotification(msg) {
   if (!state.notifyRestEnd || typeof Notification === 'undefined') return;
   try {
-    if (Notification.permission === 'granted') new Notification('FitLogic Pro', { body: msg });
+    if (Notification.permission === 'granted') new Notification('GrowLab', { body: msg });
   } catch (e) {}
 }
 
@@ -1067,7 +1093,7 @@ function computeWeeklyCardioStats(windowDays = 7) {
     const d = daysBetween(h.date, todayISO);
     return d >= 0 && d < windowDays;
   });
-  let zone1Min = 0, zone23Min = 0, hiitMin = 0, rawMin = 0, equivMin = 0, sessions = 0;
+  let zone1Min = 0, zone23Min = 0, hiitMin = 0, rawMin = 0, equivMin = 0, totalKm = 0, kmMins = 0, sessions = 0;
   logs.forEach(log => {
     let logHasCardio = false;
     (log.items || []).forEach(it => {
@@ -1076,10 +1102,12 @@ function computeWeeklyCardioStats(windowDays = 7) {
       logHasCardio = true;
       (it.sets || []).forEach(s => {
         const mins = Math.max(0, Number(s.reps) || 0);
+        const km = Math.max(0, Number(s.distanceKm) || 0);
         const z = Number(s.zone || ex.defaultZone || 2);
         const zMeta = CARDIO_ZONE_MAP[z] || CARDIO_ZONE_MAP[2];
         rawMin += mins;
         equivMin += mins * zMeta.equivMult;
+        if (km > 0) { totalKm += km; kmMins += mins; }
         if (z <= 1) zone1Min += mins;
         else if (z <= 3) zone23Min += mins;
         else hiitMin += mins;
@@ -1092,7 +1120,9 @@ function computeWeeklyCardioStats(windowDays = 7) {
   const target = Math.round(150 * (windowDays / 7) * bias);
   const equivRounded = Math.round(equivMin);
   const pct = Math.min(100, Math.round((equivRounded / Math.max(1, target)) * 100));
-  return { zone1Min: Math.round(zone1Min), zone23Min: Math.round(zone23Min), hiitMin: Math.round(hiitMin), rawMin: Math.round(rawMin), equivMin: equivRounded, target, pct, sessions, goalBias: bias, goalName: goal.short };
+  const roundedKm = Math.round(totalKm * 100) / 100;
+  const avgPace = formatCardioPace(kmMins, roundedKm);
+  return { zone1Min: Math.round(zone1Min), zone23Min: Math.round(zone23Min), hiitMin: Math.round(hiitMin), rawMin: Math.round(rawMin), equivMin: equivRounded, totalKm: roundedKm, avgPace, target, pct, sessions, goalBias: bias, goalName: goal.short };
 }
 
 function computeFiveAxisFitness() {

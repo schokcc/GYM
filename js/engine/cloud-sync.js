@@ -1,0 +1,153 @@
+// =========================================================================
+// GROWLAB v11.0 — CLOUD SYNC (OPTIONAL PRIVATE GITHUB GIST) & iCLOUD SHARE
+// Zero-backend, user-owned backup layer. Tokens stay strictly in localStorage
+// and are NEVER included in exported JSON or FL7 sync codes.
+// =========================================================================
+'use strict';
+
+const GIST_CFG_KEY = 'growlab_gist_cfg_v1';
+
+function loadGistConfig() {
+  try {
+    const raw = localStorage.getItem(GIST_CFG_KEY);
+    if (raw) {
+      const c = JSON.parse(raw);
+      return { token: String(c.token || '').trim(), gistId: String(c.gistId || '').trim(), lastSyncAt: Number(c.lastSyncAt || 0) };
+    }
+  } catch (e) {}
+  return { token: '', gistId: '', lastSyncAt: 0 };
+}
+
+function saveGistConfig(cfg) {
+  try {
+    localStorage.setItem(GIST_CFG_KEY, JSON.stringify({
+      token: String(cfg.token || '').trim(),
+      gistId: String(cfg.gistId || '').trim(),
+      lastSyncAt: Number(cfg.lastSyncAt || 0)
+    }));
+  } catch (e) {}
+}
+
+function buildBackupPayloadObject() {
+  return {
+    v: 8,
+    app: 'GrowLab',
+    appVersion: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '11.0',
+    exportedAt: Date.now(),
+    theme: state.theme,
+    themeMigratedV106: true,
+    trainingGoal: state.trainingGoal || 'hypertrophy',
+    customGoal: state.customGoal || { ...DEFAULT_CUSTOM_GOAL },
+    hrProfile: state.hrProfile || { age: 30, restHR: 60 },
+    volumeUnit: state.volumeUnit || 'kg',
+    history: state.history,
+    stretchLogs: state.stretchLogs,
+    favorites: state.favorites,
+    bodyweightLogs: state.bodyweightLogs,
+    healthLogs: state.healthLogs || [],
+    bodyMeasurements: state.bodyMeasurements || [],
+    exerciseNotes: state.exerciseNotes,
+    weeklySplit: state.weeklySplit,
+    machineProfiles: state.machineProfiles,
+    exerciseUnits: state.exerciseUnits,
+    lastVariantByEx: state.lastVariantByEx || {},
+    customExercises: state.customExercises,
+    customTemplates: state.customTemplates || [],
+    activeGym: state.activeGym,
+    mesocycle: state.mesocycle,
+    injuryShields: state.injuryShields,
+    repRanges: state.repRanges,
+    exRestPrefs: state.exRestPrefs || {},
+    restAlertMode: state.restAlertMode || 'both',
+    unilateralModeByEx: state.unilateralModeByEx || {},
+    enableSetEffortTag: Boolean(state.enableSetEffortTag),
+    ownedProps: state.ownedProps || [],
+    ownedPropsTouched: Boolean(state.ownedPropsTouched),
+    lastBackupAt: state.lastBackupAt || 0,
+    lastBackupCount: state.lastBackupCount || 0
+  };
+}
+
+// iOS Native Share Sheet -> "Save to Files / iCloud Drive" in 2 taps
+async function shareJSONToICloud() {
+  markBackupCompleted();
+  const payloadStr = JSON.stringify(buildBackupPayloadObject(), null, 2);
+  const fileName = `growlab_backup_${formatDateISO(new Date())}.json`;
+  try {
+    const file = new File([payloadStr], fileName, { type: 'application/json' });
+    if (typeof navigator !== 'undefined' && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      await navigator.share({
+        title: 'GrowLab 訓練備份檔',
+        text: '可點選「儲存到檔案」存進 iCloud Drive',
+        files: [file]
+      });
+      showToast('已開啟系統分享選單（可存至 iCloud Drive）', 'success');
+      if (typeof render === 'function') render();
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+  // Desktop or browsers without File Web Share API fall back cleanly to JSON download
+  if (typeof downloadJSONBackup === 'function') downloadJSONBackup();
+}
+
+async function uploadToGitHubGist() {
+  const cfg = loadGistConfig();
+  if (!cfg.token) {
+    showToast('請先輸入具有 gist 權限的 GitHub Token', 'error');
+    return;
+  }
+  markBackupCompleted();
+  const content = JSON.stringify(buildBackupPayloadObject(), null, 2);
+  const headers = {
+    'Authorization': `Bearer ${cfg.token}`,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+  const body = JSON.stringify({
+    description: 'GrowLab Personal Training Backup (Private)',
+    public: false,
+    files: { 'growlab_backup.json': { content } }
+  });
+
+  const url = cfg.gistId
+    ? `https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`
+    : 'https://api.github.com/gists';
+  const method = cfg.gistId ? 'PATCH' : 'POST';
+
+  const res = await fetch(url, { method, headers, body });
+  if (!res.ok) {
+    const errTxt = await res.text().catch(() => '');
+    throw new Error(`HTTP ${res.status}${errTxt ? ' · 請確認 Token 具備 gist 權限' : ''}`);
+  }
+  const data = await res.json();
+  cfg.gistId = data.id || cfg.gistId;
+  cfg.lastSyncAt = Date.now();
+  saveGistConfig(cfg);
+  return { gistId: cfg.gistId, count: (state.history || []).length };
+}
+
+async function pullFromGitHubGist(mode = 'merge') {
+  const cfg = loadGistConfig();
+  if (!cfg.token || !cfg.gistId) {
+    showToast('請先填入 GitHub Token 與 Gist ID（或先上傳一次自動建立）', 'error');
+    return null;
+  }
+  const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+    headers: {
+      'Authorization': `Bearer ${cfg.token}`,
+      'Accept': 'application/vnd.github+json'
+    },
+    cache: 'no-store'
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} · 無法讀取 Gist`);
+  const gist = await res.json();
+  const fileObj = gist.files && (gist.files['growlab_backup.json'] || Object.values(gist.files)[0]);
+  if (!fileObj || !fileObj.content) throw new Error('Gist 內找不到 growlab_backup.json');
+  const encoded = 'FL7:' + btoa(unescape(encodeURIComponent(fileObj.content)));
+  const result = importSyncCode(encoded, mode);
+  cfg.lastSyncAt = Date.now();
+  saveGistConfig(cfg);
+  return result;
+}

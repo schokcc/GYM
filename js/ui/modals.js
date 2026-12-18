@@ -531,6 +531,7 @@ function finishWorkout() {
         reps: Math.max(1, Number(s.reps) || 1),
         unit: isCardio ? '分' : q.unit,
         zone: isCardio ? (Number(s.zone) || ex?.defaultZone || 2) : undefined,
+        distanceKm: isCardio && Number(s.distanceKm) > 0 ? Math.round(Number(s.distanceKm) * 100) / 100 : undefined,
         type: s.type || 'N',
         effort: s.effort || undefined,
         done: true
@@ -1000,7 +1001,11 @@ function openExerciseDetailModal(exId) {
         ` : `
           <!-- 1. Hero Motion Stage (Immediately Visible First!) -->
           <section class="rounded-2xl border border-[var(--border)] pose-stage p-3 sm:p-4">
-            ${renderMediaOrPoseStageHTML('live-pose', ex.id, ex.pose, getMediaEntry(ex.id) ? 'h-52 sm:h-64' : (viewMeta.hasAlt ? 'h-36 sm:h-48' : 'h-44 sm:h-52'), `<span class="font-mono text-[11px] text-[var(--muted-foreground)] truncate flex items-center gap-1">${ic('wind', 'w-3 h-3 text-[#059669]')}${escapeHtml(ex.breathing || '離心吸氣 · 用力呼氣')}</span>`)}
+            ${(() => {
+              const tp = typeof getExerciseTempo === 'function' ? getExerciseTempo(ex) : null;
+              const rightMeta = `<div class="flex items-center gap-1.5 flex-wrap justify-end">${tp ? `<span class="px-1.5 py-0.5 rounded-md font-mono text-[11px] font-bold border border-[var(--border)] bg-[var(--card)]" title="${escapeHtml(tp.desc)}">節奏 ${tp.code}</span>` : ''}<span class="font-mono text-[11px] text-[var(--muted-foreground)] truncate flex items-center gap-1">${ic('wind', 'w-3 h-3 text-[#059669]')}${escapeHtml(ex.breathing || '離心吸氣 · 用力呼氣')}</span></div>`;
+              return renderMediaOrPoseStageHTML('live-pose', ex.id, ex.pose, getMediaEntry(ex.id) ? 'h-52 sm:h-64' : (viewMeta.hasAlt ? 'h-36 sm:h-48' : 'h-44 sm:h-52'), rightMeta);
+            })()}
             ${showDevPose ? `
               <div class="mt-2 text-[10px]">
                 <button id="toggle-pose-debug" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-mono">[DEV] 顯示 Pose 參數</button>
@@ -1720,7 +1725,7 @@ function openHealthImportModal(initialTab = 'file') {
   function renderHealthModal(rawTxt = '', errMsg = '') {
     const baseUrl = (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http'))
       ? (window.location.origin + window.location.pathname)
-      : 'https://你的網址/fitlogic/';
+      : 'https://你的網址/growlab/';
     const shortcutSample = `${baseUrl}?health=steps:14200,rhr:56,bp:118/76,bw:72.4,age:${state.hrProfile?.age || 30}`;
     const snap = getLatestHealthSnapshot();
     openModal(`

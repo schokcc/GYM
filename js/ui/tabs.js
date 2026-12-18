@@ -842,6 +842,7 @@ function renderQueuePanelHTML(isMobileSheet = false) {
             </p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            ${state.queue.length >= 1 && !isBackfill ? `<button data-q-role="open-focus-mode" title="進入全螢幕極簡專注開練模式" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-[#141416] flex items-center gap-1 shadow-sm" style="background:var(--accent)">${ic('zap', 'w-3 h-3')}專注開練</button>` : ''}
             ${state.queue.length >= 2 ? `
               <button data-q-role="focus-current-ex" title="摺疊已完成動作，只展開目前進度" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--accent)]">只看目前</button>
               <button data-q-role="toggle-all-collapse" title="全部摺疊或展開" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--accent)]">${state.queue.every(q => q.collapsed) ? '全展' : '全摺'}</button>
@@ -1004,6 +1005,7 @@ function renderQueuePanelHTML(isMobileSheet = false) {
                           : `<span class="text-[var(--muted-foreground)]">首次紀錄</span>`}
                       </button>
                       ${isBW && bwKg > 0 ? `<span class="px-1.5 py-0.5 rounded font-mono text-[#059669]" style="background:color-mix(in srgb, #059669 12%, transparent)" title="系統將自動以體重 ${fmtWeight(bwKg, u)}${u} + 附加負重計算真實容量與 1RM">自重${fmtWeight(bwKg, u)}${u}</span>` : ''}
+                      ${(() => { const tp = typeof getExerciseTempo === 'function' ? getExerciseTempo(ex) : null; return tp ? `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]" title="${escapeHtml(tp.desc)}">節奏 ${tp.code}</span>` : ''; })()}
                       ${specsMeta ? `<span class="text-[var(--muted-foreground)] truncate max-w-[175px]" title="${escapeHtml(specsMeta)}">· ${escapeHtml(specsMeta)}</span>` : ''}
                     </div>
                     <div class="flex items-center gap-1 flex-wrap shrink-0">
@@ -1098,6 +1100,15 @@ function renderQueuePanelHTML(isMobileSheet = false) {
                       <div class="flex justify-center"><button data-set-done="${qIdx}:${sIdx}" aria-label="標記第 ${sIdx + 1} 組完成" class="w-8 sm:w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${s.done ? 'text-white border-[#059669]' : 'bg-[var(--card)] border-[var(--border)] hover:border-[#059669]'}" style="${s.done ? 'background:#059669' : ''}">${ic('check', 'w-4 h-4')}</button></div>
                       <div class="flex justify-center"><button data-set-del="${qIdx}:${sIdx}" aria-label="刪除第 ${sIdx + 1} 組" class="w-5 sm:w-6 h-9 rounded text-[var(--muted-foreground)] hover:text-[#e11d48] flex items-center justify-center">${ic('minus', 'w-3.5 h-3.5')}</button></div>
                     </div>
+                    ${isCardio ? `
+                      <div class="flex items-center justify-between gap-2 px-1.5 pb-1 text-[11px]">
+                        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+                          <span>距離 (km)：</span>
+                          <input data-set-dist="${qIdx}:${sIdx}" type="number" inputmode="decimal" min="0" max="200" step="0.1" placeholder="選填" value="${s.distanceKm || ''}" class="ios-num-input w-16 h-6 px-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono text-xs text-center" />
+                        </label>
+                        ${(() => { const pStr = typeof formatCardioPace === 'function' ? formatCardioPace(s.reps, s.distanceKm) : ''; return pStr ? `<span class="font-mono font-bold text-[#06b6d4]">配速 ${pStr}</span>` : '<span class="text-[10px] text-[var(--muted-foreground)]">填距離自動算配速</span>'; })()}
+                      </div>
+                    ` : ''}
                     ${state.enableSetEffortTag && !isCardio ? `
                       <div class="flex items-center justify-end gap-1 -mt-0.5 pb-0.5 text-[10px]">
                         <span class="text-[var(--muted-foreground)] mr-0.5">體感：</span>
@@ -1360,6 +1371,7 @@ function renderCoachTab() {
             <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
               <div class="h-full rounded-full transition-all" style="width:${weeklyCardio.pct}%; background:#06b6d4"></div>
             </div>
+            ${weeklyCardio.totalKm > 0 ? `<div class="flex items-center justify-between text-[11px] font-mono text-[#0891b2]"><span>本週累計距離：<strong>${weeklyCardio.totalKm} km</strong></span>${weeklyCardio.avgPace ? `<span>平均配速：<strong>${weeklyCardio.avgPace}</strong></span>` : ''}</div>` : ''}
             <p class="text-[var(--muted-foreground)] leading-snug pt-0.5">${escapeHtml(radar.diagnosis)}</p>
             ${radar.weakestAxisId ? `
               <button data-radar-axis="${radar.weakestAxisId}" class="w-full py-2 rounded-lg text-white font-semibold flex items-center justify-center gap-1.5 hover:opacity-90" style="background:${radar.weakestAxisId === 'mobility' ? '#0d9488' : 'var(--accent)'}">
@@ -1372,7 +1384,7 @@ function renderCoachTab() {
         <section class="lg:col-span-6 surface-card rounded-2xl p-5 flex flex-col justify-between gap-3.5" style="border-top: 3px solid #10b981">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('heartPulse', 'w-4 h-4 text-[#10b981]')}18 區肌群恢復熱力圖（含重訓＋心肺負荷）</h3>
+              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('heartPulse', 'w-4 h-4 text-[#10b981]')}29 區肌群恢復熱力圖（含重訓＋心肺負荷）</h3>
               <p class="text-xs text-[var(--muted-foreground)] mt-0.5">綜合重訓組數、爆發力與心肺衝擊推算各肌群即時就緒度，點擊部位檢視詳情</p>
             </div>
           </div>
@@ -2296,6 +2308,7 @@ function renderStudioTab() {
                 <button id="sync-dl-hevy-strong" class="px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #0284c7 11%, var(--card)); color:#0284c7; border-color:color-mix(in srgb, #0284c7 35%, transparent)">${ic('download', 'w-3.5 h-3.5')}匯出 Hevy (Strong CSV)</button>
                 <button id="sync-dl-csv" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('fileSpreadsheet', 'w-3.5 h-3.5')}匯出標準 CSV</button>
                 <button id="sync-dl-json" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('download', 'w-3.5 h-3.5')}下載 JSON 備份</button>
+                <button id="sync-icloud-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #059669 11%, var(--card)); color:#059669; border-color:color-mix(in srgb, #059669 35%, transparent)">${ic('cloud', 'w-3.5 h-3.5')}存至 iCloud / 檔案</button>
                 <label class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1.5">${ic('upload', 'w-3.5 h-3.5')}還原 JSON 備份<input id="sync-import-json-input" type="file" accept="application/json" class="hidden" /></label>
                 <button id="sync-open-hevy" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('upload', 'w-3.5 h-3.5')}Hevy 雙向互通</button>
                 <button data-open-health="1" class="px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #e11d48 11%, var(--card)); color:#e11d48; border-color:color-mix(in srgb, #e11d48 35%, transparent)">${ic('heartPulse', 'w-3.5 h-3.5')}同步 iOS 健康 / Garmin</button>
@@ -2306,6 +2319,27 @@ function renderStudioTab() {
                 <button id="sync-merge-btn" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:#059669">智慧合併導入（保留雙方最新紀錄）</button>
                 <button id="sync-replace-btn" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold hover:text-[#e11d48]">完整覆寫還原</button>
               </div>
+              ${(() => {
+                const gc = typeof loadGistConfig === 'function' ? loadGistConfig() : { token: '', gistId: '', lastSyncAt: 0 };
+                const syncStr = gc.lastSyncAt ? new Date(gc.lastSyncAt).toLocaleString('zh-Hant', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '尚未同步';
+                return `
+                  <details class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-2.5">
+                    <summary class="font-bold cursor-pointer flex items-center justify-between gap-2">
+                      <span class="flex items-center gap-1.5">${ic('cloud', 'w-3.5 h-3.5 text-[#ffb300]')}個人 GitHub Gist 私有雲端同步（選用・零伺服器）</span>
+                      <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${gc.gistId ? `已連線 · ${syncStr}` : '未設定'}</span>
+                    </summary>
+                    <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed pt-1">資料直接備份至你自己的 <strong>Private Gist</strong>，Token 僅存於本機不會匯出。首次上傳將自動建立私人 Gist。</p>
+                    <div class="grid sm:grid-cols-2 gap-2">
+                      <input id="gist-token-in" type="password" value="${escapeHtml(gc.token)}" placeholder="GitHub Token (勾選 gist 權限)" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+                      <input id="gist-id-in" type="text" value="${escapeHtml(gc.gistId)}" placeholder="Gist ID（首次可留空自動建立）" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-1.5">
+                      <button id="gist-save-btn" class="btn-ghost px-3 py-1.5 rounded-lg font-semibold">儲存設定</button>
+                      <button id="gist-pull-btn" class="px-3 py-1.5 rounded-lg font-semibold border border-[#0284c7]/45 text-[#0284c7]">從雲端拉取合併</button>
+                      <button id="gist-upload-btn" class="px-3 py-1.5 rounded-lg font-bold text-[#141416]" style="background:var(--accent)">上傳至私人 Gist</button>
+                    </div>
+                  </details>`;
+              })()}
             </section>
 
             <section class="lg:col-span-5 surface-card rounded-2xl p-5 space-y-4">
@@ -2556,6 +2590,18 @@ function bindQueueEvents() {
     st.reps = Math.max(1, (Number(st.reps) || 1) + dir);
     saveWorkoutDraft();
     syncQueueNumberInputs(q);
+  });
+  document.querySelectorAll('[data-set-dist]').forEach(inp => inp.onchange = () => {
+    const [q, s] = inp.dataset.setDist.split(':').map(Number);
+    const st = state.queue[q]?.sets?.[s]; if (!st) return;
+    const val = parseFloat(inp.value);
+    st.distanceKm = (!isNaN(val) && val > 0) ? Math.round(val * 100) / 100 : 0;
+    saveWorkoutDraft();
+    render();
+  });
+  document.querySelectorAll('[data-q-role="open-focus-mode"]').forEach(b => b.onclick = () => {
+    if (typeof closeModal === 'function') closeModal();
+    if (typeof openFocusWorkoutMode === 'function') openFocusWorkoutMode();
   });
   document.querySelectorAll('[data-q-role="save-custom-tpl"]').forEach(b => b.onclick = openSaveCustomTemplateModal);
   document.querySelectorAll('[data-q-role="clear-queue"]').forEach(b => b.onclick = abortActiveWorkout);
@@ -3403,8 +3449,41 @@ function bindTabEvents() {
     };
     const dlCsv = document.getElementById('sync-dl-csv'); if (dlCsv) dlCsv.onclick = exportWorkoutsCSV;
     const dlJson = document.getElementById('sync-dl-json'); if (dlJson) dlJson.onclick = downloadJSONBackup;
+    const icloudBtn = document.getElementById('sync-icloud-btn');
+    if (icloudBtn) icloudBtn.onclick = () => { if (typeof shareJSONToICloud === 'function') shareJSONToICloud(); };
     const syncImpIn = document.getElementById('sync-import-json-input');
     if (syncImpIn) syncImpIn.onchange = (e) => handleJSONRestoreFile(e.target.files?.[0], e.target);
+    const gistSaveBtn = document.getElementById('gist-save-btn');
+    if (gistSaveBtn) gistSaveBtn.onclick = () => {
+      const token = document.getElementById('gist-token-in')?.value || '';
+      const gistId = document.getElementById('gist-id-in')?.value || '';
+      const prev = loadGistConfig();
+      saveGistConfig({ token, gistId, lastSyncAt: prev.lastSyncAt });
+      showToast('已儲存本機 Gist 連線設定', 'success');
+      render();
+    };
+    const gistUpBtn = document.getElementById('gist-upload-btn');
+    if (gistUpBtn) gistUpBtn.onclick = async () => {
+      const token = document.getElementById('gist-token-in')?.value || '';
+      const gistId = document.getElementById('gist-id-in')?.value || '';
+      saveGistConfig({ token, gistId, lastSyncAt: loadGistConfig().lastSyncAt });
+      gistUpBtn.textContent = '上傳中…';
+      try {
+        const res = await uploadToGitHubGist();
+        if (res) { showToast(`已備份 ${res.count} 筆紀錄至私人 Gist (${res.gistId.slice(0, 7)})`, 'success'); render(); }
+      } catch (err) { showToast('Gist 上傳失敗：' + err.message, 'error'); gistUpBtn.textContent = '上傳至私人 Gist'; }
+    };
+    const gistPullBtn = document.getElementById('gist-pull-btn');
+    if (gistPullBtn) gistPullBtn.onclick = async () => {
+      const token = document.getElementById('gist-token-in')?.value || '';
+      const gistId = document.getElementById('gist-id-in')?.value || '';
+      saveGistConfig({ token, gistId, lastSyncAt: loadGistConfig().lastSyncAt });
+      gistPullBtn.textContent = '拉取中…';
+      try {
+        const res = await pullFromGitHubGist('merge');
+        if (res) { showToast(`雲端合併成功：新增 ${res.mergedLogs} 筆（總計 ${res.totalHistory} 筆）`, 'success'); render(); }
+      } catch (err) { showToast('Gist 拉取失敗：' + err.message, 'error'); gistPullBtn.textContent = '從雲端拉取合併'; }
+    };
     const syncClrBtn = document.getElementById('sync-clear-data-btn');
     if (syncClrBtn) syncClrBtn.onclick = openTieredDeleteDataModal;
     const doSyncImport = (mode) => {

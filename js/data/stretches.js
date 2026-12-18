@@ -257,5 +257,6 @@ const WORKOUT_TEMPLATES = [
   { id: 'tpl_hybrid_upper_run', cat: 'hybrid', goal: 'recomp', name: '上肢推拉 ＋ Zone 2 跑步', desc: '上肢重訓後接 25–35 分鐘 Zone 2 跑步，低干擾增肌同時累積有氧基礎。建議完訓後做胸椎與髖屈肌伸展。', color: '#0ea5e9', ids: ['db_bench_press', 'cable_seated_row', 'db_lat_raise', 'cardio_zone2_run'] },
   { id: 'tpl_hybrid_legs_row', cat: 'hybrid', goal: 'cut', name: '下肢肌力 ＋ 划船機 Zone 2', desc: '腿臀主訓後接 15–20 分鐘划船機穩定 Zone 2，低衝擊全身代謝。完訓優先放鬆髖屈肌與腿後。', color: '#0891b2', ids: ['machine_hack_squat', 'bb_hip_thrust', 'machine_leg_curl', 'cardio_rowing_erg'] },
   { id: 'tpl_everyday_home_bw', cat: 'endurance', goal: 'endurance', name: '全民居家零器材入門（20 分）', desc: '完全免器材，涵蓋深蹲、跪姿伏地挺身、臀橋、捲腹與開合跳。', color: '#059669', ids: ['bw_air_squat', 'bw_knee_pushup', 'bw_glute_bridge', 'bw_crunch', 'cardio_jumping_jacks'] },
-  { id: 'tpl_everyday_run_rope', cat: 'cardio', goal: 'endurance', name: '日常輕鬆跑跳燃脂（30 分）', desc: '戶外輕鬆慢跑 ＋ 節奏跳繩 ＋ 靠牆靜蹲護膝與核心支撐。', color: '#0891b2', ids: ['cardio_zone2_run', 'cardio_jump_rope', 'bw_wall_sit', 'bw_plank'] }
+  { id: 'tpl_everyday_run_rope', cat: 'cardio', goal: 'endurance', name: '日常輕鬆跑跳燃脂（30 分）', desc: '戶外輕鬆慢跑 ＋ 節奏跳繩 ＋ 靠牆靜蹲護膝與核心支撐。', color: '#0891b2', ids: ['cardio_zone2_run', 'cardio_jump_rope', 'bw_wall_sit', 'bw_plank'] },
+  { id: 'tpl_isometric_strength', cat: 'endurance', goal: 'endurance', name: '靜態等長肌力與肌腱強化（20 分）', desc: '低關節衝擊的等長靜態專項：靠牆靜蹲護膝、單槓死掛減壓握力、臀橋頂峰、棒式與哥本哈根內收支撐。', color: '#7c3aed', ids: ['bw_wall_sit', 'iso_dead_hang', 'iso_glute_bridge_hold', 'bw_plank', 'bw_copenhagen_plank'] }
 ];

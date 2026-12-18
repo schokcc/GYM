@@ -811,7 +811,7 @@ function daysBetween(isoA, isoB) { return Math.round((parseLocalISO(isoB) - pars
 function getStartOfWeek(refDate) { const d = new Date(refDate); d.setHours(0, 0, 0, 0); const day = d.getDay(); d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day)); return d; }
 
 function summarizeLogItems(items) {
-  let totalSets = 0, effectiveSets = 0, totalVolume = 0, cardioMins = 0;
+  let totalSets = 0, effectiveSets = 0, totalVolume = 0, cardioMins = 0, cardioKm = 0;
   const muscleSet = new Set();
   items.forEach(it => {
     const ex = EX_MAP[it.id];
@@ -821,7 +821,10 @@ function summarizeLogItems(items) {
     totalSets += setsArr.length;
     effectiveSets += countEffectiveSets(setsArr);
     if (isCardioEx(ex)) {
-      setsArr.forEach(s => { cardioMins += Math.max(0, Number(s.reps) || 0); });
+      setsArr.forEach(s => {
+        cardioMins += Math.max(0, Number(s.reps) || 0);
+        cardioKm += Math.max(0, Number(s.distanceKm) || 0);
+      });
     } else {
       setsArr.forEach(s => {
         const loadKg = getEffectiveSetLoadKg(ex, s);
@@ -830,7 +833,7 @@ function summarizeLogItems(items) {
       });
     }
   });
-  return { totalSets, effectiveSets, totalVolume: Math.round(totalVolume), cardioMins: Math.round(cardioMins), muscles: Array.from(muscleSet) };
+  return { totalSets, effectiveSets, totalVolume: Math.round(totalVolume), cardioMins: Math.round(cardioMins), cardioKm: Math.round(cardioKm * 100) / 100, muscles: Array.from(muscleSet) };
 }
 
 function createCleanDefaults() {
@@ -1723,6 +1726,7 @@ function stopRestTimer() {
 }
 
 function updateRestTimerUI() {
+  if (typeof updateFocusRestBar === 'function') updateFocusRestBar();
   const box = document.getElementById('rest-timer-pill');
   if (!box) return;
   const mode = state.restAlertMode || 'both';
