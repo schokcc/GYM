@@ -1857,5 +1857,95 @@ const EXERCISE_MEDIA_MAP = {
     "frames": [
       "./assets/custom/iastm_forearm.webp"
     ]
+  },
+  "bw_tibialis_raise": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bodyweight-calf-raise-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bodyweight-calf-raise-peak.webp"
+    ]
+  },
+  "db_reverse_wrist_curl": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench/1.jpg"
+    ]
+  },
+  "bw_scapular_pushup": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/1.jpg"
+    ]
+  },
+  "bw_prone_ytw": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Rear_Delt_Raise/0.jpg"
+    ]
+  },
+  "plyo_pogo_jump": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Leg_Hop_Progression/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Leg_Hop_Progression/1.jpg"
+    ]
+  },
+  "kb_windmill": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/kettlebell-windmills-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/kettlebell-windmills-peak.webp"
+    ]
+  },
+  "db_lateral_lunge": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/side-lunge-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/side-lunge-peak.webp"
+    ]
+  },
+  "smith_bench_press": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/smith-machine-bench-press-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/smith-machine-bench-press-peak.webp"
+    ]
+  },
+  "db_single_leg_calf_raise": {
+    "src": "rp",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/single-leg-calf-raise-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/single-leg-calf-raise-peak.webp"
+    ]
+  },
+  "mach_a_skip": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Fast_Skipping/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Fast_Skipping/1.jpg"
+    ]
+  },
+  "mach_b_skip": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Linear_Acceleration_Wall_Drill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Linear_Acceleration_Wall_Drill/1.jpg"
+    ]
+  },
+  "mach_straight_leg_bound": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Leg_Diagonal_Bound/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Leg_Diagonal_Bound/1.jpg"
+    ]
+  },
+  "mach_carioca": {
+    "src": "fe",
+    "frames": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Carioca_Quick_Step/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Carioca_Quick_Step/1.jpg"
+    ]
   }
 };

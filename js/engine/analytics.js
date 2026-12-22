@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '11.5.0';
+const APP_VERSION = '11.7.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -234,9 +234,12 @@ function getEffectiveSetLoadKg(ex, setObj) {
   if (isBodyweightLoadEx(ex)) {
     const bw = getLatestBodyweightKg();
     if (bw > 0) {
-      const bwFactor = ['bw_superman', 'bw_glute_bridge'].includes(ex.id) ? 0.40
+      const bwFactor = ['bw_prone_ytw'].includes(ex.id) ? 0.15
+        : ['bw_tibialis_raise'].includes(ex.id) ? 0.25
+        : ['bw_superman', 'bw_glute_bridge'].includes(ex.id) ? 0.40
         : ['bw_knee_pushup', 'bw_incline_pushup'].includes(ex.id) ? 0.42
         : ['bw_back_extension', 'bw_inverted_row'].includes(ex.id) ? 0.55
+        : ['bw_scapular_pushup'].includes(ex.id) ? 0.60
         : ['bw_pushup', 'bw_decline_pushup', 'bw_diamond_pushup'].includes(ex.id) ? 0.65
         : ['bw_pike_pushup'].includes(ex.id) ? 0.72
         : ['bw_bench_dip'].includes(ex.id) ? 0.75

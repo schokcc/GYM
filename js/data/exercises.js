@@ -453,14 +453,14 @@ const EXERCISES_PART1 = [
   },
   {
     id: 'db_pullover', name: '啞鈴仰臥直臂上拉', en: 'Dumbbell Pullover',
-    muscle: 'back', secondary: ['chest', 'core'], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'pullover',
+    muscle: 'back', altMuscles: ['chest'], secondary: ['chest', 'core'], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'pullover',
     defaultSets: 3, defaultReps: 12, defaultWeight: 14, unit: '下',
-    primaryMuscles: ['背闊肌', '大圓肌'], secondaryMuscles: ['胸大肌下束', '前鋸肌', '肱三頭肌長頭'],
-    tags: ['pull'], breathing: '後放吸氣 · 拉回呼氣',
+    primaryMuscles: ['胸大肌下束', '背闊肌'], secondaryMuscles: ['前鋸肌', '大圓肌', '肱三頭肌長頭'],
+    tags: ['pull', 'chestIsolation'], breathing: '後放吸氣 · 拉回呼氣',
     guide: {
       setup: '仰躺於平椅（或上背橫靠椅面），雙手掌心托住單顆啞鈴上端內側，高舉於胸口上方、手肘微彎鎖定。',
-      concentric: '呼氣啟動背闊肌像「用手肘往下壓向骨盆」般將啞鈴沿弧線拉回至上腹／胸口上方（不必過頭到臉上）。',
-      eccentric: '吸氣肋骨下壓不拱腰，緩慢將啞鈴向頭頂後方下放，直到上臂接近耳側、背闊肌徹底拉長。'
+      concentric: '呼氣拉回至胸口上方：【練胸主導】雙手向內擠壓啞鈴、手肘微外展集中夾胸；【練背主導】手肘內收指向前方、像往下壓向骨盆般拉動背闊肌。',
+      eccentric: '吸氣肋骨下壓不拱腰，緩慢將啞鈴向頭頂後方下放，直到上臂接近耳側、胸廓與背闊肌徹底拉長。'
     },
     mistakes: [
       '後放時腰部劇烈懸空反弓：會用腰椎伸展假裝肩關節活動度，應收緊腹肌壓住肋骨。',
@@ -3902,5 +3902,202 @@ const EXERCISES_PART6_ESSENTIALS = [
     mistakes: ['過度頂高導致下背反弓痠痛而非臀部發力。', '膝蓋向內塌陷。', '忘記呼吸憋氣。'],
     concepts: { antagonist: ['bw_wall_sit', 'bw_l_sit'], surrounding: ['bw_plank', 'band_clamshell'], multiAngle: ['bb_hip_thrust', 'bw_glute_bridge'] },
     stretches: ['st_figure4', 'st_pigeon', 'st_hip_flexor_lunge']
+  },
+  // --- v11.6 BIOMECHANICS, PLYOMETRIC STIFFNESS & LOADED MOBILITY (9) ---
+  {
+    id: 'bw_tibialis_raise', name: '靠牆脛前肌提舉', en: 'Wall Tibialis Raise',
+    muscle: 'legs', secondary: [], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'calf_raise',
+    defaultSets: 3, defaultReps: 20, defaultWeight: 0, unit: '下', tempo: '2-1-1-1',
+    primaryMuscles: ['脛前肌'], secondaryMuscles: ['足踝背屈穩定肌'],
+    tags: ['rehab', 'cardioLowImpact'], breathing: '勾腳吐氣 · 緩慢下放吸氣',
+    guide: {
+      setup: '背與臀部貼牆站立，雙腳向前跨出約 1.5–2 腳掌距離、膝蓋全程打直，腳跟撐地。',
+      concentric: '吐氣盡最大幅度將腳尖向上勾起（足背屈）朝向脛骨，頂端停頓 1 秒感受小腿前側強烈痠脹。',
+      eccentric: '吸氣控制 2 秒緩慢下放腳尖至接近地面（不完全放鬆觸地），保持張力連續完成。'
+    },
+    mistakes: ['膝蓋微彎代償，失去完整脛前肌行程。', '甩動身體借力或下放過快砸地。', '雙腳離牆太近導致阻力不足，可往前多跨半步加難度。'],
+    concepts: { antagonist: ['db_calf_raise', 'db_single_leg_calf_raise'], surrounding: ['machine_seated_calf', 'bw_wall_sit'], multiAngle: ['db_heel_elevated_goblet', 'bw_pistol_squat'] },
+    stretches: ['st_smr_tibialis', 'st_soleus_bent_calf', 'st_wall_calf_gastroc']
+  },
+  {
+    id: 'db_reverse_wrist_curl', name: '啞鈴反手前臂腕伸展', en: 'Dumbbell Reverse Wrist Curl',
+    muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '入門', pose: 'wrist_curl',
+    defaultSets: 3, defaultReps: 15, defaultWeight: 4, unit: '下', tempo: '3-0-1-1',
+    primaryMuscles: ['前臂伸肌群'], secondaryMuscles: ['肱橈肌'],
+    tags: ['forearm', 'gripHeavy'], breathing: '伸腕上翻呼氣 · 慢放吸氣',
+    guide: {
+      setup: '坐姿將前臂平貼大腿或平椅，掌心朝下（旋前）正握輕啞鈴，手腕懸出椅緣外。',
+      concentric: '呼氣僅靠手腕伸展將手背向上翻起至最高點，前臂全程貼穩不離位，頂峰停頓 1 秒。',
+      eccentric: '吸氣花 3 秒緩慢控制手腕下放拉伸前臂背側，平衡前臂屈伸肌力預防網球肘。'
+    },
+    mistakes: ['重量太重導致整個前臂抬離支撐面借力。', '速度太快甩動手腕關節。', '過度追求重量而忽略前臂背側完整伸展與頂峰收縮。'],
+    concepts: { antagonist: ['db_wrist_curl', 'db_farmer_walk'], surrounding: ['bb_reverse_curl', 'db_hammer_curl'], multiAngle: ['db_zottman_curl', 'cable_hammer_curl'] },
+    stretches: ['st_wrist_extensor', 'st_wrist_flexor', 'st_ball_forearm']
+  },
+  {
+    id: 'bw_scapular_pushup', name: '前鋸肌肩胛伏地挺身', en: 'Scapular Push-Up (Serratus Punch)',
+    muscle: 'chest', altMuscles: ['shoulders'], secondary: ['shoulders', 'core'], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'pushup',
+    defaultSets: 3, defaultReps: 15, defaultWeight: 0, unit: '下', tempo: '2-1-1-1',
+    primaryMuscles: ['前鋸肌'], secondaryMuscles: ['胸大肌', '腹橫肌'],
+    tags: ['coreStability', 'shoulder_health'], breathing: '推高前引呼氣 · 內收夾背吸氣',
+    guide: {
+      setup: '高棒式伏地挺身起始姿勢，雙手撐於肩正下方，手肘全程鎖直不彎曲、核心與臀部收緊成一直線。',
+      concentric: '呼氣雙手用力推地將上背微微拱高，讓兩側肩胛骨主動向外前引（Protraction）打開，頂端停 1 秒啟動前鋸肌。',
+      eccentric: '吸氣保持手臂伸直，受控讓胸口下沉使兩片肩胛骨向脊椎靠攏夾緊（Retraction），絕不塌腰。'
+    },
+    mistakes: ['手肘彎曲做成半程伏地挺身，失去前鋸肌孤立刺激。', '下放時腰部塌陷或抬頭折頸。', '聳肩把肩膀推向耳朵，應維持肩胛下壓遠離耳朵。'],
+    concepts: { antagonist: ['bw_scapular_pullup', 'band_pull_apart'], surrounding: ['cable_face_pull', 'bw_prone_ytw'], multiAngle: ['bw_pushup', 'db_pullover'] },
+    stretches: ['st_door_chest', 'st_wall_angel', 'st_child_pose']
+  },
+  {
+    id: 'bw_prone_ytw', name: '俯臥 Y-T-W 肩胛穩定', en: 'Prone Y-T-W Raises',
+    muscle: 'shoulders', altMuscles: ['back'], secondary: ['back'], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'superman',
+    defaultSets: 3, defaultReps: 12, defaultWeight: 0, unit: '下', tempo: '2-0-1-2',
+    primaryMuscles: ['下斜方肌', '三角肌後束'], secondaryMuscles: ['中斜方肌', '菱形肌', '肩袖肌群'],
+    tags: ['rearDelt', 'shoulder_health'], breathing: '抬臂夾背呼氣 · 下放吸氣',
+    guide: {
+      setup: '俯臥於瑜珈墊或上斜椅上，額頭微離墊面保持頸椎中立，雙臂依序擺出 Y 字（大拇指朝上）、T 字與 W 字。',
+      concentric: '呼氣先主動將肩胛骨向後下方沉收，再帶動雙臂平穩抬離地面，頂峰停留 2 秒感受下斜方與後束收縮。',
+      eccentric: '吸氣慢速下放不甩動，強化肩胛上旋力偶並顯著改善圓肩與過頭推穩定度。'
+    },
+    mistakes: ['過度抬高下背反弓用腰代償，胸口只需貼穩或微離地。', '聳肩用上斜方硬拉手臂。', '盲目拿過重啞鈴導致肩峰夾擠，徒手或 1–2kg 即可。'],
+    concepts: { antagonist: ['bw_scapular_pushup', 'db_bench_press'], surrounding: ['cable_external_rotation', 'cable_face_pull'], multiAngle: ['reverse_pec_deck', 'db_rear_fly'] },
+    stretches: ['st_door_chest', 'st_open_book', 'st_wall_angel']
+  },
+  {
+    id: 'plyo_pogo_jump', name: '阿基里斯腱彈簧跳（Pogo）', en: 'Pogo Jumps',
+    muscle: 'power', secondary: ['legs'], equipment: 'bodyweight', type: 'power', difficulty: '中階', pose: 'jump_squat',
+    defaultSets: 4, defaultReps: 15, defaultWeight: 0, unit: '下', tempo: 'X-0-X-0',
+    primaryMuscles: ['小腿腓腸肌', '比目魚肌'], secondaryMuscles: ['股四頭肌', '核心穩定肌'],
+    tags: ['plyometric', 'powerCompound', 'runningImpact'], breathing: '節奏性短促呼吸，核心全程鎖緊',
+    guide: {
+      setup: '雙腳與髖同寬站立、膝蓋僅微彎幾乎打直，雙手插腰或自然配合擺臂，保持全身像彈簧般緊繃。',
+      concentric: '僅靠足踝與阿基里斯腱彈性瞬間蹬地垂直彈起，騰空時主動勾腳尖（Dorsiflexion）準備下一次觸地。',
+      eccentric: '以前腳掌極短觸地時間（<0.2 秒）輕盈回彈，追求「快彈、低噪音、不蹲膝」的肌腱剛性訓練。'
+    },
+    mistakes: ['膝蓋大幅彎曲變成連續深蹲跳，失去阿基里斯腱彈性剛性刺激。', '腳跟重砸地面發出巨響，代表落地緩衝失控。', '練腿大重量疲勞後才做：應排在課表最前端神經新鮮時執行。'],
+    concepts: { antagonist: ['bw_tibialis_raise', 'machine_seated_calf'], surrounding: ['plyo_depth_drop', 'db_single_leg_calf_raise'], multiAngle: ['plyo_box_jump', 'plyo_lateral_bound'] },
+    stretches: ['st_wall_calf_gastroc', 'st_soleus_bent_calf', 'st_ball_plantar']
+  },
+  {
+    id: 'kb_windmill', name: '壺鈴／啞鈴風車', en: 'Kettlebell Windmill',
+    muscle: 'core', altMuscles: ['shoulders'], secondary: ['shoulders', 'legs'], equipment: 'kettlebell', type: 'compound', difficulty: '進階', pose: 'ohp',
+    defaultSets: 3, defaultReps: 8, defaultWeight: 12, unit: '下', tempo: '3-1-2-0',
+    primaryMuscles: ['腹斜肌', '腿後側膕繩肌'], secondaryMuscles: ['肩袖穩定肌', '臀中肌', '胸椎伸展肌'],
+    tags: ['coreFatigue', 'overheadPress', 'hinge', 'unilateral'], breathing: '下折髖吸氣鎖核 · 推髖起身呼氣',
+    guide: {
+      setup: '單手將壺鈴推舉過頭鎖定垂直天花板，雙腳微寬於肩、腳尖共同轉向「無負重側」約 45°。',
+      concentric: '呼氣夾緊臀部與側腹，將骨盆推回中立站直，視線全程緊盯上方壺鈴保持垂直支撐線。',
+      eccentric: '吸氣將負重側臀部往後側方推（髖鉸鏈而非單純側彎腰），空手沿前腿內側滑下，同步感受胸椎旋轉與腿後伸展。'
+    },
+    mistakes: ['直接把腰往側邊折下去而非往後推髖，容易擠壓腰椎。', '上方手臂彎曲或偏移垂直線，造成肩關節極大壓力。', '初學急著用大重量：先從徒手或 6–8kg 建立肩髖聯動。'],
+    concepts: { antagonist: ['bw_side_plank', 'db_suitcase_carry'], surrounding: ['kb_turkish_getup', 'bw_cossack_squat'], multiAngle: ['cable_woodchop', 'cable_pallof_press'] },
+    stretches: ['st_side_bend', 'st_open_book', 'st_seated_hamstring']
+  },
+  {
+    id: 'db_lateral_lunge', name: '啞鈴側向弓箭步', en: 'Dumbbell Lateral Lunge',
+    muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '中階', pose: 'lunge',
+    defaultSets: 3, defaultReps: 10, defaultWeight: 12, unit: '下', tempo: '3-1-1-0',
+    primaryMuscles: ['大腿內收肌', '臀中肌', '股四頭肌'], secondaryMuscles: ['臀大肌', '腿後側膕繩肌', '核心肌群'],
+    tags: ['legCompound', 'glute', 'unilateral'], breathing: '側跨下蹲吸氣 · 蹬地回正呼氣',
+    guide: {
+      setup: '雙手持啞鈴垂於體側（或雙手抱單顆於胸前），雙腳併攏站直、雙腳尖朝正前方。',
+      concentric: '呼氣由側跨腿全腳掌發力蹬地推回起始站姿，順暢收緊臀中肌與內收肌。',
+      eccentric: '吸氣向側面大跨一步，將臀部往後下方坐進該側髖關節（另一條腿保持伸直、腳掌貼地拉伸內收肌）。'
+    },
+    mistakes: ['側跨腳膝蓋大幅內扣或腳跟抬起。', '沒有往後推臀、變成單純膝蓋往前頂。', '伸直側腳掌外翻離地，削弱內收肌離心延展效果。'],
+    concepts: { antagonist: ['machine_hip_abduction', 'band_monster_walk'], surrounding: ['bw_copenhagen_plank', 'machine_hip_adduction'], multiAngle: ['bw_cossack_squat', 'db_bulgarian_split'] },
+    stretches: ['st_butterfly', 'st_smr_adductor', 'st_90_90_hip']
+  },
+  {
+    id: 'smith_bench_press', name: '史密斯機平板臥推', en: 'Smith Machine Flat Bench Press',
+    muscle: 'chest', secondary: ['shoulders', 'arms'], equipment: 'machine', type: 'compound', difficulty: '入門', pose: 'bench',
+    defaultSets: 4, defaultReps: 10, defaultWeight: 50, unit: '下', tempo: '3-1-1-0',
+    primaryMuscles: ['胸大肌中部'], secondaryMuscles: ['三角肌前束', '肱三頭肌'],
+    tags: ['heavyPress', 'chestCompound', 'anteriorDelt', 'push'], breathing: '下放吸氣 · 推起呼氣',
+    guide: {
+      setup: '平椅置於史密斯機正中，調整位置使槓桿垂直落下時剛好對準下胸線（乳頭下方約 1–2 公分），肩胛收緊下沉。',
+      concentric: '呼氣專注胸大肌中束發力沿固定軌道推起，頂端不完全鎖死手肘保持持續張力，非常適合安全逼近力竭。',
+      eccentric: '吸氣控制 3 秒慢放至接近胸口，手肘與軀幹呈約 45–60° 角保護肩峰。'
+    },
+    mistakes: ['平椅位置沒對準，導致槓鈴落在鎖骨／頸部位置壓傷肩前側。', '手肘外張成 90° T 字型增加肩夾擠風險。', '忘記設定史密斯機下方安全止擋銷。'],
+    concepts: { antagonist: ['machine_row', 'cable_seated_row'], surrounding: ['cable_face_pull', 'bw_scapular_pushup'], multiAngle: ['smith_incline_press', 'pec_deck_fly'] },
+    stretches: ['st_door_chest', 'st_open_book', 'st_overhead_tricep']
+  },
+  {
+    id: 'db_single_leg_calf_raise', name: '單腳站姿提踵', en: 'Single-Leg Standing Calf Raise',
+    muscle: 'legs', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '入門', pose: 'calf_raise',
+    defaultSets: 3, defaultReps: 15, defaultWeight: 10, unit: '下', tempo: '2-2-1-1',
+    primaryMuscles: ['小腿腓腸肌'], secondaryMuscles: ['比目魚肌', '足底穩定肌'],
+    tags: ['calfIsolation', 'unilateral'], breathing: '踮腳推高呼氣 · 慢放拉伸吸氣',
+    guide: {
+      setup: '單腳前腳掌踩於階梯或槓片邊緣（同側手持啞鈴、對側手輕扶牆面或深蹲架維持平衡），另一腳懸空。',
+      concentric: '呼氣透過大拇趾球發力將腳跟推至最高點，頂峰停頓 1 秒充分收縮腓腸肌。',
+      eccentric: '吸氣慢速下放腳跟至低於踏板平面，底部靜止停頓 2 秒消除阿基里斯腱彈震，修正左右小腿肌力不對稱。'
+    },
+    mistakes: ['底部快速彈震借用肌腱回彈，小腿肌幾乎沒做功。', '腳踝向外翻（小趾受力）而非沿大拇趾球垂直上推。', '膝蓋明顯彎曲失去腓腸肌張力。'],
+    concepts: { antagonist: ['bw_tibialis_raise', 'bw_wall_sit'], surrounding: ['plyo_pogo_jump', 'machine_seated_calf'], multiAngle: ['db_calf_raise', 'machine_seated_calf'] },
+    stretches: ['st_wall_calf_gastroc', 'st_soleus_bent_calf', 'st_smr_calves']
+  },
+  // --- v11.7 MACH DRILLS / RUNNING MECHANICS (4) ---
+  {
+    id: 'mach_a_skip', name: '馬克操 A-Skip 抬腿墊步', en: 'Mach Drill A-Skip',
+    muscle: 'power', altMuscles: ['cardio', 'legs'], secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'power', difficulty: '入門', pose: 'jump_squat',
+    defaultSets: 3, defaultReps: 20, defaultWeight: 0, unit: '秒', tempo: 'X-0-X-0',
+    primaryMuscles: ['髂腰肌（髖屈肌）', '小腿腓腸肌'], secondaryMuscles: ['臀大肌', '核心穩定肌', '脛前肌'],
+    tags: ['plyometric', 'powerCompound', 'runningImpact'], breathing: '輕快節奏自然呼吸，核心維持挺直',
+    guide: {
+      setup: '身體直立微前傾約 3–5°，雙臂屈肘 90° 預備擺臂，核心收緊、目視前方 10 公尺處。',
+      concentric: '單腿快速向上提膝至大腿平行地面，同時抬起側腳尖主動勾起（足背屈 Dorsiflexion），支撐腳順勢做一次輕快墊步彈跳，對側手自然前擺。',
+      eccentric: '抬起腿主動往骨盆正下方「踩落」以前腳掌／中足著地，建立高步頻與輕盈落地節奏，絕不後仰。'
+    },
+    mistakes: ['腳尖下垂鬆掉沒勾腳：落地會失去腳踝剛性變成沉重腳跟煞車。', '上半身向後仰試圖把膝蓋抬更高：應保持骨盆中立微前傾。', '當成有氧做到氣喘變形：馬克操是神經技術啟動，每組 15–20 秒保持高品質即可。'],
+    concepts: { antagonist: ['bw_tibialis_raise', 'db_rdl'], surrounding: ['plyo_pogo_jump', 'mach_carioca'], multiAngle: ['mach_b_skip', 'mach_straight_leg_bound'] },
+    stretches: ['st_hip_flexor_lunge', 'st_wall_calf_gastroc', 'st_soleus_bent_calf']
+  },
+  {
+    id: 'mach_b_skip', name: '馬克操 B-Skip 鞭腿扒地', en: 'Mach Drill B-Skip',
+    muscle: 'power', altMuscles: ['cardio', 'legs'], secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'power', difficulty: '中階', pose: 'jump_squat',
+    defaultSets: 3, defaultReps: 20, defaultWeight: 0, unit: '秒', tempo: 'X-0-X-0',
+    primaryMuscles: ['腿後側膕繩肌', '臀大肌'], secondaryMuscles: ['髂腰肌（髖屈肌）', '小腿腓腸肌', '核心穩定肌'],
+    tags: ['plyometric', 'powerCompound', 'runningImpact'], breathing: '配合墊步節奏輕快呼吸',
+    guide: {
+      setup: '與 A-Skip 相同直立微前傾起始姿勢，雙臂屈肘 90° 配合節奏擺動。',
+      concentric: '提膝至大腿水平後，順勢將小腿自然向前甩伸（不刻意用力踢直），保持腳尖勾起準備回抓。',
+      eccentric: '立刻啟動腿後側與臀肌向下向後主動「扒地（Pawback）」，讓中足精準落於身體重心正下方，根治跑步跨大步煞車。'
+    },
+    mistakes: ['用股四頭往前大力踢腿導致膝關節鎖死拉傷腿後肌：前擺應是放鬆慣性、重點在往後扒地。', '落腳點掉在重心前方變成腳跟先煞車。', '骨盆左右晃動失穩：核心與臀中肌全程維持水平。'],
+    concepts: { antagonist: ['bw_tibialis_raise', 'machine_leg_ext'], surrounding: ['plyo_pogo_jump', 'mach_a_skip'], multiAngle: ['mach_straight_leg_bound', 'cardio_high_knees'] },
+    stretches: ['st_seated_hamstring', 'st_hip_flexor_lunge', 'st_wall_calf_gastroc']
+  },
+  {
+    id: 'mach_straight_leg_bound', name: '馬克操直腿剪刀跑', en: 'Straight-Leg Bounds (Scissors)',
+    muscle: 'power', altMuscles: ['cardio', 'legs'], secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'power', difficulty: '中階', pose: 'jump_squat',
+    defaultSets: 3, defaultReps: 20, defaultWeight: 0, unit: '秒', tempo: 'X-0-X-0',
+    primaryMuscles: ['臀大肌', '腿後側膕繩肌'], secondaryMuscles: ['小腿腓腸肌', '核心穩定肌'],
+    tags: ['plyometric', 'powerCompound', 'runningImpact'], breathing: '節奏性短促呼吸，胸口保持高挺',
+    guide: {
+      setup: '直立站姿，膝蓋保持微鎖幾乎打直、雙腳腳尖主動勾起，雙臂有力前後擺動。',
+      concentric: '保持雙腿伸直如剪刀般交替從髖關節發力向下向後「拉地推進」，以前腳掌短觸地快速回彈前進。',
+      eccentric: '專注感受臀部與腿後側驅動身體水平推進，軀幹直立不後仰、腳跟不砸地。'
+    },
+    mistakes: ['身體向後倒、把腳往前甩得太高：失去臀肌水平推進力且易拉傷腿後側。', '膝蓋大幅彎曲失去髖伸主導與阿基里斯腱剛性。', '在未熱身狀態下直接全速猛做：建議排在彈簧跳與 A-Skip 之後。'],
+    concepts: { antagonist: ['bw_tibialis_raise', 'bw_wall_sit'], surrounding: ['plyo_pogo_jump', 'mach_a_skip'], multiAngle: ['mach_b_skip', 'plyo_broad_jump'] },
+    stretches: ['st_supine_hamstring', 'st_pigeon', 'st_wall_calf_gastroc']
+  },
+  {
+    id: 'mach_carioca', name: '馬克操交叉步橫移（Carioca）', en: 'Carioca / Grapevine Drill',
+    muscle: 'power', altMuscles: ['cardio', 'legs'], secondary: ['legs', 'core'], equipment: 'bodyweight', type: 'power', difficulty: '入門', pose: 'lunge',
+    defaultSets: 3, defaultReps: 20, defaultWeight: 0, unit: '秒', tempo: 'X-0-X-0',
+    primaryMuscles: ['臀中肌', '腹斜肌'], secondaryMuscles: ['大腿內收肌', '小腿腓腸肌', '胸椎旋轉肌'],
+    tags: ['plyometric', 'powerCompound', 'runningImpact'], breathing: '自然平順呼吸，肩線保持面向正前方',
+    guide: {
+      setup: '側身面向行進方向垂直側，雙臂自然微張於體側維持平衡，雙膝微彎保持前腳掌彈性。',
+      concentric: '前腳掌輕快側向移動，後腳依序交替從前腳「前方跨過（抬膝旋轉骨盆）」與「後方交叉跨過」，雙肩盡量保持面向正面不動。',
+      eccentric: '每 10 秒切換左右行進方向，訓練骨盆與胸椎解離旋轉、髖關節敏捷度與側向防扭傷穩定力。'
+    },
+    mistakes: ['整個上半身跟著骨盆一起大幅轉動，失去胸腰解離訓練效果。', '雙腳平踩拖地缺乏彈性節奏。', '只練單一方向忘記左右對稱來回。'],
+    concepts: { antagonist: ['db_lateral_lunge', 'bw_side_plank'], surrounding: ['plyo_lateral_bound', 'mach_a_skip'], multiAngle: ['cardio_shuttle_run', 'mach_b_skip'] },
+    stretches: ['st_90_90_hip', 'st_open_book', 'st_butterfly']
   }
 ];

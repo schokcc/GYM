@@ -254,6 +254,7 @@ const WORKOUT_TEMPLATES = [
   { id: 'tpl_power_upper', cat: 'power', goal: 'power', name: '上肢推擊與旋轉爆發力', desc: '強化胸推速度與核心旋轉發力，適合球類與搏擊運動員。', color: '#ea580c', ids: ['plyo_clap_pushup', 'medball_chest_pass', 'medball_rot_throw', 'medball_slam', 'cable_face_pull'] },
   { id: 'tpl_power_olympic', cat: 'power', goal: 'power', name: '全身競技爆發力（高翻＋雪橇）', desc: '經典全身速率輸出（RFD）課表，建議每組充分休 2–3 分鐘。', color: '#dc2626', ids: ['bb_power_clean', 'sled_power_push', 'medball_rot_throw', 'bw_dead_bug'] },
   { id: 'tpl_runner_strength', cat: 'power', goal: 'power', name: '跑者單腿穩定與彈力強化', desc: '強化步態側向穩定、小腿肌腱剛性與單腿推進力。', color: '#f59e0b', ids: ['plyo_lateral_bound', 'db_bulgarian_split', 'db_rdl', 'db_calf_raise', 'bw_side_plank'] },
+  { id: 'tpl_mach_run_warmup', cat: 'power', goal: 'power', name: '跑前馬克操動態喚醒（5 分鐘）', desc: '田徑經典馬克操神經啟動：彈簧跳 → A-Skip → B-Skip → 直腿剪刀跑 → 交叉步，提升步頻與中足剛性。', color: '#ea580c', ids: ['plyo_pogo_jump', 'mach_a_skip', 'mach_b_skip', 'mach_straight_leg_bound', 'mach_carioca'] },
 
   // --- 心肺與 HIIT 體能 (5) ---
   { id: 'tpl_cardio_z2_45', cat: 'cardio', goal: 'endurance', name: 'Zone 2 粒線體基礎有氧（45分）', desc: '低干擾燃脂經典：30 分跑步機 ＋ 15 分划船機穩定 Zone 2。', color: '#06b6d4', ids: ['cardio_treadmill_run', 'cardio_rowing_erg'] },

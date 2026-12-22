@@ -124,6 +124,13 @@ assert(code['js/data/media-map.js'].includes('cable-lateral-raise-start.webp'), 
 assert(code['js/engine/analytics.js'].includes('MAXIMAL_AXIAL_LIFTS'), 'Powerlifting/Bodybuilding maximal axial lift guard present');
 assert(code['js/engine/analytics.js'].includes("id: 'gun',     name: '按摩槍'"), 'Massage Gun prop registered in STRETCH_PROPS');
 assert(code['js/data/stretches.js'].includes('plan_10_massage_gun'), 'Massage Gun 10-min recovery plan present');
+assert(Object.keys(exMap).length >= 216, 'At least 216 exercises including v11.7 Mach Drills');
+assert(code['js/ui/tab-train.js'].includes('ex.altMuscles'), 'Cross-muscle altMuscles filter supported');
+for (const nid of ['bw_tibialis_raise','db_reverse_wrist_curl','bw_scapular_pushup','bw_prone_ytw','plyo_pogo_jump','kb_windmill','db_lateral_lunge','smith_bench_press','db_single_leg_calf_raise','mach_a_skip','mach_b_skip','mach_straight_leg_bound','mach_carioca']) {
+  assert(Boolean(exMap[nid]), `New v11.6/v11.7 exercise exists: ${nid}`);
+  assert(Boolean(env.EXERCISE_MEDIA_MAP[nid]), `New v11.6/v11.7 exercise has media: ${nid}`);
+}
+assert(code['js/data/stretches.js'].includes('tpl_mach_run_warmup'), 'Pre-run Mach Drill warmup template present');
 assert(!code['js/engine/analytics.js'].includes("counts[secM] += eff * 0.5"), 'Weekly MEV-MAV secondary weight unified to 0.35');
 assert(code['js/engine/analytics.js'].includes("rehabStretches: ['st_figure4', 'st_supine_hamstring'"), 'Knee rehab stretches exclude pigeon torque');
 assert(code['js/data/stretches.js'].includes('caution:'), 'Clinical & yoga stretch cautions present');

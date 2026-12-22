@@ -134,7 +134,7 @@ function computeTrainCatalogData() {
     if (respectGymFilter && !isExerciseAvailableAtGym(ex, activeGymName)) return false;
     if (!useGlobal) {
       if (state.filterEquip !== 'all' && ex.equipment !== state.filterEquip) return false;
-      if (state.filterMuscle !== 'all' && ex.muscle !== state.filterMuscle) return false;
+      if (state.filterMuscle !== 'all' && ex.muscle !== state.filterMuscle && !(Array.isArray(ex.altMuscles) && ex.altMuscles.includes(state.filterMuscle))) return false;
     }
     if (qRaw) {
       const gymMachines = activeGymName ? getGymMachinesForExercise(ex.id, activeGymName) : [];
