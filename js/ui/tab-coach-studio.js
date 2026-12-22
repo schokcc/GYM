@@ -1,7 +1,7 @@
-// GrowLab v11.1 — UI Module: Coach Analytics, Summary & Studio Settings
+// GrowLab v12.1 — UI Module: Coach Analytics, Summary & Studio Settings
 'use strict';
 // =========================================================================
-// TAB 3: SMART ANALYTICS (RECOVERY HEATMAP + BALANCE RATIO + BW STRENGTH + 1RM)
+// TAB 3: SMART ANALYTICS (2 CLEAN VIEWS: 恢復與容量 / 成長與紀錄)
 // =========================================================================
 function renderCoachTab() {
   const { nextPlan, insights, deficits, recovery, recov, lastTrainedDays, meso } = analyzeCoachFeedback();
@@ -28,40 +28,21 @@ function renderCoachTab() {
   const chartProg = activeOpt ? getProgressionRecommendation(activeOpt.id, activeOpt.variantId) : null;
   const chartColor = activeOpt ? (MUSCLE_MAP[EX_MAP[activeOpt.id]?.muscle]?.color || '#2563eb') : '#2563eb';
   const latestBw = getLatestBodyweightKg();
-  const coachSub = state.coachSubTab || 'overview';
+  const rawSub = state.coachSubTab || 'recovery';
+  const coachSub = (rawSub === 'progress' || rawSub === 'strength' || rawSub === 'overview') ? 'progress' : 'recovery';
 
   return `
     <div class="space-y-4 fade-in">
-      <!-- Unified Analytics + Overview 4-Subtab Switcher -->
-      <div class="p-1.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] grid grid-cols-4 gap-1">
+      <!-- Streamlined 2-View Analytics Switcher -->
+      <div class="p-1.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] grid grid-cols-2 gap-1.5">
         ${[
-          { id: 'overview', label: '總覽' },
-          { id: 'fitness', label: '體能恢復' },
-          { id: 'strength', label: '力量體態' },
-          { id: 'balance', label: '平衡心率' }
-        ].map(t => `<button data-coach-subtab="${t.id}" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all text-center truncate ${coachSub === t.id ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'}">${t.label}</button>`).join('')}
+          { id: 'recovery', label: '恢復與容量（熱力圖 · 平衡）' },
+          { id: 'progress', label: '成長與紀錄（1RM · 體態 · 日誌）' }
+        ].map(t => `<button data-coach-subtab="${t.id}" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-center truncate ${coachSub === t.id ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'}">${t.label}</button>`).join('')}
       </div>
 
-      ${coachSub === 'overview' ? `
-        ${(() => {
-          const readyNames = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].filter(id => (recovery[id] ?? 100) >= 85).map(id => MUSCLE_MAP[id]?.name);
-          const tiredNames = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].filter(id => (recovery[id] ?? 100) < 75).map(id => `${MUSCLE_MAP[id]?.name} ${recovery[id]}%`);
-          return `
-            <button type="button" data-coach-subtab="fitness" class="w-full surface-card rounded-2xl p-3.5 text-left flex items-center justify-between gap-3 border hover:border-[var(--accent)] transition-colors">
-              <div class="min-w-0 space-y-0.5">
-                <div class="text-xs font-bold flex items-center gap-1.5" style="color:var(--accent)">${ic('activity', 'w-3.5 h-3.5')}29 區肌群恢復熱力圖速覽</div>
-                <div class="text-xs text-[var(--muted-foreground)] truncate">
-                  ${tiredNames.length ? `恢復中：${tiredNames.join(' · ')}` : `全部肌群已就緒（${readyNames.slice(0, 4).join('、')}等）`}
-                </div>
-              </div>
-              <span class="px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0" style="background:var(--accent); color:#141416">看解剖圖 →</span>
-            </button>`;
-        })()}
-        ${renderSummaryTab()}
-      ` : ''}
-
-      ${coachSub === 'fitness' ? `
-      <!-- Row 1: 6-AXIS ALL-AROUND FITNESS RADAR + 18-ZONE MUSCLE RECOVERY HEATMAP (Zero Duplication w/ Plan Tab) -->
+      ${coachSub === 'recovery' ? `
+      <!-- Row 1: 6-AXIS ALL-AROUND FITNESS RADAR + 29-ZONE MUSCLE RECOVERY HEATMAP -->
       <div class="grid lg:grid-cols-12 gap-5 items-stretch">
         <section class="lg:col-span-6 surface-card rounded-2xl p-5 flex flex-col justify-between gap-3.5" style="border-top: 3px solid #f97316">
           <div class="flex items-start justify-between gap-2">
@@ -129,7 +110,7 @@ function renderCoachTab() {
       </div>
       ` : ''}
 
-      ${coachSub === 'balance' ? `
+      ${coachSub === 'recovery' ? `
       <!-- Row 2: 4-PAIR PUSH / PULL & ANTAGONIST BALANCE RATIO -->
       <section class="surface-card rounded-2xl p-5 space-y-3.5">
         <div>
@@ -258,8 +239,9 @@ function renderCoachTab() {
       </section>
       ` : ''}
 
-      ${coachSub === 'strength' ? `
+      ${coachSub === 'progress' ? `
       <div class="space-y-5">
+        ${renderSummaryTab()}
         <section class="surface-card rounded-2xl p-5 flex flex-col justify-between gap-3.5">
           ${(() => {
             const bm = computeBodyMetricsTrend();
@@ -383,7 +365,7 @@ function renderCoachTab() {
       </div>
       ` : ''}
 
-      ${coachSub === 'fitness' ? `
+      ${coachSub === 'recovery' ? `
       <!-- Row 5: Weekly Sets Diagnostics -->
       <section class="surface-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -822,25 +804,104 @@ function renderStudioTab() {
     byGym[g].push(item);
   });
 
-  const sub = ['gyms', 'custom', 'sync'].includes(state.studioSubTab) ? state.studioSubTab : 'gyms';
+  const sub = ['gyms', 'schedule', 'custom', 'sync'].includes(state.studioSubTab) ? state.studioSubTab : 'gyms';
   const notifState = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
   const studioGymCount = new Set([...GYM_PRESETS.map(p => p.name), ...Object.keys(byGym || {})]).size;
+  const meso = getMesocyclePhase();
+  const split = state.weeklySplit || getDefaultWeeklySplit();
 
   return `
     <div class="space-y-5 fade-in">
       <section class="hero-panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">${ic('settings', 'w-5 h-5')}設定、場館器械與資料同步</h2>
-          <p class="text-xs sm:text-sm opacity-80 mt-0.5">管理多分館器械椅高照片、自訂動作、視覺風格、FL7 跨裝置同步與備份還原</p>
+          <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">${ic('settings', 'w-5 h-5')}設定、場館、排程與資料同步</h2>
+          <p class="text-xs sm:text-sm opacity-80 mt-0.5">管理多分館器械、週排程與減量週期、自訂動作、介面主題與 FL7 跨裝置同步</p>
         </div>
-        <div class="grid grid-cols-3 p-1 rounded-xl bg-black/25 border border-white/15 gap-1 w-full sm:w-auto">
-          <button type="button" data-studio-sub="gyms" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'gyms' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">場館 (${studioGymCount})</button>
-          <button type="button" data-studio-sub="custom" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'custom' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">自訂 (${state.customExercises.length})</button>
-          <button type="button" data-studio-sub="sync" class="h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${sub === 'sync' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">同步與設定</button>
+        <div class="grid grid-cols-4 p-1 rounded-xl bg-black/25 border border-white/15 gap-1 w-full sm:w-auto">
+          <button type="button" data-studio-sub="gyms" class="h-10 px-2 rounded-lg text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap ${sub === 'gyms' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">場館 (${studioGymCount})</button>
+          <button type="button" data-studio-sub="schedule" class="h-10 px-2 rounded-lg text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap ${sub === 'schedule' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">排程週期</button>
+          <button type="button" data-studio-sub="custom" class="h-10 px-2 rounded-lg text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap ${sub === 'custom' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">自訂 (${state.customExercises.length})</button>
+          <button type="button" data-studio-sub="sync" class="h-10 px-2 rounded-lg text-xs font-bold flex items-center justify-center transition-all whitespace-nowrap ${sub === 'sync' ? 'bg-white/20 text-white border border-white/35 shadow-sm' : 'text-white/75 hover:text-white border border-transparent'}">主題同步</button>
         </div>
       </section>
 
-      ${sub === 'gyms' ? `
+      ${sub === 'schedule' ? `
+        <div class="space-y-4">
+          <!-- Weekly Split Template -->
+          <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5" style="border-top: 3px solid var(--accent)">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('calendarCheck', 'w-4 h-4')}一週訓練分部範本（同步至訓練頁 7 日行事曆）</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">選擇經典課表或自訂每日訓練目標，訓練頁頂部將自動依此排程提示今日課表</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${WEEKLY_SPLIT_PRESETS.map(p => `<button data-split-preset="${p.id}" class="px-3 py-2 rounded-xl text-xs font-bold border transition-all text-center ${split.presetId === p.id ? 'shadow-sm' : 'btn-ghost'}" style="${split.presetId === p.id ? 'background:color-mix(in srgb, var(--accent) 12%, var(--card)); border-color:var(--accent); color:var(--accent)' : ''}">${p.name}</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              ${WEEKDAY_LABELS.map((wlbl, idx) => {
+                const code = split.days?.[idx] || 'rest';
+                const meta = SPLIT_DAY_MAP[code] || SPLIT_DAY_MAP.rest;
+                return `
+                  <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5" style="border-top: 3px solid ${meta.color}">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold">${wlbl}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[11px] font-bold text-white" style="background:${meta.color}">${meta.short}</span>
+                    </div>
+                    <select data-split-day="${idx}" class="w-full px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">
+                      ${SPLIT_DAY_OPTIONS.map(opt => `<option value="${opt.id}" ${code === opt.id ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                    </select>
+                  </div>`;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Mesocycle & Deload -->
+          <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5" style="border-top: 3px solid #0d9488">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold">週期化與減量週排程</h3>
+                <div class="text-xs font-semibold mt-0.5" style="color:${meso.isDeload ? '#0d9488' : 'var(--accent)'}">${escapeHtml(meso.phaseLabel)}</div>
+              </div>
+              <select id="meso-len-select" class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono font-bold">
+                ${[4, 5, 6, 8].map(n => `<option value="${n}" ${meso.totalWeeks === n ? 'selected' : ''}>${n} 週</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid gap-1.5" style="grid-template-columns: repeat(${meso.totalWeeks}, minmax(0, 1fr))">
+              ${Array.from({ length: meso.totalWeeks }, (_, idx) => {
+                const wk = idx + 1, isCur = wk === meso.currentWeek, isDel = wk === meso.totalWeeks;
+                return `<button data-meso-week="${wk}" class="p-2 rounded-xl border text-center transition-all ${isCur ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${isCur ? `background:${isDel ? '#0d9488' : 'var(--accent)'}; border-color:${isDel ? '#0d9488' : 'var(--accent)'}` : ''}">
+                  <div class="text-xs font-mono font-bold">W${wk}</div>
+                  <div class="text-xs ${isCur ? 'opacity-90' : 'text-[var(--muted-foreground)]'}">${isDel ? '減量' : wk === 1 ? '基準' : `+${wk - 1}`}</div>
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs">
+              <button id="meso-deload-toggle" class="px-3 py-1.5 rounded-xl font-semibold border ${meso.forceDeload ? 'text-white border-[#0d9488]' : 'btn-ghost'}" style="${meso.forceDeload ? 'background:#0d9488' : ''}">${meso.forceDeload ? '已開啟減量週' : '提前啟動減量週'}</button>
+              <button id="meso-next-week" class="px-3.5 py-1.5 rounded-xl text-white font-semibold" style="background:var(--accent)">${meso.currentWeek >= meso.totalWeeks ? '開啟新一輪 (W1)' : `推進至 W${meso.currentWeek + 1}`}</button>
+            </div>
+          </section>
+
+          <!-- Default Injury Shields -->
+          <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3" style="border-top: 3px solid #e11d48">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('shieldAlert', 'w-4 h-4 text-[#e11d48]')}傷痛保護護盾（亦可在訓練頁頂部一鍵開關）</h3>
+              ${state.injuryShields.length ? `<button id="plan-clear-injuries" class="btn-ghost px-2.5 py-1 rounded-lg text-xs font-semibold">全部解除</button>` : ''}
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${INJURY_SHIELDS.map(sh => {
+                const on = state.injuryShields.includes(sh.id);
+                return `
+                  <button data-injury-toggle="${sh.id}" class="text-left p-3 rounded-xl border transition-all space-y-1 ${on ? 'shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${on ? `border-color:${sh.color}; background:color-mix(in srgb, ${sh.color} 10%, var(--card))` : ''}">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs sm:text-sm font-bold" style="${on ? `color:${sh.color}` : ''}">${sh.name}</span>
+                      <span class="px-2 py-0.5 rounded text-xs font-bold ${on ? 'text-white' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}" style="${on ? `background:${sh.color}` : ''}">${on ? '保護中' : '未開啟'}</span>
+                    </div>
+                    <p class="text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml(sh.desc)}</p>
+                  </button>`;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      ` : sub === 'gyms' ? `
         <!-- Built-in 24/7 Fitness Branch Equipment Directory -->
         ${GYM_PRESETS.map(preset => {
           const isAct = state.activeGym === preset.name;
@@ -884,7 +945,7 @@ function renderStudioTab() {
                 </select>
               </div>
 
-              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-0.5">
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 ${visMachines.map(m => {
                   const primaryExId = (m.exIds || [])[0] || '';
                   const primaryEx = primaryExId ? EX_MAP[primaryExId] : null;
@@ -932,7 +993,7 @@ function renderStudioTab() {
                   <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('building', 'w-4 h-4 text-[#4f46e5]')}${escapeHtml(gymName)} <span class="px-2 py-0.5 rounded-md text-xs font-mono bg-[var(--secondary)]">${list.length} 台器械</span></h3>
                   <button data-set-active-gym="${escapeHtml(gymName)}" class="px-3 py-1 rounded-lg text-xs font-semibold border ${state.activeGym === gymName ? 'text-white border-[#059669]' : 'btn-ghost'}" style="${state.activeGym === gymName ? 'background:#059669' : ''}">${state.activeGym === gymName ? '目前使用中場館' : '設為目前所在場館'}</button>
                 </div>
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[460px] overflow-y-auto pr-0.5">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   ${[...list].sort((a, b) => (Boolean(formatVariantSpecs(b.v) || b.v.photo) ? 1 : 0) - (Boolean(formatVariantSpecs(a.v) || a.v.photo) ? 1 : 0)).map(({ ex, v }) => {
                     const mc = MUSCLE_MAP[ex.muscle]?.color || '#4f46e5';
                     const useCompactIcon = list.length > 12 && !v.photo;
@@ -1065,7 +1126,19 @@ function renderStudioTab() {
             </section>
 
             <section class="lg:col-span-5 surface-card rounded-2xl p-5 space-y-4">
-              <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('smartphone', 'w-4 h-4 text-[#059669]')}iOS 主畫面安裝與系統設定</h3>
+              <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('smartphone', 'w-4 h-4 text-[#059669]')}外觀主題與系統設定</h3>
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
+                <div class="font-bold flex items-center gap-1.5">${ic('palette', 'w-3.5 h-3.5')}介面視覺風格</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${THEMES.map(th => {
+                    const act = th.id === state.theme;
+                    return `<button type="button" data-studio-theme="${th.id}" class="py-2 px-1.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${act ? 'text-white shadow-sm' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--accent)]'}" style="${act ? `background:${th.accent}; border-color:${th.accent}` : ''}">
+                      <span class="w-3 h-3 rounded-full border border-white/40 shrink-0" style="background:linear-gradient(135deg, ${th.preview[0]} 45%, ${th.preview[2]} 55%)"></span>
+                      <span class="truncate">${th.name}</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+              </div>
               <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs">
                 <div class="min-w-0">
                   <div class="font-bold flex items-center gap-1.5">${ic('refresh', 'w-3.5 h-3.5 text-[#059669]')}目前版本 v${APP_VERSION}</div>

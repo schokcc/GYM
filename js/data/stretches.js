@@ -16,13 +16,13 @@ const STRETCH_PARTS = [
 const STRETCHES = [
   // NECK (4) — sensitive small muscles: 25–30s per side
   { id: 'st_neck_side', name: '側頸上斜方伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 25, sides: true, pose: 'st_neck', level: '舒緩',
-    cues: ['坐姿或站姿挺胸，右手輕扶左側頭頂溫和往右側傾。', '左肩主動下沉遠離耳朵，切勿用力硬扳。', '每側停留到換邊提示再換，配合深呼吸。'], breathing: '呼氣時讓對側肩膀更放鬆下沉' },
+    cues: ['坐姿或站姿挺胸，右手輕扶左側頭頂溫和往右側傾。', '左肩主動下沉遠離耳朵，切勿用力硬扳。', '每側停留到換邊提示再換，配合深呼吸。'], breathing: '呼氣時讓對側肩膀更放鬆下沉', caution: '手僅輕放頭側借自然重力，切勿用力硬扳；若出現手臂麻電或頭暈請立即停止。' },
   { id: 'st_levator_scap', name: '提肩胛肌斜下伸展', part: 'neck', muscles: ['shoulders', 'back'], duration: 25, sides: true, pose: 'st_levator_scap', level: '舒緩',
     cues: ['頭向右轉 45° 後低頭看向右側腋下（聞腋下姿勢）。', '右手輕壓後腦勺上方，感受左後頸至肩胛上角拉伸。', '極度適合緩解肩頸僵硬與聳肩痠痛。'], breathing: '深吸 4 秒，呼氣 6 秒釋放頸後緊繃' },
   { id: 'st_chin_tuck', name: '收下巴頸後深層延展', part: 'neck', muscles: ['back'], duration: 30, sides: false, pose: 'st_chin_tuck', level: '舒緩',
-    cues: ['水平向後收下巴擠出雙下巴感，同時頭頂像被繩子向上拉長。', '雙手十指交扣輕放後腦勺，溫和低頭拉長枕骨下肌群。', '有助修正烏龜頸與前引頭姿態。'], breathing: '自然平順呼吸，穩定停留到提示音結束' },
+    cues: ['水平向後收下巴擠出雙下巴感，同時頭頂像被繩子向上拉長。', '雙手十指交扣輕放後腦勺，溫和低頭拉長枕骨下肌群。', '有助修正烏龜頸與前引頭姿態。'], breathing: '自然平順呼吸，穩定停留到提示音結束', caution: '水平向後收下巴即可，勿猛力低頭壓迫頸椎前側。' },
   { id: 'st_neck_chest_open', name: '鎖骨與頸前肌開展', part: 'neck', muscles: ['chest', 'shoulders'], duration: 25, sides: true, pose: 'st_neck_chest_open', level: '舒緩',
-    cues: ['雙手重疊輕壓在左側鎖骨下方固定皮膚。', '頭緩慢向右後上方仰望，感受左前頸胸鎖乳突肌溫和拉長。', '切勿過度後折頸椎，保持溫和張力。'], breathing: '緩慢鼻吸口吐，每側停留到換邊提示' },
+    cues: ['雙手重疊輕壓在左側鎖骨下方固定皮膚。', '頭緩慢向右後上方仰望，感受左前頸胸鎖乳突肌溫和拉長。', '切勿過度後折頸椎，保持溫和張力。'], breathing: '緩慢鼻吸口吐，每側停留到換邊提示', caution: '僅微仰拉伸前頸皮膚與筋膜，頸椎退化或頭暈者勿過度後仰。' },
 
   // CHEST & SHOULDERS (5)
   { id: 'st_door_chest', name: '門框 / 扶牆胸大肌伸展', part: 'chest_shoulder', muscles: ['chest', 'shoulders'], duration: 25, sides: true, pose: 'st_door_chest', level: '基礎',
@@ -44,7 +44,7 @@ const STRETCHES = [
   { id: 'st_thread_needle', name: '穿針引線胸椎旋轉', part: 'back', muscles: ['back', 'shoulders'], duration: 30, sides: true, pose: 'st_thread_needle', level: '基礎',
     cues: ['四足跪姿，右手穿過左手與左膝之間滑向遠側，右肩與右臉頰輕放墊上。', '骨盆保持正中不歪斜，左手可向前伸直或輕撐地板微推。', '深度舒緩肩胛骨內側與中背緊繃。'], breathing: '呼氣時讓肩膀與上背自然放鬆下沉' },
   { id: 'st_knee_to_chest', name: '仰臥抱膝下背減壓', part: 'back', muscles: ['back', 'legs'], duration: 35, sides: false, pose: 'st_knee_hug', level: '舒緩',
-    cues: ['仰躺於墊上，雙手環抱小腿將雙膝溫和拉向胸口。', '整個下背與薦骨平穩貼地，可輕微左右搖晃按摩腰部肌群。', '硬舉、深蹲或久站後的必備腰椎減壓動作。'], breathing: '深吸緩吐，感受下背完全卸力' },
+    cues: ['仰躺於墊上，雙手環抱小腿將雙膝溫和拉向胸口。', '整個下背與薦骨平穩貼地，可輕微左右搖晃按摩腰部肌群。', '硬舉、深蹲或久站後的必備腰椎減壓動作。'], breathing: '深吸緩吐，感受下背完全卸力', caution: '急性椎間盤突出（屈曲痛）者請縮短抱膝幅度或改做瑜珈磚支撐橋式。' },
   { id: 'st_supine_twist', name: '仰臥脊柱扭轉放鬆', part: 'back', muscles: ['back', 'core', 'legs'], duration: 30, sides: true, pose: 'st_supine_twist', level: '舒緩',
     cues: ['仰躺舉起右膝，用左手輕引右膝倒向身體左側。', '右肩保持平貼地面，右手向右展開，視線看向右手指尖。', '同時釋放腰方肌、臀外側與胸椎壓力。'], breathing: '每次呼氣讓膝蓋因重力更接近地面', caution: '急性椎間盤突出或坐骨神經放射痛期間，請減小扭轉角度或改做「瑜珈磚支撐橋式」減壓。' },
 
@@ -92,7 +92,7 @@ const STRETCHES = [
   { id: 'st_cobra', name: '眼鏡蛇式腹直肌伸展', part: 'core', muscles: ['core', 'chest'], duration: 30, sides: false, pose: 'st_cobra', level: '基礎',
     cues: ['俯臥雙手撐於胸側，骨盆與恥骨貼實墊面。', '呼氣溫和推起上半身開胸，肩膀下沉遠離耳朵，視線平視前方。', '若腰部有擠壓感可改為前臂撐地（人面獅身式）。'], breathing: '吸氣延展腹部前側，呼氣放鬆肩頸', caution: '手肘微彎夾近肋骨、主動用上背肌群拉長胸椎，切勿聳肩用雙手把腰椎折凹；腰椎滑脫或伸展痛者改做前臂撐地人面獅身式。' },
   { id: 'st_side_bend', name: '側腰腹斜肌與肋間延展', part: 'core', muscles: ['core', 'back'], duration: 25, sides: true, pose: 'st_side_bend', level: '舒緩',
-    cues: ['站姿或跪姿，右手高舉貼耳，向左側畫弧彎曲軀幹。', '保持身體在同一個側面平面，不向前駝背也不歪臀。', '拉開整個腹斜肌、腰方肌與背闊肌外側線。'], breathing: '吸氣把空氣送入拉開的右側肋骨' },
+    cues: ['站姿或跪姿，右手高舉貼耳，向左側畫弧彎曲軀幹。', '保持身體在同一個側面平面，不向前駝背也不歪臀。', '拉開整個腹斜肌、腰方肌與背闊肌外側線。'], breathing: '吸氣把空氣送入拉開的右側肋骨', caution: '保持骨盆正向不前傾折腰，側彎至側腰溫和延展即可。' },
   { id: 'st_happy_baby', name: '快樂嬰兒式骨盆與全身減壓', part: 'core', muscles: ['legs', 'back', 'core'], duration: 35, sides: false, pose: 'st_happy_baby', level: '舒緩',
     cues: ['仰躺屈膝分開，雙手抓腳掌外側或小腿，腳底朝向天花板。', '溫和將雙膝往腋下方向引導，整個尾骨與下背平貼墊面。', '睡前與大重量腿日後絕佳的深度放鬆收尾。'], breathing: '長吸慢吐，全身肌肉完全沉入地板' },
 

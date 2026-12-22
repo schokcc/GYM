@@ -398,7 +398,7 @@ const EXERCISES_PART1 = [
     muscle: 'back', secondary: ['arms', 'core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'one_arm_row',
     defaultSets: 4, defaultReps: 10, defaultWeight: 18, unit: '下',
     primaryMuscles: ['背闊肌', '中下斜方肌', '菱形肌'], secondaryMuscles: ['後束三角肌', '肱二頭肌', '腹斜肌（抗旋轉）'],
-    tags: ['pull', 'gripHeavy', 'backCompound'], breathing: '下放吸氣 · 拉起呼氣',
+    tags: ['pull', 'gripHeavy', 'backCompound', 'unilateral'], breathing: '下放吸氣 · 拉起呼氣',
     guide: {
       setup: '一手一膝穩撐於平椅，另一腳穩踩地面，背部保持水平打直、頸椎中立，持鈴手自然垂下讓背闊肌微伸展。',
       concentric: '呼氣先微收肩胛，想像用手肘向「同側臀部口袋」方向畫弧拉起，頂峰擠壓背闊肌 1 秒。',
@@ -902,7 +902,7 @@ const EXERCISES_PART1 = [
     muscle: 'shoulders', secondary: [], equipment: 'cable', type: 'isolation', difficulty: '入門', pose: 'cable_lat_raise',
     defaultSets: 4, defaultReps: 15, defaultWeight: 5, unit: '下',
     primaryMuscles: ['中束三角肌（底部高張力）'], secondaryMuscles: ['岡上肌', '核心抗側屈'],
-    tags: ['lateralDelt'], breathing: '下放吸氣 · 側舉呼氣',
+    tags: ['lateralDelt', 'unilateral'], breathing: '下放吸氣 · 側舉呼氣',
     guide: {
       setup: '將滑輪調至手腕高度（約大腿中段，比貼地更能對齊力線），側身站於滑輪旁，外側手抓把手置於體前或體後。',
       concentric: '呼氣沉肩不晃身，沿肩胛平面向外側畫弧抬起至與肩同高，感受從起點就滿載的中束張力。',
@@ -997,7 +997,7 @@ const EXERCISES_PART1 = [
     muscle: 'shoulders', secondary: ['legs', 'core', 'arms'], equipment: 'kettlebell', type: 'compound', difficulty: '進階', pose: 'kb_clean_press',
     defaultSets: 4, defaultReps: 8, defaultWeight: 12, unit: '下',
     primaryMuscles: ['前束與中束三角肌'], secondaryMuscles: ['肱三頭肌', '臀肌與腿後側（上搏段）', '腹斜肌（抗側屈）'],
-    tags: ['overheadPress', 'heavyCompound', 'anteriorDelt', 'push'], breathing: '架式吸氣 · 推舉呼氣',
+    tags: ['overheadPress', 'heavyCompound', 'anteriorDelt', 'push', 'unilateral'], breathing: '架式吸氣 · 推舉呼氣',
     guide: {
       setup: '壺鈴置於雙腳前，屈髖單手握把，藉由髖部爆發伸展將壺鈴順暢貼身翻至胸前架式（手腕打直、前臂貼肋骨）。',
       concentric: '夾緊臀部與核心，呼氣旋轉前臂將壺鈴垂直推舉過頭，頂端二頭肌貼近耳側且身體不側歪。',
@@ -1178,7 +1178,7 @@ const EXERCISES_PART2 = [
     muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '入門', pose: 'concentration_curl',
     defaultSets: 3, defaultReps: 12, defaultWeight: 10, unit: '下',
     primaryMuscles: ['肱二頭肌短頭（肌峰雕塑）'], secondaryMuscles: ['肱肌'],
-    tags: ['bicepsIsolation'], breathing: '下放吸氣 · 彎舉呼氣',
+    tags: ['bicepsIsolation', 'unilateral'], breathing: '下放吸氣 · 彎舉呼氣',
     guide: {
       setup: '坐於平椅邊緣、雙腿分開前傾，將持鈴側的手肘後側穩穩抵在同側大腿內側，另一手撐於對側膝上穩定。',
       concentric: '呼氣將啞鈴往對側胸口方向孤立彎舉並外旋小指朝上，頂峰用力擠壓肌峰 1.5 秒。',
@@ -1866,7 +1866,7 @@ const EXERCISES_PART2 = [
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'glute_bridge',
     defaultSets: 3, defaultReps: 16, defaultWeight: 0, unit: '下',
     primaryMuscles: ['臀大肌'], secondaryMuscles: ['腿後側肌群', '核心深層穩定'],
-    tags: ['glute', 'hinge'], breathing: '下放吸氣 · 頂起呼氣',
+    tags: ['glute', 'hinge', 'unilateral'], breathing: '下放吸氣 · 頂起呼氣',
     guide: {
       setup: '仰躺屈膝、腳跟距臀約一手掌距離，雙腳與髖同寬，先做微骨盆後傾把下背壓貼地板。',
       concentric: '呼氣腳跟踩地、靠臀大肌發力將骨盆推起至肩髖膝成一直線，頂端用力夾臀停頓 2 秒（進階可抬起單腿執行）。',
@@ -2380,7 +2380,7 @@ const EXERCISES_PART3_HYBRID = [
     defaultSets: 4, defaultReps: 8, defaultWeight: 0, unit: '下',
     energySystem: '側向彈力與單腿穩定（休 90 秒）', impactLevel: 'medium',
     primaryMuscles: ['臀中肌', '臀大肌', '股四頭肌'], secondaryMuscles: ['大腿內收肌', '踝關節穩定肌'],
-    tags: ['plyometric', 'powerCompound', 'legPower'], breathing: '推蹬呼氣 · 穩定吸氣',
+    tags: ['plyometric', 'powerCompound', 'legPower', 'unilateral'], breathing: '推蹬呼氣 · 穩定吸氣',
     guide: {
       setup: '單腳微蹲站立、重心壓於支撐腳中足，軀幹微前傾保持核心緊繃，對側手自然前擺。',
       concentric: '支撐腳外側強力蹬地，將身體水平側跳至另一側，追求「跳遠與穩定」而非盲目跳高。',
@@ -2461,7 +2461,7 @@ const EXERCISES_PART3_HYBRID = [
     defaultSets: 4, defaultReps: 6, defaultWeight: 5, unit: '下',
     energySystem: '旋轉爆發力（左右各 6 下 · 休 90 秒）', impactLevel: 'low',
     primaryMuscles: ['腹內外斜肌', '臀部旋轉肌群'], secondaryMuscles: ['胸大肌', '肩部穩定肌'],
-    tags: ['powerCompound', 'upperPower'], breathing: '蓄力吸氣 · 轉體拋出呼氣',
+    tags: ['powerCompound', 'upperPower', 'unilateral'], breathing: '蓄力吸氣 · 轉體拋出呼氣',
     guide: {
       setup: '側身面向堅固實心牆面約 2 公尺站立，雙腳略寬於肩採微蹲運動員姿，雙手持藥球置於遠牆側髖旁。',
       concentric: '後腳掌蹬地轉髖發起力量，依序帶動骨盆、核心胸椎與雙臂，將藥球橫向全力拋撞牆面。',
@@ -2522,7 +2522,7 @@ const EXERCISES_PART3_HYBRID = [
     defaultSets: 4, defaultReps: 6, defaultWeight: 16, unit: '下',
     energySystem: '單邊爆發與心肺（左右各 6 下 · 休 2 分）', impactLevel: 'low',
     primaryMuscles: ['臀大肌', '膕繩肌', '肩部三角肌'], secondaryMuscles: ['核心抗旋肌群', '背闊肌', '前臂握力'],
-    tags: ['powerCompound', 'cnsHeavy', 'gripHeavy', 'overheadPress'], breathing: '擺盪吸氣 · 頂端鎖定銳利呼氣',
+    tags: ['powerCompound', 'cnsHeavy', 'gripHeavy', 'overheadPress', 'unilateral'], breathing: '擺盪吸氣 · 頂端鎖定銳利呼氣',
     guide: {
       setup: '雙腳略寬於肩站立，單手持壺鈴從雙腿間往後做髖鉸鏈擺盪蓄力，背部平直、對側手臂自然外展平衡。',
       concentric: '臀部爆發前推帶起壺鈴，待壺鈴上飄過胸高時手肘微拉貼近身體，順勢「手掌向前上方穿過把手」輕柔鎖定於過頭垂直線。',
@@ -2670,7 +2670,7 @@ const EXERCISES_PART3_HYBRID = [
     energySystem: 'Zone 2–3 心肺與臀腿耐力', impactLevel: 'low',
     fatigueMuscles: ['legs'],
     primaryMuscles: ['心肺系統', '臀大肌', '股四頭肌'], secondaryMuscles: ['小腿肌群', '核心穩定肌'],
-    tags: ['cardioLowImpact', 'aerobic'], breathing: '穩步規律呼吸',
+    tags: ['cardioLowImpact', 'aerobic', 'unilateral'], breathing: '穩步規律呼吸',
     guide: {
       setup: '選擇能保持抬頭挺胸的階梯速度（初學 4–6 檔），雙手僅「指尖輕觸扶手維持平衡」，切勿把手臂撐在面板上。',
       concentric: '全腳掌完整踩上每一個階梯，以腳跟與中足發力向上蹬起（啟動臀大肌），保持核心收緊不駝背。',
@@ -3076,7 +3076,7 @@ const EXERCISES_PART4_EVERYDAY = [
     defaultSets: 3, defaultReps: 10, defaultWeight: 20, unit: '下',
     fatigueMuscles: ['shoulders', 'chest', 'core'],
     primaryMuscles: ['三角肌前束', '上胸肌', '前鋸肌'], secondaryMuscles: ['肱三頭肌', '核心抗旋肌群'],
-    tags: ['push', 'verticalPush', 'coreFatigue', 'overheadPress', 'anteriorDelt'], breathing: '下放吸氣 · 斜前上推呼氣',
+    tags: ['push', 'verticalPush', 'coreFatigue', 'overheadPress', 'anteriorDelt', 'unilateral'], breathing: '下放吸氣 · 斜前上推呼氣',
     guide: {
       setup: '將槓鈴一端固定於地雷管座或牆角，站姿或高跪姿單手持槓端於同側肩前，手肘自然收於身體前側，核心與臀部收緊抗旋轉。',
       concentric: '沿著約 45 度弧線順暢向前上方推出，頂端可順勢輕微前伸肩胛（啟動前鋸肌穩定肩胛骨），對肩峰夾擠者極度友善。',
@@ -3296,7 +3296,7 @@ const EXERCISES_PART4_EVERYDAY = [
     defaultSets: 3, defaultReps: 30, defaultWeight: 18, unit: '秒',
     fatigueMuscles: ['core', 'arms'],
     primaryMuscles: ['腹斜肌（對側抗側屈）', '腰方肌', '核心深層穩定肌'], secondaryMuscles: ['前臂握力', '臀中肌', '上斜方肌'],
-    tags: ['coreFatigue', 'gripHeavy', 'cardioLowImpact'], breathing: '短促腹壓呼吸保持軀幹直立',
+    tags: ['coreFatigue', 'gripHeavy', 'cardioLowImpact', 'unilateral'], breathing: '短促腹壓呼吸保持軀幹直立',
     guide: {
       setup: '僅以「單手」提起一只中重啞鈴或壺鈴（如提重行李箱般置於體側），刻意對抗單側重力保持雙肩完全水平、身體絕不偏向負重側或反向歪斜。',
       concentric: '核心收緊、目光平視前方，以穩定俐落的步伐向前行走 25–40 秒（約 20–30 公尺），換手執行對稱組數。',

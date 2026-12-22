@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '11.7.1';
+const APP_VERSION = '12.1.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -1584,6 +1584,11 @@ function computeSessionProfile(queue) {
   const exercises = [];
   let spinalSets = 0, shoulderFrontSets = 0, elbowSets = 0, gripSets = 0, kneeSets = 0, calfSets = 0, totalEffectiveSets = 0;
   let spinalHeavyNames = [], coreFatigueNames = [], triIsoNames = [], biIsoNames = [], hamIsoNames = [], quadIsoNames = [], hiitNames = [], heavyLegNames = [];
+  const jContrib = { spine: [], shoulderFront: [], elbow: [], grip: [], knee: [] };
+  const pushContrib = (jid, ex, workSets, eqW, mult = 1) => {
+    const load = roundJointSets(workSets * eqW * mult);
+    if (load > 0) jContrib[jid].push({ id: ex.id, name: ex.name, sets: workSets, eqW, mult, load });
+  };
 
   (queue || []).forEach(q => {
     const ex = EX_MAP[q.id];
@@ -1595,12 +1600,12 @@ function computeSessionProfile(queue) {
     if (hasTag(ex, 'calfIsolation')) calfSets += workSets;
     else if (muscleSets[ex.muscle] !== undefined) muscleSets[ex.muscle] += workSets;
 
-    if (hasTag(ex, 'spinalLoad')) { spinalSets += workSets * eqW; spinalHeavyNames.push(ex.name); }
-    if (hasTag(ex, 'heavyPress') || hasTag(ex, 'overheadPress') || hasTag(ex, 'anteriorDelt')) shoulderFrontSets += workSets * eqW;
-    if (hasTag(ex, 'tricepsIsolation') || hasTag(ex, 'bicepsIsolation')) elbowSets += workSets * eqW;
-    else if (hasTag(ex, 'heavyPress') || hasTag(ex, 'backCompound')) elbowSets += workSets * 0.5 * eqW;
-    if (hasTag(ex, 'gripHeavy')) gripSets += workSets * eqW;
-    if (hasTag(ex, 'legCompound') || hasTag(ex, 'plyometric') || hasTag(ex, 'quadIsolation') || hasTag(ex, 'runningImpact')) kneeSets += workSets * eqW;
+    if (hasTag(ex, 'spinalLoad')) { spinalSets += workSets * eqW; spinalHeavyNames.push(ex.name); pushContrib('spine', ex, workSets, eqW, 1); }
+    if (hasTag(ex, 'heavyPress') || hasTag(ex, 'overheadPress') || hasTag(ex, 'anteriorDelt')) { shoulderFrontSets += workSets * eqW; pushContrib('shoulderFront', ex, workSets, eqW, 1); }
+    if (hasTag(ex, 'tricepsIsolation') || hasTag(ex, 'bicepsIsolation')) { elbowSets += workSets * eqW; pushContrib('elbow', ex, workSets, eqW, 1); }
+    else if (hasTag(ex, 'heavyPress') || hasTag(ex, 'backCompound')) { elbowSets += workSets * 0.5 * eqW; pushContrib('elbow', ex, workSets, eqW, 0.5); }
+    if (hasTag(ex, 'gripHeavy')) { gripSets += workSets * eqW; pushContrib('grip', ex, workSets, eqW, 1); }
+    if (hasTag(ex, 'legCompound') || hasTag(ex, 'plyometric') || hasTag(ex, 'quadIsolation') || hasTag(ex, 'runningImpact')) { kneeSets += workSets * eqW; pushContrib('knee', ex, workSets, eqW, 1); }
 
     if (hasTag(ex, 'coreFatigue')) coreFatigueNames.push(ex.name);
     if (hasTag(ex, 'tricepsIsolation')) triIsoNames.push(ex.name);
@@ -1614,11 +1619,11 @@ function computeSessionProfile(queue) {
   const meso = getMesocyclePhase();
   const capMult = meso.isDeload ? 0.7 : 1;
   const joints = [
-    { id: 'spine', ...JOINT_CAPS.spine, sets: roundJointSets(spinalSets) },
-    { id: 'shoulderFront', ...JOINT_CAPS.shoulderFront, sets: roundJointSets(shoulderFrontSets) },
-    { id: 'elbow', ...JOINT_CAPS.elbow, sets: roundJointSets(elbowSets) },
-    { id: 'grip', ...JOINT_CAPS.grip, sets: roundJointSets(gripSets) },
-    { id: 'knee', ...JOINT_CAPS.knee, sets: roundJointSets(kneeSets) }
+    { id: 'spine', ...JOINT_CAPS.spine, sets: roundJointSets(spinalSets), contributors: jContrib.spine },
+    { id: 'shoulderFront', ...JOINT_CAPS.shoulderFront, sets: roundJointSets(shoulderFrontSets), contributors: jContrib.shoulderFront },
+    { id: 'elbow', ...JOINT_CAPS.elbow, sets: roundJointSets(elbowSets), contributors: jContrib.elbow },
+    { id: 'grip', ...JOINT_CAPS.grip, sets: roundJointSets(gripSets), contributors: jContrib.grip },
+    { id: 'knee', ...JOINT_CAPS.knee, sets: roundJointSets(kneeSets), contributors: jContrib.knee }
   ].map(j => {
     const effCap = Math.max(2, Math.round(j.cap * capMult));
     const hardCap = Math.max(effCap + 2, Math.ceil(effCap * 1.3));
@@ -1970,17 +1975,51 @@ function getWholeSessionSuggestions(queue, fallbackAnchor, activeEquip) {
       });
     });
 
-    // Dynamic rule-based expansion across ALL equipment (so machine/barbell/smith/cable variants are all recognized!)
-    const primarySrc = anchorEx;
+    // Dynamic rule-based expansion across ALL equipment
+    // For antagonist: evaluate WHOLE-SESSION imbalances (not just last anchor!), so adding core at the end won't hide a 10-set chest vs 0-set back deficit!
+    const evalSources = key === 'antagonist' ? sourceExercises : [anchorEx];
+    const deficitMap = { back: 0, chest: 0, quad: 0, postChain: 0, bi: 0, tri: 0 };
+    if (key === 'antagonist' && queue.length > 0) {
+      let cPush = 0, cPull = 0, cQuad = 0, cPost = 0, cBi = 0, cTri = 0;
+      (queue || []).forEach(q => {
+        const qex = EX_MAP[q.id]; if (!qex || isCardioEx(qex)) return;
+        const ws = Array.isArray(q.sets) ? (countEffectiveSets(q.sets) || q.sets.length) : (qex.defaultSets || 3);
+        const qz = getZones(qex);
+        if (qex.muscle === 'chest' || (qex.muscle === 'shoulders' && hasTag(qex, 'overheadPress'))) cPush += ws;
+        if (qex.muscle === 'back') cPull += ws;
+        if (hasAnyZone(qz, ['quad_rectus', 'quad_lat', 'quad_vmo'])) cQuad += ws;
+        if (hasAnyZone(qz, ['hamstrings', 'glute_max'])) cPost += ws;
+        if (hasAnyZone(qz, ['biceps'])) cBi += ws;
+        if (hasAnyZone(qz, ['triceps_long', 'triceps_lat'])) cTri += ws;
+      });
+      if (cPush > cPull) deficitMap.back = cPush - cPull;
+      if (cPull > cPush) deficitMap.chest = cPull - cPush;
+      if (cQuad > cPost) deficitMap.postChain = cQuad - cPost;
+      if (cPost > cQuad) deficitMap.quad = cPost - cQuad;
+      if (cBi > cTri) deficitMap.tri = cBi - cTri;
+      if (cTri > cBi) deficitMap.bi = cTri - cBi;
+    }
+
     EXERCISES.forEach(ex => {
       if (curatedSet.has(ex.id) || queueIds.includes(ex.id) || ex.id === anchorEx.id) return;
       if (gymName && !isExerciseAvailableAtGym(ex, gymName)) return;
       if (checkWholeSessionConflict(queue, ex, fallbackAnchor)) return;
-      if (!ruleFn(primarySrc, ex)) return;
+      const matchedSrc = evalSources.find(s => ruleFn(s, ex));
+      if (!matchedSrc) return;
       const eqBonus = (activeEquip !== 'all' && ex.equipment === activeEquip) ? 2 : 0;
       const gymBonus = (gymName && getGymMachinesForExercise(ex.id, gymName).length > 0) ? 1.5 : 0;
       const typeBonus = (key === 'multiAngle' && ex.type === 'compound') ? 0.6 : 0;
-      map.set(ex.id, { ex, score: 2 + eqBonus + gymBonus + typeBonus, reason: labelFn(primarySrc, ex) });
+      let deficitBonus = 0, deficitReason = null;
+      if (key === 'antagonist' && queue.length > 0) {
+        const ez = getZones(ex);
+        if (ex.muscle === 'back' && deficitMap.back > 0) { deficitBonus = Math.min(4, deficitMap.back * 0.5); deficitReason = `整套拮抗平衡：推舉領先 ${deficitMap.back} 組，優先補拉背維持張力平衡`; }
+        else if (ex.muscle === 'chest' && deficitMap.chest > 0) { deficitBonus = Math.min(4, deficitMap.chest * 0.5); deficitReason = `整套拮抗平衡：拉背領先 ${deficitMap.chest} 組，優先補胸推維持前後平衡`; }
+        else if (hasAnyZone(ez, ['hamstrings', 'glute_max']) && deficitMap.postChain > 0) { deficitBonus = Math.min(4, deficitMap.postChain * 0.5); deficitReason = `整套拮抗平衡：股四頭領先 ${deficitMap.postChain} 組，優先補後側鏈護膝`; }
+        else if (hasAnyZone(ez, ['quad_rectus', 'quad_lat', 'quad_vmo']) && deficitMap.quad > 0) { deficitBonus = Math.min(4, deficitMap.quad * 0.5); deficitReason = `整套拮抗平衡：後側鏈領先 ${deficitMap.quad} 組，優先補股四頭平衡`; }
+        else if (hasAnyZone(ez, ['triceps_long', 'triceps_lat']) && deficitMap.tri > 0) { deficitBonus = Math.min(3, deficitMap.tri * 0.4); deficitReason = `整套拮抗平衡：屈肘二頭領先 ${deficitMap.tri} 組，優先補伸肘三頭`; }
+        else if (hasAnyZone(ez, ['biceps']) && deficitMap.bi > 0) { deficitBonus = Math.min(3, deficitMap.bi * 0.4); deficitReason = `整套拮抗平衡：伸肘三頭領先 ${deficitMap.bi} 組，優先補屈肘二頭`; }
+      }
+      map.set(ex.id, { ex, score: 2 + eqBonus + gymBonus + typeBonus + deficitBonus, reason: deficitReason || labelFn(matchedSrc, ex) });
     });
 
     return Array.from(map.values()).sort((a, b) => b.score - a.score).slice(0, maxOut);

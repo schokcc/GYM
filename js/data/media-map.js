@@ -1859,10 +1859,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bw_tibialis_raise": {
-    "src": "rp",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bodyweight-calf-raise-start.webp",
-      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bodyweight-calf-raise-peak.webp"
+      "./assets/custom/tibialis_raise_0.webp",
+      "./assets/custom/tibialis_raise_1.webp"
     ]
   },
   "db_reverse_wrist_curl": {
@@ -1873,10 +1873,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bw_scapular_pushup": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/1.jpg"
+      "./assets/custom/scap_pushup_0.webp",
+      "./assets/custom/scap_pushup_1.webp"
     ]
   },
   "bw_prone_ytw": {
@@ -1928,17 +1928,17 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "mach_b_skip": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Linear_Acceleration_Wall_Drill/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Linear_Acceleration_Wall_Drill/1.jpg"
+      "./assets/custom/mach_b_skip_0.webp",
+      "./assets/custom/mach_b_skip_1.webp"
     ]
   },
   "mach_straight_leg_bound": {
-    "src": "fe",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Leg_Diagonal_Bound/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Leg_Diagonal_Bound/1.jpg"
+      "./assets/custom/mach_straight_bound_0.webp",
+      "./assets/custom/mach_straight_bound_1.webp"
     ]
   },
   "mach_carioca": {

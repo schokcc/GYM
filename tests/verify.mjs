@@ -131,6 +131,12 @@ for (const nid of ['bw_tibialis_raise','db_reverse_wrist_curl','bw_scapular_push
   assert(Boolean(env.EXERCISE_MEDIA_MAP[nid]), `New v11.6/v11.7 exercise has media: ${nid}`);
 }
 assert(code['js/data/stretches.js'].includes('tpl_mach_run_warmup'), 'Pre-run Mach Drill warmup template present');
+assert(fs.readFileSync('index.html', 'utf8').includes('id="hdr-live-clock"'), 'Sticky header live workout clock pill present');
+assert(code['js/engine/sync.js'].includes('function togglePauseWorkoutClock'), 'Explicit Start/Pause/Reset workout clock controls present');
+assert(code['js/ui/modals.js'].includes('function openSupersetPickerModal'), 'Superset A2 partner picker modal present');
+assert(code['js/ui/modals.js'].includes('function openJointLoadBreakdownModal'), 'Clickable joint load breakdown modal present');
+assert(code['js/engine/analytics.js'].includes('整套拮抗平衡：'), 'Whole-session antagonist deficit engine present');
+assert(code['js/engine/sync.js'].includes("mode = 'full'"), 'RAMP 3-min/6-min warmup mode present');
 assert(!code['js/engine/analytics.js'].includes("counts[secM] += eff * 0.5"), 'Weekly MEV-MAV secondary weight unified to 0.35');
 assert(code['js/engine/analytics.js'].includes("rehabStretches: ['st_figure4', 'st_supine_hamstring'"), 'Knee rehab stretches exclude pigeon torque');
 assert(code['js/data/stretches.js'].includes('caution:'), 'Clinical & yoga stretch cautions present');
@@ -208,5 +214,18 @@ for (const file of UI_SCAN_FILES) {
 }
 assert(unknownClassHits.length === 0, `Uncompiled Tailwind/CSS classes found (${unknownClassHits.length}): ${[...new Set(unknownClassHits)].slice(0, 15).join(', ')}`);
 
-console.log(`✅ GrowLab v11.1 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
+// 10. v12.1 3-Pillar Architecture & Dual-Column Picker Checks
+const indexHtml = fs.readFileSync('index.html', 'utf8');
+const tabsSrc = fs.readFileSync('js/ui/tabs.js', 'utf8');
+const modalsSrc = fs.readFileSync('js/ui/modals.js', 'utf8');
+const coachStudioSrc = fs.readFileSync('js/ui/tab-coach-studio.js', 'utf8');
+assert(!indexHtml.includes('data-tab="plan"'), 'index.html should not have deprecated plan nav button');
+assert(indexHtml.includes('id="hdr-theme-wrap" class="relative hidden lg:block"'), 'index.html should hide top theme dropdown on mobile <1024px');
+assert(tabsSrc.includes("grid-cols-3") && !tabsSrc.includes("{ id: 'plan'"), 'mobile bottom nav should be 3 clean pillars without plan');
+assert(modalsSrc.includes('function openExercisePickerModal'), 'modals.js should expose openExercisePickerModal');
+assert(coachStudioSrc.includes("id: 'recovery'") && coachStudioSrc.includes("id: 'progress'"), 'Coach tab should have 2 streamlined views (recovery & progress)');
+assert(coachStudioSrc.includes('data-studio-sub="schedule"') && coachStudioSrc.includes('data-studio-theme='), 'Studio tab should host schedule sub-tab and theme switcher');
+
+console.log(`✅ GrowLab v12.1 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
+
 

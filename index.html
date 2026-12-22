@@ -34,21 +34,24 @@
             <div id="hdr-gym-wrap" class="min-w-0 flex-1 sm:flex-initial max-w-[195px] sm:max-w-[235px]"></div>
           </div>
 
-          <!-- Desktop 5-Tab Navigation (Mobile uses Fixed 4-Tab Bottom Bar + Top-Right Settings Gear) -->
+          <!-- Desktop 3-Pillar + Settings Navigation (Mobile uses 3-Pillar Bottom Bar + Top-Right Settings Gear) -->
           <nav id="main-nav" class="hidden lg:flex items-center gap-1" aria-label="主要導覽">
             <button data-tab="train" class="nav-btn">訓練</button>
-            <button data-tab="plan" class="nav-btn">排程</button>
-            <button data-tab="stretch" class="nav-btn">拉筋</button>
-            <button data-tab="coach" class="nav-btn">分析</button>
+            <button data-tab="stretch" class="nav-btn">恢復</button>
+            <button data-tab="coach" class="nav-btn">數據</button>
             <button data-tab="studio" class="nav-btn">設定</button>
           </nav>
 
-          <!-- Compact Top-Right Utilities: Theme Swatch Dropdown + Rest Timer + Desktop Unit + Mobile-Only Settings -->
+          <!-- Compact Top-Right Utilities: Live Workout Clock + Desktop Theme Swatch + Rest Timer + Desktop Unit + Mobile-Only Settings -->
           <div class="flex items-center gap-1.5 shrink-0">
-            <div id="hdr-theme-wrap" class="relative"></div>
+            <button id="hdr-live-clock" title="點擊暫停／繼續訓練計時" class="hidden btn-ghost h-9 px-2 rounded-xl font-mono text-xs font-bold flex items-center gap-1.5">
+              <span id="hdr-clock-dot" class="w-2 h-2 rounded-full shrink-0" style="background:#10b981"></span>
+              <span id="hdr-clock-text">00:00</span>
+            </button>
+            <div id="hdr-theme-wrap" class="relative hidden lg:block"></div>
             <div id="rest-timer-pill"></div>
             <button id="hdr-unit-btn" title="點擊切換統計與體重單位 (kg / lbs)" class="hidden lg:flex items-center justify-center btn-ghost h-9 px-2.5 rounded-xl font-mono text-xs font-bold">kg</button>
-            <button id="hdr-studio-btn" title="設定、場館器械與資料同步" aria-label="設定" class="lg:hidden btn-ghost h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center"></button>
+            <button id="hdr-studio-btn" title="設定、週排程、場館器械與資料同步" aria-label="設定" class="lg:hidden btn-ghost h-9 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center"></button>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-// GrowLab v11.1 — UI Module: Train Catalog & Queue Panel
+// GrowLab v12.1 — UI Module: Train Catalog & Queue Panel
 'use strict';
 function renderTrainFocusStrip() {
   const meso = getMesocyclePhase();
@@ -15,33 +15,103 @@ function renderTrainFocusStrip() {
   const hSnap = getLatestHealthSnapshot();
   const hasHealthAlert = Boolean(hSnap.bpClass?.high || hSnap.isHighSteps);
 
+  const smartWeek = computeSmartWeekSchedule();
+  const weekDays = smartWeek.days;
+  const todayIdx = Math.max(0, weekDays.findIndex(d => d.isToday));
+  const selIdx = (typeof state.selectedPlanDayIdx === 'number' && state.selectedPlanDayIdx >= 0 && state.selectedPlanDayIdx <= 6)
+    ? state.selectedPlanDayIdx : todayIdx;
+  const selDay = weekDays[selIdx] || weekDays[todayIdx];
+  const trainedThisWeek = weekDays.filter(d => d.trained).length;
+  const scheduledDays = weekDays.filter(d => d.sched.id !== 'rest').length || 3;
+
   return `
     <section class="hero-panel rounded-2xl px-3.5 sm:px-4 py-3 space-y-2.5">
       <div class="flex items-center justify-between gap-2 flex-nowrap">
         <div class="flex items-center gap-2 min-w-0 flex-1">
           <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${totalSets > 0 ? '#10b981' : todaySplit.meta.color}"></span>
           ${totalSets > 0 ? `
-            <div class="flex items-center gap-2.5 flex-wrap font-mono text-xs sm:text-sm min-w-0">
+            <div class="flex items-center gap-2 flex-wrap font-mono text-xs sm:text-sm min-w-0">
               <span class="font-sans font-bold">進行中</span>
               <span><strong>${doneSets}/${totalSets}</strong> 組</span>
               ${liveVolKg > 0 ? `<span><strong id="hero-live-vol">${fmtVolume(liveVolKg)}</strong>${state.volumeUnit}</span>` : ''}
               ${liveCardioMin > 0 ? `<span><strong>${liveCardioMin}</strong>分有氧</span>` : ''}
-              <span id="hero-stopwatch" class="font-bold">${formatMMSS(state.workoutElapsedSec)}</span>
             </div>
           ` : `
             <div class="min-w-0 flex-1">
-              <div class="text-xs sm:text-sm font-bold truncate">${todaySplit.weekdayLabel} · ${escapeHtml(todaySplit.meta.label)} <span class="font-normal opacity-75 hidden sm:inline">（${EXERCISES.length} 項全能動作）</span></div>
+              <div class="text-xs sm:text-sm font-bold truncate">${todaySplit.weekdayLabel} · ${escapeHtml(todaySplit.meta.label)} <span class="font-mono font-normal opacity-75 text-[11px]">（本週 ${trainedThisWeek}/${scheduledDays} 日 · W${meso.currentWeek}/${meso.totalWeeks}）</span></div>
             </div>
           `}
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          ${meso.isDeload ? `<button id="focus-go-plan-deload" class="px-2 py-1 rounded-lg text-xs font-bold text-white" style="background:#0d9488">減量</button>` : ''}
-          ${state.injuryShields.length ? `<button id="focus-go-plan-inj" class="px-2 py-1 rounded-lg text-xs font-bold text-white flex items-center gap-1" style="background:#e11d48">${ic('shieldAlert', 'w-3 h-3')}${state.injuryShields.length}</button>` : ''}
-          ${totalSets > 0 ? `<button id="hero-abort-workout" title="取消並清空目前課表" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-white/25 hover:bg-[#e11d48]/85 hover:border-[#e11d48] text-white flex items-center gap-1 transition-colors">${ic('x', 'w-3.5 h-3.5')}取消</button>` : ''}
-          ${totalSets === 0 && todaySplit.dayCode !== 'rest' ? `<button id="hero-load-split" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-white flex items-center gap-1" style="background:var(--accent)">${ic('zap', 'w-3.5 h-3.5')}載入課表</button>` : ''}
-          ${totalSets === 0 ? `<button id="hero-open-drawer" class="lg:hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-white/25 hover:bg-white/10">日誌</button>` : ''}
-          ${totalSets === 0 ? `<button id="hero-edit-split" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-white/25 hover:bg-white/10">排程</button>` : ''}
+          ${meso.isDeload ? `<button id="focus-go-plan-deload" class="px-2 py-1 rounded-lg text-xs font-bold text-white whitespace-nowrap" style="background:#0d9488">減量</button>` : ''}
+          ${state.injuryShields.length ? `<button id="focus-go-plan-inj" class="px-2 py-1 rounded-lg text-xs font-bold text-white flex items-center gap-1 whitespace-nowrap" style="background:#e11d48">${ic('shieldAlert', 'w-3 h-3')}${state.injuryShields.length}</button>` : ''}
+          ${totalSets > 0 ? `<button id="hero-abort-workout" title="取消並清空目前課表" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-white/25 hover:bg-[#e11d48]/85 hover:border-[#e11d48] text-white flex items-center gap-1 transition-colors whitespace-nowrap">${ic('x', 'w-3.5 h-3.5')}取消</button>` : ''}
+          ${totalSets === 0 && todaySplit.dayCode !== 'rest' ? `<button id="hero-load-split" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-white flex items-center gap-1 whitespace-nowrap" style="background:var(--accent)">${ic('zap', 'w-3.5 h-3.5')}載入課表</button>` : ''}
+          ${totalSets === 0 ? `<button data-open-picker="templates" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-white/25 hover:bg-white/10 whitespace-nowrap">課表庫</button>` : ''}
         </div>
+      </div>
+
+      <!-- Compact 1-Row 7-Day Smart Calendar Strip -->
+      <div class="pt-1.5 border-t border-white/15 space-y-2">
+        <div class="grid grid-cols-7 gap-1">
+          ${weekDays.map(d => {
+            const isSel = state.planDayDrawerOpen && d.idx === selIdx;
+            const badgeMeta = d.trained ? (d.actualMeta || d.sched) : d.smartMeta;
+            return `
+              <button type="button" data-plan-select-day="${d.idx}" class="relative flex flex-col items-center gap-0.5 py-1 rounded-xl transition-all ${isSel ? 'ring-2 ring-white bg-white/15' : d.isToday ? 'ring-1 ring-white/45 bg-white/10' : 'bg-white/5 hover:bg-white/10'}">
+                <span class="text-[10px] font-mono leading-none ${isSel || d.isToday ? 'font-bold' : 'opacity-75'}">${d.shortLbl}</span>
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold" style="background:${d.trained ? '#10b981' : badgeMeta.id !== 'rest' ? `color-mix(in srgb, ${badgeMeta.color} 55%, rgba(148,163,184,0.2))` : 'rgba(148,163,184,0.16)'}; color:#ffffff">
+                  ${d.trained ? ic('check', 'w-3 h-3') : badgeMeta.short}
+                </span>
+                ${d.adapted ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#f59e0b]" title="${escapeHtml(d.adaptReason)}"></span>` : ''}
+              </button>`;
+          }).join('')}
+        </div>
+
+        ${state.planDayDrawerOpen ? `
+          <div class="p-2.5 rounded-xl bg-black/25 border border-white/15 space-y-2 text-xs fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold flex items-center gap-1.5 flex-wrap">
+                <span>${selDay.lbl}（${selDay.iso}）</span>
+                ${selDay.isToday ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-white/20">今天</span>` : ''}
+                ${selDay.trained ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#10b981] text-white">已完訓 · ${escapeHtml(selDay.actualMuscles.join('、') || selDay.actualMeta?.short || '')}</span>`
+                  : selDay.adapted ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#f59e0b] text-white">智慧順延：${escapeHtml(selDay.smartMeta.label)}</span>`
+                  : `<span class="px-1.5 py-0.5 rounded text-[10px] bg-white/15">排定：${escapeHtml(selDay.sched.label)}</span>`}
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${smartWeek.hasAnyAdapt ? `<button id="plan-smart-rebalance" class="px-2 py-1 rounded-lg bg-[#f59e0b] text-white text-[11px] font-semibold">依實練重排</button>` : ''}
+                ${!selDay.trained ? `
+                  <select data-split-day="${selDay.idx}" class="px-2 py-1 rounded-lg bg-black/30 border border-white/20 text-[11px] font-semibold text-white">
+                    ${SPLIT_DAY_OPTIONS.map(opt => `<option value="${opt.id}" ${selDay.schedCode === opt.id ? 'selected' : ''} style="color:#0f172a">${opt.label}</option>`).join('')}
+                  </select>
+                ` : ''}
+                ${selDay.iso <= formatDateISO(new Date()) ? `<button data-plan-quick-backfill="${selDay.iso}" class="px-2 py-1 rounded-lg bg-[#059669] text-white text-[11px] font-semibold hover:opacity-90">${selDay.trained ? '補記' : '30秒補錄'}</button>` : ''}
+              </div>
+            </div>
+            ${selDay.trained ? `
+              <div class="space-y-1.5">
+                ${selDay.dayLogs.map(log => `
+                  <div class="p-2 rounded-lg bg-black/25 border border-white/10 space-y-1">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="font-bold truncate">${escapeHtml(log.title || (log.muscles || []).map(m => MUSCLE_MAP[m]?.name || m).join('＋') || '訓練紀錄')}</span>
+                      <div class="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
+                        <span>${log.effectiveSets ?? log.totalSets}組 · ${log.durationMin}分</span>
+                        <button data-share-log="${log.id}" class="px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-sans font-semibold">圖卡</button>
+                        <button data-edit-log="${log.id}" class="px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-sans font-semibold">編輯</button>
+                        <button data-del-log="${log.id}" class="px-1.5 py-0.5 rounded bg-[#e11d48]/80 hover:bg-[#e11d48] text-white font-sans font-semibold">刪除</button>
+                      </div>
+                    </div>
+                    <div class="opacity-85 leading-snug text-[11px]">${(log.items || []).map(it => `${escapeHtml(EX_MAP[it.id]?.name || it.customName || it.id)} (${(it.sets || []).length}組)`).join(' · ')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="opacity-85 leading-relaxed text-[11px]">
+                ${selDay.adapted ? `${escapeHtml(selDay.adaptReason)}。` : selDay.sched.id === 'rest' ? '此日排定為休息恢復日，可執行 5 分鐘動態暖身或拉筋舒緩。' : `排定目標：${escapeHtml(selDay.sched.label)}；可調整分部或點擊「30秒補錄」。`}
+              </div>
+            `}
+          </div>
+        ` : ''}
       </div>
 
       <!-- Compact Collapsible Personal Goal Prescription (7 Presets + 1 Custom) -->
@@ -55,6 +125,7 @@ function renderTrainFocusStrip() {
           </button>
           <div class="flex items-center gap-1.5 shrink-0">
             ${activeGoal.id === 'custom' ? `<button id="hero-edit-custom-goal" class="px-2 py-1 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 text-[11px] font-bold">參數</button>` : ''}
+            <button data-open-warmup="1" title="課前動態暖身" class="px-2 py-1 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap">${ic(hasWarmupToday() ? 'check' : 'sparkles', 'w-3 h-3')}${hasWarmupToday() ? '已暖身' : '暖身'}</button>
           </div>
         </div>
         ${state.goalDrawerOpen ? `
@@ -223,11 +294,13 @@ function renderTrainCatalogResultsHTML(data) {
           const machineLabel = gymMachines.length
             ? (gymMachines.length === 1 ? `${gymMachines[0].brand} ${gymMachines[0].name}` : `${gymMachines[0].brand} 等 ${gymMachines.length} 台機`)
             : '';
+          const qPos = inQueue ? (state.queue.findIndex(q => q.id === ex.id) + 1) : 0;
           return `
-            <article class="surface-card ex-card rounded-2xl p-2.5 flex flex-col justify-between gap-2 min-w-0 overflow-hidden transition-all ${forbidden ? 'forbidden-card' : 'hover:shadow-md'}" style="border-left: 3.5px solid ${forbidden ? '#94a3b8' : mCol}">
+            <article class="surface-card ex-card rounded-2xl p-2.5 flex flex-col justify-between gap-2 min-w-0 overflow-hidden transition-all ${forbidden ? 'forbidden-card' : 'hover:shadow-md'}" style="border-left: 3.5px solid ${forbidden ? '#94a3b8' : inQueue ? '#059669' : mCol}">
               <div class="flex gap-2.5 items-center">
-                <button data-inspect="${ex.id}" class="w-16 h-14 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden hover:opacity-95" title="點擊查看教學與解剖圖">
+                <button data-inspect="${ex.id}" class="relative w-16 h-14 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden hover:opacity-95" title="點擊查看教學與解剖圖">
                   ${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, forbidden ? '#64748b' : mCol, Boolean(ex.isCustom))}
+                  ${qPos > 0 ? `<span class="absolute top-1 w-5 h-5 rounded-full text-[11px] font-extrabold font-mono text-white flex items-center justify-center shadow" style="left:4px;background:#059669">${qPos}</span>` : ''}
                 </button>
                 <div class="min-w-0 flex-1 space-y-0.5">
                   <div class="flex items-start justify-between gap-1">
@@ -243,11 +316,11 @@ function renderTrainCatalogResultsHTML(data) {
                   ${machineLabel ? `<div class="text-[11px] font-semibold truncate text-[#059669] flex items-center gap-1">${ic('building', 'w-3 h-3 shrink-0')}<span class="truncate">${escapeHtml(machineLabel)}</span></div>` : ''}
                 </div>
                 ${forbidden ? `<button data-add="${ex.id}" class="px-2 py-1.5 rounded-lg border border-[#e11d48]/50 text-[#e11d48] text-xs font-semibold shrink-0">原因</button>`
-                  : inQueue ? `<span class="px-2 py-1.5 rounded-lg text-xs font-semibold text-[#059669] shrink-0" style="background:color-mix(in srgb, #059669 12%, transparent)">${ic('check', 'w-3.5 h-3.5')}</span>`
+                  : inQueue ? `<span class="px-2 py-1.5 rounded-lg text-xs font-bold font-mono text-[#059669] shrink-0" style="background:color-mix(in srgb, #059669 12%, transparent)">#${qPos}</span>`
                   : `<button data-add="${ex.id}" class="px-2.5 py-1.5 rounded-lg text-white text-xs font-semibold shrink-0 flex items-center gap-0.5 hover:opacity-90" style="background:var(--accent)">${ic('plus', 'w-3.5 h-3.5')}加入</button>`}
               </div>
               ${forbidden ? `<div class="px-2 py-1 rounded-lg text-[11px] text-[#e11d48] leading-snug" style="background:color-mix(in srgb, #e11d48 8%, transparent)"><strong>${escapeHtml(forbidden.title)}：</strong>${escapeHtml(forbidden.reason)}</div>`
-                : caution ? `<div class="px-2 py-1 rounded-lg text-[11px] text-[#b45309] truncate" style="background:color-mix(in srgb, #d97706 9%, transparent)">${escapeHtml(caution)}</div>` : ''}
+                : caution ? `<div class="px-2 py-1 rounded-lg text-[11px] text-[#b45309] leading-snug" style="background:color-mix(in srgb, #d97706 9%, transparent)">${escapeHtml(caution)}</div>` : ''}
             </article>`;
         }).join('')}
       </div>
@@ -283,38 +356,199 @@ function updateTrainCatalogResultsOnly() {
   if (clearBtn) clearBtn.classList.toggle('hidden', !hasAny);
 }
 
+function renderTrainJointShieldBar(prof, wholeSug, anchor, showConceptFilters = false) {
+  const joints = prof?.joints || [];
+  const redCnt = joints.filter(j => j.overloaded).length;
+  const yelCnt = joints.filter(j => !j.overloaded && (j.softOverloaded || j.pct >= 75)).length;
+  const shCnt = (state.injuryShields || []).length;
+  const statusColor = redCnt > 0 ? '#e11d48' : yelCnt > 0 ? '#d97706' : '#059669';
+  const statusText = state.queue.length === 0
+    ? '關節監控待命'
+    : redCnt > 0 ? `紅鎖 ${redCnt} 關節`
+    : yelCnt > 0 ? `黃燈 ${yelCnt} 關節`
+    : `5 關節安全 (${prof.totalEffectiveSets}組)`;
+  const isOpen = Boolean(state.jointBarOpen);
+
+  return `
+    <section class="surface-card rounded-2xl overflow-hidden" style="border-left: 3px solid ${redCnt > 0 ? '#e11d48' : shCnt > 0 ? '#f59e0b' : 'var(--accent)'}">
+      <button type="button" data-toggle-joint-bar="1" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[var(--secondary)]/40 transition-colors">
+        <div class="flex items-center gap-2 min-w-0 flex-wrap text-xs">
+          <span class="w-2 h-2 rounded-full shrink-0" style="background:${statusColor}"></span>
+          <span class="font-bold whitespace-nowrap">整套監控</span>
+          <span class="font-mono font-semibold" style="color:${statusColor}">${statusText}</span>
+          <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap ${shCnt > 0 ? 'text-white' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}" style="${shCnt > 0 ? 'background:#e11d48' : ''}">護盾 ${shCnt > 0 ? shCnt : '關'}</span>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)] flex items-center gap-1 shrink-0 whitespace-nowrap">
+          <span>${isOpen ? '收起' : '展開'}</span>
+          <span class="transition-transform ${isOpen ? 'rotate-180' : ''}">${ic('chevDown', 'w-3.5 h-3.5')}</span>
+        </span>
+      </button>
+
+      ${isOpen ? `
+        <div class="p-3.5 border-t border-[var(--border)]/70 space-y-2.5 fade-in">
+          ${state.queue.length > 0 ? `
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              ${joints.map(j => {
+                const tierLbl = j.overloaded ? '紅鎖' : j.softOverloaded ? '黃燈' : '';
+                return `
+                <button type="button" data-joint-detail="${j.id}" title="點擊查看 ${j.name} 負荷明細與三級規則" class="text-left p-1.5 rounded-xl bg-[var(--background)] border hover:border-[var(--accent)] transition-colors ${j.overloaded ? 'border-[#e11d48]' : (j.softOverloaded || j.pct >= 75) ? 'border-[#d97706]' : 'border-[var(--border)]'} space-y-1">
+                  <div class="flex items-center justify-between gap-1 text-[11px]"><span class="font-semibold truncate">${j.name}</span><span class="font-mono font-bold shrink-0 ${j.overloaded ? 'text-[#e11d48]' : (j.softOverloaded || j.pct >= 75) ? 'text-[#d97706]' : ''}">${j.sets}/${j.cap}${tierLbl ? ` ${tierLbl}` : ''}</span></div>
+                  <div class="w-full h-1 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${j.pct}%; background:${j.overloaded ? '#e11d48' : (j.softOverloaded || j.pct >= 75) ? '#d97706' : j.color}"></div></div>
+                </button>`;
+              }).join('')}
+            </div>
+          ` : `<div class="text-[11px] text-[var(--muted-foreground)]">加入動作後將即時追蹤下背、肩前、肘關節、膝蓋與握力三級安全上限（點擊關節格可看組數拆解）。</div>`}
+
+          <!-- 1-Tap 5 Injury Shields -->
+          <div class="space-y-1.5 pt-1 border-t border-[var(--border)]/60">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-bold text-[var(--muted-foreground)] flex items-center gap-1">${ic('shieldAlert', 'w-3 h-3 text-[#e11d48]')}傷痛保護護盾（一鍵排除高風險動作）</span>
+              ${shCnt > 0 ? `<button type="button" data-clear-injuries="1" class="text-[#e11d48] font-semibold hover:underline">全部解除</button>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${INJURY_SHIELDS.map(sh => {
+                const on = state.injuryShields.includes(sh.id);
+                return `<button type="button" data-injury-toggle="${sh.id}" title="${escapeHtml(sh.desc)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${on ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${on ? `background:${sh.color}; border-color:${sh.color}` : ''}">${on ? '✓ ' : ''}${sh.name}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          ${showConceptFilters && (state.queue.length > 0 || anchor) ? `
+            <div class="flex flex-wrap gap-1 pt-1 border-t border-[var(--border)]/60">
+              ${[
+                { id: 'all', label: '全部', icon: 'layers', color: '#475569' },
+                { id: 'antagonist', label: `拮抗 (${wholeSug.antagonist.length})`, icon: 'refresh', color: '#0284c7' },
+                { id: 'surrounding', label: `穩定 (${wholeSug.surrounding.length})`, icon: 'shield', color: '#059669' },
+                { id: 'multiAngle', label: `多角 (${wholeSug.multiAngle.length})`, icon: 'target', color: '#4f46e5' },
+                { id: 'forbidden', label: `禁止 (${wholeSug.forbidden.length})`, icon: 'ban', color: '#e11d48' }
+              ].map(cf => {
+                const act = state.conceptFilter === cf.id;
+                return `<button data-concept-filter="${cf.id}" class="px-2 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${act ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${act ? `background:${cf.color}; border-color:${cf.color}` : ''}">${ic(cf.icon, 'w-3 h-3')}${cf.label}</button>`;
+              }).join('')}
+              ${state.queue.length === 0 && anchor ? `<button id="clear-anchor-btn" style="margin-left:auto" class="text-[11px] text-[var(--muted-foreground)] hover:text-[#e11d48]">清除基準</button>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+    </section>
+  `;
+}
+
+function renderTrainSmartRecommendationHTML() {
+  const rec = getSmartDayRecommendations(state.smartPickTodayId || null);
+  const activeToday = rec.todayChoices.find(c => c.tpl.id === rec.chosenTodayId) || rec.todayChoices[0];
+  if (!activeToday) return '';
+  const effIds = activeToday.adaptedIds || activeToday.tpl.ids || [];
+  const activePreset = getGymPreset(state.activeGym);
+  const previewItems = effIds.slice(0, 5).map(id => {
+    const ex = EX_MAP[id]; if (!ex) return null;
+    const gm = state.activeGym ? getGymMachinesForExercise(id, state.activeGym) : [];
+    return { name: ex.name, brand: gm.length ? gm[0].brand : '' };
+  }).filter(Boolean);
+
+  return `
+    <section class="surface-card rounded-2xl p-3.5 sm:p-4 space-y-2.5" style="border-top: 3px solid var(--accent)">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-xs sm:text-sm font-bold flex items-center gap-1.5">${ic('sparkles', 'w-4 h-4')}今日智慧推薦（${rec.todayLabel}）</h3>
+          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">
+            ${rec.yestTrained
+              ? `昨日已練：${escapeHtml(rec.yestMuscleNames.join('、'))}`
+              : `依恢復度、久未練部位與傷痛護盾動態推薦`}
+          </p>
+        </div>
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold text-[#059669] shrink-0" style="background:color-mix(in srgb, #059669 12%, transparent)">恢復 ${activeToday.avgRec}%</span>
+      </div>
+      ${state.activeGym ? `
+        <div class="px-2.5 py-1 rounded-xl text-[11px] font-semibold flex flex-wrap items-center justify-between gap-1 text-[#059669]" style="background:color-mix(in srgb, #059669 10%, var(--background)); border:1px solid color-mix(in srgb, #059669 30%, transparent)">
+          <span class="flex items-center gap-1 truncate">${ic('building', 'w-3 h-3 shrink-0')}${escapeHtml(activePreset?.shortName || state.activeGym)}</span>
+          <span>${activeToday.gymAdapt?.adaptedCount ? `已適配 ${activeToday.gymAdapt.adaptedCount} 項` : '100% 符合分店器械'}</span>
+        </div>
+      ` : ''}
+      ${rec.neglectedBanner ? `
+        <div class="px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 text-[#b45309]" style="background:color-mix(in srgb, #f59e0b 14%, var(--background)); border:1px solid color-mix(in srgb, #f59e0b 35%, transparent)">
+          ${ic('alert', 'w-3.5 h-3.5 shrink-0')}<span>${escapeHtml(rec.neglectedBanner)}</span>
+        </div>
+      ` : ''}
+      <div class="grid grid-cols-3 gap-1.5">
+        ${rec.todayChoices.map((c, idx) => {
+          const sel = c.tpl.id === activeToday.tpl.id;
+          const badge = idx === 0 ? '今日首選' : idx === 1 ? '肌力替換' : '有氧輕量';
+          const cCol = c.tpl.color || (idx === 0 ? '#2563eb' : idx === 1 ? '#7c3aed' : '#059669');
+          return `<button type="button" data-smart-today-pick="${c.tpl.id}" class="p-2 rounded-xl border text-left transition-all ${sel ? 'shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${sel ? `background:color-mix(in srgb, ${cCol} 10%, var(--card)); border-color:${cCol}` : ''}">
+            <div class="flex items-center justify-between gap-1 text-[10px] font-bold">
+              <span style="color:${cCol}">${badge}</span>
+              <span class="font-mono text-[var(--muted-foreground)]">${c.avgRec}%</span>
+            </div>
+            <div class="text-xs font-bold truncate mt-0.5 text-[var(--foreground)]">${escapeHtml(c.tpl.name)}</div>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="flex flex-wrap items-center gap-1 text-[11px] text-[var(--muted-foreground)]">
+        ${previewItems.map(p => `<span class="px-1.5 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">${escapeHtml(p.name)}</span>`).join('')}
+        ${effIds.length > 5 ? `<span>＋${effIds.length - 5} 項</span>` : ''}
+      </div>
+      <button type="button" data-smart-load-today="${activeToday.tpl.id}" class="w-full py-2.5 px-3 rounded-xl text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-95 shadow-sm" style="background:var(--accent)">${ic('play', 'w-4 h-4')}一鍵套用：${escapeHtml(activeToday.tpl.name)}</button>
+    </section>`;
+}
+
 function renderTrainTab() {
   const data = computeTrainCatalogData();
   const { anchor, queueIds, wholeSug, qRaw, useGlobal, activeGymName, activeGymPreset } = data;
   const prof = wholeSug.profile;
   const hasFilterActive = state.filterEquip !== 'all' || state.filterMuscle !== 'all' || qRaw || state.onlyFavorites || state.conceptFilter !== 'all';
   const recentFavs = getRecentFrequentExercises(6);
-  const focusQueueMobile = state.queue.length > 0 && state.trainFocusMode === 'queue';
 
   return `
     <div class="space-y-3">
       ${renderTrainFocusStrip()}
 
-      ${state.queue.length > 0 ? `
-        <div class="lg:hidden grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-          <button data-train-focus="queue" class="py-2 rounded-lg text-xs font-bold transition-all ${focusQueueMobile ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] border border-transparent'}">專注今日清單 (${state.queue.length})</button>
-          <button data-train-focus="catalog" class="py-2 rounded-lg text-xs font-bold transition-all ${!focusQueueMobile ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] border border-transparent'}">＋ 瀏覽動作庫</button>
+      <!-- MOBILE-FIRST (<1024px): Clean Single-Column Flow with Dual-Column Picker CTA -->
+      <div class="lg:hidden space-y-3">
+        ${renderTrainJointShieldBar(prof, wholeSug, anchor, false)}
+
+        <div class="flex items-center gap-2">
+          <button type="button" data-open-picker="exercises" class="flex-1 py-3 px-3 rounded-2xl text-white text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-md hover:opacity-95 transition-all" style="background:var(--accent)">
+            ${ic('plus', 'w-4 h-4')}<span>選動作 (${EXERCISES.length})</span>
+          </button>
+          <button type="button" data-open-picker="templates" class="py-3 px-3.5 rounded-2xl surface-card text-xs font-bold flex items-center justify-center gap-1 border border-[var(--border)] shrink-0 hover:opacity-95 transition-all">
+            ${ic('layers', 'w-3.5 h-3.5')}<span>課表</span>
+          </button>
+          <button type="button" id="train-open-interval-mob" title="間歇計時器" class="py-3 px-3 rounded-2xl surface-card text-xs font-bold flex items-center justify-center border border-[var(--border)] shrink-0" style="color:var(--accent)">
+            ${ic('flame', 'w-4 h-4')}
+          </button>
         </div>
-      ` : ''}
 
+        ${state.queue.length === 0 ? `
+          ${renderTrainSmartRecommendationHTML()}
+          ${recentFavs.length > 0 ? `
+            <section class="surface-card rounded-2xl p-3 space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">常練快選（點擊直接加入今日日誌）</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${recentFavs.map(ex => `<button data-add="${ex.id}" class="px-2.5 py-1.5 rounded-xl border bg-[var(--background)] border-[var(--border)] hover:border-[var(--accent)] text-xs font-semibold">+ ${escapeHtml(ex.name)}</button>`).join('')}
+              </div>
+            </section>
+          ` : ''}
+        ` : `
+          <div class="min-w-0">${renderQueuePanelHTML(false)}</div>
+        `}
+      </div>
+
+      <!-- DESKTOP (>=1024px): 2-Column Catalog + Sticky Queue -->
+      <div class="hidden lg:block">
       <div class="grid lg:grid-cols-12 gap-5 items-start">
-        ${focusQueueMobile ? `<div class="lg:hidden min-w-0">${renderQueuePanelHTML(false)}</div>` : ''}
+        <div class="lg:col-span-7 xl:col-span-7 min-w-0 space-y-3">
+          ${state.queue.length === 0 ? renderTrainSmartRecommendationHTML() : ''}
+          ${renderTrainJointShieldBar(prof, wholeSug, anchor, true)}
 
-        <!-- LEFT: COMPACT SEARCH, 2-ROW MUSCLE+EQUIP FILTER & PAGINATED CATALOG -->
-        <div class="lg:col-span-7 xl:col-span-7 min-w-0 space-y-3 ${focusQueueMobile ? 'hidden lg:block' : ''}">
           <section class="surface-card rounded-2xl p-3 space-y-2">
-            <!-- Row 0: Search + Warmup + Fav (+ Reset) -->
+            <!-- Row 0: Search + Dual-Column Picker + Fav (+ Reset) -->
             <div class="flex items-center gap-1.5">
               <div class="relative flex-1 min-w-0">
                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]">${ic('search', 'w-4 h-4')}</span>
                 <input id="ex-search" type="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" value="${escapeHtml(state.searchQuery)}" placeholder="搜尋中英動作、器械品牌（如 deadlift / TechnoGym）..." class="w-full h-9 pl-8 pr-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
               </div>
-              <button data-open-warmup="1" title="課前 5 分鐘動態暖身" class="h-9 px-2.5 rounded-xl text-xs font-bold border shrink-0 flex items-center gap-1 ${hasWarmupToday() ? 'text-white border-[#059669]' : 'text-[#0d9488]'}" style="${hasWarmupToday() ? 'background:#059669' : 'background:color-mix(in srgb, #0d9488 10%, var(--card)); border-color:color-mix(in srgb, #0d9488 45%, var(--border))'}">${ic(hasWarmupToday() ? 'check' : 'sparkles', 'w-3.5 h-3.5')}${hasWarmupToday() ? '已暖身' : '暖身'}</button>
+              <button type="button" data-open-picker="exercises" title="開啟全螢幕雙欄快選與課表庫" class="h-9 px-2.5 rounded-xl text-xs font-bold text-white shrink-0 flex items-center gap-1 whitespace-nowrap" style="background:var(--accent)">${ic('layers', 'w-3.5 h-3.5')}雙欄快選</button>
               <button id="toggle-fav-only" title="只看收藏動作" class="h-9 px-2.5 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-1 shrink-0 ${state.onlyFavorites ? 'border-[#d97706] text-[#d97706]' : 'btn-ghost'}" style="${state.onlyFavorites ? 'background:color-mix(in srgb, #d97706 12%, transparent)' : ''}">${ic('star', 'w-3.5 h-3.5', state.onlyFavorites ? 'currentColor' : 'none')}</button>
               <button id="quick-clear-filters" title="重設所有篩選" class="h-9 px-2 rounded-xl text-xs font-semibold btn-ghost shrink-0 ${hasFilterActive ? '' : 'hidden'}">重設</button>
             </div>
@@ -370,57 +604,22 @@ function renderTrainTab() {
             ` : ''}
           </section>
 
-          <!-- WHOLE-SESSION FATIGUE & BIOMECHANICS MONITOR -->
-          ${(state.queue.length > 0 || anchor) ? `
-            <section class="surface-card rounded-2xl p-3.5 space-y-2.5" style="border-left: 3px solid var(--accent)">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white flex items-center gap-1" style="background:var(--accent)">${ic('activity', 'w-3 h-3')}${state.queue.length > 0 ? `整套監控 (${state.queue.length} 動作 · ${prof.totalEffectiveSets} 組)` : '動作銜接基準'}</span>
-                  <span class="text-xs font-bold">${escapeHtml(anchor?.name || '')}</span>
-                </div>
-                ${state.queue.length === 0 ? `<button id="clear-anchor-btn" class="text-xs text-[var(--muted-foreground)] hover:text-[#e11d48]">清除基準</button>` : ''}
-              </div>
-
-              ${state.queue.length > 0 ? `
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-                  ${prof.joints.map(j => `
-                    <div class="p-1.5 rounded-xl bg-[var(--background)] border ${j.overloaded ? 'border-[#e11d48]' : j.pct >= 75 ? 'border-[#d97706]' : 'border-[var(--border)]'} space-y-1">
-                      <div class="flex items-center justify-between text-[11px]"><span class="font-semibold truncate">${j.name}</span><span class="font-mono font-bold ${j.overloaded ? 'text-[#e11d48]' : j.pct >= 75 ? 'text-[#d97706]' : ''}">${j.sets}/${j.cap}</span></div>
-                      <div class="w-full h-1 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${j.pct}%; background:${j.overloaded ? '#e11d48' : j.pct >= 75 ? '#d97706' : j.color}"></div></div>
-                    </div>`).join('')}
-                </div>
-              ` : ''}
-
-              <div class="flex flex-wrap gap-1">
-                ${[
-                  { id: 'all', label: '全部', icon: 'layers', color: '#475569' },
-                  { id: 'antagonist', label: `拮抗 (${wholeSug.antagonist.length})`, icon: 'refresh', color: '#0284c7' },
-                  { id: 'surrounding', label: `穩定 (${wholeSug.surrounding.length})`, icon: 'shield', color: '#059669' },
-                  { id: 'multiAngle', label: `多角 (${wholeSug.multiAngle.length})`, icon: 'target', color: '#4f46e5' },
-                  { id: 'forbidden', label: `禁止 (${wholeSug.forbidden.length})`, icon: 'ban', color: '#e11d48' }
-                ].map(cf => {
-                  const act = state.conceptFilter === cf.id;
-                  return `<button data-concept-filter="${cf.id}" class="px-2 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${act ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${act ? `background:${cf.color}; border-color:${cf.color}` : ''}">${ic(cf.icon, 'w-3 h-3')}${cf.label}</button>`;
-                }).join('')}
-              </div>
-            </section>
-          ` : ''}
-
           <div id="train-catalog-results" class="space-y-3">
             ${renderTrainCatalogResultsHTML(data)}
           </div>
         </div>
 
         <!-- RIGHT (Desktop): PIXEL-ALIGNED 5-COLUMN PRO LOGGER (SUPPORTS STRENGTH + CARDIO) -->
-        <aside class="hidden lg:block lg:col-span-5 xl:col-span-5 min-w-0 sticky top-20">
-          ${renderQueuePanelHTML()}
+        <aside class="lg:col-span-5 xl:col-span-5 min-w-0 sticky top-20">
+          ${renderQueuePanelHTML(false, true)}
         </aside>
+      </div>
       </div>
     </div>
   `;
 }
 
-function renderQueuePanelHTML(isMobileSheet = false) {
+function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
   const totalSets = state.queue.reduce((s, q) => s + q.sets.length, 0);
   const doneSets = state.queue.reduce((s, q) => s + q.sets.filter(x => x.done).length, 0);
   const effSets = state.queue.reduce((s, q) => s + countEffectiveSets(q.sets), 0);
@@ -437,32 +636,51 @@ function renderQueuePanelHTML(isMobileSheet = false) {
 
   return `
     <div class="surface-card rounded-2xl overflow-hidden flex flex-col min-w-0 ${isMobileSheet ? 'max-h-[88vh]' : ''}">
-      <div class="px-4 py-3.5 border-b border-[var(--border)] space-y-2.5" style="background:color-mix(in srgb, ${isBackfill ? '#0284c7' : 'var(--accent)'} 7%, var(--card))">
+      <div class="px-3.5 sm:px-4 py-3 border-b border-[var(--border)] space-y-2" style="background:color-mix(in srgb, ${isBackfill ? '#0284c7' : 'var(--accent)'} 7%, var(--card))">
+        <!-- Row 1: Title + Count + Primary Actions (Zero vertical wrap on 390px) -->
         <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h2 class="text-sm font-bold flex items-center gap-2">
-              ${ic(isBackfill ? 'calendar' : 'dumbbell', 'w-4 h-4')}
-              <span>${isBackfill ? '補錄歷史訓練' : '今日訓練日誌'}</span>
-              <span class="px-2 py-0.5 rounded-md text-xs font-mono text-white" style="background:${isBackfill ? '#0284c7' : 'var(--accent)'}">${state.queue.length}</span>
-            </h2>
-            <p class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums mt-0.5 truncate">
-              ${isBackfill ? `補錄 ${state.sessionDate} · 正式 ${effSets} 組` : `完成 ${doneSets}/${totalSets} · 正式 ${effSets}組 · ${fmtVolume(liveVolKg)}${state.volumeUnit} · <span data-q-role="live-stopwatch" class="font-bold text-[var(--foreground)]">${formatMMSS(state.workoutElapsedSec)}</span>`}
-            </p>
-          </div>
+          <h2 class="text-sm font-bold flex items-center gap-1.5 whitespace-nowrap min-w-0">
+            ${ic(isBackfill ? 'calendar' : 'dumbbell', 'w-4 h-4 shrink-0')}
+            <span>${isBackfill ? '補錄歷史訓練' : '今日訓練日誌'}</span>
+            <span class="px-2 py-0.5 rounded-md text-xs font-mono text-white shrink-0" style="background:${isBackfill ? '#0284c7' : 'var(--accent)'}">${state.queue.length}</span>
+          </h2>
           <div class="flex items-center gap-1.5 shrink-0">
-            ${state.queue.length >= 1 && !isBackfill ? `<button data-q-role="open-focus-mode" title="進入全螢幕極簡專注開練模式" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-[#141416] flex items-center gap-1 shadow-sm" style="background:var(--accent)">${ic('zap', 'w-3 h-3')}專注開練</button>` : ''}
-            ${state.queue.length >= 2 ? `
-              <button data-q-role="focus-current-ex" title="摺疊已完成動作，只展開目前進度" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--accent)]">只看目前</button>
-              <button data-q-role="toggle-all-collapse" title="全部摺疊或展開" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--accent)]">${state.queue.every(q => q.collapsed) ? '全展' : '全摺'}</button>
-            ` : ''}
-            ${state.queue.length ? `<button data-q-role="clear-queue" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[#e11d48]">清空</button>` : ''}
+            ${state.queue.length >= 1 && !isBackfill ? `<button data-q-role="open-focus-mode" title="進入全螢幕極簡專注開練模式" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-[#141416] flex items-center gap-1 shadow-sm whitespace-nowrap" style="background:var(--accent)">${ic('zap', 'w-3 h-3')}專注開練</button>` : ''}
+            ${state.queue.length ? `<button data-q-role="clear-queue" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[#e11d48] whitespace-nowrap">清空</button>` : ''}
             ${isMobileSheet ? `<button data-q-role="close-mobile-drawer" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>` : ''}
           </div>
         </div>
 
+        <!-- Row 2: Full-width Stats + Collapse Controls (No truncation on Desktop 1280px) -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+          <p class="text-[var(--muted-foreground)] font-mono tabular-nums">
+            ${isBackfill ? `補錄 ${state.sessionDate} · 正式 ${effSets} 組` : `完成 ${doneSets}/${totalSets} · 正式 ${effSets}組 · ${fmtVolume(liveVolKg)}${state.volumeUnit}`}
+          </p>
+          ${state.queue.length >= 2 ? `
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-q-role="focus-current-ex" title="摺疊已完成動作，只展開目前進度" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--accent)] whitespace-nowrap">只看目前</button>
+              <button data-q-role="toggle-all-collapse" title="全部摺疊或展開" class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--accent)] whitespace-nowrap">${state.queue.every(q => q.collapsed) ? '全展' : '全摺'}</button>
+            </div>
+          ` : ''}
+        </div>
+
         ${totalSets > 0 && !isBackfill ? `<div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${progressPct}%; background:${progressPct === 100 ? '#059669' : 'var(--accent)'}"></div></div>` : ''}
 
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[var(--border)]/60">
+        ${state.queue.length > 0 && !isBackfill ? `
+          <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs pt-0.5">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-q-role="toggle-clock" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all whitespace-nowrap ${state.workoutStartTs && !state.workoutPaused ? 'bg-[#059669] text-white' : 'bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]'}">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${state.workoutStartTs && !state.workoutPaused ? '#ffffff' : state.workoutPaused ? '#d97706' : '#94a3b8'}"></span>
+                <span>${!state.workoutStartTs ? '▶ 開始訓練計時' : state.workoutPaused ? '▶ 繼續計時' : '⏸ 訓練中'}</span>
+                <span data-q-role="live-stopwatch" class="font-mono">${formatMMSS(state.workoutElapsedSec || 0)}</span>
+              </button>
+              ${state.workoutStartTs || (state.workoutElapsedSec || 0) > 0 ? `<button type="button" data-q-role="reset-clock" title="歸零重計" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[#e11d48] whitespace-nowrap">歸零</button>` : ''}
+            </div>
+            <span class="text-[11px] text-[var(--muted-foreground)]">${!state.workoutStartTs ? '勾選第1組也會自動開跑' : state.workoutPaused ? '已暫停' : '頂部同步顯示中'}</span>
+          </div>
+        ` : ''}
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1.5 border-t border-[var(--border)]/60">
           <div class="flex items-center gap-1.5 min-w-0">
             ${state.activeGym ? `<span class="px-2 py-1 rounded-lg text-[11px] font-bold text-[#059669] flex items-center gap-1 max-w-[140px] truncate" style="background:color-mix(in srgb, #059669 12%, var(--card)); border:1px solid color-mix(in srgb, #059669 35%, transparent)">${ic('building', 'w-3 h-3 shrink-0')}<span class="truncate">${escapeHtml(activeGymPreset?.shortName || state.activeGym)}</span></span>` : ''}
             <input data-q-role="session-date-input" type="date" max="${todayISO}" value="${state.sessionDate || todayISO}" class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
@@ -479,14 +697,15 @@ function renderQueuePanelHTML(isMobileSheet = false) {
         ` : ''}
       </div>
 
-      <div data-keep-scroll="1" class="p-3 space-y-2.5 overflow-y-auto ${isMobileSheet ? 'flex-1' : 'max-h-[58vh]'}">
+      <div data-keep-scroll="1" class="p-3 space-y-2.5 ${isMobileSheet ? 'flex-1 overflow-y-auto' : isDesktopSticky ? 'max-h-[58vh] overflow-y-auto' : ''}">
         ${state.queue.length === 0 ? `
           <div class="py-8 text-center space-y-2.5">
             <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background:color-mix(in srgb, var(--accent) 12%, var(--background)); color:var(--accent)">${ic('dumbbell', 'w-5 h-5')}</div>
             <div class="text-sm font-bold">${isBackfill ? `正在補錄 ${state.sessionDate} 的紀錄` : '準備開始今日訓練'}</div>
-            <p class="text-xs text-[var(--muted-foreground)] px-4 leading-relaxed">從左側挑選動作或套用今日排程課表；系統將自動帶入上次同機型數據、椅高與雙重漸進升重建議。</p>
+            <p class="text-xs text-[var(--muted-foreground)] px-4 leading-relaxed">挑選動作或套用今日排程課表；系統將自動帶入上次同機型數據、椅高與雙重漸進升重建議。</p>
             <div class="flex flex-wrap justify-center gap-2 pt-1">
-              <button data-q-role="queue-load-today" class="px-3.5 py-2 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5" style="background:var(--accent)">${ic('calendarCheck', 'w-3.5 h-3.5')}載入今日排定課表</button>
+              <button data-open-picker="exercises" class="px-3.5 py-2 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5" style="background:var(--accent)">${ic('plus', 'w-3.5 h-3.5')}開啟雙欄選動作</button>
+              <button data-q-role="queue-load-today" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('calendarCheck', 'w-3.5 h-3.5')}載入今日課表</button>
               <button data-q-role="queue-open-hevy" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">${ic('upload', 'w-3.5 h-3.5')}導入 Hevy CSV</button>
             </div>
           </div>
@@ -559,8 +778,9 @@ function renderQueuePanelHTML(isMobileSheet = false) {
           const prevWarmSets = isCardio ? [] : stats.lastSets.filter(ps => ps.type === 'W');
           const prevWorkSets = isCardio ? [] : stats.lastSets.filter(ps => ps.type !== 'W');
           const specsMeta = curVar ? [specsStr, curVar.note].filter(Boolean).join(' · ') : '';
+          const nextSsEx = item.supersetNext && state.queue[qIdx + 1] ? EX_MAP[state.queue[qIdx + 1].id] : null;
           return `
-            <div class="p-2.5 sm:p-3 rounded-xl bg-[var(--background)] border min-w-0 overflow-hidden ${seqWarn ? 'border-[#e11d48]' : exCompleted ? 'border-[#059669]/50' : 'border-[var(--border)]'} space-y-2" style="${ssLabel ? `border-left: 4px solid ${ssCol}; border-color: color-mix(in srgb, ${ssCol} 50%, var(--border))` : ''}">
+            <div data-q-card="${qIdx}" class="p-2.5 sm:p-3 rounded-xl bg-[var(--background)] border min-w-0 overflow-hidden ${seqWarn ? 'border-[#e11d48]' : exCompleted ? 'border-[#059669]/50' : 'border-[var(--border)]'} space-y-2" style="${ssLabel ? `border-left: 4px solid ${ssCol}; border-color: color-mix(in srgb, ${ssCol} 50%, var(--border))` : ''}">
               <!-- Row 1: Crisp Single-Line Title + Compact Actions -->
               <div class="flex items-center justify-between gap-1.5 min-w-0">
                 <div class="flex items-center gap-1.5 min-w-0 flex-1">
@@ -571,13 +791,18 @@ function renderQueuePanelHTML(isMobileSheet = false) {
                   ${isNewPR ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold text-[#b45309] flex items-center gap-0.5 shrink-0" style="background:color-mix(in srgb, #d97706 16%, transparent)">${ic('trophy', 'w-3 h-3')}PR</span>` : ''}
                 </div>
                 <div class="flex items-center gap-0.5 shrink-0">
-                  ${qIdx < state.queue.length - 1 ? `<button data-q-ss="${qIdx}" title="${item.supersetNext ? '解除與下一動作的超級組' : '與下一動作綁定為超級組'}" class="p-1 rounded transition-colors ${item.supersetNext ? 'text-white' : 'hover:bg-[var(--secondary)] text-[var(--muted-foreground)]'}" style="${item.supersetNext ? `background:${ssCol}` : ''}">${ic('link', 'w-3.5 h-3.5')}</button>` : ''}
+                  <button data-q-ss="${qIdx}" title="${item.supersetNext ? '解除與下一動作的超級組' : qIdx < state.queue.length - 1 ? '與下一動作綁定為超級組' : '挑選拮抗動作配對為超級組'}" class="p-1 rounded transition-colors ${item.supersetNext ? 'text-white' : 'hover:bg-[var(--secondary)] text-[var(--muted-foreground)]'}" style="${item.supersetNext ? `background:${ssCol}` : ''}">${ic('link', 'w-3.5 h-3.5')}</button>
                   <button data-q-swap="${qIdx}" title="安全替換動作" class="p-1 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('swap', 'w-3.5 h-3.5')}</button>
                   <button data-q-up="${qIdx}" title="上移順序" class="p-1 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] ${qIdx === 0 ? 'opacity-30 pointer-events-none' : ''}">${ic('arrowUp', 'w-3.5 h-3.5')}</button>
                   <button data-q-down="${qIdx}" title="下移順序" class="p-1 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] ${qIdx === state.queue.length - 1 ? 'opacity-30 pointer-events-none' : ''}">${ic('arrowDown', 'w-3.5 h-3.5')}</button>
                   <button data-q-del="${qIdx}" title="移除動作" class="p-1 rounded hover:text-[#e11d48] text-[var(--muted-foreground)]">${ic('x', 'w-3.5 h-3.5')}</button>
                 </div>
               </div>
+              ${nextSsEx ? `
+                <div class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-between gap-2" style="background:color-mix(in srgb, ${ssCol} 12%, transparent); color:${ssCol}">
+                  <span>超級組指引：做完本動作 1 組（免休）→ 直跳下方「${escapeHtml(nextSsEx.name)}」1 組 → 完成再休</span>
+                </div>
+              ` : ''}
 
               <!-- Row 2: Decluttered Equipment + High-Frequency Bar + Collapsible Secondary Tools Drawer -->
               ${isCardio ? `

@@ -1,5 +1,5 @@
-const APP_VERSION = '11.7.1';
-const CACHE_NAME = 'growlab-v11-cache-13';
+const APP_VERSION = '12.1.0';
+const CACHE_NAME = 'growlab-v12-cache-02';
 const MEDIA_CACHE_NAME = 'growlab-media-cache-v1';
 const MAX_MEDIA_CACHE_ITEMS = 160;
 
@@ -94,6 +94,14 @@ const CORE_ASSETS = [
   './assets/custom/gun_chest.webp',
   './assets/custom/gun_trap.webp',
   './assets/custom/gun_forearm.webp',
+  './assets/custom/tibialis_raise_0.webp',
+  './assets/custom/tibialis_raise_1.webp',
+  './assets/custom/scap_pushup_0.webp',
+  './assets/custom/scap_pushup_1.webp',
+  './assets/custom/mach_b_skip_0.webp',
+  './assets/custom/mach_b_skip_1.webp',
+  './assets/custom/mach_straight_bound_0.webp',
+  './assets/custom/mach_straight_bound_1.webp',
   './icons/apple-touch-icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

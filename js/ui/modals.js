@@ -245,7 +245,7 @@ function addToQueue(exId, force = false, explicitVariantId = undefined) {
   }
   state.queue.push(entry);
   state.selectedAnchorId = ex.id;
-  if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
+  // v12.0: Planning at home stays in 00:00 standby; clock starts only when user taps "開始訓練" or completes first set!
   const stats = getExerciseHistoryStats(ex.id, entry.variantId);
   if (trimmedInfo) {
     showToast(`已加入「${ex.name}」— 為避免${trimmedInfo.joint.name}超載（${trimmedInfo.currentSets}/${trimmedInfo.cap}組），已自動縮減為 ${trimmedInfo.safeSets} 組`, 'success');
@@ -270,10 +270,98 @@ function moveQueueItem(idx, dir) {
   render();
 }
 function toggleSupersetWithNext(qIdx) {
-  if (qIdx < 0 || qIdx >= state.queue.length - 1) return;
+  if (qIdx < 0 || qIdx >= state.queue.length) return;
+  if (qIdx >= state.queue.length - 1) {
+    openSupersetPickerModal(qIdx);
+    return;
+  }
   state.queue[qIdx].supersetNext = !state.queue[qIdx].supersetNext;
-  showToast(state.queue[qIdx].supersetNext ? '已串聯為超級組 (Superset)' : '已解除超級組連結', 'success');
+  const aName = EX_MAP[state.queue[qIdx].id]?.name || 'A1';
+  const bName = EX_MAP[state.queue[qIdx + 1]?.id]?.name || 'A2';
+  showToast(
+    state.queue[qIdx].supersetNext
+      ? `超級組已建立：做完「${aName}」1組（不休）→ 立刻做「${bName}」1組 → 再一起休息`
+      : '已解除超級組連結',
+    'success'
+  );
   render();
+}
+
+function openSupersetPickerModal(qIdx) {
+  const baseItem = state.queue[qIdx];
+  const baseEx = baseItem ? EX_MAP[baseItem.id] : null;
+  if (!baseEx) return;
+  const sug = getWholeSessionSuggestions(state.queue, baseEx.id, 'all');
+  const picks = [...sug.antagonist.slice(0, 6), ...sug.surrounding.slice(0, 3)].slice(0, 8);
+  openModal(`
+    <div class="surface-card rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background:#7c3aed">超級組配對精靈 (A1 + A2)</span>
+          <h3 class="text-base font-bold mt-1">為「${escapeHtml(baseEx.name)}」挑選配對動作 A2</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">超級組玩法：做完 A1 第 1 組（不休息）→ 立刻做 A2 第 1 組 → 兩者完成再一起休息 60–90 秒。</p>
+        </div>
+        <button id="modal-close-btn" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="space-y-1.5">
+        ${picks.length ? picks.map(p => `
+          <button data-ss-pick="${p.ex.id}" class="w-full text-left p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] flex items-center justify-between gap-2 transition-all">
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(p.ex.name)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(p.reason)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shrink-0" style="background:#7c3aed">配對 A2</span>
+          </button>`).join('') : '<p class="text-xs text-[var(--muted-foreground)]">請先從動作庫加入第二個動作，即可一鍵串聯為超級組。</p>'}
+      </div>
+    </div>
+  `);
+  document.getElementById('modal-close-btn').onclick = closeModal;
+  document.querySelectorAll('[data-ss-pick]').forEach(btn => btn.onclick = () => {
+    const pid = btn.dataset.ssPick;
+    closeModal();
+    const ex2 = EX_MAP[pid];
+    if (!ex2) return;
+    const entry2 = createQueueEntry(ex2);
+    state.queue.splice(qIdx + 1, 0, entry2);
+    state.queue[qIdx].supersetNext = true;
+    showToast(`超級組已建立：${baseEx.name} (A1) ＋ ${ex2.name} (A2)！做完 A1 不休直跳 A2`, 'success');
+    render();
+  });
+}
+
+function openJointLoadBreakdownModal(jointId) {
+  const prof = computeSessionProfile(state.queue);
+  const j = prof.jointMap[jointId];
+  if (!j) return;
+  const statusTxt = j.overloaded ? '紅燈硬鎖（≥130%）' : j.softOverloaded ? '黃燈控組區（100–129%）' : j.pct >= 75 ? '接近上限（75–99%）' : '安全區間（<75%）';
+  const statusCol = j.overloaded ? '#e11d48' : (j.softOverloaded || j.pct >= 75) ? '#d97706' : '#059669';
+  openModal(`
+    <div class="surface-card rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background:${statusCol}">${statusTxt}</span>
+          <h3 class="text-base font-bold mt-1">${escapeHtml(j.name)} 負荷明細</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">目前加權負荷 <strong class="font-mono">${j.sets} 組</strong>（建議上限 ${j.cap} 組 · 極限紅線 ${j.hardCap} 組）</p>
+        </div>
+        <button id="modal-close-btn" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] space-y-1">
+        <div><strong>器材關節權重：</strong>固定器械 ×0.7 · 滑輪／彈力帶 ×0.85 · 自由重量 ×1.0</div>
+        <div><strong>三級防護規則：</strong><span style="color:#059669">安全 &lt;${j.cap}組</span> · <span style="color:#d97706">黃燈自動縮組 ${j.cap}–${j.hardCap - 1}組</span> · <span style="color:#e11d48">紅燈鎖定 ≥${j.hardCap}組</span></div>
+      </div>
+      <div class="space-y-1.5">
+        ${(j.contributors && j.contributors.length) ? j.contributors.map(c => `
+          <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">${c.sets} 正式組 × 器材 ${c.eqW}${c.mult < 1 ? ` × 協同 ${c.mult}` : ''}</div>
+            </div>
+            <span class="font-mono font-bold shrink-0" style="color:${statusCol}">+${c.load} 組</span>
+          </div>`).join('') : '<p class="text-xs text-[var(--muted-foreground)]">目前課表沒有動作對此關節造成負荷。</p>'}
+      </div>
+    </div>
+  `);
+  document.getElementById('modal-close-btn').onclick = closeModal;
 }
 function applyAutoOptimizeOrder() {
   state.queue = optimizeQueueOrder(state.queue).map(q => ({ ...q, supersetNext: false }));
@@ -337,7 +425,8 @@ function toggleSetDone(qIdx, sIdx) {
   const ex = EX_MAP[item.id];
   s.done = !s.done;
   if (s.done) {
-    if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
+    if (typeof startWorkoutClock === 'function') startWorkoutClock(true);
+    else if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
     // 1) Live PR Breakthrough Detection
     let hitLivePR = false;
     if (ex && !isCardioEx(ex) && item.unit !== '秒' && isEffectiveSet(s)) {
@@ -359,11 +448,17 @@ function toggleSetDone(qIdx, sIdx) {
       }
     }
     if (!hitLivePR) playBeep(523, 100);
-    // 2) Smart Superset Flow: defer rest timer on Superset A, prompt immediate transition to B
+    // 2) Smart Superset Flow: defer rest timer on Superset A1, prompt & scroll directly to A2
     const nextItem = item.supersetNext ? state.queue[qIdx + 1] : null;
     if (nextItem) {
       const nextName = EX_MAP[nextItem.id]?.name || '下一動作';
-      if (!hitLivePR) showToast(`超級組 A 完成！立即銜接：${nextName}（完成 B 後再休息）`, 'default');
+      const setLabel = s.type === 'W' ? '熱身組' : `第 ${item.sets.slice(0, sIdx + 1).filter(x => x.type !== 'W').length} 組`;
+      if (!hitLivePR) showToast(`超級組 A1 ${setLabel}完成！免休息 → 請直接做 A2「${nextName}」`, 'success');
+      nextItem.collapsed = false;
+      setTimeout(() => {
+        const el = document.querySelector(`[data-q-card="${qIdx + 1}"]`);
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
     } else if (state.autoRestOnCheck && state.sessionDate === formatDateISO(new Date())) {
       startRestTimer(getExRestSec(item.id));
     }
@@ -1339,8 +1434,9 @@ function openExerciseDetailModal(exId) {
   });
 }
 
-function openDynamicWarmupModal() {
-  const wu = generateDynamicWarmup();
+function openDynamicWarmupModal(initialMode = 'full') {
+  let wuMode = initialMode === 'quick' ? 'quick' : 'full';
+  let wu = generateDynamicWarmup(wuMode);
   const WARMUP_MEDIA_MAP = {
     st_cat_cow: 'st_cat_cow', st_world_greatest: 'st_world_greatest',
     st_hip_flexor: 'st_hip_flexor_lunge', glute_bridge: 'bw_glute_bridge',
@@ -1348,27 +1444,33 @@ function openDynamicWarmupModal() {
     st_open_book: 'st_open_book', st_wall_angel: 'st_wall_angel',
     band_pull_apart: 'band_pull_apart', st_wrist: 'st_wrist_flexor',
     bw_knee_pushup: 'bw_knee_pushup', st_thread_needle: 'st_thread_needle',
-    st_child: 'st_child_pose', st_door_chest: 'st_door_chest'
+    st_child: 'st_child_pose', st_door_chest: 'st_door_chest',
+    bw_tibialis_raise: 'bw_tibialis_raise', bw_scapular_pushup: 'bw_scapular_pushup',
+    bw_prone_ytw: 'bw_prone_ytw', plyo_pogo_jump: 'plyo_pogo_jump',
+    mach_a_skip: 'mach_a_skip', st_wall_calf_gastroc: 'st_wall_calf_gastroc',
+    st_wall_bicep: 'st_wall_bicep', bird_dog: 'bw_bird_dog',
+    cardio_jumping_jacks: 'cardio_jumping_jacks'
   };
   const WARMUP_PROP_MAP = {
-    st_wall_angel: { block: null, band: 'st_band_dislocates', ball: null },
-    st_soleus_calf: { block: null, band: 'st_band_ankle_dorsi', ball: null },
-    st_hip_flexor: { block: 'st_block_supported_bridge', band: 'st_band_hip_distraction', ball: null },
-    glute_bridge: { block: 'st_block_squeeze_bridge', band: null, ball: null },
-    st_child: { block: null, band: 'st_band_lat_stretch', ball: null },
-    st_door_chest: { block: 'st_block_thoracic_fish', band: null, ball: 'st_ball_pec_minor' }
+    st_wall_angel: { block: null, band: 'st_band_dislocates', ball: null, gun: 'st_gun_trap' },
+    st_soleus_calf: { block: null, band: 'st_band_ankle_dorsi', ball: null, gun: 'st_gun_calf' },
+    st_hip_flexor: { block: 'st_block_supported_bridge', band: 'st_band_hip_distraction', ball: null, gun: 'st_gun_quad' },
+    glute_bridge: { block: 'st_block_squeeze_bridge', band: null, ball: null, gun: 'st_gun_glute' },
+    st_child: { block: null, band: 'st_band_lat_stretch', ball: null, gun: null },
+    st_door_chest: { block: 'st_block_thoracic_fish', band: null, ball: 'st_ball_pec_minor', gun: 'st_gun_chest' },
+    st_wall_bicep: { block: null, band: null, ball: 'st_ball_forearm', gun: 'st_gun_forearm' }
   };
-  const origSteps = wu.steps.map(s => ({ ...s }));
+  let origSteps = wu.steps.map(s => ({ ...s }));
   let activeProps = getEffectiveOwnedProps();
   const applyPropsToWarmup = () => {
     const pSet = new Set(activeProps);
     wu.steps = origSteps.map(orig => {
       const m = WARMUP_PROP_MAP[orig.pose];
       if (!m) return { ...orig, basePose: orig.pose };
-      const chosenId = (pSet.has('band') && m.band) || (pSet.has('block') && m.block) || (pSet.has('ball') && m.ball);
+      const chosenId = (pSet.has('gun') && m.gun) || (pSet.has('band') && m.band) || (pSet.has('block') && m.block) || (pSet.has('ball') && m.ball);
       if (chosenId && STRETCH_MAP[chosenId]) {
         const st = STRETCH_MAP[chosenId];
-        return { name: st.name, sec: orig.sec, pose: st.id, eq: 'bodyweight', cue: st.cues[0], basePose: orig.pose, prop: st.prop };
+        return { name: st.name, sec: st.prop === 'gun' ? 30 : orig.sec, pose: st.id, eq: 'bodyweight', cue: st.cues[0], basePose: orig.pose, prop: st.prop };
       }
       return { ...orig, basePose: orig.pose };
     });
@@ -1376,7 +1478,7 @@ function openDynamicWarmupModal() {
   applyPropsToWarmup();
 
   let stepIdx = 0;
-  let remSec = wu.steps[0]?.sec || 60;
+  let remSec = wu.steps[0]?.sec || 45;
   let running = true;
   requestWakeLock();
 
@@ -1388,34 +1490,41 @@ function openDynamicWarmupModal() {
     const propMap = WARMUP_PROP_MAP[cur.basePose] || {};
     const swapBtns = [];
     if (cur.prop) swapBtns.push({ target: 'base', prop: 'none', label: '改徒手', color: '#475569' });
-    ['band', 'block', 'ball'].forEach(p => {
+    ['gun', 'band', 'block', 'ball'].forEach(p => {
       const tid = propMap[p];
       if (tid && STRETCH_MAP[tid] && cur.pose !== tid) {
         const pm = STRETCH_PROP_MAP[p];
-        swapBtns.push({ target: tid, prop: p, label: `換${pm.short}加強`, color: pm.color });
+        swapBtns.push({ target: tid, prop: p, label: `換${pm.short}${p === 'gun' ? '20秒喚醒' : '加強'}`, color: pm.color });
       }
     });
+    const canRamp = wu.firstQIdx >= 0 && wu.firstEx && wu.firstWorkKg >= 20;
     openModal(`
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-3.5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl fade-in space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white bg-[#0d9488]">課前 ${wu.totalMin} 分鐘動態暖身</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white bg-[#0d9488]">RAMP ${wu.totalMin} 分鐘暖身</span>
+              <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden text-[11px] font-bold">
+                <button data-wu-mode="quick" class="px-2 py-0.5 ${wuMode === 'quick' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${wuMode === 'quick' ? 'background:var(--accent)' : ''}">3分快熱</button>
+                <button data-wu-mode="full" class="px-2 py-0.5 ${wuMode === 'full' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${wuMode === 'full' ? 'background:var(--accent)' : ''}">6分完整</button>
+              </div>
+            </div>
             <h2 class="text-base font-bold mt-1">${escapeHtml(wu.focus)}</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">依今日課表與傷痛保護自動生成 · 完成將計入六軸「活動恢復」</p>
+            <p class="text-[11px] text-[var(--muted-foreground)]">升溫 → 動態活動度與穩定肌喚醒 → 銜接第一主項漸進熱身組</p>
           </div>
           <button id="wu-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
           <span class="text-[var(--muted-foreground)] font-semibold">手邊有：</span>
-          ${STRETCH_PROPS.filter(p => p.id !== 'roller').map(p => {
+          ${STRETCH_PROPS.filter(p => p.id !== 'roller' && p.id !== 'scraper').map(p => {
             const on = activeProps.includes(p.id);
             return `<button data-wu-prop="${p.id}" class="px-2 py-0.5 rounded-full border font-semibold transition-all ${on ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${on ? `background:${p.color}; border-color:${p.color}` : ''}">${p.name}</button>`;
           }).join('')}
         </div>
 
-        <div class="grid grid-cols-5 gap-1">
-          ${wu.steps.map((st, i) => `<button data-wu-step="${i}" class="h-1.5 rounded-full transition-all" style="background:${i < stepIdx ? '#10b981' : i === stepIdx ? 'var(--accent)' : 'var(--border)'}" title="${escapeHtml(st.name)}"></button>`).join('')}
+        <div class="flex gap-1">
+          ${wu.steps.map((st, i) => `<button data-wu-step="${i}" class="flex-1 h-1.5 rounded-full transition-all" style="background:${i < stepIdx ? '#10b981' : i === stepIdx ? 'var(--accent)' : 'var(--border)'}" title="${escapeHtml(st.name)}"></button>`).join('')}
         </div>
 
         <div class="rounded-xl pose-stage border border-[var(--border)] p-2.5 sm:p-3">
@@ -1442,8 +1551,22 @@ function openDynamicWarmupModal() {
             ? `<button id="wu-next" class="py-2 rounded-xl text-white text-xs font-bold" style="background:var(--accent)">下一步</button>`
             : `<button id="wu-finish" class="py-2 rounded-xl text-white text-xs font-bold bg-[#059669]">完成暖身</button>`}
         </div>
+        ${canRamp ? `
+          <button id="wu-ramp-start" class="w-full py-2.5 rounded-xl text-xs font-bold border text-[var(--accent)] hover:bg-[var(--secondary)] transition-all" style="border-color:var(--accent)">
+            完成暖身 ＋ 自動為「${escapeHtml(wu.firstEx.name)}」插入漸進熱身組並開練 ▶
+          </button>
+        ` : ''}
       </div>
     `);
+    document.querySelectorAll('[data-wu-mode]').forEach(b => b.onclick = () => {
+      wuMode = b.dataset.wuMode;
+      wu = generateDynamicWarmup(wuMode);
+      origSteps = wu.steps.map(s => ({ ...s }));
+      applyPropsToWarmup();
+      stepIdx = 0;
+      remSec = wu.steps[0]?.sec || 45;
+      renderStep();
+    });
     document.querySelectorAll('[data-wu-prop]').forEach(b => b.onclick = () => {
       activeProps = toggleOwnedProp(b.dataset.wuProp);
       applyPropsToWarmup();
@@ -1456,7 +1579,7 @@ function openDynamicWarmupModal() {
         wu.steps[stepIdx] = { ...origSteps[stepIdx], basePose: origSteps[stepIdx].pose };
       } else if (STRETCH_MAP[target]) {
         const st = STRETCH_MAP[target];
-        wu.steps[stepIdx] = { name: st.name, sec: origSteps[stepIdx].sec, pose: st.id, eq: 'bodyweight', cue: st.cues[0], basePose: origSteps[stepIdx].pose, prop: st.prop };
+        wu.steps[stepIdx] = { name: st.name, sec: p === 'gun' ? 30 : origSteps[stepIdx].sec, pose: st.id, eq: 'bodyweight', cue: st.cues[0], basePose: origSteps[stepIdx].pose, prop: st.prop };
         rememberOwnedProp(p);
         activeProps = getEffectiveOwnedProps();
         showToast(`已切換為${STRETCH_PROP_MAP[p]?.name || ''}加強版（下次自動記憶）`, 'success');
@@ -1478,7 +1601,7 @@ function openDynamicWarmupModal() {
       if (remSec <= 0) {
         playCountdownBeep(true);
         if (stepIdx < totalSteps - 1) { stepIdx++; remSec = wu.steps[stepIdx].sec; renderStep(); }
-        else { clearInterval(state.timerInterval); state.timerInterval = null; completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); }
+        else { clearInterval(state.timerInterval); state.timerInterval = null; completeDynamicWarmup(wu.focus); startWorkoutClock(true); closeModal(); showToast(`已完成 ${wu.totalMin} 分鐘 RAMP 暖身！訓練計時已自動啟動`, 'success'); render(); }
       } else {
         el.textContent = remSec + 's';
       }
@@ -1492,7 +1615,21 @@ function openDynamicWarmupModal() {
     const nextBtn = document.getElementById('wu-next');
     if (nextBtn) nextBtn.onclick = () => { stepIdx++; remSec = wu.steps[stepIdx].sec; renderStep(); };
     const finBtn = document.getElementById('wu-finish');
-    if (finBtn) finBtn.onclick = () => { playCountdownBeep(true); completeDynamicWarmup(wu.focus); closeModal(); showToast('已完成 5 分鐘動態暖身！六軸「活動恢復」已更新', 'success'); render(); };
+    if (finBtn) finBtn.onclick = () => { playCountdownBeep(true); completeDynamicWarmup(wu.focus); startWorkoutClock(true); closeModal(); showToast(`已完成 ${wu.totalMin} 分鐘 RAMP 暖身！訓練計時已開始`, 'success'); render(); };
+    const rampBtn = document.getElementById('wu-ramp-start');
+    if (rampBtn && canRamp) rampBtn.onclick = () => {
+      playCountdownBeep(true);
+      completeDynamicWarmup(wu.focus);
+      const q0 = state.queue[wu.firstQIdx];
+      if (q0 && !q0.sets.some(s => s.type === 'W')) {
+        const wSets = buildWarmupSets(wu.firstWorkKg, q0.weightUnit || 'kg');
+        q0.sets = [...wSets, ...q0.sets];
+      }
+      startWorkoutClock(true);
+      closeModal();
+      showToast(`暖身完成！已為「${wu.firstEx.name}」插入漸進熱身組並開始計時`, 'success');
+      render();
+    };
   }
   renderStep();
 }
@@ -3731,6 +3868,233 @@ function openMuscleSetBreakdownModal(muscleId, scope = '7d') {
   paint();
 }
 
+// =========================================================================
+// v12.1 FULL-SCREEN DUAL-COLUMN EXERCISE & TEMPLATE PICKER (IMG_3763 UX)
+// =========================================================================
+function openExercisePickerModal(initialSub = 'exercises') {
+  let sub = initialSub === 'templates' ? 'templates' : 'exercises';
+  let pMuscle = 'all';
+  let pEquip = 'all';
+  let pConcept = 'all';
+  let pQuery = '';
+  let pTplCat = 'all';
+  const SIDE_ITEMS = [
+    { id: 'all', name: '全部' },
+    { id: 'fav', name: '★ 收藏' },
+    ...MUSCLES.filter(m => m.id !== 'all').map(m => ({ id: m.id, name: MUSCLE_SHORT_LABELS[m.id] || m.name }))
+  ];
+  const EQ_PILLS = [
+    { id: 'all', name: '全部器材' },
+    ...EQUIPMENT.filter(eq => eq.id !== 'all').map(eq => ({ id: eq.id, name: eq.name }))
+  ];
+  const TPL_CATS = [
+    { id: 'all', label: '全部課表' },
+    { id: 'strength', label: '肌力增肌' },
+    { id: 'power', label: '爆發力' },
+    { id: 'cardio', label: '心肺 HIIT' },
+    { id: 'endurance', label: '肌耐力' },
+    { id: 'hybrid', label: '混合體能' }
+  ];
 
+  const paintPicker = () => {
+    const activeGymName = state.activeGym || '';
+    const queueIds = state.queue.map(q => q.id);
+    const wholeSug = getWholeSessionSuggestions(state.queue, state.selectedAnchorId, pEquip);
+    const antSet = new Set(wholeSug.antagonist.map(x => x.ex.id));
+    const surSet = new Set(wholeSug.surrounding.map(x => x.ex.id));
+    const maSet = new Set(wholeSug.multiAngle.map(x => x.ex.id));
 
+    let bodyHTML = '';
+    if (sub === 'exercises') {
+      const qLow = pQuery.trim().toLowerCase();
+      const list = EXERCISES.filter(ex => {
+        if (activeGymName && !qLow && !isExerciseAvailableAtGym(ex, activeGymName)) return false;
+        if (pEquip !== 'all' && ex.equipment !== pEquip) return false;
+        if (pMuscle === 'fav') { if (!state.favorites.includes(ex.id)) return false; }
+        else if (pMuscle !== 'all' && ex.muscle !== pMuscle && !(Array.isArray(ex.altMuscles) && ex.altMuscles.includes(pMuscle))) return false;
+        if (pConcept === 'antagonist' && !antSet.has(ex.id)) return false;
+        if (pConcept === 'surrounding' && !surSet.has(ex.id)) return false;
+        if (pConcept === 'multiAngle' && !maSet.has(ex.id)) return false;
+        if (qLow) {
+          const hay = `${ex.name} ${ex.en || ''} ${ex.id} ${(ex.primaryMuscles || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(qLow)) return false;
+        }
+        return true;
+      }).slice(0, 60);
 
+      bodyHTML = `
+        <div class="px-3 py-2 border-b border-[var(--border)] space-y-2 shrink-0 bg-[var(--card)]">
+          <div class="flex items-center gap-1.5">
+            <div class="relative flex-1 min-w-0">
+              <span class="absolute top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" style="left:10px">${ic('search', 'w-3.5 h-3.5')}</span>
+              <input id="pk-search" type="search" value="${escapeHtml(pQuery)}" placeholder="搜尋動作、肌群或英文名..." class="w-full py-1.5 pr-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs focus:outline-none" style="padding-left:30px" />
+            </div>
+            ${state.queue.length > 0 ? `
+              <select id="pk-concept" class="px-2 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold shrink-0">
+                <option value="all" ${pConcept === 'all' ? 'selected' : ''}>全部銜接</option>
+                <option value="antagonist" ${pConcept === 'antagonist' ? 'selected' : ''}>拮抗 (${wholeSug.antagonist.length})</option>
+                <option value="surrounding" ${pConcept === 'surrounding' ? 'selected' : ''}>穩定 (${wholeSug.surrounding.length})</option>
+                <option value="multiAngle" ${pConcept === 'multiAngle' ? 'selected' : ''}>多角 (${wholeSug.multiAngle.length})</option>
+              </select>
+            ` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            ${EQ_PILLS.map(ep => `
+              <button type="button" data-pk-eq="${ep.id}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 transition-all ${pEquip === ep.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pEquip === ep.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${ep.name}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="picker-body">
+          <aside class="picker-sidebar">
+            ${SIDE_ITEMS.map(si => `
+              <button type="button" data-pk-muscle="${si.id}" class="picker-side-btn ${pMuscle === si.id ? 'active' : ''}">${si.name}</button>
+            `).join('')}
+          </aside>
+          <div class="picker-main">
+            ${list.length ? `
+              <div class="picker-grid">
+                ${list.map(ex => {
+                  const qIdx = queueIds.indexOf(ex.id);
+                  const isSel = qIdx >= 0;
+                  const forb = isSel ? null : checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId);
+                  const m = MUSCLE_MAP[ex.muscle], eq = EQUIP_MAP[ex.equipment];
+                  return `
+                    <div class="picker-card ${isSel ? 'selected' : ''} ${forb ? 'forbidden' : ''}">
+                      <button type="button" data-pk-toggle="${ex.id}" class="w-full text-left flex flex-col flex-1">
+                        <div class="relative w-full h-24 pose-stage overflow-hidden">
+                          ${renderItemThumbHTML(ex.id, ex.pose, 0.88, ex.equipment, forb ? '#64748b' : m.color, Boolean(ex.isCustom))}
+                          ${isSel ? `<span class="absolute w-6 h-6 rounded-full text-xs font-extrabold font-mono text-white flex items-center justify-center shadow" style="left:6px;top:6px;background:#10b981">${qIdx + 1}</span>` : ''}
+                          ${forb ? `<span class="absolute px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="left:6px;bottom:4px;background:#e11d48">禁忌</span>` : ''}
+                        </div>
+                        <div class="p-2 space-y-0.5 flex-1">
+                          <div class="text-xs font-bold leading-snug line-clamp-1">${escapeHtml(ex.name)}</div>
+                          <div class="text-[10px] text-[var(--muted-foreground)] truncate">${m.name} · ${eq.name}</div>
+                        </div>
+                      </button>
+                      <button type="button" data-pk-info="${ex.id}" title="查看教學、要訣與 29 區解剖" class="absolute w-6 h-6 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center text-xs font-bold shadow-sm" style="right:6px;top:6px">i</button>
+                    </div>`;
+                }).join('')}
+              </div>
+            ` : `<div class="p-8 text-center text-xs text-[var(--muted-foreground)]">找不到符合條件的動作，請切換器材或部位。</div>`}
+          </div>
+        </div>
+      `;
+    } else {
+      const shownTpls = pTplCat === 'all' ? WORKOUT_TEMPLATES : WORKOUT_TEMPLATES.filter(t => t.cat === pTplCat);
+      bodyHTML = `
+        <div class="px-3 py-2 border-b border-[var(--border)] flex items-center gap-1.5 overflow-x-auto shrink-0 bg-[var(--card)]">
+          ${TPL_CATS.map(c => `
+            <button type="button" data-pk-tplcat="${c.id}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 transition-all ${pTplCat === c.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pTplCat === c.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${c.label}</button>
+          `).join('')}
+        </div>
+        <div class="picker-main space-y-3">
+          ${(state.customTemplates || []).length ? `
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold text-[#d97706]">★ 我的常用課表 (${state.customTemplates.length})</div>
+              <div class="grid sm:grid-cols-2 gap-2">
+                ${state.customTemplates.map(ct => `
+                  <div class="p-3 rounded-xl bg-[var(--background)] border border-[#d97706]/40 flex flex-col justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold">${escapeHtml(ct.name)}</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 line-clamp-2">${(ct.ids || []).map(id => EX_MAP[id]?.name || id).join(' · ')}</div>
+                    </div>
+                    <button type="button" data-pk-load-custom="${ct.id}" class="w-full py-1.5 rounded-lg text-white text-xs font-bold" style="background:#d97706">載入課表</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+          <div class="grid sm:grid-cols-2 gap-2">
+            ${shownTpls.map(t => `
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-2" style="border-left:3.5px solid ${t.color}">
+                <div class="space-y-1">
+                  <div class="text-xs font-bold">${escapeHtml(t.name)}</div>
+                  <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(t.desc)}</p>
+                  <div class="text-[10px] text-[var(--muted-foreground)] truncate">${t.ids.map(id => EX_MAP[id]?.name || id).join(' → ')}</div>
+                </div>
+                <button type="button" data-pk-load-tpl="${t.id}" class="w-full py-1.5 rounded-lg text-white text-xs font-bold" style="background:${t.color}">一鍵載入 (${t.ids.length} 動作)</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    openModal(`
+      <div class="picker-shell shadow-2xl fade-in">
+        <div class="px-3 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+          <button type="button" id="pk-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+          <div class="inline-flex p-0.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold">
+            <button type="button" data-pk-sub="exercises" class="px-3 py-1 rounded-lg transition-all ${sub === 'exercises' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'exercises' ? 'background:var(--accent)' : ''}">動作庫 (${EXERCISES.length})</button>
+            <button type="button" data-pk-sub="templates" class="px-3 py-1 rounded-lg transition-all ${sub === 'templates' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'templates' ? 'background:var(--accent)' : ''}">課表庫 (${WORKOUT_TEMPLATES.length})</button>
+          </div>
+          <span class="w-7"></span>
+        </div>
+        ${bodyHTML}
+        <div class="picker-footer">
+          <div class="text-xs font-bold">已選 <span class="font-mono text-sm" style="color:#10b981">${state.queue.length}</span> 個動作</div>
+          <button type="button" id="pk-done" class="px-4 py-2 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '完成並回到開練 ▶' : '關閉'}</button>
+        </div>
+      </div>
+    `);
+
+    document.getElementById('pk-close').onclick = () => { closeModal(); render(); };
+    document.getElementById('pk-done').onclick = () => { closeModal(); render(); };
+    document.querySelectorAll('[data-pk-sub]').forEach(b => b.onclick = () => { sub = b.dataset.pkSub; paintPicker(); });
+    document.querySelectorAll('[data-pk-muscle]').forEach(b => b.onclick = () => { pMuscle = b.dataset.pkMuscle; paintPicker(); });
+    document.querySelectorAll('[data-pk-eq]').forEach(b => b.onclick = () => { pEquip = b.dataset.pkEq; paintPicker(); });
+    document.querySelectorAll('[data-pk-tplcat]').forEach(b => b.onclick = () => { pTplCat = b.dataset.pkTplcat; paintPicker(); });
+    const cSel = document.getElementById('pk-concept');
+    if (cSel) cSel.onchange = () => { pConcept = cSel.value; paintPicker(); };
+    const sInp = document.getElementById('pk-search');
+    if (sInp) {
+      sInp.oninput = (e) => {
+        pQuery = e.target.value;
+        paintPicker();
+        const fresh = document.getElementById('pk-search');
+        if (fresh) { fresh.focus(); fresh.setSelectionRange(pQuery.length, pQuery.length); }
+      };
+    }
+    document.querySelectorAll('[data-pk-toggle]').forEach(b => b.onclick = () => {
+      const id = b.dataset.pkToggle;
+      const idx = state.queue.findIndex(q => q.id === id);
+      if (idx >= 0) {
+        state.queue.splice(idx, 1);
+        saveWorkoutDraft();
+        showToast(`已移除「${EX_MAP[id]?.name}」`);
+      } else {
+        const ex = EX_MAP[id];
+        if (!ex) return;
+        const forb = checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId);
+        if (forb) { openExerciseDetailModal(id); return; }
+        addToQueue(id);
+      }
+      paintPicker();
+    });
+    document.querySelectorAll('[data-pk-info]').forEach(b => b.onclick = (e) => {
+      e.stopPropagation();
+      openExerciseDetailModal(b.dataset.pkInfo);
+    });
+    document.querySelectorAll('[data-pk-load-tpl]').forEach(b => b.onclick = () => {
+      closeModal();
+      loadTemplate(b.dataset.pkLoadTpl);
+    });
+    document.querySelectorAll('[data-pk-load-custom]').forEach(b => b.onclick = () => {
+      const ct = (state.customTemplates || []).find(t => t.id === b.dataset.pkLoadCustom);
+      if (!ct) return;
+      state.queue = (ct.ids || []).map((id, i) => {
+        const ex = EX_MAP[id];
+        if (!ex) return null;
+        const entry = createQueueEntry(ex);
+        if (Array.isArray(ct.supersets) && ct.supersets[i]) entry.supersetNext = true;
+        return entry;
+      }).filter(Boolean);
+      state.sessionDate = formatDateISO(new Date());
+      saveWorkoutDraft();
+      closeModal();
+      showToast(`已載入我的課表「${ct.name}」`, 'success');
+      render();
+    });
+  };
+  paintPicker();
+}

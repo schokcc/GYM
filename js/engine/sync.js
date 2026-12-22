@@ -1746,14 +1746,78 @@ function syncRestTimerNow() {
   }
 }
 
+function updateHeaderClockUI() {
+  const pill = document.getElementById('hdr-live-clock');
+  if (!pill) return;
+  const active = Boolean(state.workoutStartTs || state.workoutPaused || (state.workoutElapsedSec || 0) > 0);
+  if (!active || state.queue.length === 0) {
+    pill.classList.add('hidden');
+    return;
+  }
+  pill.classList.remove('hidden');
+  const dot = document.getElementById('hdr-clock-dot');
+  const txt = document.getElementById('hdr-clock-text');
+  if (txt) txt.textContent = formatMMSS(state.workoutElapsedSec || 0);
+  if (dot) {
+    dot.style.background = state.workoutPaused ? '#d97706' : '#10b981';
+  }
+}
+
+function startWorkoutClock(silent = false) {
+  if (state.sessionDate !== formatDateISO(new Date())) return;
+  if (!state.workoutStartTs) {
+    const prevSec = state.workoutElapsedSec || 0;
+    state.workoutStartTs = Date.now() - prevSec * 1000;
+    state.workoutPaused = false;
+    saveWorkoutDraft();
+    updateHeaderClockUI();
+    if (!silent && typeof showToast === 'function') showToast('▶ 訓練計時已開始！完成每組將自動記錄', 'success');
+  } else if (state.workoutPaused) {
+    state.workoutStartTs = Date.now() - (state.workoutElapsedSec || 0) * 1000;
+    state.workoutPaused = false;
+    saveWorkoutDraft();
+    updateHeaderClockUI();
+    if (!silent && typeof showToast === 'function') showToast('▶ 已繼續訓練計時', 'info');
+  }
+}
+
+function togglePauseWorkoutClock() {
+  if (!state.workoutStartTs && !state.workoutPaused) {
+    startWorkoutClock(false);
+    if (typeof render === 'function') render();
+    return;
+  }
+  if (state.workoutPaused) {
+    startWorkoutClock(false);
+  } else {
+    state.workoutElapsedSec = Math.floor((Date.now() - state.workoutStartTs) / 1000);
+    state.workoutPaused = true;
+    saveWorkoutDraft();
+    updateHeaderClockUI();
+    if (typeof showToast === 'function') showToast('⏸ 訓練計時已暫停', 'info');
+  }
+  if (typeof render === 'function') render();
+}
+
+function resetWorkoutClock() {
+  state.workoutStartTs = null;
+  state.workoutPaused = false;
+  state.workoutElapsedSec = 0;
+  saveWorkoutDraft();
+  updateHeaderClockUI();
+  if (typeof showToast === 'function') showToast('↺ 訓練計時已歸零（待命）', 'info');
+  if (typeof render === 'function') render();
+}
+
 setInterval(() => {
-  if (state.workoutStartTs) {
+  if (state.workoutStartTs && !state.workoutPaused) {
     state.workoutElapsedSec = Math.floor((Date.now() - state.workoutStartTs) / 1000);
     const fmt = formatMMSS(state.workoutElapsedSec);
     document.querySelectorAll('[data-q-role="live-stopwatch"]').forEach(sw => { sw.textContent = fmt; });
     const hsw = document.getElementById('hero-stopwatch');
     if (hsw) hsw.textContent = fmt;
   }
+  updateHeaderClockUI();
   syncRestTimerNow();
 }, 500);
 
@@ -2204,11 +2268,17 @@ function applySmartWeekSchedule() {
   return true;
 }
 
-function generateDynamicWarmup() {
+function generateDynamicWarmup(mode = 'full') {
   const shields = new Set(state.injuryShields || []);
   const muscles = new Set();
-  (state.queue || []).forEach(q => { const ex = EX_MAP[q.id]; if (ex) muscles.add(ex.muscle); });
-  let focus = '全身動態激活';
+  let hasRun = false;
+  (state.queue || []).forEach(q => {
+    const ex = EX_MAP[q.id];
+    if (!ex) return;
+    muscles.add(ex.muscle);
+    if (/run|shuttle|sprint|mach_|pogo/i.test(ex.id)) hasRun = true;
+  });
+  let focus = '全身 RAMP 動態激活';
   if (muscles.size === 0) {
     const today = getTodaySplitInfo();
     (today.meta?.muscles || []).forEach(m => muscles.add(m));
@@ -2216,53 +2286,77 @@ function generateDynamicWarmup() {
   const hasLower = muscles.has('legs') || muscles.has('power') || muscles.has('cardio');
   const hasPush = muscles.has('chest') || muscles.has('shoulders');
   const hasPull = muscles.has('back') || muscles.has('arms');
+  const isQuick = mode === 'quick';
+  const stepSec = isQuick ? 45 : 60;
 
   let steps = [];
-  if (hasLower && !hasPush && !hasPull) {
-    focus = '下肢與心肺 5 分鐘動態激活';
+  if (hasRun && !hasPush && !hasPull) {
+    focus = isQuick ? '跑前 3 分鐘快速喚醒' : '跑前 6 分鐘 RAMP 馬克操開機';
     steps = [
-      { name: '貓牛式脊椎流動', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '逐節活動胸椎與骨盆，吸氣開胸、呼氣拱背。' },
-      { name: '世界最偉大伸展（左右交替）', pose: 'st_world_greatest', eq: 'bodyweight', sec: 60, cue: '大弓箭步展開髖屈肌並旋轉胸椎向天。' },
-      { name: '跪姿弓箭步動態開髖', pose: 'st_hip_flexor', eq: 'bodyweight', sec: 60, cue: '夾臀微向前推，喚醒髂腰肌與骨盆穩定。' },
-      { name: '徒手臀橋激活臀大肌', pose: 'glute_bridge', eq: 'bodyweight', sec: 60, cue: '腳跟發力頂髖 15 下，確保深蹲硬舉時臀肌率先啟動。' },
+      { name: '世界最偉大伸展（左右開髖）', pose: 'st_world_greatest', eq: 'bodyweight', sec: stepSec, cue: '大弓箭步展開髖屈肌並旋轉胸椎，喚醒跑姿活動度。' },
+      { name: '靠牆脛前肌提舉（護脛暖身）', pose: 'bw_tibialis_raise', eq: 'bodyweight', sec: stepSec, cue: '15 下輕快勾腳，啟動小腿前側減震肌群預防脛骨痛。' },
+      { name: '徒手臀橋啟動臀大肌', pose: 'glute_bridge', eq: 'bodyweight', sec: stepSec, cue: '15 下喚醒伸髖推進肌群，避免跑步代償腿後側。' },
       shields.has('knee')
-        ? { name: '屈膝比目魚肌與踝關節活動', pose: 'st_soleus_calf', eq: 'bodyweight', sec: 60, cue: '護膝模式：溫和活動足踝背屈角度，免跳躍。' }
-        : { name: '徒手控制深蹲（慢下快起）', pose: 'air_squat', eq: 'bodyweight', sec: 60, cue: '全幅度 10–12 下潤滑膝髖關節並提升核心溫度。' }
+        ? { name: '屈膝比目魚肌與足踝活動', pose: 'st_soleus_calf', eq: 'bodyweight', sec: stepSec, cue: '護膝模式：溫和活動足踝背屈角度，免跳躍。' }
+        : { name: '阿基里斯腱彈簧跳（Pogo）', pose: 'plyo_pogo_jump', eq: 'bodyweight', sec: stepSec, cue: '輕快短觸地彈跳 15–20 秒，喚醒阿基里斯腱彈性剛性。' },
+      shields.has('knee')
+        ? { name: '跪姿弓箭步動態開髖', pose: 'st_hip_flexor', eq: 'bodyweight', sec: stepSec, cue: '溫和延展髖屈肌，提升步幅流暢度。' }
+        : { name: '馬克操 A-Skip 抬腿墊步', pose: 'mach_a_skip', eq: 'bodyweight', sec: stepSec, cue: '提膝勾腳背＋中足落地，建立高步頻神經節奏。' },
+      { name: '推牆直膝腓腸肌動態伸展', pose: 'st_wall_calf_gastroc', eq: 'bodyweight', sec: stepSec, cue: '每側 20 秒輕快動態踩地，準備正式開跑。' }
+    ];
+  } else if (hasLower && !hasPush && !hasPull) {
+    focus = isQuick ? '下肢 3 分鐘快速開髖' : '下肢 6 分鐘 RAMP 動態激活';
+    steps = [
+      { name: '貓牛式脊椎流動', pose: 'st_cat_cow', eq: 'bodyweight', sec: stepSec, cue: '逐節活動胸椎與骨盆，吸氣開胸、呼氣拱背。' },
+      { name: '世界最偉大伸展（左右交替）', pose: 'st_world_greatest', eq: 'bodyweight', sec: stepSec, cue: '大弓箭步展開髖屈肌並旋轉胸椎向天。' },
+      { name: '靠牆脛前肌提舉（足踝暖身）', pose: 'bw_tibialis_raise', eq: 'bodyweight', sec: stepSec, cue: '15 下啟動小腿前側，提升深蹲足踝穩定度。' },
+      { name: '跪姿弓箭步動態開髖', pose: 'st_hip_flexor', eq: 'bodyweight', sec: stepSec, cue: '夾臀微向前推，喚醒髂腰肌與骨盆穩定。' },
+      { name: '徒手臀橋激活臀大肌', pose: 'glute_bridge', eq: 'bodyweight', sec: stepSec, cue: '腳跟發力頂髖 15 下，確保深蹲硬舉時臀肌率先啟動。' },
+      shields.has('knee')
+        ? { name: '屈膝比目魚肌與踝關節活動', pose: 'st_soleus_calf', eq: 'bodyweight', sec: stepSec, cue: '護膝模式：溫和活動足踝背屈角度，免跳躍。' }
+        : { name: '徒手控制深蹲（慢下快起）', pose: 'air_squat', eq: 'bodyweight', sec: stepSec, cue: '全幅度 10–12 下潤滑膝髖關節並提升核心溫度。' }
     ];
   } else if (hasPush && !hasLower) {
-    focus = '上肢推日肩胸 5 分鐘激活';
+    focus = isQuick ? '推日肩胸 3 分鐘快熱' : '推日肩胸 6 分鐘 RAMP 激活';
     steps = [
-      { name: '貓牛式胸椎預熱', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '打開僵硬胸椎，避免推舉時腰椎代償。' },
-      { name: '仰臥開書胸椎旋轉', pose: 'st_open_book', eq: 'bodyweight', sec: 60, cue: '左右各 6 次動態開展胸大肌與胸椎旋轉度。' },
-      { name: '靠牆天使肩胛滑動', pose: 'st_wall_angel', eq: 'bodyweight', sec: 60, cue: 'W 至 Y 字慢速滑動，活化下斜方肌穩定肩峰。' },
-      { name: '彈力帶水平拉開（活化後束）', pose: 'band_pull_apart', eq: 'band', sec: 60, cue: '輕阻力 15 下啟動旋轉肌袖與肩胛後收。' },
+      { name: '貓牛式胸椎預熱', pose: 'st_cat_cow', eq: 'bodyweight', sec: stepSec, cue: '打開僵硬胸椎，避免推舉時腰椎代償。' },
+      { name: '仰臥開書胸椎旋轉', pose: 'st_open_book', eq: 'bodyweight', sec: stepSec, cue: '左右各 6 次動態開展胸大肌與胸椎旋轉度。' },
+      { name: '靠牆天使肩胛滑動', pose: 'st_wall_angel', eq: 'bodyweight', sec: stepSec, cue: 'W 至 Y 字慢速滑動，活化下斜方肌穩定肩峰。' },
+      { name: '俯臥 Y-T-W 肩胛穩定', pose: 'bw_prone_ytw', eq: 'bodyweight', sec: stepSec, cue: '10 下啟動下斜方與肩袖力偶，臥推肩推更穩。' },
+      { name: '彈力帶水平拉開（活化後束）', pose: 'band_pull_apart', eq: 'band', sec: stepSec, cue: '輕阻力 15 下啟動旋轉肌袖與肩胛後收。' },
       shields.has('wrist')
-        ? { name: '前臂屈肌溫和伸展', pose: 'st_wrist', eq: 'bodyweight', sec: 60, cue: '護腕模式：溫和活動腕關節屈伸角度。' }
-        : { name: '跪姿伏地挺身熱身組', pose: 'bw_knee_pushup', eq: 'bodyweight', sec: 60, cue: '輕快 8–10 下預熱胸大肌、前束與三頭肌。' }
+        ? { name: '前臂屈肌溫和伸展', pose: 'st_wrist', eq: 'bodyweight', sec: stepSec, cue: '護腕模式：溫和活動腕關節屈伸角度。' }
+        : { name: '前鋸肌肩胛伏地挺身', pose: 'bw_scapular_pushup', eq: 'bodyweight', sec: stepSec, cue: '直臂前引肩胛 12 下喚醒前鋸肌，保護肩峰。' }
     ];
   } else if (hasPull && !hasLower) {
-    focus = '上肢拉日背闊 5 分鐘激活';
+    focus = isQuick ? '拉日背闊 3 分鐘快熱' : '拉日背闊 6 分鐘 RAMP 激活';
     steps = [
-      { name: '貓牛式脊椎流動', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '建立肩胛下沉與胸椎伸展控制感。' },
-      { name: '穿針引線胸椎旋轉', pose: 'st_thread_needle', eq: 'bodyweight', sec: 60, cue: '鬆開中上背菱形肌與肩胛內側緊繃。' },
-      { name: '靠牆天使肩胛啟動', pose: 'st_wall_angel', eq: 'bodyweight', sec: 60, cue: '強化肩胛上迴旋與下斜方肌神經募集。' },
-      { name: '彈力帶水平拉開', pose: 'band_pull_apart', eq: 'band', sec: 60, cue: '15 下預熱後三角與中斜方，找回夾背體感。' },
-      { name: '扶牆二頭與前臂動態延展', pose: 'st_wall_bicep', eq: 'bodyweight', sec: 60, cue: '輕柔拉長二頭肌腱與前臂屈肌，準備抓握負重。' }
+      { name: '貓牛式脊椎流動', pose: 'st_cat_cow', eq: 'bodyweight', sec: stepSec, cue: '建立肩胛下沉與胸椎伸展控制感。' },
+      { name: '穿針引線胸椎旋轉', pose: 'st_thread_needle', eq: 'bodyweight', sec: stepSec, cue: '鬆開中上背菱形肌與肩胛內側緊繃。' },
+      { name: '靠牆天使肩胛啟動', pose: 'st_wall_angel', eq: 'bodyweight', sec: stepSec, cue: '強化肩胛上迴旋與下斜方肌神經募集。' },
+      { name: '俯臥 Y-T-W 肩胛穩定', pose: 'bw_prone_ytw', eq: 'bodyweight', sec: stepSec, cue: '精準喚醒中下斜方與菱形肌，找回夾背體感。' },
+      { name: '彈力帶水平拉開', pose: 'band_pull_apart', eq: 'band', sec: stepSec, cue: '15 下預熱後三角與肩袖肌群。' },
+      { name: '扶牆二頭與前臂動態延展', pose: 'st_wall_bicep', eq: 'bodyweight', sec: stepSec, cue: '輕柔拉長二頭肌腱與前臂屈肌，準備抓握負重。' }
     ];
   } else {
-    focus = '全身混合體能 5 分鐘激活';
+    focus = isQuick ? '全身 3 分鐘快速開機' : '全身 6 分鐘 RAMP 動態激活';
     steps = [
-      { name: '貓牛式脊椎啟動', pose: 'st_cat_cow', eq: 'bodyweight', sec: 60, cue: '從頸椎到腰椎逐節喚醒神經控制。' },
-      { name: '世界最偉大伸展', pose: 'st_world_greatest', eq: 'bodyweight', sec: 60, cue: '一次打開髖屈肌、膕繩肌與胸椎旋轉。' },
-      { name: '靠牆天使肩胛激活', pose: 'st_wall_angel', eq: 'bodyweight', sec: 60, cue: '穩定肩關節與上背姿態。' },
-      { name: '徒手臀橋啟動後側鏈', pose: 'glute_bridge', eq: 'bodyweight', sec: 60, cue: '12–15 下喚醒臀肌與核心骨盆鎖定。' },
+      { name: '貓牛式脊椎啟動', pose: 'st_cat_cow', eq: 'bodyweight', sec: stepSec, cue: '從頸椎到腰椎逐節喚醒神經控制。' },
+      { name: '世界最偉大伸展', pose: 'st_world_greatest', eq: 'bodyweight', sec: stepSec, cue: '一次打開髖屈肌、膕繩肌與胸椎旋轉。' },
+      { name: '靠牆天使肩胛激活', pose: 'st_wall_angel', eq: 'bodyweight', sec: stepSec, cue: '穩定肩關節與上背姿態。' },
+      { name: '前鋸肌肩胛伏地挺身', pose: 'bw_scapular_pushup', eq: 'bodyweight', sec: stepSec, cue: '喚醒前鋸肌與核心剛性。' },
+      { name: '徒手臀橋啟動後側鏈', pose: 'glute_bridge', eq: 'bodyweight', sec: stepSec, cue: '12–15 下喚醒臀肌與核心骨盆鎖定。' },
       shields.has('knee') || shields.has('low_back')
-        ? { name: '鳥狗式核心抗旋穩定', pose: 'bird_dog', eq: 'bodyweight', sec: 60, cue: '保護模式：無衝擊喚醒深層核心與背臀協同。' }
-        : { name: '開合跳提升心率與體溫', pose: 'cardio_jumping_jacks', eq: 'bodyweight', sec: 60, cue: '輕快節奏提升心率至暖身區間，準備進入主訓。' }
+        ? { name: '鳥狗式核心抗旋穩定', pose: 'bird_dog', eq: 'bodyweight', sec: stepSec, cue: '保護模式：無衝擊喚醒深層核心與背臀協同。' }
+        : { name: '開合跳提升心率與體溫', pose: 'cardio_jumping_jacks', eq: 'bodyweight', sec: stepSec, cue: '輕快節奏提升心率至暖身區間，準備進入主訓。' }
     ];
   }
+  if (isQuick) steps = [steps[0], steps[1], steps[3], steps[5]].filter(Boolean);
   const totalSec = steps.reduce((s, x) => s + x.sec, 0);
-  return { focus, totalMin: Math.round(totalSec / 60), totalSec, steps, doneToday: hasWarmupToday() };
+  const firstQ = (state.queue || []).find(q => { const e = EX_MAP[q.id]; return e && !isCardioEx(e) && e.type === 'compound'; });
+  const firstEx = firstQ ? EX_MAP[firstQ.id] : null;
+  const firstWorkKg = firstQ ? (Number(firstQ.sets?.find(s => s.type !== 'W')?.weight) || firstEx?.defaultWeight || 0) : 0;
+  return { focus, mode, totalMin: Math.max(1, Math.round(totalSec / 60)), totalSec, steps, doneToday: hasWarmupToday(), firstQIdx: firstQ ? state.queue.indexOf(firstQ) : -1, firstEx, firstWorkKg };
 }
 
 function completeDynamicWarmup(focusLabel) {

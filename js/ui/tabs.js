@@ -1,19 +1,18 @@
-// GrowLab v11.1 — UI Core: Header, Mobile Nav, Master Render, Event Binding & Bootstrap
+// GrowLab v12.1 — UI Core: Header, 3-Pillar Mobile Nav, Master Render, Event Binding & Bootstrap
 'use strict';
 // =========================================================================
-// MASTER RENDER, 5-TAB NATIVE MOBILE BOTTOM BAR & EVENT BINDING
+// MASTER RENDER, 3-PILLAR NATIVE MOBILE BOTTOM BAR & EVENT BINDING
 // =========================================================================
 function renderMobileBottomNav() {
   const nav = document.getElementById('mobile-bottom-nav');
   if (!nav) return;
   const items = [
     { id: 'train', label: '訓練', icon: 'dumbbell' },
-    { id: 'plan', label: '排程', icon: 'calendarCheck' },
-    { id: 'stretch', label: '拉筋', icon: 'stretch' },
-    { id: 'coach', label: '分析', icon: 'target' }
+    { id: 'stretch', label: '恢復', icon: 'stretch' },
+    { id: 'coach', label: '數據', icon: 'target' }
   ];
   nav.innerHTML = `
-    <div class="grid grid-cols-4 gap-0.5 px-1 pt-1.5">
+    <div class="grid grid-cols-3 gap-1 px-2 pt-1.5">
       ${items.map(it => {
         const active = state.tab === it.id;
         const col = TAB_COLORS[it.id] || 'var(--accent)';
@@ -28,7 +27,8 @@ function renderMobileBottomNav() {
 
 function renderMobileQueueBar() {
   const bar = document.getElementById('mobile-queue-bar'); if (!bar) return;
-  if (state.tab !== 'train' || state.queue.length === 0) { bar.classList.add('hidden'); return; }
+  // On Train tab, mobile shows Today's Queue directly inline — only float this pill on other tabs mid-workout
+  if (state.tab === 'train' || state.queue.length === 0) { bar.classList.add('hidden'); return; }
   bar.classList.remove('hidden');
   const totalSets = state.queue.reduce((s, q) => s + q.sets.length, 0);
   const doneSets = state.queue.reduce((s, q) => s + q.sets.filter(x => x.done).length, 0);
@@ -37,14 +37,15 @@ function renderMobileQueueBar() {
       <button id="open-mobile-drawer" class="flex-1 text-left min-w-0">
         <div class="text-xs font-bold flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full shrink-0" style="background:#10b981"></span>
-          <span>${state.sessionDate !== formatDateISO(new Date()) ? `補錄 ${state.sessionDate}` : '今日日誌'}</span>
+          <span>訓練進行中</span>
           <span class="font-mono text-[var(--muted-foreground)]">${state.queue.length} 動作 · ${doneSets}/${totalSets} 組</span>
         </div>
       </button>
-      <button id="mobile-open-btn" class="px-3.5 py-1.5 rounded-xl text-white text-xs font-bold shrink-0" style="background:var(--accent)">開啟紀錄</button>
+      <button id="mobile-open-btn" class="px-3.5 py-1.5 rounded-xl text-white text-xs font-bold shrink-0" style="background:var(--accent)">回到訓練</button>
     </div>`;
-  document.getElementById('open-mobile-drawer').onclick = openMobileQueueSheet;
-  document.getElementById('mobile-open-btn').onclick = openMobileQueueSheet;
+  const goBack = () => { state.tab = 'train'; state._resetScroll = true; render(); };
+  document.getElementById('open-mobile-drawer').onclick = goBack;
+  document.getElementById('mobile-open-btn').onclick = goBack;
 }
 
 function openMobileQueueSheet() {
@@ -118,13 +119,10 @@ function bindQueueEvents() {
   document.querySelectorAll('[data-toggle-unit]').forEach(b => b.onclick = () => toggleExerciseRepUnit(Number(b.dataset.toggleUnit)));
   document.querySelectorAll('[data-ex-unit]').forEach(b => b.onclick = () => { const [q, u] = b.dataset.exUnit.split(':'); toggleExerciseWeightUnit(Number(q), u); });
   document.querySelectorAll('[data-q-ss]').forEach(b => b.onclick = () => {
-    const qIdx = Number(b.dataset.qSs);
-    if (!state.queue[qIdx] || qIdx >= state.queue.length - 1) return;
-    state.queue[qIdx].supersetNext = !state.queue[qIdx].supersetNext;
+    toggleSupersetWithNext(Number(b.dataset.qSs));
     saveWorkoutDraft();
-    showToast(state.queue[qIdx].supersetNext ? '已與下一動作綁定為超級組（做完 B 組再休）' : '已解除超級組綁定', 'success');
-    render();
   });
+  document.querySelectorAll('[data-joint-detail]').forEach(b => b.onclick = () => openJointLoadBreakdownModal(b.dataset.jointDetail));
   document.querySelectorAll('[data-apply-last]').forEach(b => b.onclick = () => {
     const qIdx = Number(b.dataset.applyLast);
     const item = state.queue[qIdx]; if (!item) return;
@@ -210,6 +208,8 @@ function bindQueueEvents() {
     if (typeof closeModal === 'function') closeModal();
     if (typeof openFocusWorkoutMode === 'function') openFocusWorkoutMode();
   });
+  document.querySelectorAll('[data-q-role="toggle-clock"]').forEach(b => b.onclick = togglePauseWorkoutClock);
+  document.querySelectorAll('[data-q-role="reset-clock"]').forEach(b => b.onclick = resetWorkoutClock);
   document.querySelectorAll('[data-q-role="save-custom-tpl"]').forEach(b => b.onclick = openSaveCustomTemplateModal);
   document.querySelectorAll('[data-q-role="clear-queue"]').forEach(b => b.onclick = abortActiveWorkout);
   document.querySelectorAll('[data-q-role="finish-workout"]').forEach(b => b.onclick = finishWorkout);
@@ -401,9 +401,31 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
     const stretchSub = t.closest('[data-st-tab]');
     if (stretchSub) { state.stretchSubTab = stretchSub.dataset.stTab; state.stretchShowAll = false; render(); return; }
 
-    // 5. Global Health & Warmup modals
+    // 5. Global Health, Warmup, Dual-Column Picker, Joint Bar & Injury Shields
     if (t.closest('[data-open-health]')) { openHealthImportModal(); return; }
     if (t.closest('[data-open-warmup]')) { openDynamicWarmupModal(); return; }
+    const pickBtn = t.closest('[data-open-picker]');
+    if (pickBtn && typeof openExercisePickerModal === 'function') {
+      openExercisePickerModal(pickBtn.dataset.openPicker || 'exercises');
+      return;
+    }
+    if (t.closest('[data-toggle-joint-bar]')) {
+      state.jointBarOpen = !state.jointBarOpen;
+      render();
+      return;
+    }
+    const injBtn = t.closest('[data-injury-toggle]');
+    if (injBtn) {
+      toggleInjuryShield(injBtn.dataset.injuryToggle);
+      return;
+    }
+    if (t.closest('[data-clear-injuries]')) {
+      state.injuryShields = [];
+      savePersisted();
+      showToast('已解除全部傷痛保護');
+      render();
+      return;
+    }
   });
 }
 
@@ -445,24 +467,29 @@ function render() {
     else if (ae.dataset?.setReps) focusRestoreSel = `[data-set-reps="${ae.dataset.setReps}"]`;
   }
 
-  if (state.tab === 'summary') { state.tab = 'coach'; state.coachSubTab = 'overview'; }
+  if (state.tab === 'plan') { state.tab = 'train'; }
+  if (state.tab === 'summary') { state.tab = 'coach'; state.coachSubTab = 'progress'; }
   applyTheme(state.theme);
   saveWorkoutDraft();
 
-  const tabIcons = { train: 'dumbbell', plan: 'calendarCheck', stretch: 'stretch', coach: 'target', studio: 'settings' };
-  const tabLabels = { train: '訓練', plan: '排程', stretch: '拉筋', coach: '分析', studio: '設定' };
+  const tabIcons = { train: 'dumbbell', stretch: 'stretch', coach: 'target', studio: 'settings' };
+  const tabLabels = { train: '訓練', stretch: '恢復', coach: '數據', studio: '設定' };
   document.querySelectorAll('.nav-btn').forEach(btn => {
     const t = btn.dataset.tab, active = t === state.tab, col = TAB_COLORS[t] || 'var(--accent)';
     btn.className = `nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${active ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]'}`;
     btn.style.background = active ? col : '';
     if (!btn.dataset.init) {
-      btn.innerHTML = ic(tabIcons[t], 'w-3.5 h-3.5') + tabLabels[t];
+      btn.innerHTML = ic(tabIcons[t] || 'dumbbell', 'w-3.5 h-3.5') + (tabLabels[t] || t);
       btn.dataset.init = '1';
     }
   });
 
   renderHeaderGymSelector();
   renderThemeDropdown();
+
+  const hdrClock = document.getElementById('hdr-live-clock');
+  if (hdrClock) hdrClock.onclick = togglePauseWorkoutClock;
+  if (typeof updateHeaderClockUI === 'function') updateHeaderClockUI();
 
   const unitBtn = document.getElementById('hdr-unit-btn');
   if (unitBtn) {
@@ -639,10 +666,10 @@ function bindTabEvents() {
     const heroDrawer = document.getElementById('hero-open-drawer'); if (heroDrawer) heroDrawer.onclick = openMobileQueueSheet;
     const toggleGymOnly = document.getElementById('toggle-gym-only-filter');
     if (toggleGymOnly) toggleGymOnly.onclick = () => { state.gymOnlyFilter = !state.gymOnlyFilter; render(); };
-    const goPlan = () => { state.tab = 'plan'; state._resetScroll = true; render(); };
-    const editSp = document.getElementById('hero-edit-split'); if (editSp) editSp.onclick = goPlan;
-    const fDel = document.getElementById('focus-go-plan-deload'); if (fDel) fDel.onclick = goPlan;
-    const fInj = document.getElementById('focus-go-plan-inj'); if (fInj) fInj.onclick = goPlan;
+    const fDel = document.getElementById('focus-go-plan-deload');
+    if (fDel) fDel.onclick = () => { state.tab = 'studio'; state.studioSubTab = 'schedule'; state._resetScroll = true; render(); };
+    const fInj = document.getElementById('focus-go-plan-inj');
+    if (fInj) fInj.onclick = () => { state.jointBarOpen = true; render(); };
     document.querySelectorAll('[data-train-focus]').forEach(b => b.onclick = () => { state.trainFocusMode = b.dataset.trainFocus; render(); });
     const toggleGoalsBtn = document.getElementById('hero-toggle-goals');
     if (toggleGoalsBtn) toggleGoalsBtn.onclick = () => { state.goalDrawerOpen = !state.goalDrawerOpen; render(); };
@@ -661,6 +688,48 @@ function bindTabEvents() {
     const editCg = document.getElementById('hero-edit-custom-goal');
     if (editCg) editCg.onclick = openCustomGoalModal;
     const trainIv = document.getElementById('train-open-interval'); if (trainIv) trainIv.onclick = () => openIntervalTimerModal('tabata');
+    const trainIvMob = document.getElementById('train-open-interval-mob'); if (trainIvMob) trainIvMob.onclick = () => openIntervalTimerModal('tabata');
+
+    // 7-Day Smart Calendar Strip & Day Detail Drawer inside Train Hero
+    document.querySelectorAll('[data-plan-select-day]').forEach(b => b.onclick = () => {
+      const idx = Number(b.dataset.planSelectDay);
+      if (state.planDayDrawerOpen && state.selectedPlanDayIdx === idx) { state.planDayDrawerOpen = false; }
+      else { state.selectedPlanDayIdx = idx; state.planDayDrawerOpen = true; }
+      render();
+    });
+    const smartRebal = document.getElementById('plan-smart-rebalance');
+    if (smartRebal) smartRebal.onclick = () => {
+      applySmartWeekSchedule();
+      showToast('已依本週實練紀錄智慧重排剩餘行程！', 'success');
+      render();
+    };
+    document.querySelectorAll('[data-split-day]').forEach(sel => sel.onchange = () => {
+      const idx = Number(sel.dataset.splitDay);
+      if (!state.weeklySplit || !Array.isArray(state.weeklySplit.days)) state.weeklySplit = getDefaultWeeklySplit();
+      state.weeklySplit.days[idx] = sel.value;
+      state.weeklySplit.presetId = 'custom';
+      savePersisted(); showToast(`已更新${WEEKDAY_LABELS[idx]}排程`, 'success'); render();
+    });
+    document.querySelectorAll('[data-plan-quick-backfill]').forEach(b => b.onclick = () => {
+      openQuickBackfillModal(b.dataset.planQuickBackfill);
+    });
+    document.querySelectorAll('[data-share-log]').forEach(b => b.onclick = () => openShareWorkoutCardModal(b.dataset.shareLog));
+    document.querySelectorAll('[data-edit-log]').forEach(b => b.onclick = () => openEditHistoryModal(b.dataset.editLog));
+    document.querySelectorAll('[data-del-log]').forEach(b => b.onclick = () => {
+      state.history = state.history.filter(h => h.id !== b.dataset.delLog);
+      savePersisted(); showToast('已刪除此筆訓練紀錄'); render();
+    });
+
+    // Today Smart Recommendation Card inside Train Tab
+    document.querySelectorAll('[data-smart-today-pick]').forEach(b => b.onclick = () => {
+      state.smartPickTodayId = b.dataset.smartTodayPick;
+      render();
+    });
+    document.querySelectorAll('[data-smart-load-today]').forEach(b => b.onclick = () => {
+      state.trainFocusMode = 'queue';
+      loadTemplate(b.dataset.smartLoadToday);
+    });
+
     const eqSel = document.getElementById('equip-select');
     if (eqSel) eqSel.onchange = () => { state.filterEquip = eqSel.value; state.searchQuery = ''; state.conceptFilter = 'all'; state.trainShowLimit = 10; render(); };
     document.querySelectorAll('.muscle-btn').forEach(b => b.onclick = () => { state.filterMuscle = b.dataset.muscle; state.searchQuery = ''; state.conceptFilter = 'all'; state.trainShowLimit = 10; render(); });
@@ -866,9 +935,10 @@ function bindTabEvents() {
       if (axis === 'power') { setTrainingGoal('power'); state.filterMuscle = 'power'; state.filterEquip = 'all'; state.tab = 'train'; showToast('已切至爆發力模式與動作庫', 'success'); render(); return; }
       if (['strength', 'hypertrophy', 'endurance'].includes(axis)) {
         setTrainingGoal(axis);
-        state.tab = 'plan';
-        showToast(`已切至「${GOAL_MAP[axis]?.name || axis}」模式並前往排程挑選課表`, 'success');
+        state.tab = 'train';
+        showToast(`已切至「${GOAL_MAP[axis]?.name || axis}」模式，請挑選推薦課表`, 'success');
         render();
+        if (typeof openExercisePickerModal === 'function') openExercisePickerModal('templates');
       }
     });
     document.querySelectorAll('[data-pr-inspect]').forEach(b => b.onclick = () => openExerciseDetailModal(b.dataset.prInspect));
@@ -987,6 +1057,36 @@ function bindTabEvents() {
 
   if (state.tab === 'studio') {
     document.querySelectorAll('[data-studio-sub]').forEach(b => b.onclick = () => { state.studioSubTab = b.dataset.studioSub; render(); });
+    document.querySelectorAll('[data-studio-theme]').forEach(b => b.onclick = () => {
+      state.theme = applyTheme(b.dataset.studioTheme);
+      savePersisted();
+      showToast(`已切換風格：${THEME_MAP[state.theme].name}`, 'success');
+      render();
+    });
+    document.querySelectorAll('[data-split-preset]').forEach(b => b.onclick = () => {
+      const p = WEEKLY_SPLIT_PRESETS.find(x => x.id === b.dataset.splitPreset);
+      if (p) { state.weeklySplit = { presetId: p.id, days: [...p.days] }; savePersisted(); showToast(`已套用「${p.name}」週排程`, 'success'); render(); }
+    });
+    document.querySelectorAll('[data-split-day]').forEach(sel => sel.onchange = () => {
+      const idx = Number(sel.dataset.splitDay);
+      if (!state.weeklySplit || !Array.isArray(state.weeklySplit.days)) state.weeklySplit = getDefaultWeeklySplit();
+      state.weeklySplit.days[idx] = sel.value;
+      state.weeklySplit.presetId = 'custom';
+      savePersisted(); showToast(`已更新${WEEKDAY_LABELS[idx]}排程`, 'success'); render();
+    });
+    const mesoLen = document.getElementById('meso-len-select');
+    if (mesoLen) mesoLen.onchange = () => { state.mesocycle.totalWeeks = Number(mesoLen.value); state.mesocycle.currentWeek = Math.min(state.mesocycle.currentWeek, state.mesocycle.totalWeeks); savePersisted(); render(); };
+    document.querySelectorAll('[data-meso-week]').forEach(b => b.onclick = () => { state.mesocycle.currentWeek = Number(b.dataset.mesoWeek); state.mesocycle.forceDeload = false; savePersisted(); render(); });
+    const delBtn = document.getElementById('meso-deload-toggle');
+    if (delBtn) delBtn.onclick = () => { state.mesocycle.forceDeload = !state.mesocycle.forceDeload; savePersisted(); showToast(state.mesocycle.forceDeload ? '已提前啟動減量週模式' : '已取消強制減量週', 'success'); render(); };
+    const nextWk = document.getElementById('meso-next-week');
+    if (nextWk) nextWk.onclick = () => {
+      state.mesocycle.forceDeload = false;
+      state.mesocycle.currentWeek = state.mesocycle.currentWeek >= state.mesocycle.totalWeeks ? 1 : state.mesocycle.currentWeek + 1;
+      savePersisted(); showToast(`週期進度已更新為第 ${state.mesocycle.currentWeek}/${state.mesocycle.totalWeeks} 週`, 'success'); render();
+    };
+    const clrInj = document.getElementById('plan-clear-injuries');
+    if (clrInj) clrInj.onclick = () => { state.injuryShields = []; savePersisted(); showToast('已解除全部傷痛保護'); render(); };
     document.querySelectorAll('[data-studio-gym-cat]').forEach(b => b.onclick = () => { state.studioGymCat = b.dataset.studioGymCat; render(); });
     const brandSel = document.getElementById('studio-gym-brand-sel');
     if (brandSel) brandSel.onchange = () => { state.studioGymBrand = brandSel.value; render(); };
