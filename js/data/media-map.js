@@ -317,10 +317,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "cable_lat_raise": {
-    "src": "fe",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Seated_Lateral_Raise/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Seated_Lateral_Raise/1.jpg"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cable-lateral-raise-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cable-lateral-raise-peak.webp"
     ]
   },
   "cable_face_pull": {
@@ -1820,6 +1820,42 @@ const EXERCISE_MEDIA_MAP = {
     "src": "rp",
     "frames": [
       "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/glute-bridge-peak.webp"
+    ]
+  },
+  "st_gun_quad": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/iastm_quad.webp"
+    ]
+  },
+  "st_gun_glute": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/ball_piriformis.webp"
+    ]
+  },
+  "st_gun_calf": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/iastm_calf.webp"
+    ]
+  },
+  "st_gun_chest": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/ball_pec_minor.webp"
+    ]
+  },
+  "st_gun_trap": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/ball_rhomboid.webp"
+    ]
+  },
+  "st_gun_forearm": {
+    "src": "custom",
+    "frames": [
+      "./assets/custom/iastm_forearm.webp"
     ]
   }
 };

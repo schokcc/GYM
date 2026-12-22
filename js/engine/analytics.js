@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '11.4.0';
+const APP_VERSION = '11.5.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -234,11 +234,15 @@ function getEffectiveSetLoadKg(ex, setObj) {
   if (isBodyweightLoadEx(ex)) {
     const bw = getLatestBodyweightKg();
     if (bw > 0) {
-      const bwFactor = ['bw_knee_pushup'].includes(ex.id) ? 0.45
-        : ['bw_back_extension'].includes(ex.id) ? 0.55
+      const bwFactor = ['bw_superman', 'bw_glute_bridge'].includes(ex.id) ? 0.40
+        : ['bw_knee_pushup', 'bw_incline_pushup'].includes(ex.id) ? 0.42
+        : ['bw_back_extension', 'bw_inverted_row'].includes(ex.id) ? 0.55
         : ['bw_pushup', 'bw_decline_pushup', 'bw_diamond_pushup'].includes(ex.id) ? 0.65
+        : ['bw_pike_pushup'].includes(ex.id) ? 0.72
         : ['bw_bench_dip'].includes(ex.id) ? 0.75
-        : ['bw_pullup', 'bw_chinup', 'dip_chest', 'dip_tricep'].includes(ex.id) ? 1.0 : 0.7;
+        : ['bw_pistol_squat', 'bw_sissy_squat'].includes(ex.id) ? 0.85
+        : ['bw_handstand_pushup'].includes(ex.id) ? 0.95
+        : ['bw_pullup', 'bw_chinup', 'dip_chest', 'dip_tricep', 'bw_muscle_up'].includes(ex.id) ? 1.0 : 0.7;
       return Math.max(5, Math.round((bw * bwFactor + w) * 10) / 10);
     }
     return w > 0 ? w : 0;
@@ -988,8 +992,12 @@ function computeRelativeStrengthStandards() {
     let best = null, isAltDb = false;
     candidates.forEach((cid, idx) => {
       allPRs.filter(p => p.id === cid).forEach(p => {
-        const adj1RM = (bm.dbDouble && idx > 0 && EX_MAP[cid]?.equipment === 'dumbbell') ? p.est1RM * 2 : p.est1RM;
-        if (!best || adj1RM > best.adj1RM) { best = { ...p, adj1RM }; isAltDb = (bm.dbDouble && idx > 0 && EX_MAP[cid]?.equipment === 'dumbbell'); }
+        const alreadyDoubled = typeof state !== 'undefined' && state.unilateralModeByEx?.[cid] === 'per_side';
+        const needDbDouble = bm.dbDouble && idx > 0 && EX_MAP[cid]?.equipment === 'dumbbell' && !alreadyDoubled;
+        let adj1RM = needDbDouble ? p.est1RM * 2 : p.est1RM;
+        // 45° sled angle + zero axial stabilization correction when comparing Hack Squat to free Barbell Back Squat
+        if (bm.id === 'bb_back_squat' && cid === 'machine_hack_squat') adj1RM = Math.round(adj1RM * 0.78 * 10) / 10;
+        if (!best || adj1RM > best.adj1RM) { best = { ...p, adj1RM }; isAltDb = needDbDouble; }
       });
     });
     if (!best) return { label: bm.label, hasData: false, ratio: 0, tierIdx: -1, tierName: '尚無紀錄', nextTarget: bm.tiers[0], pctToNext: 0 };
@@ -1491,11 +1499,17 @@ function renderLineChartSVG(points, unit = 'kg', color = '#2563eb', valueKey = '
 // =========================================================================
 function hasTag(ex, tag) { return ex && Array.isArray(ex.tags) && ex.tags.includes(tag); }
 
+const MAXIMAL_AXIAL_LIFTS = new Set([
+  'bb_back_squat', 'bb_front_squat', 'bb_zercher_squat',
+  'bb_deadlift', 'bb_sumo_deadlift', 'bb_trap_bar_deadlift',
+  'bb_good_morning', 'bb_power_clean', 'bb_clean_and_jerk'
+]);
+
 function checkForbiddenNext(prevEx, candidateEx) {
   if (!prevEx || !candidateEx || prevEx.id === candidateEx.id) return null;
-  if (hasTag(prevEx, 'spinalLoad') && hasTag(prevEx, 'heavyCompound') && hasTag(candidateEx, 'spinalLoad') && hasTag(candidateEx, 'heavyCompound')) {
+  if (MAXIMAL_AXIAL_LIFTS.has(prevEx.id) && MAXIMAL_AXIAL_LIFTS.has(candidateEx.id)) {
     return { scope: 'immediate', code: 'SPINAL_OVERLOAD', title: '脊椎剪力／軸向負荷過載',
-      reason: `「${prevEx.name}」已讓豎脊肌與脊椎承受大重量軸向負荷，緊接「${candidateEx.name}」極易腰椎代償或受傷；若要接練建議改為啞鈴 RDL、臀推或先穿插孤立／機械動作。` };
+      reason: `「${prevEx.name}」已讓豎脊肌與脊椎承受最大重量軸向負荷，緊接「${candidateEx.name}」極易腰椎代償或受傷；建議改接 RDL／臀推，或先穿插孤立／機械動作。` };
   }
   if (hasTag(prevEx, 'coreFatigue') && hasTag(candidateEx, 'spinalLoad')) {
     return { scope: 'immediate', code: 'CORE_FATIGUE_SPINE', title: '核心力竭禁止接脊椎負重',
@@ -1513,17 +1527,9 @@ function checkForbiddenNext(prevEx, candidateEx) {
     return { scope: 'immediate', code: 'ISOLATION_BEFORE_HEAVY', title: '違反「先複合、後孤立」原則',
       reason: `胸肌已在「${prevEx.name}」預疲勞，後接大重量自由推舉「${candidateEx.name}」穩定度下降有壓槓風險。` };
   }
-  if (hasTag(prevEx, 'heavyPress') && prevEx.muscle === 'chest' && hasTag(candidateEx, 'overheadPress')) {
-    return { scope: 'immediate', code: 'ANTERIOR_DELT_IMPINGEMENT', title: '肩峰夾擠與前束過勞警示',
-      reason: `「${prevEx.name}」已使前束三角與肩袖高度疲勞，再接過頭推舉「${candidateEx.name}」極易肩峰夾擠。` };
-  }
-  if (hasTag(prevEx, 'overheadPress') && hasTag(candidateEx, 'heavyPress') && candidateEx.muscle === 'chest') {
-    return { scope: 'immediate', code: 'OHP_BEFORE_BENCH', title: '過頭推後禁接大重量臥推',
-      reason: `肩袖與三頭已在「${prevEx.name}」耗損，緊接「${candidateEx.name}」降低臥推穩定度並增肩前側拉傷風險。` };
-  }
-  if (hasTag(prevEx, 'gripHeavy') && ['bb_deadlift', 'bb_sumo_deadlift', 'bb_rdl', 'bw_pullup', 'bw_chinup', 'kb_swing', 'pullup_hanging_leg_raise'].includes(candidateEx.id)) {
-    return { scope: 'immediate', code: 'GRIP_SLIP_RISK', title: '前臂握力耗盡滑脫風險',
-      reason: `「${prevEx.name}」已高度耗損握力，緊接高握力動作「${candidateEx.name}」有滑槓與腕拉傷風險。` };
+  if (hasTag(prevEx, 'overheadPress') && hasTag(candidateEx, 'heavyPress') && candidateEx.muscle === 'chest' && candidateEx.equipment !== 'machine') {
+    return { scope: 'immediate', code: 'OHP_BEFORE_BENCH', title: '過頭推後禁接大重量自由臥推',
+      reason: `肩袖與三頭已在「${prevEx.name}」耗損，緊接「${candidateEx.name}」降低臥推穩定度並增肩前側拉傷風險；若要補胸建議改用固定機械推胸。` };
   }
   if (hasTag(prevEx, 'hamstringIsolation') && hasTag(candidateEx, 'hinge') && hasTag(candidateEx, 'spinalLoad')) {
     return { scope: 'immediate', code: 'HAMSTRING_PRE_EXHAUST', title: '腿後肌力竭禁接負重髖鉸鏈',
@@ -1776,6 +1782,16 @@ function checkSessionCaution(queue, candidateEx) {
   if (jm.elbow.pct >= 75 && !jm.elbow.overloaded && (hasTag(candidateEx, 'tricepsIsolation') || hasTag(candidateEx, 'bicepsIsolation'))) return `肘肌腱負荷達 ${jm.elbow.rawPct}%，建議採穩定控制避免甩動`;
   if (jm.grip.pct >= 75 && !jm.grip.overloaded && hasTag(candidateEx, 'gripHeavy')) return `握力負荷達 ${jm.grip.rawPct}%，建議搭配拉力帶減少前臂代償`;
   if (jm.knee.pct >= 75 && !jm.knee.overloaded && (hasTag(candidateEx, 'legCompound') || hasTag(candidateEx, 'quadIsolation'))) return `膝關節負荷達 ${jm.knee.rawPct}%，建議控制離心速度避免急停`;
+  const lastEx = queue && queue.length ? EX_MAP[queue[queue.length - 1].id] : null;
+  if (lastEx && hasTag(lastEx, 'heavyPress') && lastEx.muscle === 'chest' && hasTag(candidateEx, 'overheadPress')) {
+    return '推日銜接提示：前束三角已於胸推啟動，接續過頭推舉建議略降重量或先穿插側平舉';
+  }
+  if (lastEx && MAXIMAL_AXIAL_LIFTS.has(lastEx.id) && hasTag(candidateEx, 'spinalLoad') && !MAXIMAL_AXIAL_LIFTS.has(candidateEx.id)) {
+    return `脊椎承重銜接提示：「${lastEx.name}」後緊接「${candidateEx.name}」建議降重 15–20% 並鎖緊腹內壓`;
+  }
+  if (lastEx && hasTag(lastEx, 'gripHeavy') && hasTag(candidateEx, 'gripHeavy')) {
+    return '握力連續負荷提示：前臂已有累積疲勞，建議搭配拉力帶（Straps）減少前臂代償';
+  }
   if (prof.exercises.some(e => hasTag(e, 'chestIsolation')) && candidateEx.equipment === 'machine' && hasTag(candidateEx, 'chestCompound')) return '胸肌已先預疲勞，固定機械雖安全但推舉重量建議略降 10%';
   return null;
 }
@@ -2287,6 +2303,7 @@ function estimateTemplatePreview(ids) {
 const STRETCH_PROPS = [
   { id: 'roller',  name: '滾筒', short: '滾筒', color: '#0d9488' },
   { id: 'ball',    name: '筋膜球', short: '筋膜球', color: '#7c3aed' },
+  { id: 'gun',     name: '按摩槍', short: '按摩槍', color: '#f59e0b' },
   { id: 'scraper', name: '筋膜刀', short: '筋膜刀', color: '#e11d48' },
   { id: 'block',   name: '瑜珈磚', short: '瑜珈磚', color: '#0284c7' },
   { id: 'band',    name: '彈力帶', short: '彈力帶', color: '#ea580c' }

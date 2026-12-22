@@ -164,7 +164,21 @@ const STRETCHES = [
   { id: 'st_iastm_calf', name: '筋膜刀小腿腓腸肌鬆動', part: 'calves', prop: 'scraper', replaces: 'st_wall_calf_gastroc', role: 'smr', muscles: ['legs'], duration: 30, sides: true, motion: 'flow', pose: 'st_calf_wall', level: '進階',
     cues: ['坐姿屈膝並塗抹乳液潤滑；雙手握住筋膜刀呈 45° 角由阿基里斯腱兩側向小腿肚上方輕推。', '遇到筋膜顆粒感處可短距輕掃 5–8 次，避開膝窩後方血管神經與正前方脛骨。', '跑步、跳繩與腿日後迅速恢復小腿彈性與踝關節活動度。'], breathing: '均勻呼氣，小腿放鬆不緊繃', caution: '臨床禁忌：嚴禁刮壓膝窩後方血管神經束與正前方脛骨；急性拉傷 48 小時內、靜脈曲張或服用抗凝血藥者禁用。' },
   { id: 'st_iastm_quad', name: '筋膜刀股四頭肌外側鬆動', part: 'legs', prop: 'scraper', replaces: 'st_standing_quad', role: 'smr', muscles: ['legs'], duration: 30, sides: true, motion: 'flow', pose: 'st_quad', level: '進階',
-    cues: ['坐姿伸直腿部並塗抹乳液潤滑；雙手握刀呈 45° 角從膝蓋上方順著大腿前外側往髖部平緩推刮。', '力道以輕中度舒適滑動為主（不追求瘀青），嚴禁刮壓髕骨與股骨大轉子骨突。', '深蹲、腿推或單車騎行後極佳的大腿前外側筋膜減壓。'], breathing: '緩慢深呼吸，感受表層筋膜溫熱放鬆', caution: '臨床禁忌：嚴禁刮壓髕骨與股骨大轉子骨突；以輕中度順滑鬆動為主（不追求出痧瘀青），急性拉傷或服抗凝血藥者禁用。' }
+    cues: ['坐姿伸直腿部並塗抹乳液潤滑；雙手握刀呈 45° 角從膝蓋上方順著大腿前外側往髖部平緩推刮。', '力道以輕中度舒適滑動為主（不追求瘀青），嚴禁刮壓髕骨與股骨大轉子骨突。', '深蹲、腿推或單車騎行後極佳的大腿前外側筋膜減壓。'], breathing: '緩慢深呼吸，感受表層筋膜溫熱放鬆', caution: '臨床禁忌：嚴禁刮壓髕骨與股骨大轉子骨突；以輕中度順滑鬆動為主（不追求出痧瘀青），急性拉傷或服抗凝血藥者禁用。' },
+
+  // --- 按摩槍震動筋膜放鬆 (6 — pre-workout 20-30s activation / post-workout 40-60s DOMS relief) ---
+  { id: 'st_gun_quad', name: '按摩槍股四頭與股外側掃描', part: 'legs', prop: 'gun', replaces: 'st_smr_quad', role: 'smr', muscles: ['legs'], duration: 35, sides: true, motion: 'flow', pose: 'st_quad', level: '舒緩',
+    cues: ['坐姿讓大腿完全放鬆，裝上圓球頭、開輕中檔位，以每秒約 2–3 cm 慢速沿股直肌與股外側肌來回掃描。', '遇到緊繃結節可輕停 5–10 秒（單點切勿超過 30 秒），無需額外用力下壓讓震動自然滲透。', '深蹲、腿推或跑步後最省力的排酸方案；練前縮短至 20 秒可快速提升膝髖活動度且不降爆發力。'], breathing: '緩慢鼻吸口吐，大腿全程保持鬆軟不出力', caution: '嚴禁直擊髕骨（膝蓋骨）、股骨大轉子骨突與鼠蹊部血管；急性拉傷 48–72 小時內、瘀青、靜脈曲張或服抗凝血藥者禁用。' },
+  { id: 'st_gun_glute', name: '按摩槍臀大肌與梨狀肌放鬆', part: 'hips_glutes', prop: 'gun', replaces: 'st_smr_piriformis', role: 'smr', muscles: ['legs'], duration: 35, sides: true, motion: 'flow', pose: 'st_pigeon', level: '舒緩',
+    cues: ['站姿微前傾或側臥放鬆臀部，使用大圓球頭沿臀大肌上外側與臀中肌畫慢弧掃描。', '硬舉、深蹲或久坐後極佳的深層臀肌減壓，避開正後方坐骨神經路徑與薦椎骨面。', '力道以輕中檔位舒適震動為主，出現腿部麻電感請立刻移開。'], breathing: '呼氣時讓臀部肌肉完全沉重放鬆', caution: '嚴禁直擊尾椎、薦椎、髖骨骨突與坐骨神經；若出現下肢放射麻痛請立即停止；單點停留勿超過 30 秒。' },
+  { id: 'st_gun_calf', name: '按摩槍小腿腓腸肌與比目魚肌', part: 'calves', prop: 'gun', replaces: 'st_smr_calves', role: 'smr', muscles: ['legs'], duration: 35, sides: true, motion: 'flow', pose: 'st_calf_wall', level: '舒緩',
+    cues: ['坐姿屈膝 90° 讓小腿肚完全放鬆，用圓球頭或氣墊頭沿小腿後側肌腹由下往上慢速滑動。', '可微調角度照顧內外側腓腸肌與深層比目魚肌，快速改善踝背屈與跑跳後緊繃。', '檔位保持低至中檔即可，切勿在阿基里斯腱與正前方脛骨上硬打。'], breathing: '自然均勻呼氣，足踝完全放鬆不勾腳', caution: '嚴禁直擊膝窩後方神經血管叢、阿基里斯腱附著點與正前方脛骨；靜脈曲張或急性拉傷者禁用。' },
+  { id: 'st_gun_chest', name: '按摩槍胸大肌外側與前束放鬆', part: 'chest_shoulder', prop: 'gun', replaces: 'st_ball_pec_minor', role: 'smr', muscles: ['chest', 'shoulders'], duration: 30, sides: true, motion: 'flow', pose: 'st_door_chest', level: '舒緩',
+    cues: ['使用軟氣墊頭或圓球頭開低檔位，由胸骨外側順著胸大肌纖維往肩前側慢速掃描。', '推日後迅速釋放緊繃胸小肌與三角肌前束，幫助肩胛骨回到中立開胸位置。', '切勿把槍頭壓進腋窩深處，力道務必輕柔浮貼肌腹。'], breathing: '吸氣擴胸、呼氣讓肩膀自然下沉', caution: '嚴禁直擊胸骨、鎖骨、肩峰關節面與腋窩臂神經叢；心臟節律器配戴者禁止於胸口使用。' },
+  { id: 'st_gun_trap', name: '按摩槍上斜方與提肩胛肌放鬆', part: 'neck', prop: 'gun', replaces: 'st_neck_side', role: 'smr', muscles: ['shoulders', 'back'], duration: 30, sides: true, motion: 'flow', pose: 'st_neck', level: '舒緩',
+    cues: ['對側手持槍並換上軟氣墊頭開最低檔，僅輕浮掃描肩膀上緣肉厚的上斜方肌中外側。', '頭可輕微倒向對側拉長肌腹，有效緩解硬舉聳肩、肩推與久坐辦公造成的上背僵硬。', '嚴守「只打肌肉厚處、遠離頸部」原則，震動過大導致頭震即代表位置太靠內或檔位太高。'], breathing: '長呼氣 6 秒，讓被按摩側肩膀自然下墜', caution: '最高安全紅線：絕對嚴禁接觸頸前側（頸動脈竇／氣管）、頸椎骨突與顱底！僅限肩膀上緣厚肉處低檔輕掃。' },
+  { id: 'st_gun_forearm', name: '按摩槍前臂屈伸肌群放鬆', part: 'arms', prop: 'gun', replaces: 'st_ball_forearm', role: 'smr', muscles: ['arms'], duration: 30, sides: true, motion: 'flow', pose: 'st_wrist', level: '舒緩',
+    cues: ['將前臂平放於大腿或桌面完全放鬆，用小圓頭或氣墊頭開低檔沿前臂內外側肌腹慢速來回掃描。', '大重量硬舉、引體向上、划船與彎舉後迅速解除握力疲勞與網球／高爾夫球肘緊繃。', '遇到特別痠脹處輕停 5 秒並配合緩慢張握拳即可。'], breathing: '平穩深呼吸，手掌與手指自然微彎放鬆', caution: '嚴禁直擊手肘內外上髁骨突、尺神經溝（麻筋）與手腕關節面；單側總時長控制在 30–45 秒內。' }
 ];
 
 const STRETCH_PLANS = [
@@ -195,6 +209,8 @@ const STRETCH_PLANS = [
     steps: [{ id: 'st_smr_quad', sec: 100 }, { id: 'st_smr_itband', sec: 100 }, { id: 'st_smr_piriformis', sec: 100 }, { id: 'st_smr_hamstring', sec: 100 }, { id: 'st_smr_calves', sec: 110 }, { id: 'st_smr_foot', sec: 90 }] },
   { id: 'plan_10_ball_trigger', title: '筋膜球精準激痛點鬆解 10 分鐘', durationCat: '10', minutes: 10, focus: '筋膜放鬆', desc: '用一顆筋膜球定點解開滾筒壓不到的胸小肌、膏肓、梨狀肌、前臂與足底。',
     steps: [{ id: 'st_ball_pec_minor', sec: 110 }, { id: 'st_ball_rhomboid', sec: 120 }, { id: 'st_ball_piriformis', sec: 130 }, { id: 'st_ball_forearm', sec: 120 }, { id: 'st_ball_plantar', sec: 120 }] },
+  { id: 'plan_10_massage_gun', title: '按摩槍全身快速神經恢復 10 分鐘', durationCat: '10', minutes: 10, focus: '筋膜放鬆', desc: '省力高效震動解緊：覆蓋股四頭、臀肌、小腿、胸肩、上斜方與前臂，練後排酸首選。',
+    steps: [{ id: 'st_gun_quad', sec: 110 }, { id: 'st_gun_glute', sec: 110 }, { id: 'st_gun_calf', sec: 100 }, { id: 'st_gun_chest', sec: 90 }, { id: 'st_gun_trap', sec: 95 }, { id: 'st_gun_forearm', sec: 95 }] },
 
   // 15 MIN (6 — exact 900s each)
   { id: 'plan_15_upper_full', title: '上肢推拉日完整 15 分鐘修復', durationCat: '15', minutes: 15, focus: '練後恢復', desc: '胸、背、肩、二頭、三頭、前臂屈伸與頸部全面到位。',

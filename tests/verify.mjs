@@ -109,7 +109,7 @@ assert(env.getExerciseTempo(exMap.bb_bench_press)?.code === '3-1-1-0', 'Compound
 assert(env.calcEpley1RM(100, 10) > 130 && env.calcEpley1RM(100, 10) < 136, 'Epley 1RM sanity');
 for (const s of env.STRETCHES) {
   assert(s.duration <= 40, `Stretch duration too long (>40s): ${s.id}=${s.duration}s`);
-  if (s.sides && s.part !== 'myofascial' && !['roller', 'ball', 'iastm'].includes(s.prop)) {
+  if (s.sides && s.part !== 'myofascial' && !['roller', 'ball', 'gun', 'scraper', 'iastm'].includes(s.prop)) {
     assert(s.duration <= 30, `Unilateral static stretch >30s/side: ${s.id}=${s.duration}s`);
   }
 }
@@ -120,6 +120,10 @@ assert(code['js/engine/analytics.js'].includes('hardCap'), '3-tier joint-load ha
 assert(code['js/engine/analytics.js'].includes("shoulderFront: { name: '肩前側／肩袖', cap: 8"), 'shoulderFront cap relaxed to 8');
 assert(code['js/engine/analytics.js'].includes('getAngleBucket'), 'Hybrid angle-bucket multi-angle pairing present');
 assert(code['js/data/media-map.js'].includes('butterfly-stretch-main.webp'), 'st_butterfly uses real butterfly stretch image (not Pec Deck)');
+assert(code['js/data/media-map.js'].includes('cable-lateral-raise-start.webp'), 'cable_lat_raise uses standing single-arm RepDB WebP');
+assert(code['js/engine/analytics.js'].includes('MAXIMAL_AXIAL_LIFTS'), 'Powerlifting/Bodybuilding maximal axial lift guard present');
+assert(code['js/engine/analytics.js'].includes("id: 'gun',     name: '按摩槍'"), 'Massage Gun prop registered in STRETCH_PROPS');
+assert(code['js/data/stretches.js'].includes('plan_10_massage_gun'), 'Massage Gun 10-min recovery plan present');
 assert(!code['js/engine/analytics.js'].includes("counts[secM] += eff * 0.5"), 'Weekly MEV-MAV secondary weight unified to 0.35');
 assert(code['js/engine/analytics.js'].includes("rehabStretches: ['st_figure4', 'st_supine_hamstring'"), 'Knee rehab stretches exclude pigeon torque');
 assert(code['js/data/stretches.js'].includes('caution:'), 'Clinical & yoga stretch cautions present');

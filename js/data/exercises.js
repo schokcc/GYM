@@ -2250,7 +2250,7 @@ const EXERCISES_PART2 = [
     muscle: 'legs', secondary: ['back', 'core'], equipment: 'barbell', type: 'compound', difficulty: '中階', pose: 'rdl',
     defaultSets: 4, defaultReps: 8, defaultWeight: 60, unit: '下',
     primaryMuscles: ['腿後側膕繩肌', '臀大肌'], secondaryMuscles: ['豎脊肌', '背闊肌（鎖槓）', '前臂握力'],
-    tags: ['hinge', 'spinalLoad', 'heavyCompound', 'gripHeavy'], breathing: '下放吸氣 · 推臀呼氣',
+    tags: ['hinge', 'spinalLoad', 'heavyCompound', 'gripHeavy'], breathing: '頂端深吸鎖核（腹內壓）· 推髖過半後呼氣',
     guide: {
       setup: '雙腳與髖同寬、正握槓鈴與肩同寬，肩胛下沉用背闊肌把槓鈴「拉向大腿前側」，膝蓋微彎 15° 並全程固定此角度。',
       concentric: '呼氣在腿後側強烈拉伸處，主動夾緊臀部向前推髖站直，頂端骨盆回正不刻意後折腰。',
