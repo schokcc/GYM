@@ -146,7 +146,11 @@ function bindQueueEvents() {
   document.querySelectorAll('[data-set-type]').forEach(b => b.onclick = () => { const [q, s] = b.dataset.setType.split(':').map(Number); toggleSetTypePicker(q, s); });
   document.querySelectorAll('[data-pick-set-type]').forEach(b => b.onclick = () => { const [q, s, t] = b.dataset.pickSetType.split(':'); setSetType(Number(q), Number(s), t); });
   document.querySelectorAll('[data-close-set-picker]').forEach(b => b.onclick = () => { state.openSetTypePicker = null; render(); });
-  document.querySelectorAll('[data-set-done]').forEach(b => b.onclick = () => { const [q, s] = b.dataset.setDone.split(':').map(Number); toggleSetDone(q, s); });
+  document.querySelectorAll('[data-set-done]').forEach(b => b.onclick = () => { state.activeSetStepper = null; const [q, s] = b.dataset.setDone.split(':').map(Number); toggleSetDone(q, s); });
+  document.querySelectorAll('[data-open-step]').forEach(inp => inp.addEventListener('focus', () => {
+    const key = inp.dataset.openStep;
+    if (state.activeSetStepper !== key) { state.activeSetStepper = key; render(); }
+  }));
   document.querySelectorAll('[data-set-weight]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setWeight.split(':').map(Number); updateSetWeightCascade(q, s, inp.value, true); });
   document.querySelectorAll('[data-set-zone]').forEach(sel => sel.onchange = () => { const [q, s] = sel.dataset.setZone.split(':').map(Number); if (state.queue[q]?.sets?.[s]) { state.queue[q].sets[s].zone = Math.max(1, Math.min(5, Number(sel.value) || 2)); saveWorkoutDraft(); } });
   document.querySelectorAll('[data-set-reps]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setReps.split(':').map(Number); updateSetRepsCascade(q, s, inp.value, true); });

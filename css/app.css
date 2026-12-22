@@ -503,8 +503,8 @@ body.focus-mode-open #mobile-queue-bar {
 .picker-shell {
   width: 100%;
   max-width: 900px;
-  height: 92vh;
-  max-height: 92vh;
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+  max-height: 92dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -514,8 +514,8 @@ body.focus-mode-open #mobile-queue-bar {
 }
 @media (max-width: 639px) {
   .picker-shell {
-    height: 96vh;
-    max-height: 96vh;
+    height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 12px);
+    max-height: 95dvh;
     border-radius: 18px;
   }
 }
@@ -541,7 +541,7 @@ body.focus-mode-open #mobile-queue-bar {
 }
 .picker-side-btn {
   width: 100%;
-  padding: 9px 4px;
+  padding: 10px 4px;
   border-radius: 10px;
   font-size: 11px;
   font-weight: 700;
@@ -590,7 +590,7 @@ body.focus-mode-open #mobile-queue-bar {
 }
 .picker-footer {
   flex-shrink: 0;
-  padding: 10px 14px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
   background: var(--card);
   display: flex;
@@ -599,3 +599,55 @@ body.focus-mode-open #mobile-queue-bar {
   gap: 10px;
 }
 .whitespace-nowrap { white-space: nowrap; }
+
+/* ================= v12.2 iOS SAFE-AREA, TOAST & DARK-STAGE COHESION ================= */
+#toast-root {
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  top: auto;
+}
+@media (min-width: 1024px) {
+  #toast-root {
+    top: 68px;
+    bottom: auto;
+  }
+}
+#mobile-queue-bar > div {
+  background: var(--card) !important;
+  backdrop-filter: blur(12px);
+}
+[data-theme="growlab"] .pose-stage {
+  background: linear-gradient(145deg, #22242a 0%, #191b20 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+[data-theme="growlab"] .pose-stage img {
+  filter: brightness(0.94) contrast(1.03);
+}
+.q-quick-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 8px;
+  margin-top: 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+}
+.q-step-pill {
+  flex: 1;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s ease;
+}
+.q-step-pill:hover { border-color: var(--accent); }
+.z-\[55\] { z-index: 55; }
+

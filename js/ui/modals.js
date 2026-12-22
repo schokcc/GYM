@@ -1120,7 +1120,7 @@ function renderExerciseProgressSVG(exId, variantId = null, unit = 'kg') {
     </svg>`;
 }
 
-function openExerciseDetailModal(exId) {
+function openExerciseDetailModal(exId, asOverlay = false) {
   const ex = EX_MAP[exId]; if (!ex) return;
   const m = MUSCLE_MAP[ex.muscle] || MUSCLE_MAP.core, eq = EQUIP_MAP[ex.equipment] || EQUIP_MAP.bodyweight;
   const primaryList = Array.isArray(ex.primaryMuscles) && ex.primaryMuscles.length ? ex.primaryMuscles : [m.name];
@@ -1144,7 +1144,7 @@ function openExerciseDetailModal(exId) {
   const isCustomNoMedia = Boolean(ex.isCustom || !getMediaEntry(ex.id));
   let focusedZone = null;
 
-  openModal(`
+  (asOverlay ? openOverlayModal : openModal)(`
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-4xl w-full max-h-[93vh] flex flex-col overflow-hidden shadow-2xl fade-in">
       <!-- Sticky Compact Header -->
       <div class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-5 py-3 flex items-start justify-between gap-2.5">
@@ -1474,6 +1474,12 @@ function openDynamicWarmupModal(initialMode = 'full') {
       }
       return { ...orig, basePose: orig.pose };
     });
+    if (pSet.has('gun') && !wu.steps.some(s => s.prop === 'gun')) {
+      const isLower = /腿|臀|下肢|深蹲|硬舉|跑/.test(wu.focus || '');
+      const gunId = isLower ? 'st_gun_quad' : 'st_gun_chest';
+      const st = STRETCH_MAP[gunId];
+      if (st) wu.steps.unshift({ name: st.name, sec: 30, pose: st.id, eq: 'bodyweight', cue: st.cues[0], basePose: st.id, prop: 'gun' });
+    }
   };
   applyPropsToWarmup();
 
@@ -1497,29 +1503,29 @@ function openDynamicWarmupModal(initialMode = 'full') {
         swapBtns.push({ target: tid, prop: p, label: `換${pm.short}${p === 'gun' ? '20秒喚醒' : '加強'}`, color: pm.color });
       }
     });
-    const canRamp = wu.firstQIdx >= 0 && wu.firstEx && wu.firstWorkKg >= 20;
+    const canRamp = wu.firstQIdx >= 0 && wu.firstEx && wu.firstWorkKg > 0;
     openModal(`
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl fade-in space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white bg-[#0d9488]">RAMP ${wu.totalMin} 分鐘暖身</span>
-              <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden text-[11px] font-bold">
-                <button data-wu-mode="quick" class="px-2 py-0.5 ${wuMode === 'quick' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${wuMode === 'quick' ? 'background:var(--accent)' : ''}">3分快熱</button>
-                <button data-wu-mode="full" class="px-2 py-0.5 ${wuMode === 'full' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${wuMode === 'full' ? 'background:var(--accent)' : ''}">6分完整</button>
+              <span class="px-2 py-1 rounded-md text-xs font-bold text-white bg-[#0d9488]">RAMP ${wu.totalMin} 分鐘暖身</span>
+              <div class="inline-flex rounded-lg border border-[var(--border)] overflow-hidden text-xs font-bold">
+                <button data-wu-mode="quick" class="px-2.5 py-1.5 ${wuMode === 'quick' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${wuMode === 'quick' ? 'background:var(--accent)' : ''}">3分快熱</button>
+                <button data-wu-mode="full" class="px-2.5 py-1.5 ${wuMode === 'full' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${wuMode === 'full' ? 'background:var(--accent)' : ''}">6分完整</button>
               </div>
             </div>
             <h2 class="text-base font-bold mt-1">${escapeHtml(wu.focus)}</h2>
             <p class="text-[11px] text-[var(--muted-foreground)]">升溫 → 動態活動度與穩定肌喚醒 → 銜接第一主項漸進熱身組</p>
           </div>
-          <button id="wu-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+          <button id="wu-close" class="p-2 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+        <div class="flex items-center gap-1.5 flex-wrap text-xs">
           <span class="text-[var(--muted-foreground)] font-semibold">手邊有：</span>
           ${STRETCH_PROPS.filter(p => p.id !== 'roller' && p.id !== 'scraper').map(p => {
             const on = activeProps.includes(p.id);
-            return `<button data-wu-prop="${p.id}" class="px-2 py-0.5 rounded-full border font-semibold transition-all ${on ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${on ? `background:${p.color}; border-color:${p.color}` : ''}">${p.name}</button>`;
+            return `<button data-wu-prop="${p.id}" class="px-2.5 py-1.5 rounded-full border font-semibold transition-all ${on ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${on ? `background:${p.color}; border-color:${p.color}` : ''}">${p.name}</button>`;
           }).join('')}
         </div>
 
@@ -2232,31 +2238,31 @@ function openPostWorkoutStretchModal(log, newPRs = [], initialMode = 'full') {
               const swaps = getPropSwapOptions(r.stretch.id);
               const propBadge = r.stretch.prop && STRETCH_PROP_MAP[r.stretch.prop];
               return `
-                <div class="p-3 rounded-xl border ${isDone ? 'border-[#059669]/60' : 'border-[var(--border)]'} bg-[var(--background)] flex gap-3 items-start">
-                  <div class="w-20 h-14 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0 overflow-hidden">${renderItemThumbHTML(r.stretch.id, r.stretch.pose, 0.85, 'bodyweight', '#059669')}</div>
-                  <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                      <div class="font-bold text-xs sm:text-sm truncate flex items-center gap-1.5">
-                        <span class="truncate">${i + 1}. ${escapeHtml(r.stretch.name)}</span>
-                        ${propBadge ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white shrink-0" style="background:${propBadge.color}">${propBadge.short}</span>` : ''}
-                      </div>
-                      <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-[var(--secondary)] shrink-0">${formatStretchDose(r.stretch)}</span>
+                <div class="p-3 rounded-xl border ${isDone ? 'border-[#059669]/60' : 'border-[var(--border)]'} bg-[var(--background)] flex gap-2.5 items-start">
+                  <div class="w-16 h-14 rounded-lg pose-stage border border-[var(--border)] shrink-0 overflow-hidden">${renderItemThumbHTML(r.stretch.id, r.stretch.pose, 0.82, 'bodyweight', '#059669')}</div>
+                  <div class="flex-1 min-w-0 space-y-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="font-bold text-xs sm:text-sm leading-snug">${i + 1}. ${escapeHtml(r.stretch.name)}</div>
+                      <button data-toggle-st="${r.stretch.id}" class="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${isDone ? 'border-[#059669] text-white' : 'border-[var(--border)]'}" style="${isDone ? 'background:#059669' : ''}">${isDone ? ic('check', 'w-4 h-4') : ''}</button>
                     </div>
-                    <div class="text-xs font-semibold text-[#059669] mt-0.5">${escapeHtml(r.reason)}</div>
-                    <p class="text-xs text-[var(--muted-foreground)] mt-1">${escapeHtml(r.stretch.cues[0])}</p>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[var(--secondary)] font-semibold">${formatStretchDose(r.stretch)}</span>
+                      ${propBadge ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="background:${propBadge.color}">${propBadge.short}</span>` : ''}
+                      <span class="text-[11px] font-semibold text-[#059669]">${escapeHtml(r.reason)}</span>
+                    </div>
+                    <p class="text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml(r.stretch.cues[0])}</p>
                     ${swaps.length ? `
-                      <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
-                        ${swaps.map(sw => `<button data-pw-swap="${i}:${sw.targetId}:${sw.prop}" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border transition-colors" style="border-color:${sw.color}; color:${sw.color}">${sw.label}</button>`).join('')}
+                      <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                        ${swaps.map(sw => `<button data-pw-swap="${i}:${sw.targetId}:${sw.prop}" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors" style="border-color:${sw.color}; color:${sw.color}">${sw.label}</button>`).join('')}
                       </div>
                     ` : ''}
                   </div>
-                  <button data-toggle-st="${r.stretch.id}" class="mt-1 w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${isDone ? 'border-[#059669] text-white' : 'border-[var(--border)]'}" style="${isDone ? 'background:#059669' : ''}">${isDone ? ic('check', 'w-3.5 h-3.5') : ''}</button>
                 </div>`;
             }).join('')}
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
-            <button id="pw-skip-to-coach" class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold">略過拉筋，查看分析</button>
-            <button id="pw-mark-done" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:#059669">${ic('check', 'w-4 h-4')}完成拉筋並查看分析</button>
+            <button id="pw-skip-to-coach" class="btn-ghost px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold">略過拉筋，查看數據</button>
+            <button id="pw-mark-done" class="px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:#059669">${ic('check', 'w-4 h-4')}完成拉筋並查看數據</button>
           </div>
         </div>
       </div>
@@ -2267,15 +2273,15 @@ function openPostWorkoutStretchModal(log, newPRs = [], initialMode = 'full') {
     const mfBtn = document.getElementById('pw-mode-full');
     if (mfBtn) mfBtn.onclick = () => { if (stretchMode !== 'full') { stretchMode = 'full'; rebuildByProps(); renderInner(); } };
     document.getElementById('pw-share-card').onclick = () => openShareWorkoutCardModal(log.id);
-    document.getElementById('pw-skip-to-coach').onclick = () => { closeModal(); state.tab = 'coach'; render(); };
+    document.getElementById('pw-skip-to-coach').onclick = () => { closeModal(true); state.tab = 'coach'; state._resetScroll = true; render(); };
     document.getElementById('pw-mark-done').onclick = () => {
       log.stretched = true; log.stretchMins = totalMins;
       state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: log.date, title: `練後專屬拉筋（${log.muscles.map(m => MUSCLE_MAP[m]?.name || m).join('＋')}）`, minutes: totalMins });
-      savePersisted(); closeModal(); state.tab = 'coach'; showToast('已完成練後拉筋', 'success'); render();
+      savePersisted(); closeModal(true); state.tab = 'coach'; state._resetScroll = true; showToast('已完成練後拉筋', 'success'); render();
     };
     document.getElementById('pw-start-timer').onclick = () => openGuidedStretchPlayer({
       title: '練後專屬拉筋', minutes: totalMins, steps: routine.map(r => ({ id: r.stretch.id, sec: r.sec })),
-      onComplete: () => { log.stretched = true; log.stretchMins = totalMins; state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: log.date, title: '練後專屬拉筋', minutes: totalMins }); savePersisted(); state.tab = 'coach'; showToast('練後拉筋全部完成', 'success'); render(); }
+      onComplete: () => { log.stretched = true; log.stretchMins = totalMins; state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: log.date, title: '練後專屬拉筋', minutes: totalMins }); savePersisted(); state.tab = 'coach'; state._resetScroll = true; showToast('練後拉筋全部完成', 'success'); render(); }
     });
     document.querySelectorAll('[data-pw-prop]').forEach(b => b.onclick = () => {
       activeProps = toggleOwnedProp(b.dataset.pwProp);
@@ -2599,18 +2605,33 @@ function openStretchDetailModal(stId) {
     ? `計時先左側 ${st.duration} 秒，再右側 ${st.duration} 秒，右側姿勢會左右鏡像。`
     : `單次停留 ${st.duration} 秒，不用換邊。`;
   const sdVm = getPoseViewMeta(st.pose);
+  const partToMuscles = {
+    neck: ['上斜方肌', '頸部'], chest: ['胸大肌', '三角肌前束'], back: ['背闊肌', '豎脊肌', '菱形肌'],
+    shoulders: ['三角肌', '棘下肌'], arms: ['肱二頭肌', '肱三頭肌', '前臂'], hip_glute: ['臀大肌', '髂腰肌'],
+    quad_ham: ['股四頭肌', '腿後腱肌群'], calf_foot: ['腓腸肌', '比目魚肌'], full: ['背闊肌', '臀大肌', '股四頭肌']
+  };
+  const stretchZones = mapMuscleNamesToZones([
+    ...(Array.isArray(st.targetMuscles) ? st.targetMuscles : []),
+    ...(partToMuscles[st.part] || [])
+  ]);
   openModal(`
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl ${sdVm.hasAlt ? 'max-w-xl' : 'max-w-lg'} w-full overflow-hidden shadow-2xl fade-in max-h-[92vh] overflow-y-auto">
       <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
         <div><span class="px-2.5 py-0.5 rounded-md text-xs font-bold text-white" style="background:${pColor}">${STRETCH_PART_MAP[st.part]?.name}</span><h2 class="text-base font-bold mt-1">${escapeHtml(st.name)}</h2></div>
-        <button id="sd-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        <button id="sd-close" class="p-2 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
       </div>
       <div class="p-4 sm:p-5 space-y-4">
         <div class="rounded-xl pose-stage border border-[var(--border)] p-2.5 sm:p-3">
           ${renderMediaOrPoseStageHTML('sd-pose', st.id, st.pose, getMediaEntry(st.id) ? 'h-48 sm:h-56' : (sdVm.hasAlt ? 'h-36 sm:h-44' : 'h-44'))}
         </div>
+        ${stretchZones.length && typeof renderAnatomicalBodyMap === 'function' ? `
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold flex items-center gap-1.5" style="color:${pColor}">${ic('target', 'w-3.5 h-3.5')}29 區伸展目標解剖標示</div>
+            ${renderAnatomicalBodyMap(stretchZones, [], null, true)}
+          </div>
+        ` : ''}
         <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs sm:text-sm">${st.cues.map((c, i) => `<p><strong style="color:${pColor}">${i + 1}.</strong> ${escapeHtml(c)}</p>`).join('')}<p class="pt-1 text-xs font-semibold text-[#059669] flex items-center gap-1">${ic('wind', 'w-3.5 h-3.5')}${escapeHtml(st.breathing)}</p>${st.caution ? `<p class="pt-1 text-xs font-semibold text-[#e11d48] flex items-start gap-1">${ic('alert', 'w-3.5 h-3.5 shrink-0')}<span>安全禁忌：${escapeHtml(st.caution)}</span></p>` : ''}<p class="text-xs text-[var(--muted-foreground)]">${doseNote}${st.motion === 'flow' ? '這是流動動作，姿勢會來回，不要死撐。' : ''}</p></div>
-        <div class="flex justify-end"><button id="sd-timer" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:${pColor}">${ic('play', 'w-3.5 h-3.5')}立即計時伸展</button></div>
+        <div class="flex justify-end"><button id="sd-timer" class="px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="background:${pColor}">${ic('play', 'w-3.5 h-3.5')}立即計時伸展</button></div>
       </div>
     </div>
   `);
@@ -3940,7 +3961,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
           </div>
           <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
             ${EQ_PILLS.map(ep => `
-              <button type="button" data-pk-eq="${ep.id}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 transition-all ${pEquip === ep.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pEquip === ep.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${ep.name}</button>
+              <button type="button" data-pk-eq="${ep.id}" class="px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 transition-all ${pEquip === ep.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pEquip === ep.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${ep.name}</button>
             `).join('')}
           </div>
         </div>
@@ -3967,11 +3988,11 @@ function openExercisePickerModal(initialSub = 'exercises') {
                           ${forb ? `<span class="absolute px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="left:6px;bottom:4px;background:#e11d48">禁忌</span>` : ''}
                         </div>
                         <div class="p-2 space-y-0.5 flex-1">
-                          <div class="text-xs font-bold leading-snug line-clamp-1">${escapeHtml(ex.name)}</div>
+                          <div class="text-xs font-bold leading-snug line-clamp-2">${escapeHtml(ex.name)}</div>
                           <div class="text-[10px] text-[var(--muted-foreground)] truncate">${m.name} · ${eq.name}</div>
                         </div>
                       </button>
-                      <button type="button" data-pk-info="${ex.id}" title="查看教學、要訣與 29 區解剖" class="absolute w-6 h-6 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center text-xs font-bold shadow-sm" style="right:6px;top:6px">i</button>
+                      <button type="button" data-pk-info="${ex.id}" title="查看教學、要訣與 29 區解剖" class="absolute w-7 h-7 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center text-xs font-bold shadow-sm" style="right:6px;top:6px">i</button>
                     </div>`;
                 }).join('')}
               </div>
@@ -3984,7 +4005,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
       bodyHTML = `
         <div class="px-3 py-2 border-b border-[var(--border)] flex items-center gap-1.5 overflow-x-auto shrink-0 bg-[var(--card)]">
           ${TPL_CATS.map(c => `
-            <button type="button" data-pk-tplcat="${c.id}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 transition-all ${pTplCat === c.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pTplCat === c.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${c.label}</button>
+            <button type="button" data-pk-tplcat="${c.id}" class="px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 transition-all ${pTplCat === c.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pTplCat === c.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${c.label}</button>
           `).join('')}
         </div>
         <div class="picker-main space-y-3">
@@ -3998,7 +4019,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
                       <div class="text-xs font-bold">${escapeHtml(ct.name)}</div>
                       <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 line-clamp-2">${(ct.ids || []).map(id => EX_MAP[id]?.name || id).join(' · ')}</div>
                     </div>
-                    <button type="button" data-pk-load-custom="${ct.id}" class="w-full py-1.5 rounded-lg text-white text-xs font-bold" style="background:#d97706">載入課表</button>
+                    <button type="button" data-pk-load-custom="${ct.id}" class="w-full py-2 rounded-lg text-white text-xs font-bold" style="background:#d97706">載入課表</button>
                   </div>
                 `).join('')}
               </div>
@@ -4012,7 +4033,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
                   <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(t.desc)}</p>
                   <div class="text-[10px] text-[var(--muted-foreground)] truncate">${t.ids.map(id => EX_MAP[id]?.name || id).join(' → ')}</div>
                 </div>
-                <button type="button" data-pk-load-tpl="${t.id}" class="w-full py-1.5 rounded-lg text-white text-xs font-bold" style="background:${t.color}">一鍵載入 (${t.ids.length} 動作)</button>
+                <button type="button" data-pk-load-tpl="${t.id}" class="w-full py-2 rounded-lg text-white text-xs font-bold" style="background:${t.color}">一鍵載入 (${t.ids.length} 動作)</button>
               </div>
             `).join('')}
           </div>
@@ -4023,23 +4044,23 @@ function openExercisePickerModal(initialSub = 'exercises') {
     openModal(`
       <div class="picker-shell shadow-2xl fade-in">
         <div class="px-3 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
-          <button type="button" id="pk-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+          <button type="button" id="pk-close" class="p-2 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
           <div class="inline-flex p-0.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold">
-            <button type="button" data-pk-sub="exercises" class="px-3 py-1 rounded-lg transition-all ${sub === 'exercises' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'exercises' ? 'background:var(--accent)' : ''}">動作庫 (${EXERCISES.length})</button>
-            <button type="button" data-pk-sub="templates" class="px-3 py-1 rounded-lg transition-all ${sub === 'templates' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'templates' ? 'background:var(--accent)' : ''}">課表庫 (${WORKOUT_TEMPLATES.length})</button>
+            <button type="button" data-pk-sub="exercises" class="px-3.5 py-1.5 rounded-lg transition-all ${sub === 'exercises' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'exercises' ? 'background:var(--accent)' : ''}">動作庫 (${EXERCISES.length})</button>
+            <button type="button" data-pk-sub="templates" class="px-3.5 py-1.5 rounded-lg transition-all ${sub === 'templates' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'templates' ? 'background:var(--accent)' : ''}">課表庫 (${WORKOUT_TEMPLATES.length})</button>
           </div>
           <span class="w-7"></span>
         </div>
         ${bodyHTML}
         <div class="picker-footer">
           <div class="text-xs font-bold">已選 <span class="font-mono text-sm" style="color:#10b981">${state.queue.length}</span> 個動作</div>
-          <button type="button" id="pk-done" class="px-4 py-2 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '完成並回到開練 ▶' : '關閉'}</button>
+          <button type="button" id="pk-done" class="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '完成並回到開練 ▶' : '關閉'}</button>
         </div>
       </div>
     `);
 
-    document.getElementById('pk-close').onclick = () => { closeModal(); render(); };
-    document.getElementById('pk-done').onclick = () => { closeModal(); render(); };
+    document.getElementById('pk-close').onclick = () => { closeModal(true); render(); };
+    document.getElementById('pk-done').onclick = () => { closeModal(true); render(); };
     document.querySelectorAll('[data-pk-sub]').forEach(b => b.onclick = () => { sub = b.dataset.pkSub; paintPicker(); });
     document.querySelectorAll('[data-pk-muscle]').forEach(b => b.onclick = () => { pMuscle = b.dataset.pkMuscle; paintPicker(); });
     document.querySelectorAll('[data-pk-eq]').forEach(b => b.onclick = () => { pEquip = b.dataset.pkEq; paintPicker(); });
@@ -4066,14 +4087,14 @@ function openExercisePickerModal(initialSub = 'exercises') {
         const ex = EX_MAP[id];
         if (!ex) return;
         const forb = checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId);
-        if (forb) { openExerciseDetailModal(id); return; }
+        if (forb) { openExerciseDetailModal(id, true); return; }
         addToQueue(id);
       }
       paintPicker();
     });
     document.querySelectorAll('[data-pk-info]').forEach(b => b.onclick = (e) => {
       e.stopPropagation();
-      openExerciseDetailModal(b.dataset.pkInfo);
+      openExerciseDetailModal(b.dataset.pkInfo, true);
     });
     document.querySelectorAll('[data-pk-load-tpl]').forEach(b => b.onclick = () => {
       closeModal();

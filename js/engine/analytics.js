@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '12.1.0';
+const APP_VERSION = '12.2.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -1235,13 +1235,17 @@ function computeFiveAxisFitness() {
   const sorted = [...axes].sort((a, b) => a.score - b.score);
   const topAxis = sorted[sorted.length - 1];
   const lowAxis = sorted[0];
+  const avgScore = Math.round(axes.reduce((s, a) => s + a.score, 0) / axes.length);
+  const zeroCount = axes.filter(a => a.score === 0).length;
   const diagnosis = !hasAny
     ? '尚無近 28 天訓練紀錄；完成肌力、爆發、心肺或動態暖身拉筋後，六軸全能體能雷達圖將自動成形。'
-    : lowAxis.score < 35 && topAxis.score >= 45
-      ? (lowAxis.id === 'mobility'
-        ? `目前「${topAxis.label}」最突出（${topAxis.score} 分），「活動恢復」偏低（${lowAxis.score} 分）；點擊下方按鈕立即啟動 5 分鐘動態暖身或練後伸展。`
-        : `目前「${topAxis.label}」最突出（${topAxis.score} 分），「${lowAxis.label}」偏低（${lowAxis.score} 分）；可直接點擊雷達圖任一軸線一鍵切入補強課表。`)
-      : `六軸全能體能分布均衡（平均 ${Math.round(axes.reduce((s, a) => s + a.score, 0) / axes.length)} 分），點擊雷達圖任一軸線可快速補強該項能力。`;
+    : (avgScore < 45 || zeroCount >= 2)
+      ? `目前處於基礎累積期（平均 ${avgScore} 分${zeroCount ? `，尚有 ${zeroCount} 項未紀錄` : ''}）；建議優先補強「${lowAxis.label}」，點擊下方按鈕即可快速切入。`
+      : lowAxis.score < 35 && topAxis.score >= 45
+        ? (lowAxis.id === 'mobility'
+          ? `目前「${topAxis.label}」最突出（${topAxis.score} 分），「活動恢復」偏低（${lowAxis.score} 分）；點擊下方按鈕立即啟動動態暖身或練後伸展。`
+          : `目前「${topAxis.label}」最突出（${topAxis.score} 分），「${lowAxis.label}」偏低（${lowAxis.score} 分）；可直接點擊雷達圖任一軸線一鍵切入補強課表。`)
+        : `六軸全能體能分布均衡（平均 ${avgScore} 分），點擊雷達圖任一軸線可快速補強該項能力。`;
   return { axes, hasAny, diagnosis, cardio28, weakestAxisId: lowAxis.id, weakestAxisLabel: lowAxis.label };
 }
 

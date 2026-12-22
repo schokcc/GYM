@@ -1685,12 +1685,17 @@ function setExRestSec(exId, sec) {
   state.exRestPrefs[exId] = Math.max(15, Math.min(600, Math.round(Number(sec) || 90)));
   savePersisted();
 }
+function isIOSNoVibrateEnv() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/i.test(ua) || typeof navigator.vibrate !== 'function';
+}
 function cycleRestAlertMode() {
-  const order = ['both', 'vibrate', 'sound', 'silent'];
-  const cur = order.indexOf(state.restAlertMode || 'both');
+  const order = isIOSNoVibrateEnv() ? ['sound', 'silent'] : ['both', 'vibrate', 'sound', 'silent'];
+  const cur = order.indexOf(state.restAlertMode || order[0]);
   state.restAlertMode = order[(cur + 1) % order.length];
   savePersisted();
-  const labels = { both: '提示音＋震動', vibrate: '僅震動（不打斷耳機音樂）', sound: '僅提示音', silent: '靜音模式' };
+  const labels = { both: '提示音＋震動', vibrate: '僅震動（不打斷耳機音樂）', sound: '提示音', silent: '靜音模式' };
   showToast(`休息提示：${labels[state.restAlertMode]}`, 'default');
   updateRestTimerUI();
 }
@@ -1721,8 +1726,17 @@ function updateHRProfile(age, restHR) {
 if (typeof document !== 'undefined') {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      const r2 = document.getElementById('modal-root-2');
+      if (r2 && !r2.classList.contains('hidden')) { closeModal(); return; }
       const root = document.getElementById('modal-root');
       if (root && !root.classList.contains('hidden')) closeModal();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      if (state.restRunning || state.focusModeActive) requestWakeLock();
+      if (typeof updateRestTimerUI === 'function') updateRestTimerUI();
+      if (typeof updateHeaderClockUI === 'function') updateHeaderClockUI();
     }
   });
 }
@@ -1952,18 +1966,39 @@ function stopModalTimers() {
   if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
   if (!state.restRunning) releaseWakeLock();
 }
-function closeModal() {
+function closeOverlayModal() {
+  const r2 = document.getElementById('modal-root-2');
+  if (!r2) return false;
+  if (!r2.classList.contains('hidden')) {
+    if (typeof window.__flStopMediaTimer === 'function') window.__flStopMediaTimer();
+    r2.classList.add('hidden');
+    r2.innerHTML = '';
+    return true;
+  }
+  return false;
+}
+function openOverlayModal(html) {
+  const r2 = document.getElementById('modal-root-2');
+  if (!r2) { openModal(html, false); return; }
+  r2.innerHTML = html;
+  r2.classList.remove('hidden');
+  r2.onclick = (e) => { if (e.target === r2) closeOverlayModal(); };
+}
+function closeModal(forceAll = false) {
+  if (!forceAll && closeOverlayModal()) return;
+  closeOverlayModal();
   stopModalTimers();
   state.mobileSheetOpen = false;
   const root = document.getElementById('modal-root'); if (!root) return;
   root.classList.add('hidden'); root.innerHTML = '';
 }
 function openModal(html, isMobileSheet = false) {
+  closeOverlayModal();
   stopModalTimers();
   state.mobileSheetOpen = isMobileSheet;
   const root = document.getElementById('modal-root'); if (!root) return;
   root.innerHTML = html; root.classList.remove('hidden');
-  root.onclick = (e) => { if (e.target === root) closeModal(); };
+  root.onclick = (e) => { if (e.target === root) closeModal(true); };
 }
 // =========================================================================
 // 14. SMART DAY-AWARE RECOMMENDATION ENGINE (YESTERDAY -> TODAY + TOMORROW)

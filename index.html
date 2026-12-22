@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#141416" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GrowLab" />
   <script>
     if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <title>GrowLab — 全能混合體能百科、29 區解剖與專注開練系統</title>
-  <meta name="description" content="GrowLab v11.3 全能訓練系統：203個肌力/靜態等長/爆發/心肺動作、63組拉筋與筋膜放鬆、27套百科課表、全螢幕專注開練模式、29區精準解剖與恢復熱力圖、正式組來源明細拆解、有氧配速與距離追蹤、iCloud/GitHub Gist 個人雲端備份、離線動作圖快取與 Hevy 雙向互通。" />
+  <meta name="description" content="GrowLab v12.2 全能訓練系統：216個肌力/靜態等長/爆發/心肺動作、69組拉筋與按摩槍放鬆、28套百科課表、全螢幕雙欄動作快選、專注開練模式、29區精準解剖與恢復熱力圖、iCloud/GitHub Gist 備份與 Hevy 雙向互通。" />
   <link rel="stylesheet" href="./css/tailwind.min.css" />
   <link rel="stylesheet" href="./css/app.css" />
 </head>
@@ -64,8 +64,9 @@
     <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)] border-t border-[var(--border)] shadow-lg" aria-label="行動端主導覽"></nav>
     <div id="focus-root" class="hidden"></div>
     <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/60"></div>
+    <div id="modal-root-2" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-2 sm:p-4 bg-slate-950/60"></div>
     <div id="pwa-update-banner" class="hidden fixed inset-x-3 sm:inset-x-auto sm:right-4 z-[58] max-w-md" style="top:calc(60px + env(safe-area-inset-top, 0px))"></div>
-    <div id="toast-root" class="fixed top-16 inset-x-3 sm:inset-x-auto sm:right-4 z-[60] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+    <div id="toast-root" class="fixed inset-x-3 sm:inset-x-auto sm:right-4 z-[60] flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
   </div>
 
   <script src="./js/data/media-map.js"></script>

@@ -225,7 +225,11 @@ assert(tabsSrc.includes("grid-cols-3") && !tabsSrc.includes("{ id: 'plan'"), 'mo
 assert(modalsSrc.includes('function openExercisePickerModal'), 'modals.js should expose openExercisePickerModal');
 assert(coachStudioSrc.includes("id: 'recovery'") && coachStudioSrc.includes("id: 'progress'"), 'Coach tab should have 2 streamlined views (recovery & progress)');
 assert(coachStudioSrc.includes('data-studio-sub="schedule"') && coachStudioSrc.includes('data-studio-theme='), 'Studio tab should host schedule sub-tab and theme switcher');
+assert(indexHtml.includes('id="modal-root-2"'), 'index.html should include #modal-root-2 for 2-layer modal stack');
+assert(fs.readFileSync('css/app.css', 'utf8').includes('100dvh') && fs.readFileSync('css/app.css', 'utf8').includes('q-quick-step'), 'css/app.css should include iOS 100dvh picker & streamlined quick-step bar');
+assert(fs.readFileSync('js/ui/tab-train.js', 'utf8').includes('SUPERSET ${ssLabel}') && fs.readFileSync('js/ui/tab-train.js', 'utf8').includes('data-open-step='), 'tab-train.js should include Superset eyebrow and streamlined set stepper');
 
-console.log(`✅ GrowLab v12.1 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
+console.log(`✅ GrowLab v12.2 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
+
 
 

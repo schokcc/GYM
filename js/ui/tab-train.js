@@ -480,7 +480,7 @@ function renderTrainSmartRecommendationHTML() {
               <span style="color:${cCol}">${badge}</span>
               <span class="font-mono text-[var(--muted-foreground)]">${c.avgRec}%</span>
             </div>
-            <div class="text-xs font-bold truncate mt-0.5 text-[var(--foreground)]">${escapeHtml(c.tpl.name)}</div>
+            <div class="text-xs font-bold leading-snug line-clamp-2 mt-0.5 text-[var(--foreground)]">${escapeHtml(c.tpl.name)}</div>
           </button>`;
         }).join('')}
       </div>
@@ -515,7 +515,7 @@ function renderTrainTab() {
             ${ic('layers', 'w-3.5 h-3.5')}<span>課表</span>
           </button>
           <button type="button" id="train-open-interval-mob" title="間歇計時器" class="py-3 px-3 rounded-2xl surface-card text-xs font-bold flex items-center justify-center border border-[var(--border)] shrink-0" style="color:var(--accent)">
-            ${ic('flame', 'w-4 h-4')}
+            ${ic('clock', 'w-4 h-4')}
           </button>
         </div>
 
@@ -579,7 +579,7 @@ function renderTrainTab() {
                 const isHybridCat = m.id === 'power' || m.id === 'cardio';
                 return `<button data-muscle="${m.id}" class="muscle-btn h-9 px-1 rounded-xl text-xs font-semibold border flex items-center justify-center transition-all truncate ${act ? 'shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${act ? `background:${mc}; border-color:${mc}; color:${actFg}` : isHybridCat ? `border-color:color-mix(in srgb, ${mc} 45%, var(--border)); color:${mc}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
               }).join('')}
-              <button id="train-open-interval" title="間歇計時器" class="h-9 px-1 rounded-xl text-xs font-bold border flex items-center justify-center gap-0.5 transition-all truncate" style="background:color-mix(in srgb, var(--accent) 10%, var(--card)); border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); color:var(--accent)">${ic('flame', 'w-3 h-3 shrink-0')}間歇</button>
+              <button id="train-open-interval" title="間歇計時器" class="h-9 px-1 rounded-xl text-xs font-bold border flex items-center justify-center gap-0.5 transition-all truncate" style="background:color-mix(in srgb, var(--accent) 10%, var(--card)); border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); color:var(--accent)">${ic('clock', 'w-3 h-3 shrink-0')}間歇</button>
               <div class="col-span-2 relative h-9 flex items-center justify-between gap-1 px-2.5 rounded-xl border text-xs font-semibold transition-all min-w-0 ${state.filterEquip !== 'all' ? '' : 'bg-[var(--background)] border-[var(--border)]'}" style="${state.filterEquip !== 'all' ? 'background:color-mix(in srgb, var(--accent) 11%, var(--card)); border-color:var(--accent); color:var(--accent)' : ''}">
                 <span class="truncate flex items-center gap-1 min-w-0">
                   <span class="${state.filterEquip !== 'all' ? 'opacity-80' : 'text-[var(--muted-foreground)]'} shrink-0">器材</span>
@@ -645,8 +645,8 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
             <span class="px-2 py-0.5 rounded-md text-xs font-mono text-white shrink-0" style="background:${isBackfill ? '#0284c7' : 'var(--accent)'}">${state.queue.length}</span>
           </h2>
           <div class="flex items-center gap-1.5 shrink-0">
-            ${state.queue.length >= 1 && !isBackfill ? `<button data-q-role="open-focus-mode" title="進入全螢幕極簡專注開練模式" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-[#141416] flex items-center gap-1 shadow-sm whitespace-nowrap" style="background:var(--accent)">${ic('zap', 'w-3 h-3')}專注開練</button>` : ''}
-            ${state.queue.length ? `<button data-q-role="clear-queue" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[#e11d48] whitespace-nowrap">清空</button>` : ''}
+            ${state.queue.length >= 1 && !isBackfill ? `<button data-q-role="open-focus-mode" title="進入全螢幕極簡專注開練模式" class="h-9 px-3 rounded-xl text-xs font-extrabold text-[#141416] flex items-center gap-1 shadow-sm whitespace-nowrap" style="background:var(--accent)">${ic('zap', 'w-3.5 h-3.5')}專注開練</button>` : ''}
+            ${state.queue.length ? `<button data-q-role="clear-queue" class="px-2 py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[#e11d48] whitespace-nowrap">清空</button>` : ''}
             ${isMobileSheet ? `<button data-q-role="close-mobile-drawer" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>` : ''}
           </div>
         </div>
@@ -781,35 +781,38 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
           const nextSsEx = item.supersetNext && state.queue[qIdx + 1] ? EX_MAP[state.queue[qIdx + 1].id] : null;
           return `
             <div data-q-card="${qIdx}" class="p-2.5 sm:p-3 rounded-xl bg-[var(--background)] border min-w-0 overflow-hidden ${seqWarn ? 'border-[#e11d48]' : exCompleted ? 'border-[#059669]/50' : 'border-[var(--border)]'} space-y-2" style="${ssLabel ? `border-left: 4px solid ${ssCol}; border-color: color-mix(in srgb, ${ssCol} 50%, var(--border))` : ''}">
-              <!-- Row 1: Crisp Single-Line Title + Compact Actions -->
+              ${ssLabel ? `
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold" style="color:${ssCol}">
+                  <span class="flex items-center gap-1.5 font-mono">
+                    <span class="px-1.5 py-0.5 rounded text-white" style="background:${ssCol}">SUPERSET ${ssLabel}</span>
+                    ${nextSsEx ? `<span class="font-sans font-semibold truncate">免休直跳 → ${escapeHtml(nextSsEx.name)}</span>` : '<span class="font-sans font-semibold">完成本組後開始休息</span>'}
+                  </span>
+                  ${item.supersetNext ? `<button data-q-ss="${qIdx}" class="px-1.5 py-0.5 rounded border text-[10px] hover:opacity-90 shrink-0" style="border-color:${ssCol}">解除</button>` : ''}
+                </div>
+              ` : ''}
+              <!-- Row 1: Full-Width Crisp Exercise Title + Compact Actions (Zero Superset Truncation) -->
               <div class="flex items-center justify-between gap-1.5 min-w-0">
                 <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                  <button data-q-toggle-collapse="${qIdx}" class="p-0.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] shrink-0" title="摺疊">${ic('chevDown', 'w-3.5 h-3.5')}</button>
+                  <button data-q-toggle-collapse="${qIdx}" class="p-1 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] shrink-0" title="摺疊">${ic('chevDown', 'w-3.5 h-3.5')}</button>
                   <span class="w-5 h-5 rounded-md text-xs font-bold font-mono text-white flex items-center justify-center shrink-0" style="background:${exCompleted ? '#059669' : m.color}">${exCompleted ? '✓' : qIdx + 1}</span>
-                  ${ssLabel ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold font-mono text-white shrink-0" style="background:${ssCol}">超級組 ${ssLabel}</span>` : ''}
-                  <button data-inspect="${ex.id}" class="text-sm font-bold truncate flex-1 min-w-0 text-left hover:underline">${escapeHtml(ex.name)}</button>
+                  <button data-inspect="${ex.id}" class="text-sm font-bold leading-snug line-clamp-1 flex-1 min-w-0 text-left hover:underline">${escapeHtml(ex.name)}</button>
                   ${isNewPR ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold text-[#b45309] flex items-center gap-0.5 shrink-0" style="background:color-mix(in srgb, #d97706 16%, transparent)">${ic('trophy', 'w-3 h-3')}PR</span>` : ''}
                 </div>
                 <div class="flex items-center gap-0.5 shrink-0">
-                  <button data-q-ss="${qIdx}" title="${item.supersetNext ? '解除與下一動作的超級組' : qIdx < state.queue.length - 1 ? '與下一動作綁定為超級組' : '挑選拮抗動作配對為超級組'}" class="p-1 rounded transition-colors ${item.supersetNext ? 'text-white' : 'hover:bg-[var(--secondary)] text-[var(--muted-foreground)]'}" style="${item.supersetNext ? `background:${ssCol}` : ''}">${ic('link', 'w-3.5 h-3.5')}</button>
-                  <button data-q-swap="${qIdx}" title="安全替換動作" class="p-1 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('swap', 'w-3.5 h-3.5')}</button>
-                  <button data-q-up="${qIdx}" title="上移順序" class="p-1 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] ${qIdx === 0 ? 'opacity-30 pointer-events-none' : ''}">${ic('arrowUp', 'w-3.5 h-3.5')}</button>
-                  <button data-q-down="${qIdx}" title="下移順序" class="p-1 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] ${qIdx === state.queue.length - 1 ? 'opacity-30 pointer-events-none' : ''}">${ic('arrowDown', 'w-3.5 h-3.5')}</button>
-                  <button data-q-del="${qIdx}" title="移除動作" class="p-1 rounded hover:text-[#e11d48] text-[var(--muted-foreground)]">${ic('x', 'w-3.5 h-3.5')}</button>
+                  <button data-q-ss="${qIdx}" title="${item.supersetNext ? '解除與下一動作的超級組' : qIdx < state.queue.length - 1 ? '與下一動作綁定為超級組' : '挑選拮抗動作配對為超級組'}" class="p-1.5 rounded transition-colors ${item.supersetNext ? 'text-white' : 'hover:bg-[var(--secondary)] text-[var(--muted-foreground)]'}" style="${item.supersetNext ? `background:${ssCol}` : ''}">${ic('link', 'w-3.5 h-3.5')}</button>
+                  <button data-q-swap="${qIdx}" title="安全替換動作" class="p-1.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('swap', 'w-3.5 h-3.5')}</button>
+                  <button data-q-up="${qIdx}" title="上移順序" class="p-1.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] ${qIdx === 0 ? 'opacity-30 pointer-events-none' : ''}">${ic('arrowUp', 'w-3.5 h-3.5')}</button>
+                  <button data-q-down="${qIdx}" title="下移順序" class="p-1.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] ${qIdx === state.queue.length - 1 ? 'opacity-30 pointer-events-none' : ''}">${ic('arrowDown', 'w-3.5 h-3.5')}</button>
+                  <button data-q-del="${qIdx}" title="移除動作" class="p-1.5 rounded hover:text-[#e11d48] text-[var(--muted-foreground)]">${ic('x', 'w-3.5 h-3.5')}</button>
                 </div>
               </div>
-              ${nextSsEx ? `
-                <div class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-between gap-2" style="background:color-mix(in srgb, ${ssCol} 12%, transparent); color:${ssCol}">
-                  <span>超級組指引：做完本動作 1 組（免休）→ 直跳下方「${escapeHtml(nextSsEx.name)}」1 組 → 完成再休</span>
-                </div>
-              ` : ''}
 
               <!-- Row 2: Decluttered Equipment + High-Frequency Bar + Collapsible Secondary Tools Drawer -->
               ${isCardio ? `
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <span class="h-7 px-2 rounded-lg text-xs font-bold inline-flex items-center" style="color:var(--volt); background:color-mix(in srgb, var(--volt) 14%, transparent)">心肺模式 · 時長與強度區間</span>
                   <div class="flex items-center gap-1 shrink-0">
-                    <button data-open-interval="${hasTag(ex, 'hiit') ? 'hiit_40_20' : 'tabata'}" class="h-7 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold flex items-center gap-1 shrink-0" style="color:var(--accent)">${ic('flame', 'w-3 h-3')}間歇計時</button>
+                    <button data-open-interval="${hasTag(ex, 'hiit') ? 'hiit_40_20' : 'tabata'}" class="h-7 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold flex items-center gap-1 shrink-0" style="color:var(--accent)">${ic('clock', 'w-3 h-3')}間歇計時</button>
                     <button type="button" data-q-tools-toggle="${qIdx}" class="h-7 px-2 rounded-lg border text-xs font-semibold flex items-center gap-1 shrink-0 ${state.openQueueTools?.[qIdx] ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]'}">${ic('sliders', 'w-3 h-3')}<span>工具</span></button>
                   </div>
                 </div>
@@ -828,7 +831,7 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
                   return `
                     <div class="space-y-1.5">
                       <div class="flex items-center gap-1.5 min-w-0">
-                        <div class="relative flex-1 min-w-0 h-7 px-2 rounded-lg bg-[var(--card)] border ${curVar ? 'border-[var(--accent)]/45' : 'border-[var(--border)]'} flex items-center justify-between gap-1 text-xs font-semibold hover:border-[var(--accent)] transition-colors">
+                        <div class="relative flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[var(--card)] border ${curVar ? 'border-[var(--accent)]/45' : 'border-[var(--border)]'} flex items-center justify-between gap-1 text-xs font-semibold hover:border-[var(--accent)] transition-colors">
                           <span class="flex items-center gap-1 min-w-0">
                             <span class="${curVar ? 'text-[var(--accent)]' : 'text-[var(--muted-foreground)]'} shrink-0">${ic('building', 'w-3 h-3')}</span>
                             <span class="truncate">${escapeHtml(curVar ? curVar.brand : '通用機型')}</span>
@@ -839,7 +842,7 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
                             ${orderedVars.map(v => `<option value="${v.id}" ${item.variantId === v.id ? 'selected' : ''} style="color:#0f172a;background:#fff">${escapeHtml(v.brand)}${v.gym && v.gym !== state.activeGym ? ' · ' + escapeHtml(v.gym) : ''} (${v.unit})</option>`).join('')}
                           </select>
                         </div>
-                        <button type="button" data-q-tools-toggle="${qIdx}" title="展開器械設定、熱身組、配片、單位與口訣筆記" class="h-7 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 shrink-0 transition-colors ${toolsOpen ? 'border-[var(--accent)] text-[var(--accent)] bg-[var(--card)]' : 'border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-[var(--accent)]'}">
+                        <button type="button" data-q-tools-toggle="${qIdx}" title="展開器械設定、熱身組、配片、單位與口訣筆記" class="h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 shrink-0 transition-colors ${toolsOpen ? 'border-[var(--accent)] text-[var(--accent)] bg-[var(--card)]' : 'border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-[var(--accent)]'}">
                           ${ic('sliders', 'w-3 h-3')}<span>工具</span>${hasCustomToolActive && !toolsOpen ? '<span style="width:6px;height:6px;border-radius:9999px;background:var(--accent);display:inline-block"></span>' : ''}
                         </button>
                       </div>
@@ -856,25 +859,25 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
                           ${specsMeta ? `<span class="text-[var(--muted-foreground)] truncate max-w-[175px]" title="${escapeHtml(specsMeta)}">· ${escapeHtml(specsMeta)}</span>` : ''}
                         </div>
                         <div class="flex items-center gap-1 flex-wrap shrink-0">
-                          ${prevWorkSets.length > 0 ? `<button data-apply-last="${qIdx}" title="一鍵填入上次同機型每組重量與下數" class="h-6 px-2 rounded-md bg-[var(--card)] border border-[var(--accent)]/45 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white text-[11px] font-semibold transition-colors">套用上次</button>` : ''}
-                          <button data-ex-rest="${qIdx}" title="點擊切換此動作專屬組間休息秒數（45/60/90/120/150/180s）" class="h-6 px-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)] text-[11px] font-mono font-semibold flex items-center gap-0.5">${ic('clock', 'w-3 h-3')}休${getExRestSec(item.id)}s</button>
+                          ${prevWorkSets.length > 0 ? `<button data-apply-last="${qIdx}" title="一鍵填入上次同機型每組重量與下數" class="h-7 px-2 rounded-md bg-[var(--card)] border border-[var(--accent)]/45 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white text-[11px] font-semibold transition-colors">套用上次</button>` : ''}
+                          <button data-ex-rest="${qIdx}" title="點擊切換此動作專屬組間休息秒數（45/60/90/120/150/180s）" class="h-7 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)] text-[11px] font-mono font-semibold flex items-center gap-0.5">${ic('clock', 'w-3 h-3')}休${getExRestSec(item.id)}s</button>
                         </div>
                       </div>
 
                       ${toolsOpen ? `
                         <div class="q-tools-drawer space-y-2 text-xs fade-in">
                           <div class="flex items-center gap-1.5 flex-wrap">
-                            <button data-open-setup="${qIdx}" title="${curVar ? '編輯器械椅高與調校' : '新增此動作器械紀錄'}" class="h-7 px-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent)] text-xs font-semibold flex items-center gap-1 shrink-0">${ic('sliders', 'w-3 h-3')}<span>器械設定</span></button>
-                            <div class="inline-flex items-center h-7 p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] shrink-0">
-                              <button data-ex-unit="${qIdx}:kg" class="h-full px-1.5 rounded text-xs font-mono font-bold flex items-center ${u === 'kg' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${u === 'kg' ? 'background:var(--accent)' : ''}">kg</button>
-                              <button data-ex-unit="${qIdx}:lbs" class="h-full px-1.5 rounded text-xs font-mono font-bold flex items-center ${u === 'lbs' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${u === 'lbs' ? 'background:var(--accent)' : ''}">lbs</button>
+                            <button data-open-setup="${qIdx}" title="${curVar ? '編輯器械椅高與調校' : '新增此動作器械紀錄'}" class="h-8 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent)] text-xs font-semibold flex items-center gap-1 shrink-0">${ic('sliders', 'w-3 h-3')}<span>器械設定</span></button>
+                            <div class="inline-flex items-center h-8 p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] shrink-0">
+                              <button data-ex-unit="${qIdx}:kg" class="h-full px-2 rounded text-xs font-mono font-bold flex items-center ${u === 'kg' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${u === 'kg' ? 'background:var(--accent)' : ''}">kg</button>
+                              <button data-ex-unit="${qIdx}:lbs" class="h-full px-2 rounded text-xs font-mono font-bold flex items-center ${u === 'lbs' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${u === 'lbs' ? 'background:var(--accent)' : ''}">lbs</button>
                             </div>
-                            <button data-gen-warmup="${qIdx}" title="依正式組重量自動插入漸進熱身組 (W)" class="h-7 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] text-[11px] font-semibold">熱身組</button>
-                            ${isUnilateralLoadEx(ex) ? `<button data-unilat-mode="${qIdx}" title="切換單手／單側重量（計算容量自動×2）或總重量" class="h-7 px-2 rounded-lg border text-[11px] font-semibold transition-colors ${state.unilateralModeByEx?.[item.id] === 'per_side' ? 'text-white border-[#7c3aed]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${state.unilateralModeByEx?.[item.id] === 'per_side' ? 'background:#7c3aed' : ''}">${state.unilateralModeByEx?.[item.id] === 'per_side' ? '單側×2' : '總重'}</button>` : ''}
-                            <button data-toggle-unit="${qIdx}" class="h-7 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] text-[11px] font-medium">單位：${item.unit === '秒' ? '秒' : '下'}</button>
-                            ${(ex.equipment === 'barbell' || ex.equipment === 'machine') ? `<button data-open-plates="${qIdx}" class="h-7 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] text-[11px] font-semibold flex items-center gap-0.5">${ic('disc', 'w-3 h-3')}配片</button>` : ''}
+                            <button data-gen-warmup="${qIdx}" title="依正式組重量自動插入漸進熱身組 (W)" class="h-8 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-semibold">熱身組</button>
+                            ${isUnilateralLoadEx(ex) ? `<button data-unilat-mode="${qIdx}" title="切換單手／單側重量（計算容量自動×2）或總重量" class="h-8 px-2.5 rounded-lg border text-xs font-semibold transition-colors ${state.unilateralModeByEx?.[item.id] === 'per_side' ? 'text-white border-[#7c3aed]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${state.unilateralModeByEx?.[item.id] === 'per_side' ? 'background:#7c3aed' : ''}">${state.unilateralModeByEx?.[item.id] === 'per_side' ? '單側×2' : '總重'}</button>` : ''}
+                            <button data-toggle-unit="${qIdx}" class="h-8 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-medium">單位：${item.unit === '秒' ? '秒' : '下'}</button>
+                            ${(ex.equipment === 'barbell' || ex.equipment === 'machine') ? `<button data-open-plates="${qIdx}" class="h-8 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-semibold flex items-center gap-0.5">${ic('disc', 'w-3 h-3')}配片</button>` : ''}
                           </div>
-                          <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+                          <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
                             <span class="text-[var(--muted-foreground)] shrink-0">${ic('bookmark', 'w-3 h-3')}</span>
                             <input data-ex-cue="${ex.id}" type="text" value="${escapeHtml(cueNote)}" placeholder="加入此動作常駐口訣（例：手肘內收 45°、離心 2 秒）..." class="flex-1 min-w-0 bg-transparent text-xs focus:outline-none" />
                           </div>
@@ -890,13 +893,13 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
               ${prog && (prog.status !== 'baseline' || isCardio) ? `
                 <div class="px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2 text-xs" style="background:color-mix(in srgb, ${prog.color} 10%, var(--card)); border:1px solid color-mix(in srgb, ${prog.color} 28%, transparent)">
                   <span class="font-semibold truncate flex items-center gap-1" style="color:${prog.color}" title="${escapeHtml(prog.detail)}">${ic(isCardio ? 'heartPulse' : 'trendingUp', 'w-3.5 h-3.5')}${escapeHtml(prog.badge)}</span>
-                  ${!isCardio && prog.status !== 'baseline' ? `<button data-apply-prog="${qIdx}" class="px-2 py-0.5 rounded-md text-white font-semibold shrink-0 hover:opacity-90" style="background:${prog.color}">套用</button>` : ''}
+                  ${!isCardio && prog.status !== 'baseline' ? `<button data-apply-prog="${qIdx}" class="px-2.5 py-1 rounded-md text-white font-semibold shrink-0 hover:opacity-90" style="background:${prog.color}">套用</button>` : ''}
                 </div>
               ` : ''}
 
               ${seqWarn ? `<div class="text-xs text-[#e11d48] font-semibold flex items-center gap-1">${ic('alert', 'w-3.5 h-3.5')}${escapeHtml(seqWarn.title)}</div>` : ''}
 
-              <!-- PIXEL-ALIGNED 5-COL (+ DELETE) SET GRID: AUTO-ADAPTS FOR CARDIO vs STRENGTH -->
+              <!-- STREAMLINED GYM-GRADE SET GRID (Spacious Touch Targets, Zero 16px Fat-Finger Risk) -->
               <div class="set-grid px-0.5 sm:px-1.5 text-xs text-[var(--muted-foreground)] font-semibold">
                 <div class="text-center">${isCardio ? '段' : '組'}</div>
                 <div class="text-left">上次</div>
@@ -906,7 +909,7 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
                 <div></div>
               </div>
 
-              <div class="space-y-1">
+              <div class="space-y-1.5">
                 ${item.sets.map((s, sIdx) => {
                   let tm;
                   if (isCardio) {
@@ -931,32 +934,41 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
                   const curZone = Number(s.zone || ex.defaultZone || 2);
                   const pickerKey = `${qIdx}:${sIdx}`;
                   const isPickerOpen = !isCardio && state.openSetTypePicker === pickerKey;
+                  const isStepOpen = !isCardio && state.activeSetStepper === pickerKey;
+                  const stepVal = u === 'lbs' ? 5 : 2.5;
                   return `
-                    <div class="set-grid px-0.5 sm:px-1.5 py-1 rounded-lg items-center ${s.done ? 'opacity-90' : ''}" style="${s.done ? 'background:color-mix(in srgb, #059669 12%, transparent)' : ''}">
-                      <div class="flex justify-center">
-                        ${isCardio
-                          ? `<span class="w-6 sm:w-7 h-9 rounded-lg text-xs font-bold font-mono flex items-center justify-center" style="background:color-mix(in srgb, ${tm.c} 16%, transparent); color:${tm.c}">${tm.l}</span>`
-                          : `<button data-set-type="${pickerKey}" aria-expanded="${isPickerOpen ? 'true' : 'false'}" title="${tm.name}（點擊選擇組別類型）" class="w-6 sm:w-7 h-9 rounded-lg text-xs font-bold font-mono flex items-center justify-center transition-all ${isPickerOpen ? 'ring-2 ring-offset-1' : ''}" style="background:color-mix(in srgb, ${tm.c} 16%, transparent); color:${tm.c}; ${isPickerOpen ? `--tw-ring-color:${tm.c}` : ''}">${tm.l}</button>`}
-                      </div>
-                      <div class="font-mono text-[11px] sm:text-xs text-[var(--muted-foreground)] truncate flex items-center gap-0.5" title="上次同類型組：${prevText}"><span class="truncate">${prevText}</span>${beatLast ? `<span class="text-[#059669] shrink-0">${ic('trendingUp', 'w-3 h-3')}</span>` : ''}</div>
-                      <div>${isCardio ? `
-                        <select data-set-zone="${qIdx}:${sIdx}" class="ios-num-input w-full h-9 px-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs font-bold text-center cursor-pointer leading-none" style="color:${CARDIO_ZONE_MAP[curZone]?.color || '#06b6d4'}">
-                          ${CARDIO_ZONES.map(z => `<option value="${z.zone}" ${curZone === z.zone ? 'selected' : ''}>Z${z.zone}</option>`).join('')}
-                        </select>
-                      ` : `
-                        <div class="flex items-center gap-0.5">
-                          <button data-step-weight="${qIdx}:${sIdx}:-1" aria-label="減重" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">−</button>
-                          <input data-set-weight="${qIdx}:${sIdx}" type="number" inputmode="decimal" ${isBW ? 'min="-120"' : 'min="0"'} max="999" step="0.5" value="${fmtWeight(s.weight, u)}" title="${isBW ? '附加負重（可填負數代表輔助機）' : '修改將同步套用至後續未完成組'}" class="ios-num-input w-full min-w-0 h-9 px-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-center leading-none" />
-                          <button data-step-weight="${qIdx}:${sIdx}:1" aria-label="加重" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">＋</button>
+                    <div>
+                      <div class="set-grid px-0.5 sm:px-1.5 py-1 rounded-xl items-center ${s.done ? 'opacity-90' : ''}" style="${s.done ? 'background:color-mix(in srgb, #059669 12%, transparent)' : ''}">
+                        <div class="flex justify-center">
+                          ${isCardio
+                            ? `<span class="w-8 h-10 rounded-lg text-xs font-bold font-mono flex items-center justify-center" style="background:color-mix(in srgb, ${tm.c} 16%, transparent); color:${tm.c}">${tm.l}</span>`
+                            : `<button data-set-type="${pickerKey}" aria-expanded="${isPickerOpen ? 'true' : 'false'}" title="${tm.name}（點擊選擇組別類型）" class="w-8 h-10 rounded-lg text-xs font-bold font-mono flex items-center justify-center transition-all ${isPickerOpen ? 'ring-2 ring-offset-1' : ''}" style="background:color-mix(in srgb, ${tm.c} 16%, transparent); color:${tm.c}; ${isPickerOpen ? `--tw-ring-color:${tm.c}` : ''}">${tm.l}</button>`}
                         </div>
-                      `}</div>
-                      <div class="flex items-center gap-0.5">
-                        ${!isCardio && item.unit === '秒' ? `<button data-set-timer="${qIdx}:${sIdx}" title="開啟此組正數／倒數計時器" aria-label="組內計時" class="w-6 h-9 rounded-md bg-[var(--card)] border border-[var(--accent)]/45 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white flex items-center justify-center shrink-0">${ic('clock', 'w-3.5 h-3.5')}</button>` : `<button data-step-reps="${qIdx}:${sIdx}:-1" aria-label="減次" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">−</button>`}
-                        <input data-set-reps="${qIdx}:${sIdx}" type="number" inputmode="numeric" min="1" max="600" value="${s.reps}" class="ios-num-input w-full min-w-0 h-9 px-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-center leading-none" />
-                        <button data-step-reps="${qIdx}:${sIdx}:1" aria-label="加次" class="w-4 sm:w-5 h-9 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:border-[var(--accent)] shrink-0">＋</button>
+                        <div class="font-mono text-[11px] sm:text-xs text-[var(--muted-foreground)] truncate flex items-center gap-0.5" title="上次同類型組：${prevText}"><span class="truncate">${prevText}</span>${beatLast ? `<span class="text-[#059669] shrink-0">${ic('trendingUp', 'w-3 h-3')}</span>` : ''}</div>
+                        <div>${isCardio ? `
+                          <select data-set-zone="${qIdx}:${sIdx}" class="ios-num-input w-full h-10 px-1 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs font-bold text-center cursor-pointer leading-none" style="color:${CARDIO_ZONE_MAP[curZone]?.color || '#06b6d4'}">
+                            ${CARDIO_ZONES.map(z => `<option value="${z.zone}" ${curZone === z.zone ? 'selected' : ''}>Z${z.zone}</option>`).join('')}
+                          </select>
+                        ` : `
+                          <input data-set-weight="${qIdx}:${sIdx}" data-open-step="${pickerKey}" type="number" inputmode="decimal" ${isBW ? 'min="-120"' : 'min="0"'} max="999" step="0.5" value="${fmtWeight(s.weight, u)}" title="${isBW ? '附加負重（可填負數代表輔助機）' : '點擊可展開快捷微調列'}" class="ios-num-input w-full min-w-0 h-10 px-1.5 rounded-xl bg-[var(--card)] border ${isStepOpen ? 'border-[var(--accent)]' : 'border-[var(--border)]'} font-mono font-bold text-center leading-none" />
+                        `}</div>
+                        <div class="flex items-center gap-1">
+                          ${!isCardio && item.unit === '秒' ? `<button data-set-timer="${qIdx}:${sIdx}" title="開啟此組正數／倒數計時器" aria-label="組內計時" class="w-8 h-10 rounded-xl bg-[var(--card)] border border-[var(--accent)]/45 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white flex items-center justify-center shrink-0">${ic('clock', 'w-3.5 h-3.5')}</button>` : ''}
+                          <input data-set-reps="${qIdx}:${sIdx}" data-open-step="${pickerKey}" type="number" inputmode="numeric" min="1" max="600" value="${s.reps}" class="ios-num-input w-full min-w-0 h-10 px-1.5 rounded-xl bg-[var(--card)] border ${isStepOpen ? 'border-[var(--accent)]' : 'border-[var(--border)]'} font-mono font-bold text-center leading-none" />
+                        </div>
+                        <div class="flex justify-center"><button data-set-done="${qIdx}:${sIdx}" aria-label="標記第 ${sIdx + 1} 組完成" class="w-10 h-10 rounded-xl border flex items-center justify-center transition-colors ${s.done ? 'text-white border-[#059669]' : 'bg-[var(--card)] border-[var(--border)] hover:border-[#059669]'}" style="${s.done ? 'background:#059669' : ''}">${ic('check', 'w-4 h-4')}</button></div>
+                        <div class="flex justify-center"><button data-set-del="${qIdx}:${sIdx}" aria-label="刪除第 ${sIdx + 1} 組" class="w-7 h-10 rounded-lg text-[var(--muted-foreground)] hover:text-[#e11d48] flex items-center justify-center">${ic('minus', 'w-3.5 h-3.5')}</button></div>
                       </div>
-                      <div class="flex justify-center"><button data-set-done="${qIdx}:${sIdx}" aria-label="標記第 ${sIdx + 1} 組完成" class="w-8 sm:w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${s.done ? 'text-white border-[#059669]' : 'bg-[var(--card)] border-[var(--border)] hover:border-[#059669]'}" style="${s.done ? 'background:#059669' : ''}">${ic('check', 'w-4 h-4')}</button></div>
-                      <div class="flex justify-center"><button data-set-del="${qIdx}:${sIdx}" aria-label="刪除第 ${sIdx + 1} 組" class="w-5 sm:w-6 h-9 rounded text-[var(--muted-foreground)] hover:text-[#e11d48] flex items-center justify-center">${ic('minus', 'w-3.5 h-3.5')}</button></div>
+                      ${isStepOpen ? `
+                        <div class="q-quick-step fade-in">
+                          <button type="button" data-step-weight="${qIdx}:${sIdx}:-2" class="q-step-pill">−${stepVal * 2}</button>
+                          <button type="button" data-step-weight="${qIdx}:${sIdx}:-1" class="q-step-pill">−${stepVal}</button>
+                          <button type="button" data-step-weight="${qIdx}:${sIdx}:1" class="q-step-pill">＋${stepVal}</button>
+                          <button type="button" data-step-weight="${qIdx}:${sIdx}:2" class="q-step-pill">＋${stepVal * 2}</button>
+                          <button type="button" data-step-reps="${qIdx}:${sIdx}:-1" class="q-step-pill">−1${item.unit}</button>
+                          <button type="button" data-step-reps="${qIdx}:${sIdx}:1" class="q-step-pill">＋1${item.unit}</button>
+                        </div>
+                      ` : ''}
                     </div>
                     ${isCardio ? `
                       <div class="flex items-center justify-between gap-2 px-1.5 pb-1 text-[11px]">
@@ -1003,7 +1015,7 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
               </div>
 
               <div class="flex items-center gap-1.5">
-                <button data-add-set="${qIdx}" class="flex-1 py-1.5 rounded-lg border border-dashed border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)] flex items-center justify-center gap-1 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">${ic('plus', 'w-3.5 h-3.5')}${isCardio ? '新增一段' : '新增一組'}</button>
+                <button data-add-set="${qIdx}" class="flex-1 py-2.5 rounded-xl border border-dashed border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)] flex items-center justify-center gap-1 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">${ic('plus', 'w-3.5 h-3.5')}${isCardio ? '新增一段' : '新增一組'}</button>
               </div>
             </div>`;
         }).join('')}

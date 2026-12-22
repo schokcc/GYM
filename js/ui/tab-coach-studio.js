@@ -36,9 +36,9 @@ function renderCoachTab() {
       <!-- Streamlined 2-View Analytics Switcher -->
       <div class="p-1.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] grid grid-cols-2 gap-1.5">
         ${[
-          { id: 'recovery', label: '恢復與容量（熱力圖 · 平衡）' },
-          { id: 'progress', label: '成長與紀錄（1RM · 體態 · 日誌）' }
-        ].map(t => `<button data-coach-subtab="${t.id}" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-center truncate ${coachSub === t.id ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'}">${t.label}</button>`).join('')}
+          { id: 'recovery', label: '恢復與容量' },
+          { id: 'progress', label: '成長與紀錄' }
+        ].map(t => `<button data-coach-subtab="${t.id}" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-center whitespace-nowrap ${coachSub === t.id ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'}">${t.label}</button>`).join('')}
       </div>
 
       ${coachSub === 'recovery' ? `
@@ -56,7 +56,7 @@ function renderCoachTab() {
           </div>
           <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold flex items-center gap-1 text-[#0891b2]">${ic('heartPulse', 'w-3.5 h-3.5')}WHO 本週心肺 (目標 150分)</span>
+              <span class="font-bold flex items-center gap-1 text-[#0891b2]">${ic('heartPulse', 'w-3.5 h-3.5')}本週心肺（${escapeHtml(weeklyCardio.goalName)}目標 ${weeklyCardio.target}分）</span>
               <span class="font-mono font-bold text-[#0891b2]">${weeklyCardio.equivMin}/${weeklyCardio.target} (${weeklyCardio.pct}%)</span>
             </div>
             <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
@@ -146,82 +146,88 @@ function renderCoachTab() {
         </div>
       </section>
 
-      <!-- APPLE HEALTH / GARMIN CONNECT VITALS DASHBOARD -->
+      <!-- COLLAPSIBLE APPLE HEALTH / GARMIN CONNECT VITALS DASHBOARD -->
       ${(() => {
         const hSnap = getLatestHealthSnapshot();
         const isHighSteps = typeof hSnap?.steps === 'number' && hSnap.steps >= HIGH_STEPS_THRESHOLD;
         const bpCls = hSnap?.bpClass || null;
         return `
-        <section class="surface-card rounded-2xl p-5 space-y-3.5" style="border-top: 3px solid #e11d48">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('heartPulse', 'w-4 h-4 text-[#e11d48]')}iOS 健康 / Garmin 生理儀表</h3>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-                ${hSnap.hasData ? `最新同步：${hSnap.date} · 來源：${escapeHtml(hSnap.sourceLabel)}（已自動連動心率區間、體態與下肢恢復）` : '匯入 Apple Health / Garmin 數據或設定 iPhone 捷徑，自動連動心率、血壓安全與高步數恢復'}
-              </p>
+        <details ${bpCls?.high || isHighSteps ? 'open' : ''} class="surface-card rounded-2xl p-4 sm:p-5" style="border-top: 3px solid #e11d48">
+          <summary style="list-style:none" class="cursor-pointer flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold flex items-center gap-1.5">${ic('heartPulse', 'w-4 h-4 text-[#e11d48]')}iOS 健康 / Garmin 生理儀表</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">
+                ${hSnap.hasData ? `步數 ${typeof hSnap.steps === 'number' ? hSnap.steps.toLocaleString() : '—'} · 靜息 ${hSnap.restingHR || '—'} bpm · 血壓 ${hSnap.bpSys && hSnap.bpDia ? `${hSnap.bpSys}/${hSnap.bpDia}` : '—'}` : '點擊展開同步 Apple Health / Garmin 生理數據'}
+              </div>
             </div>
-            <button data-open-health="1" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 shrink-0" style="background:color-mix(in srgb, #e11d48 11%, var(--card)); color:#e11d48; border-color:color-mix(in srgb, #e11d48 35%, transparent)">${ic('activity', 'w-3.5 h-3.5')}同步 iOS 健康 / Garmin</button>
+            <span class="text-xs font-bold shrink-0 whitespace-nowrap" style="color:#e11d48">展開 ▾</span>
+          </summary>
+          <div class="pt-3 space-y-3">
+            <div class="flex justify-end">
+              <button data-open-health="1" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 shrink-0" style="background:color-mix(in srgb, #e11d48 11%, var(--card)); color:#e11d48; border-color:color-mix(in srgb, #e11d48 35%, transparent)">${ic('activity', 'w-3.5 h-3.5')}同步 iOS 健康 / Garmin</button>
+            </div>
+            ${hSnap.hasData ? `
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-1">
+                  <div class="text-[11px] text-[var(--muted-foreground)] font-medium">日步數</div>
+                  <div class="font-mono font-bold text-sm sm:text-base leading-tight">${typeof hSnap.steps === 'number' ? hSnap.steps.toLocaleString() : '—'} <span class="text-[10px] font-normal text-[var(--muted-foreground)]">步</span></div>
+                  ${isHighSteps ? `<span class="self-start px-1.5 py-0.5 rounded text-[10px] font-bold text-[#b45309] leading-none" style="background:color-mix(in srgb, #f59e0b 16%, transparent)">高步數 ≥13,500</span>` : `<span class="text-[10px] text-[var(--muted-foreground)]">門檻 13,500</span>`}
+                </div>
+                <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-1">
+                  <div class="text-[11px] text-[var(--muted-foreground)] font-medium">靜息心率</div>
+                  <div class="font-mono font-bold text-sm sm:text-base text-[#0284c7] leading-tight">${hSnap.restingHR ? `${hSnap.restingHR}` : '—'} <span class="text-[10px] font-normal text-[var(--muted-foreground)]">bpm</span></div>
+                  <span class="text-[10px] text-[var(--muted-foreground)] font-mono">${hSnap.age ? `年齡 ${hSnap.age} 歲` : '已連動心率'}</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-1">
+                  <div class="text-[11px] text-[var(--muted-foreground)] font-medium">血壓</div>
+                  <div class="font-mono font-bold text-sm sm:text-base leading-tight" style="${bpCls ? `color:${bpCls.color}` : ''}">${hSnap.bpSys && hSnap.bpDia ? `${hSnap.bpSys}/${hSnap.bpDia}` : '—'}</div>
+                  ${bpCls ? `<span class="self-start px-1.5 py-0.5 rounded text-[10px] font-bold leading-none" style="background:color-mix(in srgb, ${bpCls.color} 14%, transparent); color:${bpCls.color}">${bpCls.label}</span>` : `<span class="text-[10px] text-[var(--muted-foreground)]">mmHg</span>`}
+                </div>
+              </div>
+              ${bpCls?.high ? `
+                <div class="p-3 rounded-xl text-xs font-semibold flex items-start gap-2 text-[#be123c]" style="background:color-mix(in srgb, #e11d48 10%, var(--background)); border:1px solid color-mix(in srgb, #e11d48 35%, transparent)">
+                  ${ic('shieldAlert', 'w-4 h-4 shrink-0 mt-0.5')}
+                  <span>血壓偏高提醒（${hSnap.bpSys}/${hSnap.bpDia} mmHg）：${escapeHtml(bpCls.tip)}</span>
+                </div>
+              ` : ''}
+              ${isHighSteps ? `
+                <div class="p-2.5 rounded-xl text-xs flex items-center gap-2 text-[#b45309]" style="background:color-mix(in srgb, #f59e0b 10%, var(--background)); border:1px solid color-mix(in srgb, #f59e0b 32%, transparent)">
+                  ${ic('info', 'w-3.5 h-3.5 shrink-0')}
+                  <span>偵測到高步數日（${hSnap.steps.toLocaleString()} 步 ≥ 13,500 步門檻），已自動微調小腿與股四頭肌的恢復熱力圖就緒度。</span>
+                </div>
+              ` : ''}
+            ` : `
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-center space-y-1.5 text-xs">
+                <div class="font-bold">尚未同步穿戴裝置生理數據</div>
+                <p class="text-[var(--muted-foreground)] leading-relaxed">支援 Apple Health 匯出檔（XML/JSON/CSV）、Garmin Connect CSV、iPhone「捷徑」或手動快記。</p>
+              </div>
+            `}
           </div>
-          ${hSnap.hasData ? `
-            <div class="grid grid-cols-3 gap-2 text-xs">
-              <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-1">
-                <div class="text-[11px] text-[var(--muted-foreground)] font-medium">日步數</div>
-                <div class="font-mono font-bold text-sm sm:text-base leading-tight">${typeof hSnap.steps === 'number' ? hSnap.steps.toLocaleString() : '—'} <span class="text-[10px] font-normal text-[var(--muted-foreground)]">步</span></div>
-                ${isHighSteps ? `<span class="self-start px-1.5 py-0.5 rounded text-[10px] font-bold text-[#b45309] leading-none" style="background:color-mix(in srgb, #f59e0b 16%, transparent)">高步數 ≥13,500</span>` : `<span class="text-[10px] text-[var(--muted-foreground)]">門檻 13,500</span>`}
-              </div>
-              <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-1">
-                <div class="text-[11px] text-[var(--muted-foreground)] font-medium">靜息心率</div>
-                <div class="font-mono font-bold text-sm sm:text-base text-[#0284c7] leading-tight">${hSnap.restingHR ? `${hSnap.restingHR}` : '—'} <span class="text-[10px] font-normal text-[var(--muted-foreground)]">bpm</span></div>
-                <span class="text-[10px] text-[var(--muted-foreground)] font-mono">${hSnap.age ? `年齡 ${hSnap.age} 歲` : '已連動心率'}</span>
-              </div>
-              <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-1">
-                <div class="text-[11px] text-[var(--muted-foreground)] font-medium">血壓</div>
-                <div class="font-mono font-bold text-sm sm:text-base leading-tight" style="${bpCls ? `color:${bpCls.color}` : ''}">${hSnap.bpSys && hSnap.bpDia ? `${hSnap.bpSys}/${hSnap.bpDia}` : '—'}</div>
-                ${bpCls ? `<span class="self-start px-1.5 py-0.5 rounded text-[10px] font-bold leading-none" style="background:color-mix(in srgb, ${bpCls.color} 14%, transparent); color:${bpCls.color}">${bpCls.label}</span>` : `<span class="text-[10px] text-[var(--muted-foreground)]">mmHg</span>`}
-              </div>
-            </div>
-            ${bpCls?.high ? `
-              <div class="p-3 rounded-xl text-xs font-semibold flex items-start gap-2 text-[#be123c]" style="background:color-mix(in srgb, #e11d48 10%, var(--background)); border:1px solid color-mix(in srgb, #e11d48 35%, transparent)">
-                ${ic('shieldAlert', 'w-4 h-4 shrink-0 mt-0.5')}
-                <span>血壓偏高提醒（${hSnap.bpSys}/${hSnap.bpDia} mmHg）：${escapeHtml(bpCls.tip)}</span>
-              </div>
-            ` : ''}
-            ${isHighSteps ? `
-              <div class="p-2.5 rounded-xl text-xs flex items-center gap-2 text-[#b45309]" style="background:color-mix(in srgb, #f59e0b 10%, var(--background)); border:1px solid color-mix(in srgb, #f59e0b 32%, transparent)">
-                ${ic('info', 'w-3.5 h-3.5 shrink-0')}
-                <span>偵測到高步數日（${hSnap.steps.toLocaleString()} 步 ≥ 13,500 步門檻），已自動微調小腿與股四頭肌的恢復熱力圖就緒度。</span>
-              </div>
-            ` : ''}
-          ` : `
-            <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] text-center space-y-2 text-xs">
-              <div class="font-bold">尚未同步穿戴裝置生理數據</div>
-              <p class="text-[var(--muted-foreground)] leading-relaxed">支援 Apple Health 匯出檔（XML/JSON/CSV）、Garmin Connect CSV、iPhone「捷徑」一鍵傳送，或手動快記步數、血壓與靜息心率。</p>
-            </div>
-          `}
-        </section>`;
+        </details>`;
       })()}
 
-      <!-- KARVONEN HR ZONES CALCULATOR -->
-      <section class="surface-card rounded-2xl p-5 flex flex-col justify-between gap-3.5">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('flame', 'w-4 h-4 text-[#e11d48]')}心率區間百科計算機（Karvonen）</h3>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">推估最大心率 <strong class="font-mono text-[var(--foreground)]">${hrData.maxHR} bpm</strong> · Z2–3 有氧 ${weeklyCardio.zone23Min}分 · HIIT ${weeklyCardio.hiitMin}分</p>
-            </div>
-            <div class="flex items-center gap-1.5 text-xs">
-              <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <span class="text-[var(--muted-foreground)]">年齡</span>
-                <input id="hr-age-input" type="number" inputmode="numeric" min="14" max="85" value="${hrData.age}" class="ios-num-input w-11 bg-transparent font-mono font-bold text-center" />
-              </label>
-              <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <span class="text-[var(--muted-foreground)]">靜息</span>
-                <input id="hr-rest-input" type="number" inputmode="numeric" min="38" max="110" value="${hrData.restHR}" class="ios-num-input w-11 bg-transparent font-mono font-bold text-center" />
-              </label>
-              <button id="hr-save-btn" class="px-2.5 py-1.5 rounded-lg text-white font-semibold shrink-0" style="background:var(--accent)">計算</button>
-            </div>
+      <!-- COLLAPSIBLE KARVONEN HR ZONES CALCULATOR -->
+      <details class="surface-card rounded-2xl p-4 sm:p-5">
+        <summary style="list-style:none" class="cursor-pointer flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-bold flex items-center gap-1.5">${ic('flame', 'w-4 h-4 text-[#e11d48]')}心率區間計算機（Karvonen）</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">最大心率 <strong class="font-mono text-[var(--foreground)]">${hrData.maxHR} bpm</strong> · Zone 2: ${hrData.zones[1].minBpm}–${hrData.zones[1].maxBpm} bpm</div>
           </div>
-
-          <div class="space-y-2 flex-1">
+          <span class="text-xs font-bold shrink-0 whitespace-nowrap text-[var(--muted-foreground)]">展開 ▾</span>
+        </summary>
+        <div class="pt-3 space-y-3">
+          <div class="flex items-center gap-1.5 text-xs flex-wrap">
+            <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <span class="text-[var(--muted-foreground)]">年齡</span>
+              <input id="hr-age-input" type="number" inputmode="numeric" min="14" max="85" value="${hrData.age}" class="ios-num-input w-11 bg-transparent font-mono font-bold text-center" />
+            </label>
+            <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <span class="text-[var(--muted-foreground)]">靜息</span>
+              <input id="hr-rest-input" type="number" inputmode="numeric" min="38" max="110" value="${hrData.restHR}" class="ios-num-input w-11 bg-transparent font-mono font-bold text-center" />
+            </label>
+            <button id="hr-save-btn" class="px-3 py-1.5 rounded-lg text-white font-semibold shrink-0" style="background:var(--accent)">計算</button>
+          </div>
+          <div class="space-y-2">
             ${hrData.zones.map(z => `
               <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1 text-xs" style="border-left: 3.5px solid ${z.color}">
                 <div class="flex items-center justify-between gap-2">
@@ -236,7 +242,8 @@ function renderCoachTab() {
               </div>
             `).join('')}
           </div>
-      </section>
+        </div>
+      </details>
       ` : ''}
 
       ${coachSub === 'progress' ? `
@@ -636,17 +643,12 @@ function renderSummaryTab() {
           ${state.summaryPeriod !== 'all' ? `<div class="flex items-center gap-1"><button id="sum-prev" class="btn-ghost p-1.5 rounded-lg">${ic('chevLeft', 'w-4 h-4')}</button><span class="text-xs sm:text-sm font-bold px-1.5 font-mono">${bounds.label}</span><button id="sum-next" class="btn-ghost p-1.5 rounded-lg ${state.summaryOffset >= 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevRight', 'w-4 h-4')}</button></div>` : `<span class="text-sm font-bold px-2">${bounds.label}</span>`}
         </div>
         <div class="flex items-center gap-1.5 flex-wrap text-xs">
+          <button data-sum-subtab="${sumSub === 'logs' ? 'overview' : 'logs'}" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors ${sumSub === 'logs' ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]'}" style="${sumSub === 'logs' ? 'background:var(--accent);border-color:var(--accent)' : ''}">${ic('book', 'w-3.5 h-3.5')}${sumSub === 'logs' ? '返回趨勢圖表' : `日誌 (${periodLogs.length})`}</button>
           <button id="sum-backfill-btn" class="px-3 py-1.5 rounded-xl text-white font-semibold flex items-center gap-1.5 shadow-sm" style="background:var(--accent)">${ic('calendar', 'w-3.5 h-3.5')}30秒快錄</button>
           <button id="sum-open-bm" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #7c3aed 11%, var(--card)); color:#7c3aed; border-color:color-mix(in srgb, #7c3aed 35%, transparent)">${ic('activity', 'w-3.5 h-3.5')}圍度/體脂</button>
-          <button id="sum-open-wrapped" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #059669 11%, var(--card)); color:#059669; border-color:color-mix(in srgb, #059669 35%, transparent)">${ic('sparkles', 'w-3.5 h-3.5')}月/年回顧</button>
+          <button id="sum-open-wrapped" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #059669 11%, var(--card)); color:#059669; border-color:color-mix(in srgb, #059669 35%, transparent)">${ic('sparkles', 'w-3.5 h-3.5')}回顧</button>
         </div>
       </section>
-
-      <!-- Summary 2-Subtab Switcher (Elevated Card Pills) -->
-      <div class="p-1.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] grid grid-cols-2 gap-1.5">
-        <button data-sum-subtab="overview" class="py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sumSub === 'overview' ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] border border-transparent'}">數據總覽與趨勢</button>
-        <button data-sum-subtab="logs" class="py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${sumSub === 'logs' ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] border border-transparent'}">完整訓練日誌 (${periodLogs.length})</button>
-      </div>
 
       ${sumSub === 'overview' ? `
       <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
@@ -1132,9 +1134,10 @@ function renderStudioTab() {
                 <div class="grid grid-cols-3 gap-1.5">
                   ${THEMES.map(th => {
                     const act = th.id === state.theme;
-                    return `<button type="button" data-studio-theme="${th.id}" class="py-2 px-1.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${act ? 'text-white shadow-sm' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--accent)]'}" style="${act ? `background:${th.accent}; border-color:${th.accent}` : ''}">
+                    const shortLabel = th.id === 'growlab' ? '暗黑' : th.id === 'growlab-day' ? '日光' : '霧灰';
+                    return `<button type="button" data-studio-theme="${th.id}" title="${escapeHtml(th.name)}" class="py-2.5 px-1.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap ${act ? 'text-white shadow-sm' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--accent)]'}" style="${act ? `background:${th.accent}; border-color:${th.accent}` : ''}">
                       <span class="w-3 h-3 rounded-full border border-white/40 shrink-0" style="background:linear-gradient(135deg, ${th.preview[0]} 45%, ${th.preview[2]} 55%)"></span>
-                      <span class="truncate">${th.name}</span>
+                      <span>${shortLabel}</span>
                     </button>`;
                   }).join('')}
                 </div>
