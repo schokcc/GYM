@@ -100,13 +100,33 @@ assert(themeIds.length === 3 && themeIds[0] === 'growlab' && themeIds[1] === 'gr
 assert(appCss.includes('[data-theme="growlab"]') && appCss.includes('[data-theme="growlab-day"]') && appCss.includes('[data-theme="studio"]'), 'css/app.css missing 3 theme blocks');
 assert(!appCss.includes('[data-theme="titanium"]') && !appCss.includes('[data-theme="editorial"]') && !appCss.includes('[data-theme="growlab-black"]'), 'Legacy themes still in css/app.css');
 
-// 7. Unit tests: Tempo, Cardio Pace, 1RM
+// 7. Unit tests: Tempo, Cardio Pace, 1RM, Stretch Duration Calibration
 assert(env.formatCardioPace(30, 5) === `6'00"/km`, 'Pace 30m/5km = 6\'00"/km');
 assert(env.formatCardioPace(27.5, 5) === `5'30"/km`, 'Pace 27.5m/5km = 5\'30"/km');
 assert(env.formatCardioPace(30, 0) === '', 'Pace with 0km is empty');
 assert(env.getExerciseTempo(exMap.iso_dead_hang)?.code === '等長靜態停留', 'Dead hang tempo');
 assert(env.getExerciseTempo(exMap.bb_bench_press)?.code === '3-1-1-0', 'Compound tempo');
 assert(env.calcEpley1RM(100, 10) > 130 && env.calcEpley1RM(100, 10) < 136, 'Epley 1RM sanity');
+for (const s of env.STRETCHES) {
+  assert(s.duration <= 40, `Stretch duration too long (>40s): ${s.id}=${s.duration}s`);
+  if (s.sides && s.part !== 'myofascial' && !['roller', 'ball', 'iastm'].includes(s.prop)) {
+    assert(s.duration <= 30, `Unilateral static stretch >30s/side: ${s.id}=${s.duration}s`);
+  }
+}
+assert(code['js/engine/analytics.js'].includes('function getCandidateJointBudget'), 'Lookahead joint budget helper present');
+assert(code['js/engine/analytics.js'].includes('function getEquipmentJointWeight'), 'Equipment joint-load weight helper present');
+assert(code['js/engine/analytics.js'].includes('softOverloaded'), '3-tier joint-load softOverloaded grading present');
+assert(code['js/engine/analytics.js'].includes('hardCap'), '3-tier joint-load hardCap threshold present');
+assert(code['js/engine/analytics.js'].includes("shoulderFront: { name: '肩前側／肩袖', cap: 8"), 'shoulderFront cap relaxed to 8');
+assert(code['js/engine/analytics.js'].includes('getAngleBucket'), 'Hybrid angle-bucket multi-angle pairing present');
+assert(code['js/data/media-map.js'].includes('butterfly-stretch-main.webp'), 'st_butterfly uses real butterfly stretch image (not Pec Deck)');
+assert(!code['js/engine/analytics.js'].includes("counts[secM] += eff * 0.5"), 'Weekly MEV-MAV secondary weight unified to 0.35');
+assert(code['js/engine/analytics.js'].includes("rehabStretches: ['st_figure4', 'st_supine_hamstring'"), 'Knee rehab stretches exclude pigeon torque');
+assert(code['js/data/stretches.js'].includes('caution:'), 'Clinical & yoga stretch cautions present');
+assert(code['js/ui/modals.js'].includes('st.caution'), 'Stretch caution rendered in UI');
+assert(code['js/ui/modals.js'].includes('function buildPostWorkoutRoutine'), '3-option post-workout stretch builder present');
+assert(code['js/engine/sync.js'].includes('function getMuscleSetBreakdown'), 'Effective set source breakdown helper present');
+assert(code['js/ui/modals.js'].includes('function openMuscleSetBreakdownModal'), 'Effective set breakdown modal present');
 
 // 8. Service Worker CORE_ASSETS & Custom WebPs
 const coreAssets = new Function('return ' + code['sw.js'].match(/const CORE_ASSETS = (\[[\s\S]*?\]);/)[1])();

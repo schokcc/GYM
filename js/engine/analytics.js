@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '11.1.2';
+const APP_VERSION = '11.4.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -46,7 +46,7 @@ function getExerciseTempo(ex) {
   if (ex.unit === '秒' || (Array.isArray(ex.tags) && ex.tags.includes('isometric')) || /hold|plank|wall_sit|l_sit|dead_hang/i.test(ex.id || '')) {
     return { code: '等長靜態', desc: '全程穩定收縮停留，保持均勻呼吸不憋氣' };
   }
-  if (ex.muscle === 'power' || ex.type === 'power' || (Array.isArray(ex.tags) && ex.tags.some(t => /power|plyo/i.test(t)))) {
+  if (ex.muscle === 'power' || ex.type === 'power' || (Array.isArray(ex.tags) && ex.tags.some(t => /power|plyo|olympic|explosive/i.test(t)))) {
     return { code: 'X-0-X-0', desc: '快速爆發發力，受控落地緩衝' };
   }
   if (ex.type === 'isolation') {
@@ -209,7 +209,10 @@ function fmtVolume(kgVol, unit = state.volumeUnit) {
 }
 function calcEpley1RM(weightKg, reps) {
   if (!weightKg || weightKg <= 0 || !reps || reps <= 0) return 0;
-  return reps === 1 ? Math.round(weightKg * 10) / 10 : Math.round(weightKg * (1 + Math.min(reps, 20) / 30) * 10) / 10;
+  if (reps === 1) return Math.round(weightKg * 10) / 10;
+  // Standard Epley up to 12 reps; above 12 reps taper slope empirically to avoid >10% high-rep overestimation
+  const factor = reps <= 12 ? (1 + reps / 30) : (1 + 12 / 30 + (Math.min(reps, 18) - 12) * 0.02);
+  return Math.round(weightKg * factor * 10) / 10;
 }
 
 function isBodyweightLoadEx(ex) {
@@ -1322,25 +1325,25 @@ function getTodaySplitInfo() {
 // =========================================================================
 const INJURY_SHIELDS = [
   { id: 'low_back', name: '下背減壓', color: '#e11d48',
-    desc: '鎖定高脊椎軸向／剪力負重動作（深蹲、硬舉、高翻、藥球重砸）',
-    rehabStretches: ['st_knee_to_chest', 'st_cat_cow', 'st_child_pose', 'st_figure4', 'st_supine_twist'],
-    match: ex => hasTag(ex, 'spinalLoad') || hasTag(ex, 'lowerBack') || ['kb_swing', 'bw_superman', 'bw_v_up', 'medball_slam', 'bb_power_clean'].includes(ex.id) },
+    desc: '鎖定高脊椎軸向／剪力負重與負重屈曲動作（深蹲、硬舉、傑佛遜捲背、高翻、龍旗）',
+    rehabStretches: ['st_knee_to_chest', 'st_cat_cow', 'st_child_pose', 'st_figure4', 'st_block_supported_bridge'],
+    match: ex => hasTag(ex, 'spinalLoad') || hasTag(ex, 'lowerBack') || ['kb_swing', 'bw_superman', 'bw_v_up', 'medball_slam', 'bb_power_clean', 'bb_jefferson_curl', 'bb_zercher_squat', 'bb_clean_and_jerk', 'bw_dragon_flag', 'bw_l_sit', 'db_single_leg_rdl'].includes(ex.id) },
   { id: 'shoulder', name: '肩峰保護', color: '#d97706',
-    desc: '鎖定過頭推舉、抓舉、直立划船、雙槓撐體與大重量肩前負荷',
-    rehabStretches: ['st_door_chest', 'st_open_book', 'st_wall_angel', 'st_sleeper_stretch', 'st_cross_shoulder'],
-    match: ex => hasTag(ex, 'overheadPress') || hasTag(ex, 'impingementRisk') || ['dip_chest', 'bw_bench_dip', 'machine_tricep_dip', 'db_front_raise', 'bb_bench_press', 'bb_incline_press', 'smith_incline_press', 'plyo_clap_pushup', 'kb_snatch'].includes(ex.id) },
+    desc: '鎖定過頭推舉、抓舉、直立划船、雙槓撐體、倒立撐與雙力臂等高肩峰負荷',
+    rehabStretches: ['st_door_chest', 'st_open_book', 'st_wall_angel', 'st_cross_shoulder'],
+    match: ex => hasTag(ex, 'overheadPress') || hasTag(ex, 'impingementRisk') || ['dip_chest', 'dip_tricep', 'bw_bench_dip', 'machine_tricep_dip', 'db_front_raise', 'bb_bench_press', 'bb_incline_press', 'smith_incline_press', 'plyo_clap_pushup', 'kb_snatch', 'bw_handstand_pushup', 'bw_muscle_up', 'bb_landmine_press', 'kb_turkish_getup'].includes(ex.id) },
   { id: 'knee', name: '膝蓋減壓', color: '#059669',
-    desc: '鎖定爆發跳躍、跑步衝刺與大屈膝深蹲類，保留低衝擊飛輪、划船、倒退雪橇與游泳',
-    rehabStretches: ['st_standing_quad', 'st_hip_flexor_lunge', 'st_soleus_bent_calf', 'st_pigeon'],
-    match: ex => hasTag(ex, 'plyometric') || hasTag(ex, 'quadIsolation') || hasTag(ex, 'legCompound') || hasTag(ex, 'runningImpact') },
+    desc: '鎖定爆發跳躍、西斯深蹲、手槍深蹲、跑步衝刺與大屈膝深蹲類，保留飛輪、划船、倒退雪橇與游泳',
+    rehabStretches: ['st_figure4', 'st_supine_hamstring', 'st_hip_flexor_lunge', 'st_soleus_bent_calf'],
+    match: ex => hasTag(ex, 'plyometric') || hasTag(ex, 'quadIsolation') || hasTag(ex, 'legCompound') || hasTag(ex, 'runningImpact') || ['bw_sissy_squat', 'bw_pistol_squat', 'bb_zercher_squat', 'bw_wall_sit', 'bw_cossack_squat', 'db_heel_elevated_goblet', 'db_reverse_lunge'].includes(ex.id) },
   { id: 'elbow', name: '手肘護腱', color: '#4f46e5',
-    desc: '鎖定高肘關節孤立彎舉、仰臥臂屈伸與極重拉扯動作',
+    desc: '鎖定高肘關節孤立彎舉、仰臥臂屈伸、雙力臂與極重拉扯動作',
     rehabStretches: ['st_wrist_flexor', 'st_wrist_extensor', 'st_wall_bicep', 'st_overhead_tricep'],
-    match: ex => hasTag(ex, 'tricepsIsolation') || hasTag(ex, 'tricepsCompound') || hasTag(ex, 'bicepsIsolation') || ['bw_pullup', 'bw_chinup'].includes(ex.id) },
+    match: ex => hasTag(ex, 'tricepsIsolation') || hasTag(ex, 'tricepsCompound') || hasTag(ex, 'bicepsIsolation') || ['bw_pullup', 'bw_chinup', 'dip_tricep', 'bw_muscle_up', 'iso_flexed_arm_hang', 'db_spider_curl', 'db_zottman_curl', 'bb_reverse_curl'].includes(ex.id) },
   { id: 'wrist', name: '手腕減壓', color: '#0284c7',
-    desc: '鎖定高伸腕撐地、波比跳、高翻與直槓旋後扭力動作',
+    desc: '鎖定高伸腕撐地、波比跳、倒立撐、翻舉與直槓旋後扭力動作',
     rehabStretches: ['st_wrist_flexor', 'st_wrist_extensor'],
-    match: ex => ['bb_front_squat', 'bw_pushup', 'bw_decline_pushup', 'bw_diamond_pushup', 'bb_bicep_curl', 'bw_bench_dip', 'bw_ab_wheel', 'plyo_clap_pushup', 'cardio_burpee', 'bb_power_clean'].includes(ex.id) }
+    match: ex => ['bb_front_squat', 'bw_pushup', 'bw_decline_pushup', 'bw_diamond_pushup', 'bb_bicep_curl', 'bb_reverse_curl', 'bb_close_bench', 'bw_bench_dip', 'dip_chest', 'dip_tricep', 'bw_ab_wheel', 'bw_l_sit', 'bw_handstand_pushup', 'bw_muscle_up', 'bw_plank_shoulder_tap', 'bw_bear_crawl', 'plyo_clap_pushup', 'cardio_burpee', 'bb_power_clean', 'bb_clean_and_jerk'].includes(ex.id) }
 ];
 const INJURY_MAP = Object.fromEntries(INJURY_SHIELDS.map(s => [s.id, s]));
 
@@ -1547,13 +1550,25 @@ function checkForbiddenNext(prevEx, candidateEx) {
 
 const JOINT_CAPS = {
   spine: { name: '脊椎承重', cap: 7, color: '#e11d48' },
-  shoulderFront: { name: '肩前側／肩袖', cap: 6, color: '#d97706' },
+  shoulderFront: { name: '肩前側／肩袖', cap: 8, color: '#d97706' },
   elbow: { name: '肘關節肌腱', cap: 10, color: '#4f46e5' },
   grip: { name: '前臂握力', cap: 8, color: '#0284c7' },
   knee: { name: '膝關節負荷', cap: 15, color: '#059669' }
 };
 const MUSCLE_SESSION_CAP = 16;
 const CALF_SESSION_CAP = 6;
+
+// Equipment stability weighting: fixed machines demand less stabilizer / rotator-cuff / axial control than free weights
+function getEquipmentJointWeight(ex) {
+  if (!ex) return 1;
+  if (ex.equipment === 'machine') return 0.7;
+  if (ex.equipment === 'cable' || ex.equipment === 'band') return 0.85;
+  return 1;
+}
+
+function roundJointSets(v) {
+  return Math.round((Number(v) || 0) * 10) / 10;
+}
 
 function computeSessionProfile(queue) {
   const muscleSets = { chest: 0, back: 0, shoulders: 0, arms: 0, legs: 0, core: 0, power: 0, cardio: 0 };
@@ -1566,16 +1581,17 @@ function computeSessionProfile(queue) {
     if (!ex) return;
     exercises.push(ex);
     const workSets = Array.isArray(q.sets) ? (countEffectiveSets(q.sets) || q.sets.length) : (ex.defaultSets || 3);
+    const eqW = getEquipmentJointWeight(ex);
     totalEffectiveSets += workSets;
     if (hasTag(ex, 'calfIsolation')) calfSets += workSets;
     else if (muscleSets[ex.muscle] !== undefined) muscleSets[ex.muscle] += workSets;
 
-    if (hasTag(ex, 'spinalLoad')) { spinalSets += workSets; spinalHeavyNames.push(ex.name); }
-    if (hasTag(ex, 'heavyPress') || hasTag(ex, 'overheadPress') || hasTag(ex, 'anteriorDelt')) shoulderFrontSets += workSets;
-    if (hasTag(ex, 'tricepsIsolation') || hasTag(ex, 'bicepsIsolation')) elbowSets += workSets;
-    else if (hasTag(ex, 'heavyPress') || hasTag(ex, 'backCompound')) elbowSets += Math.round(workSets * 0.5);
-    if (hasTag(ex, 'gripHeavy')) gripSets += workSets;
-    if (hasTag(ex, 'legCompound') || hasTag(ex, 'plyometric') || hasTag(ex, 'quadIsolation') || hasTag(ex, 'runningImpact')) kneeSets += workSets;
+    if (hasTag(ex, 'spinalLoad')) { spinalSets += workSets * eqW; spinalHeavyNames.push(ex.name); }
+    if (hasTag(ex, 'heavyPress') || hasTag(ex, 'overheadPress') || hasTag(ex, 'anteriorDelt')) shoulderFrontSets += workSets * eqW;
+    if (hasTag(ex, 'tricepsIsolation') || hasTag(ex, 'bicepsIsolation')) elbowSets += workSets * eqW;
+    else if (hasTag(ex, 'heavyPress') || hasTag(ex, 'backCompound')) elbowSets += workSets * 0.5 * eqW;
+    if (hasTag(ex, 'gripHeavy')) gripSets += workSets * eqW;
+    if (hasTag(ex, 'legCompound') || hasTag(ex, 'plyometric') || hasTag(ex, 'quadIsolation') || hasTag(ex, 'runningImpact')) kneeSets += workSets * eqW;
 
     if (hasTag(ex, 'coreFatigue')) coreFatigueNames.push(ex.name);
     if (hasTag(ex, 'tricepsIsolation')) triIsoNames.push(ex.name);
@@ -1589,14 +1605,24 @@ function computeSessionProfile(queue) {
   const meso = getMesocyclePhase();
   const capMult = meso.isDeload ? 0.7 : 1;
   const joints = [
-    { id: 'spine', ...JOINT_CAPS.spine, sets: spinalSets },
-    { id: 'shoulderFront', ...JOINT_CAPS.shoulderFront, sets: shoulderFrontSets },
-    { id: 'elbow', ...JOINT_CAPS.elbow, sets: elbowSets },
-    { id: 'grip', ...JOINT_CAPS.grip, sets: gripSets },
-    { id: 'knee', ...JOINT_CAPS.knee, sets: kneeSets }
+    { id: 'spine', ...JOINT_CAPS.spine, sets: roundJointSets(spinalSets) },
+    { id: 'shoulderFront', ...JOINT_CAPS.shoulderFront, sets: roundJointSets(shoulderFrontSets) },
+    { id: 'elbow', ...JOINT_CAPS.elbow, sets: roundJointSets(elbowSets) },
+    { id: 'grip', ...JOINT_CAPS.grip, sets: roundJointSets(gripSets) },
+    { id: 'knee', ...JOINT_CAPS.knee, sets: roundJointSets(kneeSets) }
   ].map(j => {
     const effCap = Math.max(2, Math.round(j.cap * capMult));
-    return { ...j, cap: effCap, pct: Math.min(100, Math.round((j.sets / effCap) * 100)), overloaded: j.sets >= effCap };
+    const hardCap = Math.max(effCap + 2, Math.ceil(effCap * 1.3));
+    const rawPct = Math.round((j.sets / effCap) * 100);
+    return {
+      ...j,
+      cap: effCap,
+      hardCap,
+      rawPct,
+      pct: Math.min(100, rawPct),
+      softOverloaded: j.sets >= effCap && j.sets < hardCap,
+      overloaded: j.sets >= hardCap
+    };
   });
 
   const pushSets = muscleSets.chest + muscleSets.shoulders;
@@ -1627,25 +1653,26 @@ function checkWholeSessionConflict(queue, candidateEx, fallbackAnchor = null) {
   const prof = computeSessionProfile(queue);
   const jm = prof.jointMap;
 
+  // Hard red-lock only at extreme overload (>=130% hardCap); 100-129% triggers yellow soft-warning + auto-cap sets!
   if (jm.spine.overloaded && hasTag(candidateEx, 'spinalLoad')) {
-    return { scope: 'overload', code: 'SESSION_SPINAL_CAP', title: `脊椎負荷過度疲勞（${jm.spine.sets}/${jm.spine.cap}組）`,
-      reason: `整套課表脊椎承重已達 100% 上限（含 ${prof.spinalHeavyNames[0]}），禁止再加練「${candidateEx.name}」以免腰椎過勞受傷。` };
+    return { scope: 'overload', code: 'SESSION_SPINAL_CAP', title: `脊椎負荷極限超載（${jm.spine.sets}/${jm.spine.cap}組 · ${jm.spine.rawPct}%）`,
+      reason: `整套課表脊椎承重已達極限上限（含 ${prof.spinalHeavyNames[0]}），禁止再加練「${candidateEx.name}」以免腰椎過勞受傷。` };
   }
   if (jm.shoulderFront.overloaded && (hasTag(candidateEx, 'overheadPress') || (hasTag(candidateEx, 'heavyPress') && candidateEx.muscle === 'chest') || hasTag(candidateEx, 'anteriorDelt'))) {
-    return { scope: 'overload', code: 'SESSION_FRONT_DELT_CAP', title: `肩前側／肩袖過度疲勞（${jm.shoulderFront.sets}/${jm.shoulderFront.cap}組）`,
-      reason: `整套課表前束三角與肩袖推舉負荷已達 100% 上限，禁止再加練「${candidateEx.name}」；建議轉練側平舉、後束臉拉或拮抗背部。` };
+    return { scope: 'overload', code: 'SESSION_FRONT_DELT_CAP', title: `肩前側／肩袖極限超載（${jm.shoulderFront.sets}/${jm.shoulderFront.cap}組 · ${jm.shoulderFront.rawPct}%）`,
+      reason: `整套課表前束三角與肩袖推舉負荷已超過 130% 極限，禁止再加練「${candidateEx.name}」；建議轉練側平舉、後束臉拉或拮抗背部。` };
   }
   if (jm.elbow.overloaded && (hasTag(candidateEx, 'tricepsIsolation') || hasTag(candidateEx, 'bicepsIsolation'))) {
-    return { scope: 'overload', code: 'SESSION_ELBOW_CAP', title: `肘關節肌腱過度疲勞（${jm.elbow.sets}/${jm.elbow.cap}組）`,
-      reason: `整套課表肘關節屈伸負荷已達上限，禁止再疊加孤立手臂動作「${candidateEx.name}」以預防肌腱發炎。` };
+    return { scope: 'overload', code: 'SESSION_ELBOW_CAP', title: `肘關節肌腱極限超載（${jm.elbow.sets}/${jm.elbow.cap}組 · ${jm.elbow.rawPct}%）`,
+      reason: `整套課表肘關節屈伸負荷已超過極限，禁止再疊加孤立手臂動作「${candidateEx.name}」以預防肌腱發炎。` };
   }
   if (jm.grip.overloaded && hasTag(candidateEx, 'gripHeavy')) {
-    return { scope: 'overload', code: 'SESSION_GRIP_CAP', title: `前臂握力過度疲勞（${jm.grip.sets}/${jm.grip.cap}組）`,
-      reason: `整套課表握力負荷已達上限，禁止再加練高握力動作「${candidateEx.name}」，易導致滑槓與前臂代償。` };
+    return { scope: 'overload', code: 'SESSION_GRIP_CAP', title: `前臂握力極限超載（${jm.grip.sets}/${jm.grip.cap}組 · ${jm.grip.rawPct}%）`,
+      reason: `整套課表握力負荷已達極限，禁止再加練高握力動作「${candidateEx.name}」，易導致滑槓與前臂代償。` };
   }
   if (jm.knee.overloaded && (hasTag(candidateEx, 'legCompound') || hasTag(candidateEx, 'plyometric') || hasTag(candidateEx, 'runningImpact'))) {
-    return { scope: 'overload', code: 'SESSION_KNEE_CAP', title: `膝關節負荷過度疲勞（${jm.knee.sets}/${jm.knee.cap}組）`,
-      reason: `整套課表膝主導／高衝擊負荷已達 ${jm.knee.sets}/${jm.knee.cap} 組上限，禁止再加練「${candidateEx.name}」；建議改選低衝擊飛輪、划船機、倒退雪橇或小腿收尾。` };
+    return { scope: 'overload', code: 'SESSION_KNEE_CAP', title: `膝關節負荷極限超載（${jm.knee.sets}/${jm.knee.cap}組 · ${jm.knee.rawPct}%）`,
+      reason: `整套課表膝主導／高衝擊負荷已超過極限（${jm.knee.sets}/${jm.knee.cap} 組），禁止再加練「${candidateEx.name}」；建議改選低衝擊飛輪、划船機或小腿收尾。` };
   }
   if (prof.heavyLegNames.length > 0 && hasTag(candidateEx, 'plyometric') && candidateEx.muscle === 'power') {
     return { scope: 'session', code: 'SESSION_POWER_ORDER', title: '順序倒置：下肢重訓後禁接高衝擊跳躍',
@@ -1692,18 +1719,63 @@ function checkWholeSessionConflict(queue, candidateEx, fallbackAnchor = null) {
   return null;
 }
 
+function getCandidateJointBudget(queue, candidateEx) {
+  if (!queue || queue.length === 0 || !candidateEx || isCardioEx(candidateEx)) return null;
+  if (queue.some(q => q.id === candidateEx.id)) return null;
+  const prof = computeSessionProfile(queue);
+  const jm = prof.jointMap;
+  const goal = typeof getActiveGoalMeta === 'function' ? getActiveGoalMeta() : { setsMult: 1 };
+  const rawDef = Math.max(1, Number(candidateEx.defaultSets) || 3);
+  const candSets = Math.max(1, Math.min(6, Math.round(rawDef * (goal.setsMult || 1))));
+  const eqW = getEquipmentJointWeight(candidateEx);
+
+  const checks = [];
+  if (hasTag(candidateEx, 'spinalLoad')) checks.push({ joint: jm.spine, mult: eqW });
+  if (hasTag(candidateEx, 'heavyPress') || hasTag(candidateEx, 'overheadPress') || hasTag(candidateEx, 'anteriorDelt')) checks.push({ joint: jm.shoulderFront, mult: eqW });
+  if (hasTag(candidateEx, 'tricepsIsolation') || hasTag(candidateEx, 'bicepsIsolation')) checks.push({ joint: jm.elbow, mult: eqW });
+  else if (hasTag(candidateEx, 'heavyPress') || hasTag(candidateEx, 'backCompound')) checks.push({ joint: jm.elbow, mult: 0.5 * eqW });
+  if (hasTag(candidateEx, 'gripHeavy')) checks.push({ joint: jm.grip, mult: eqW });
+  if (hasTag(candidateEx, 'legCompound') || hasTag(candidateEx, 'plyometric') || hasTag(candidateEx, 'quadIsolation') || hasTag(candidateEx, 'runningImpact')) checks.push({ joint: jm.knee, mult: eqW });
+
+  let tightest = null;
+  for (const c of checks) {
+    if (!c.joint || c.joint.overloaded) continue;
+    const addLoad = roundJointSets(candSets * c.mult);
+    const projected = roundJointSets(c.joint.sets + addLoad);
+    if (projected > c.joint.cap) {
+      // Soft-warning zone (>=100%): allow 1-2 controlled sets up to hardCap; otherwise trim cleanly to cap
+      const remToCap = c.joint.cap - c.joint.sets;
+      const safeSets = remToCap > 0.2
+        ? Math.max(1, Math.min(candSets - 1, Math.floor((remToCap + 0.05) / c.mult)))
+        : Math.max(1, Math.min(2, Math.floor(((c.joint.hardCap - c.joint.sets) + 0.05) / c.mult)));
+      if (!tightest || safeSets < tightest.safeSets) {
+        tightest = { joint: c.joint, currentSets: c.joint.sets, cap: c.joint.cap, candSets, projected, safeSets, eqW, softZone: c.joint.softOverloaded };
+      }
+    }
+  }
+  return tightest;
+}
+
 function checkSessionCaution(queue, candidateEx) {
   if (!queue || queue.length === 0 || !candidateEx) return null;
   if (queue.some(q => q.id === candidateEx.id)) return null;
   const prof = computeSessionProfile(queue);
   const jm = prof.jointMap;
+  const budget = getCandidateJointBudget(queue, candidateEx);
+  if (budget) {
+    const eqTag = budget.eqW < 1 ? `（器材權重 ×${budget.eqW}）` : '';
+    if (budget.softZone) {
+      return `${budget.joint.name}高負荷黃燈（${budget.currentSets}/${budget.cap} 組）${eqTag}：加入將自動縮減為 ${budget.safeSets} 組，建議改練拮抗或穩定肌群`;
+    }
+    return `${budget.joint.name}預警${eqTag}：目前 ${budget.currentSets}/${budget.cap} 組，再加 ${budget.candSets} 組將達 ${budget.projected}/${budget.cap}，加入時將自動縮減為 ${budget.safeSets} 組`;
+  }
   if (prof.heavyLegNames.length > 0 && hasTag(candidateEx, 'hiit') && hasTag(candidateEx, 'runningImpact')) return '干擾效應提示：重訓腿日後改採低衝擊 Zone 2 斜坡走或飛輪，可減少肌肉分解與膝蓋衝擊';
   if (hasTag(candidateEx, 'impingementRisk') && jm.shoulderFront.sets >= 3) return '肩峰夾擠注意：推舉後做直立划船請採寬握且僅提至胸下緣';
   if (jm.spine.sets >= 3 && !jm.spine.overloaded && hasTag(candidateEx, 'spinalLoad')) return `脊椎承重已累積 ${jm.spine.sets}/${jm.spine.cap} 組，建議收緊核心與控制離心重量`;
-  if (jm.shoulderFront.pct >= 75 && !jm.shoulderFront.overloaded && (hasTag(candidateEx, 'heavyPress') || hasTag(candidateEx, 'anteriorDelt') || hasTag(candidateEx, 'overheadPress'))) return `肩前側負荷達 ${jm.shoulderFront.pct}%，建議控制組數避免過度疲勞`;
-  if (jm.elbow.pct >= 75 && !jm.elbow.overloaded && (hasTag(candidateEx, 'tricepsIsolation') || hasTag(candidateEx, 'bicepsIsolation'))) return `肘肌腱負荷達 ${jm.elbow.pct}%，建議採穩定控制避免甩動`;
-  if (jm.grip.pct >= 75 && !jm.grip.overloaded && hasTag(candidateEx, 'gripHeavy')) return `握力負荷達 ${jm.grip.pct}%，建議搭配拉力帶減少前臂代償`;
-  if (jm.knee.pct >= 75 && !jm.knee.overloaded && (hasTag(candidateEx, 'legCompound') || hasTag(candidateEx, 'quadIsolation'))) return `膝關節負荷達 ${jm.knee.pct}%，建議控制離心速度避免急停`;
+  if (jm.shoulderFront.pct >= 75 && !jm.shoulderFront.overloaded && (hasTag(candidateEx, 'heavyPress') || hasTag(candidateEx, 'anteriorDelt') || hasTag(candidateEx, 'overheadPress'))) return `肩前側負荷達 ${jm.shoulderFront.rawPct}%，建議控制組數避免過度疲勞`;
+  if (jm.elbow.pct >= 75 && !jm.elbow.overloaded && (hasTag(candidateEx, 'tricepsIsolation') || hasTag(candidateEx, 'bicepsIsolation'))) return `肘肌腱負荷達 ${jm.elbow.rawPct}%，建議採穩定控制避免甩動`;
+  if (jm.grip.pct >= 75 && !jm.grip.overloaded && hasTag(candidateEx, 'gripHeavy')) return `握力負荷達 ${jm.grip.rawPct}%，建議搭配拉力帶減少前臂代償`;
+  if (jm.knee.pct >= 75 && !jm.knee.overloaded && (hasTag(candidateEx, 'legCompound') || hasTag(candidateEx, 'quadIsolation'))) return `膝關節負荷達 ${jm.knee.rawPct}%，建議控制離心速度避免急停`;
   if (prof.exercises.some(e => hasTag(e, 'chestIsolation')) && candidateEx.equipment === 'machine' && hasTag(candidateEx, 'chestCompound')) return '胸肌已先預疲勞，固定機械雖安全但推舉重量建議略降 10%';
   return null;
 }
@@ -1796,8 +1868,68 @@ function getWholeSessionSuggestions(queue, fallbackAnchor, activeEquip) {
   if (!anchorEx) return { profile: prof, antagonist: [], surrounding: [], multiAngle: [], forbidden, sessionAdvice: null };
 
   const sourceExercises = queue.length > 0 ? prof.exercises : [anchorEx];
-  const collectConcept = (key, labelFn) => {
+  const zoneCache = new Map();
+  const getZones = (ex) => {
+    if (!ex) return [];
+    if (!zoneCache.has(ex.id)) zoneCache.set(ex.id, typeof mapMuscleNamesToZones === 'function' ? mapMuscleNamesToZones(ex.primaryMuscles || []) : []);
+    return zoneCache.get(ex.id);
+  };
+  const hasAnyZone = (zones, list) => list.some(z => zones.includes(z));
+
+  const isRuleAntagonist = (src, ex) => {
+    if (isCardioEx(src) || isCardioEx(ex)) return false;
+    const sz = getZones(src), ez = getZones(ex);
+    if (src.muscle === 'chest' && ex.muscle === 'back') return true;
+    if (src.muscle === 'back' && (ex.muscle === 'chest' || (ex.muscle === 'shoulders' && hasTag(ex, 'overheadPress')))) return true;
+    if (src.muscle === 'shoulders' && ex.muscle === 'back') return true;
+    if (src.muscle === 'legs' && ex.muscle === 'legs') {
+      const srcQuad = hasAnyZone(sz, ['quad_rectus', 'quad_lat', 'quad_vmo']);
+      const srcPost = hasAnyZone(sz, ['hamstrings', 'glute_max']);
+      const exQuad = hasAnyZone(ez, ['quad_rectus', 'quad_lat', 'quad_vmo']);
+      const exPost = hasAnyZone(ez, ['hamstrings', 'glute_max']);
+      if (srcQuad && !srcPost && exPost && !exQuad) return true;
+      if (srcPost && !srcQuad && exQuad && !exPost) return true;
+    }
+    if (src.muscle === 'arms' && ex.muscle === 'arms') {
+      const srcBi = hasAnyZone(sz, ['biceps']), srcTri = hasAnyZone(sz, ['triceps_long', 'triceps_lat']);
+      const exBi = hasAnyZone(ez, ['biceps']), exTri = hasAnyZone(ez, ['triceps_long', 'triceps_lat']);
+      if ((srcBi && exTri) || (srcTri && exBi)) return true;
+    }
+    return false;
+  };
+
+  const getAngleBucket = (ex) => {
+    const s = `${ex.id || ''} ${ex.name || ''} ${(ex.primaryMuscles || []).join(' ')}`;
+    if (/incline|上斜|上胸|鎖骨/i.test(s)) return 'incline';
+    if (/decline|dip_chest|下斜|下胸|雙槓/i.test(s)) return 'decline';
+    if (/pulldown|pullup|chinup|ohp|overhead|下拉|引體|過頭|肩推/i.test(s)) return 'vertical';
+    if (/row|划船/i.test(s)) return 'horizontal';
+    return 'mid';
+  };
+
+  const isRuleMultiAngle = (src, ex) => {
+    if (isCardioEx(src) || isCardioEx(ex) || src.muscle !== ex.muscle) return false;
+    const sa = getAngleBucket(src), ea = getAngleBucket(ex);
+    if (sa !== ea && (sa !== 'mid' || ea !== 'mid')) return true;
+    const sz = getZones(src), ez = getZones(ex);
+    const hitsNewZone = ez.some(z => !sz.includes(z));
+    if (hitsNewZone) return true;
+    // Compound followed by isolation for the same muscle is classic multi-angle / tension-curve completion
+    if (src.type === 'compound' && ex.type === 'isolation') return true;
+    return false;
+  };
+
+  const isRuleSurrounding = (src, ex) => {
+    if (isCardioEx(src) || isCardioEx(ex)) return false;
+    if ((src.muscle === 'chest' || src.muscle === 'shoulders') && (hasTag(ex, 'rearDelt') || /face_pull|pull_apart|external_rot|wall_angel|rear_fly|reverse_pec/i.test(ex.id))) return true;
+    if (src.muscle === 'back' && (hasTag(ex, 'rearDelt') || /pallof|dead_bug|plank|bird_dog/i.test(ex.id))) return true;
+    if (src.muscle === 'legs' && (/hip_abduct|glute_bridge|clamshell|plank|side_plank|dead_bug|copenhagen/i.test(ex.id))) return true;
+    return false;
+  };
+
+  const collectHybrid = (key, ruleFn, labelFn, maxOut = 14) => {
     const map = new Map();
+    const curatedSet = new Set();
     sourceExercises.forEach((src, idx) => {
       const weight = idx === sourceExercises.length - 1 ? 2 : 1;
       (src.concepts?.[key] || []).forEach(cid => {
@@ -1811,31 +1943,49 @@ function getWholeSessionSuggestions(queue, fallbackAnchor, activeEquip) {
         }
         if (queueIds.includes(ex.id) || ex.id === anchorEx.id) return;
         if (checkWholeSessionConflict(queue, ex, fallbackAnchor)) return;
+        curatedSet.add(ex.id);
         const eqBonus = (activeEquip !== 'all' && ex.equipment === activeEquip) ? 1.5 : 0;
         const gymBonus = (gymName && getGymMachinesForExercise(ex.id, gymName).length > 0) ? 1.5 : 0;
         const prev = map.get(ex.id);
-        map.set(ex.id, { ex, score: (prev ? prev.score : 0) + weight + eqBonus + gymBonus, reason: labelFn(src, ex) });
+        map.set(ex.id, { ex, score: (prev ? prev.score : 0) + weight + 3 + eqBonus + gymBonus, reason: labelFn(src, ex) });
       });
     });
-    return Array.from(map.values()).sort((a, b) => b.score - a.score).slice(0, 5);
+
+    // Dynamic rule-based expansion across ALL equipment (so machine/barbell/smith/cable variants are all recognized!)
+    const primarySrc = anchorEx;
+    EXERCISES.forEach(ex => {
+      if (curatedSet.has(ex.id) || queueIds.includes(ex.id) || ex.id === anchorEx.id) return;
+      if (gymName && !isExerciseAvailableAtGym(ex, gymName)) return;
+      if (checkWholeSessionConflict(queue, ex, fallbackAnchor)) return;
+      if (!ruleFn(primarySrc, ex)) return;
+      const eqBonus = (activeEquip !== 'all' && ex.equipment === activeEquip) ? 2 : 0;
+      const gymBonus = (gymName && getGymMachinesForExercise(ex.id, gymName).length > 0) ? 1.5 : 0;
+      const typeBonus = (key === 'multiAngle' && ex.type === 'compound') ? 0.6 : 0;
+      map.set(ex.id, { ex, score: 2 + eqBonus + gymBonus + typeBonus, reason: labelFn(primarySrc, ex) });
+    });
+
+    return Array.from(map.values()).sort((a, b) => b.score - a.score).slice(0, maxOut);
   };
 
-  const antagonist = collectConcept('antagonist', (src, ex) => `拮抗平衡：與「${src.name}」交互抑制加速恢復`);
-  const surrounding = collectConcept('surrounding', (src, ex) => `穩定護關節：補強「${src.name}」周圍肌群（${ex.primaryMuscles[0]}）`);
-  const multiAngle = collectConcept('multiAngle', (src, ex) => `角度補齊：接續「${src.name}」刺激 ${ex.primaryMuscles[0]}`);
+  const antagonist = collectHybrid('antagonist', isRuleAntagonist, (src, ex) => `拮抗平衡：與「${src.name}」交互抑制加速恢復`, 24);
+  const surrounding = collectHybrid('surrounding', isRuleSurrounding, (src, ex) => `穩定護關節：補強「${src.name}」周圍肌群（${ex.primaryMuscles[0]}）`, 14);
+  const multiAngle = collectHybrid('multiAngle', isRuleMultiAngle, (src, ex) => `角度補齊：接續「${src.name}」刺激 ${ex.primaryMuscles[0]}`, 24);
 
   const overloadedJoints = prof.joints.filter(j => j.overloaded);
-  const nearCapJoints = prof.joints.filter(j => !j.overloaded && j.pct >= 75);
+  const softOverloadedJoints = prof.joints.filter(j => j.softOverloaded);
+  const nearCapJoints = prof.joints.filter(j => !j.overloaded && !j.softOverloaded && j.pct >= 75);
   let sessionAdvice = '';
   if (queue.length > 0) {
     if (overloadedJoints.length > 0) {
-      sessionAdvice = `偵測到 ${overloadedJoints.map(j => j.name).join('、')} 已達負荷上限，系統已自動變灰鎖定相關高風險動作，建議改練拮抗或周圍穩定肌群。`;
+      sessionAdvice = `偵測到 ${overloadedJoints.map(j => `${j.name} (${j.rawPct}%)`).join('、')} 已達極限紅線（≥130%），系統已鎖定相關高風險動作，建議改練拮抗或周圍穩定肌群。`;
+    } else if (softOverloadedJoints.length > 0) {
+      sessionAdvice = `${softOverloadedJoints.map(j => `${j.name} (${j.sets}/${j.cap}組)`).join('、')} 已達建議上限（黃燈區），仍可加練但系統將自動控管為 1–2 組以護關節。`;
     } else if (nearCapJoints.length > 0) {
-      sessionAdvice = `${nearCapJoints.map(j => `${j.name} (${j.pct}%)`).join('、')} 接近負荷上限，後續加練相關動作將顯示提醒。`;
+      sessionAdvice = `${nearCapJoints.map(j => `${j.name} (${j.pct}%)`).join('、')} 接近建議上限，後續加練相關動作將自動控管組數避免超載。`;
     } else if (prof.pushSets >= 6 && prof.pullSets === 0) {
       sessionAdvice = `整套課表目前偏重推舉（${prof.pushSets} 正式組），建議穿插「周圍穩定」護肩或「拮抗肌」背部拉力維持張力平衡。`;
     } else {
-      sessionAdvice = `整套課表共 ${prof.totalEffectiveSets} 正式組，各關節負荷均在安全區間。`;
+      sessionAdvice = `整套課表共 ${prof.totalEffectiveSets} 正式組，各關節負荷均在安全區間（已依器材加權計算）。`;
     }
   }
   return { profile: prof, antagonist, surrounding, multiAngle, forbidden, sessionAdvice };
@@ -1937,9 +2087,11 @@ function computeWeeklyMuscleSets(history) {
       const eff = (it.sets || []).filter(isEffectiveSet).length;
       if (!eff) return;
       if (counts[ex.muscle] != null) counts[ex.muscle] += eff;
-      (ex.secondary || []).forEach(secM => {
-        if (counts[secM] != null) counts[secM] += eff * 0.5;
-      });
+      if (!(typeof state !== 'undefined' && state.directSetsOnly)) {
+        (ex.secondary || []).forEach(secM => {
+          if (counts[secM] != null) counts[secM] += eff * 0.35;
+        });
+      }
     });
   });
   Object.keys(counts).forEach(k => { counts[k] = Math.round(counts[k] * 10) / 10; });
@@ -1958,12 +2110,13 @@ function renderWeeklyVolumeLandmarksHTML(history, goalId) {
     { id: 'core',      name: '核心',   color: '#0891b2', mev: Math.round(6 * scale),  mav: Math.round(12 * scale) }
   ];
   const { monISO, counts } = computeWeeklyMuscleSets(history);
+  const directOnly = Boolean(typeof state !== 'undefined' && state.directSetsOnly);
   return `
     <div class="surface-card rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-bold flex items-center gap-1.5">${ic('layers', 'w-4 h-4 text-[var(--accent)]')}本週各肌群有效組數進度（MEV–MAV）</h3>
-          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">週一 ${monISO} 起算 · 目標「${escapeHtml(g.short || g.name)}」建議區間（次要肌群以 0.5 組計）</p>
+          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">週一 ${monISO} 起算 · 目標「${escapeHtml(g.short || g.name)}」建議區間（${directOnly ? '僅計直接正式組' : '協同肌以 ×0.35 組計'}）</p>
         </div>
       </div>
       <div class="grid sm:grid-cols-2 gap-2.5">

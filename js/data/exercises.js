@@ -126,7 +126,7 @@ const EXERCISES_PART1 = [
     muscle: 'chest', secondary: ['arms', 'shoulders'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'floor_press',
     defaultSets: 3, defaultReps: 12, defaultWeight: 14, unit: '下',
     primaryMuscles: ['胸大肌中束'], secondaryMuscles: ['肱三頭肌（鎖定段）', '前束三角肌'],
-    tags: ['push', 'chestCompound'], breathing: '下放吸氣 · 推起呼氣',
+    tags: ['push', 'chestCompound', 'heavyPress'], breathing: '下放吸氣 · 推起呼氣',
     guide: {
       setup: '仰躺於瑜珈墊、屈膝雙腳踩地，下背自然貼穩地面，手肘呈 45° 輕放墊上，前臂垂直地面握持啞鈴。',
       concentric: '呼氣由靜止發力將啞鈴垂直推起至胸上方，專注中段到鎖定段的胸與三頭協同發力。',
@@ -155,7 +155,6 @@ const EXERCISES_PART1 = [
       '大重量砸胸反彈：極易傷及肋骨與胸骨，並剝奪底端最關鍵的肌肉張力。',
       '臀部完全抬離椅面起橋過頭：有腰椎過伸風險且屬於無效代償。',
       '大拇指不環握（自殺式空握）：手汗或失力時槓鈴極易滑落胸頸，務必全握並設好護槓。',
-      '雙腳離地或亂晃、臀部離開椅面借力，失去下肢驅動（Leg Drive）穩定支撐且增加腰椎負擔。',
       '手腕過度向後拗折未讓槓鈴落於掌根正上方，大重量時極易造成手腕發炎與傳力流失。'
     ],
     concepts: { antagonist: ['bb_bent_row', 'cable_seated_row'], surrounding: ['cable_face_pull', 'band_pull_apart'], multiAngle: ['db_incline_press', 'cable_fly_mid'] },
@@ -262,7 +261,7 @@ const EXERCISES_PART1 = [
     muscle: 'chest', secondary: ['arms', 'shoulders'], equipment: 'machine', type: 'compound', difficulty: '入門', pose: 'machine_chest_press',
     defaultSets: 4, defaultReps: 12, defaultWeight: 35, unit: '下',
     primaryMuscles: ['胸大肌中束'], secondaryMuscles: ['肱三頭肌', '前束三角肌'],
-    tags: ['push', 'chestCompound'], breathing: '回放吸氣 · 推出呼氣',
+    tags: ['push', 'chestCompound', 'heavyPress'], breathing: '回放吸氣 · 推出呼氣',
     guide: {
       setup: '調整座椅高度使握把正好對準胸中下緣，肩胛後收貼緊靠背，雙腳踩地穩定骨盆。',
       concentric: '呼氣穩定向前推出握把至手肘微彎不鎖死，頂峰收縮胸肌 1 秒。',
@@ -378,7 +377,7 @@ const EXERCISES_PART1 = [
     muscle: 'chest', secondary: ['shoulders', 'core'], equipment: 'band', type: 'compound', difficulty: '入門', pose: 'band_chest_press',
     defaultSets: 3, defaultReps: 15, defaultWeight: 0, unit: '下',
     primaryMuscles: ['胸大肌中束'], secondaryMuscles: ['前束三角肌', '肱三頭肌', '腹橫肌'],
-    tags: ['push', 'chestCompound'], breathing: '收回吸氣 · 推出呼氣',
+    tags: ['push', 'chestCompound', 'heavyPress'], breathing: '收回吸氣 · 推出呼氣',
     guide: {
       setup: '將彈力帶固定於背後胸口高度（或繞過上背），前後弓箭步站穩對抗拉力，雙手握於胸側、手肘約 45°。',
       concentric: '呼氣雙手向前推直並在頂端微向內靠攏擠壓胸肌，感受彈力帶末段最大阻力。',
@@ -544,7 +543,6 @@ const EXERCISES_PART1 = [
       '下放只做一半不伸直手臂：大幅縮水背闊肌拉伸段效益，應幾乎完全伸展。',
       '伸長脖子硬抬下巴湊過槓但胸口還很低：會擠壓頸椎，目標應是「胸口找槓」。',
       '猛踢雙腿甩身體借力：除非專練蝶式浪擺，否則肌肥大應嚴格控制軀幹穩定。',
-      '全程只做半程（底端手肘沒伸直或頂端下巴未接近橫桿），錯失背闊肌最關鍵的完整拉伸刺激。',
       '下拉前未先啟動「肩胛下壓內收」，直接用手臂硬拉會讓二頭肌提早力竭、背部毫無感覺。'
     ],
     concepts: { antagonist: ['dip_chest', 'bw_pushup'], surrounding: ['pullup_hanging_leg_raise', 'cable_face_pull'], multiAngle: ['cable_seated_row', 'db_one_arm_row'] },
@@ -574,7 +572,7 @@ const EXERCISES_PART1 = [
     muscle: 'back', secondary: ['arms', 'core'], equipment: 'pullup_bar', type: 'compound', difficulty: '入門', pose: 'inverted_row',
     defaultSets: 4, defaultReps: 12, defaultWeight: 0, unit: '下',
     primaryMuscles: ['中斜方肌', '菱形肌', '背闊肌'], secondaryMuscles: ['後束三角肌', '肱二頭肌', '核心與臀肌'],
-    tags: ['pull', 'backCompound'], breathing: '下放吸氣 · 拉起呼氣',
+    tags: ['pull', 'backCompound', 'gripHeavy'], breathing: '下放吸氣 · 拉起呼氣',
     guide: {
       setup: '將槓鈴架於腰部高度（或使用低單槓／TRX），雙手略寬於肩握槓懸吊於槓下，腳跟踩地、全身挺直成一直線。',
       concentric: '呼氣夾緊肩胛骨，將胸口垂直拉向槓鈴直至輕觸，頂端停頓 1 秒。',
@@ -593,7 +591,7 @@ const EXERCISES_PART1 = [
     muscle: 'back', secondary: ['arms'], equipment: 'cable', type: 'compound', difficulty: '入門', pose: 'lat_pulldown',
     defaultSets: 4, defaultReps: 12, defaultWeight: 35, unit: '下',
     primaryMuscles: ['背闊肌', '大圓肌'], secondaryMuscles: ['中下斜方肌', '菱形肌', '肱二頭肌'],
-    tags: ['pull', 'backCompound'], breathing: '放回吸氣 · 下拉呼氣',
+    tags: ['pull', 'backCompound', 'gripHeavy'], breathing: '放回吸氣 · 下拉呼氣',
     guide: {
       setup: '調整大腿擋墊壓穩腿部，正手約 1.4 倍肩寬握桿，坐穩後挺胸微後傾約 10–15°。',
       concentric: '先主動下沉肩胛，呼氣想像用手肘垂直向下往肋骨兩側壓，將橫桿拉至上胸鎖骨位置停頓 1 秒。',
@@ -613,7 +611,7 @@ const EXERCISES_PART1 = [
     muscle: 'back', secondary: ['arms'], equipment: 'cable', type: 'compound', difficulty: '入門', pose: 'close_pulldown',
     defaultSets: 4, defaultReps: 12, defaultWeight: 35, unit: '下',
     primaryMuscles: ['背闊肌（下段與厚度）'], secondaryMuscles: ['肱肌', '肱二頭肌', '大圓肌'],
-    tags: ['pull', 'backCompound'], breathing: '放回吸氣 · 下拉呼氣',
+    tags: ['pull', 'backCompound', 'gripHeavy'], breathing: '放回吸氣 · 下拉呼氣',
     guide: {
       setup: '換裝 V 型對握把手（掌心相對），大腿卡穩擋墊，挺胸微後傾 15°。',
       concentric: '呼氣手肘貼近身體兩側往腰間下方拉，將 V 把拉至胸骨中下段，感受背闊肌極深擠壓。',
@@ -651,7 +649,7 @@ const EXERCISES_PART1 = [
     muscle: 'back', secondary: ['arms'], equipment: 'cable', type: 'compound', difficulty: '入門', pose: 'seated_row',
     defaultSets: 4, defaultReps: 12, defaultWeight: 35, unit: '下',
     primaryMuscles: ['中斜方肌', '菱形肌', '背闊肌'], secondaryMuscles: ['後束三角肌', '肱二頭肌', '豎脊肌'],
-    tags: ['pull', 'backCompound'], breathing: '前伸吸氣 · 後拉呼氣',
+    tags: ['pull', 'backCompound', 'gripHeavy'], breathing: '前伸吸氣 · 後拉呼氣',
     guide: {
       setup: '雙腳穩踩踏板、膝蓋微彎不鎖死，挺胸坐直、骨盆中立，雙手握 V 把或寬把向前拉離配重片。',
       concentric: '呼氣軀幹保持直立微不動，先收肩胛再將把手拉向肚臍方向，擠壓中背停頓 1 秒。',
@@ -874,7 +872,6 @@ const EXERCISES_PART1 = [
       '沒夾臀導致腰椎劇烈反弓（把推舉做成站姿上斜推胸）：極易壓傷腰椎！',
       '槓鈴繞著臉往前畫大弧線推出：力臂拉長既重又傷肩，應保持垂直直線軌跡。',
       '手腕嚴重向後折翻：槓鈴應穩落在掌根靠近前臂骨頭正上方。',
-      '槓鈴繞著臉部向前推出成大弧線而非微收下巴垂直上推，力臂過長導致力量驟降且腰椎後仰。',
       '推到頂端未主動把頭微向前「穿窗」鎖定在耳側正上方，肩關節無法處於最穩定的骨性支撐位。'
     ],
     concepts: { antagonist: ['bw_pullup', 'cable_lat_pulldown'], surrounding: ['cable_face_pull', 'bw_dead_bug'], multiAngle: ['db_lat_raise', 'db_rear_fly'] },
@@ -1077,7 +1074,7 @@ const EXERCISES_PART1 = [
     muscle: 'back', secondary: ['arms', 'core'], equipment: 'cable', type: 'compound', difficulty: '入門', pose: 'seated_row',
     defaultSets: 3, defaultReps: 12, defaultWeight: 22, unit: '下',
     primaryMuscles: ['背闊肌（單側孤立發力）', '菱形肌'], secondaryMuscles: ['中下斜方肌', '肱二頭肌', '腹斜肌（抗旋轉）'],
-    tags: ['pull', 'backCompound', 'unilateral'], breathing: '前伸吸氣 · 後拉呼氣',
+    tags: ['pull', 'backCompound', 'unilateral', 'gripHeavy'], breathing: '前伸吸氣 · 後拉呼氣',
     guide: {
       setup: '滑輪調至腹臍高度裝單手 D 型把，採坐姿或弓步站姿挺胸沉肩，單手前伸微送肩胛讓背闊肌充分拉開，核心收緊抗旋轉。',
       concentric: '呼氣手肘緊貼身體側面向髖部口袋方向平穩後拉，頂峰夾緊同側背闊肌停留 1 秒，切勿用腰大幅扭轉借力。',
@@ -1630,8 +1627,7 @@ const EXERCISES_PART2 = [
       '起身時屁股先往上衝、上半身向前趴成早安式：易傷下背，應保持胸口與臀部同步上升。',
       '底部骨盆嚴重捲曲圓腰（屁股眨眼 Butt Wink）：應調整站距腳尖外八角度或止於保持中立的最大深度。',
       '膝蓋內扣或腳跟離地：主動外推膝蓋對準腳尖並穿平底硬鞋／舉重鞋。',
-      '出槓前未吸氣做核心腹內壓（Valsalva 撐肚），蹲到最低點腰椎容易塌陷或眨眼（Butt Wink）。',
-      '站距與腳尖外展角度不對稱或重心過度偏移至腳尖，導致雙腿發力失衡與膝前壓力暴增。'
+      '出槓前未吸氣做核心腹內壓（Valsalva 撐肚），蹲到最低點腰椎容易塌陷或眨眼（Butt Wink）。'
     ],
     concepts: { antagonist: ['machine_leg_curl', 'bw_glute_bridge'], surrounding: ['bw_dead_bug', 'bw_plank'], multiAngle: ['db_bulgarian_split', 'machine_leg_ext'] },
     stretches: ['st_standing_quad', 'st_pigeon', 'st_hip_flexor_lunge', 'st_knee_to_chest']
@@ -1650,9 +1646,7 @@ const EXERCISES_PART2 = [
     mistakes: [
       '下蹲途中手肘往下掉：一旦手肘低落上背就會圓駝、槓鈴立刻向前滑落！全程高抬手肘。',
       '全手掌死抓槓鈴壓傷手腕：舉重架式只需兩三根指尖輕扣穩定，重量由肩膀承受。',
-      '上背力量不足導致前趴：降重強化胸椎伸展與手肘高度控制。',
-      '手腕硬抓整根槓鈴而非用指尖輕托在三角肌前束架上，導致手肘被迫下垂、前腕疼痛。',
-      '下蹲時胸口微塌造成重心前傾，槓鈴一旦滑離鎖骨窩就幾乎無法救回。'
+      '上背力量不足導致前趴：降重強化胸椎伸展與手肘高度控制。'
     ],
     concepts: { antagonist: ['machine_leg_curl', 'bb_hip_thrust'], surrounding: ['bw_dead_bug', 'machine_seated_calf'], multiAngle: ['db_bulgarian_split', 'machine_leg_ext'] },
     stretches: ['st_standing_quad', 'st_wrist_flexor', 'st_soleus_bent_calf']
@@ -1671,9 +1665,7 @@ const EXERCISES_PART2 = [
     mistakes: [
       '啟動瞬間猛力拉扯導致下背圓拱（弓背硬舉）：極高椎間盤突出風險，務必先拉緊間隙繃直背肌！',
       '頂端鎖定時刻意大幅向後仰腰擠壓腰椎：站直夾緊臀部即為終點。',
-      '槓鈴離脛骨太遠往前飄：力矩變長極易傷腰，應幾乎貼腿直線上下。',
-      '槓鈴離小腿太遠（超過中足上方 2–3 公分），力臂瞬間變長導致下背承受巨大剪切力。',
-      '拉起前未先「拉掉槓鈴空隙（Pull the slack out）」就猛力硬扯，容易讓上背瞬間圓背失張。'
+      '槓鈴離脛骨太遠往前飄：力矩變長極易傷腰，應幾乎貼腿直線上下。'
     ],
     concepts: { antagonist: ['machine_leg_ext', 'bw_dead_bug'], surrounding: ['bw_plank', 'db_calf_raise'], multiAngle: ['bb_hip_thrust', 'db_bulgarian_split'] },
     stretches: ['st_seated_hamstring', 'st_knee_to_chest', 'st_pigeon', 'st_wrist_flexor']
@@ -1693,7 +1685,6 @@ const EXERCISES_PART2 = [
       '離地瞬間膝蓋向內塌陷且臀部先高高翹起（做成寬腳傳統硬舉）：必須有耐心地雙腿外推蹬地。',
       '站得太寬超出自身髖外旋活動度導致膝踝內折：寬度以小腿能垂直地板為黃金標準。',
       '手臂拉扯彎曲：雙臂全程完全打直。',
-      '膝蓋在啟動瞬間向內塌陷（夾膝）而未主動外推對齊腳尖，導致股四頭與內收肌無法有效發力。',
       '髖部放太低試圖「深蹲式」硬拉，啟動瞬間臀部先翹起反而破壞軀幹直立角度。'
     ],
     concepts: { antagonist: ['machine_leg_ext', 'bw_dead_bug'], surrounding: ['machine_hip_abduction', 'bw_plank'], multiAngle: ['bb_hip_thrust', 'machine_leg_curl'] },
@@ -2520,7 +2511,6 @@ const EXERCISES_PART3_HYBRID = [
       '還沒伸髖就急著用手臂彎舉硬拉槓鈴：失去下肢爆發力且極易拉傷二頭肌腱。',
       '槓鈴離身體太遠向前盪出（撞大腿後飛出去）：應讓槓鈴垂直貼近身體直線上升。',
       '接槓時手肘朝下導致手腕硬撐重量：手肘必須迅速向前上方頂高，由三角肌前束承接。',
-      '過早彎曲手肘「用手拉起槓鈴」而非等雙臂伸直爆發伸髖（三關節伸展），導致力量完全斷裂。',
       '接槓時雙腳未果斷外移至接槓深蹲站距、手肘翻轉太慢，槓鈴容易砸在手腕或胸口。'
     ],
     concepts: { antagonist: ['bw_plank', 'cable_face_pull'], surrounding: ['bw_dead_bug', 'db_farmer_walk'], multiAngle: ['kb_snatch', 'db_hang_high_pull'] },
@@ -2605,9 +2595,7 @@ const EXERCISES_PART3_HYBRID = [
     mistakes: [
       '一開始衝太快變成「垃圾區間（Zone 3）」：不夠慢無法累積高有氧量、又不夠快刺激最大攝氧量，還大幅拖慢重訓恢復。',
       '跨大步腳跟著地（Overstriding）：會對膝蓋與脛骨產生巨大反作用力，應改小步高步頻。',
-      '在大重量練腿日當天上午先長跑：容易消耗肌糖原影響深蹲表現，建議錯開日或分早晚相隔 6 小時。',
-      '落腳點遠在身體重心前方（過度跨大步＋腳跟重煞），每一步都產生劇烈煞車反作用力傷膝蓋。',
-      '配速失控讓心率長期飄進 Zone 3–4「灰色垃圾區間」，失去有氧粒線體增生與低疲勞恢復價值。'
+      '在大重量練腿日當天上午先長跑：容易消耗肌糖原影響深蹲表現，建議錯開日或分早晚相隔 6 小時。'
     ],
     concepts: { antagonist: ['cardio_rowing_erg', 'cardio_swimming_free'], surrounding: ['plyo_lateral_bound', 'db_calf_raise'], multiAngle: ['cardio_treadmill_run', 'cardio_zone2_run'] },
     stretches: ['st_wall_calf_gastroc', 'st_standing_quad', 'st_pigeon']
@@ -3028,7 +3016,7 @@ const EXERCISES_PART4_EVERYDAY = [
     defaultSets: 4, defaultReps: 10, defaultWeight: 30, unit: '下',
     fatigueMuscles: ['chest', 'shoulders', 'arms'],
     primaryMuscles: ['上胸肌（鎖骨束）', '三角肌前束'], secondaryMuscles: ['肱三頭肌'],
-    tags: ['push', 'chestCompound', 'anteriorDelt', 'horizontalPush'], breathing: '下放吸氣 · 前上推起呼氣',
+    tags: ['push', 'chestCompound', 'anteriorDelt', 'horizontalPush', 'heavyPress'], breathing: '下放吸氣 · 前上推起呼氣',
     guide: {
       setup: '調整座椅高度使握把與胸口中上緣齊平，肩胛骨後收下壓緊貼背墊，雙腳穩踩地面。',
       concentric: '沿著固定斜上軌道穩定推出，專注鎖骨下方上胸肌收縮，推至頂端保留微彎不聳肩。',
@@ -3088,7 +3076,7 @@ const EXERCISES_PART4_EVERYDAY = [
     defaultSets: 3, defaultReps: 10, defaultWeight: 20, unit: '下',
     fatigueMuscles: ['shoulders', 'chest', 'core'],
     primaryMuscles: ['三角肌前束', '上胸肌', '前鋸肌'], secondaryMuscles: ['肱三頭肌', '核心抗旋肌群'],
-    tags: ['push', 'verticalPush', 'coreFatigue'], breathing: '下放吸氣 · 斜前上推呼氣',
+    tags: ['push', 'verticalPush', 'coreFatigue', 'overheadPress', 'anteriorDelt'], breathing: '下放吸氣 · 斜前上推呼氣',
     guide: {
       setup: '將槓鈴一端固定於地雷管座或牆角，站姿或高跪姿單手持槓端於同側肩前，手肘自然收於身體前側，核心與臀部收緊抗旋轉。',
       concentric: '沿著約 45 度弧線順暢向前上方推出，頂端可順勢輕微前伸肩胛（啟動前鋸肌穩定肩胛骨），對肩峰夾擠者極度友善。',
@@ -3108,7 +3096,7 @@ const EXERCISES_PART4_EVERYDAY = [
     defaultSets: 3, defaultReps: 10, defaultWeight: 0, unit: '下',
     fatigueMuscles: ['arms', 'chest', 'shoulders'],
     primaryMuscles: ['肱三頭肌（長頭／外側頭／內側頭）'], secondaryMuscles: ['下胸肌', '三角肌前束'],
-    tags: ['push', 'anteriorDelt', 'elbowStress'], breathing: '下放吸氣 · 推起呼氣',
+    tags: ['push', 'anteriorDelt', 'elbowStress', 'tricepsCompound', 'heavyPress'], breathing: '下放吸氣 · 推起呼氣',
     guide: {
       setup: '選擇較窄間距之雙槓，雙手穩握撐起身體，保持軀幹「盡量垂直地面」、雙肘緊貼身體兩側向正後方彎曲（不同於練胸的前傾張肘）。',
       concentric: '以肱三頭肌發力垂直向上推起至手臂接近伸直，感受手臂後側強烈充血收縮。',
@@ -3167,7 +3155,7 @@ const EXERCISES_PART4_EVERYDAY = [
     defaultSets: 3, defaultReps: 45, defaultWeight: 0, unit: '秒',
     fatigueMuscles: ['legs'],
     primaryMuscles: ['股四頭肌（等長收縮與髕腱強化）'], secondaryMuscles: ['臀大肌', '核心穩定肌'],
-    tags: ['cardioLowImpact'], breathing: '平穩深長呼吸（切勿憋氣）',
+    tags: ['cardioLowImpact', 'quadIsolation'], breathing: '平穩深長呼吸（切勿憋氣）',
     guide: {
       setup: '背部平貼於穩固牆面，雙腳與肩同寬向前跨出約 50–60 公分，沿牆緩緩滑下至大腿平行地面、膝蓋呈 90 度（小腿垂直地面）。',
       concentric: '全腳掌緊踩地面（腳跟受力為主），雙手自然垂放或抱胸（切勿手撐膝蓋），穩定維持 30–60 秒感受股四頭肌燃燒與髕腱等長強化。',
@@ -3267,7 +3255,7 @@ const EXERCISES_PART4_EVERYDAY = [
     defaultSets: 3, defaultReps: 10, defaultWeight: 12, unit: '下',
     fatigueMuscles: ['legs', 'core'],
     primaryMuscles: ['膕繩肌', '臀大肌', '臀中肌（骨盆穩定）'], secondaryMuscles: ['足踝穩定肌', '核心抗旋肌群'],
-    tags: ['pull', 'hinge', 'unilateral'], breathing: '前俯吸氣 · 推髖起身呼氣',
+    tags: ['pull', 'hinge', 'unilateral', 'lowerBack', 'gripHeavy'], breathing: '前俯吸氣 · 推髖起身呼氣',
     guide: {
       setup: '對側單手或雙手持啞鈴，重心移至支撐腳（膝蓋微彎鎖定 15 度），若平衡較弱可讓後腳尖輕點地面做「B-Stance 輔助單腳」起步。',
       concentric: '以支撐腿的臀大肌與腿後側發力向前推髖，將上半身拉回直立位，全程保持骨盆水平不向無支撐側翻開。',
@@ -3328,7 +3316,7 @@ const EXERCISES_PART4_EVERYDAY = [
     defaultSets: 3, defaultReps: 10, defaultWeight: 45, unit: '下',
     fatigueMuscles: ['chest', 'shoulders', 'arms'],
     primaryMuscles: ['胸大肌下束（下胸）'], secondaryMuscles: ['肱三頭肌', '三角肌前束'],
-    tags: ['push', 'chestCompound'], breathing: '下放吸氣 · 推出呼氣',
+    tags: ['push', 'chestCompound', 'heavyPress'], breathing: '下放吸氣 · 推出呼氣',
     guide: {
       setup: '調整座椅高度使握把對準胸下緣，肩胛收緊平貼背墊，雙腳穩踩地面。',
       concentric: '沿器械軌跡向下前方推出至手臂微彎不鎖死，頂端感受下胸夾緊收縮。',
@@ -3458,7 +3446,7 @@ const EXERCISES_PART5_ADVANCED = [
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'compound', difficulty: '進階', pose: 'squat',
     defaultSets: 3, defaultReps: 7, defaultWeight: 0, unit: '下',
     primaryMuscles: ['股四頭肌', '臀大肌'], secondaryMuscles: ['臀中肌（骨盆穩定）', '踝關節活動度', '核心'],
-    tags: ['squat', 'unilateral', 'calisthenics', 'balance'],
+    tags: ['squat', 'unilateral', 'calisthenics', 'balance', 'legCompound'],
     breathing: '下蹲吸氣 · 單腳蹬起呼氣',
     guide: {
       setup: '單腳站穩，另一腿向前伸直抬離地面，雙手前平舉作平衡配重。',
@@ -3472,9 +3460,9 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bw_sissy_squat', name: '西斯深蹲', en: 'Sissy Squat',
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'isolation', difficulty: '進階', pose: 'squat',
-    defaultSets: 3, defaultReps: 13, defaultWeight: 0, unit: '下',
+    defaultSets: 3, defaultReps: 13, defaultWeight: 0, unit: '下', tempo: '3-1-1-0',
     primaryMuscles: ['股四頭肌（股直肌極致拉伸）'], secondaryMuscles: ['核心抗伸展', '小腿穩定'],
-    tags: ['squat', 'quad', 'stretch_mediated'],
+    tags: ['squat', 'quad', 'stretch_mediated', 'quadIsolation'],
     breathing: '後仰下放吸氣 · 股四頭收縮拉起呼氣',
     guide: {
       setup: '單手輕扶深蹲架或固定柱保持平衡，雙腳與肩同寬，主動夾緊臀部保持髖部伸直。',
@@ -3490,7 +3478,7 @@ const EXERCISES_PART5_ADVANCED = [
     muscle: 'legs', secondary: ['core', 'back'], equipment: 'barbell', type: 'compound', difficulty: '進階', pose: 'squat',
     defaultSets: 4, defaultReps: 8, defaultWeight: 40, unit: '下',
     primaryMuscles: ['股四頭肌', '臀大肌'], secondaryMuscles: ['上背豎脊肌', '核心前側', '二頭肌等長'],
-    tags: ['squat', 'barbell', 'anterior_load'],
+    tags: ['squat', 'barbell', 'anterior_load', 'spinalLoad', 'legCompound', 'heavyCompound'],
     breathing: '深吸氣腹內壓鎖緊下蹲 · 站起後段呼氣',
     guide: {
       setup: '將槓鈴置於深蹲架約胸下高度，雙手肘窩夾緊槓鈴（可加護墊），雙手互握貼近胸前。',
@@ -3524,7 +3512,7 @@ const EXERCISES_PART5_ADVANCED = [
     muscle: 'core', secondary: ['legs'], equipment: 'bodyweight', type: 'isolation', difficulty: '進階', pose: 'side_plank',
     defaultSets: 3, defaultReps: 28, defaultWeight: 0, unit: '秒',
     primaryMuscles: ['大腿內收肌群', '腹斜肌'], secondaryMuscles: ['核心深層穩定', '肩胛穩定'],
-    tags: ['core', 'anti_lateral', 'adductor', 'injury_prevention'],
+    tags: ['core', 'anti_lateral', 'adductor', 'injury_prevention', 'coreFatigue'],
     breathing: '保持均勻鼻吸口吐，切勿憋氣',
     guide: {
       setup: '側臥於長凳旁，下方前臂撐地（手肘在肩正下方），將上方小腿內側（進階放腳踝、入門放膝蓋）架在凳面上。',
@@ -3540,7 +3528,7 @@ const EXERCISES_PART5_ADVANCED = [
     muscle: 'core', secondary: ['back'], equipment: 'bodyweight', type: 'compound', difficulty: '進階', pose: 'reverse_crunch',
     defaultSets: 3, defaultReps: 7, defaultWeight: 0, unit: '下',
     primaryMuscles: ['腹直肌（全段極限負荷）'], secondaryMuscles: ['背闊肌穩定', '髖屈肌', '臀大肌'],
-    tags: ['core', 'anti_extension', 'calisthenics'],
+    tags: ['core', 'anti_extension', 'calisthenics', 'coreFatigue'],
     breathing: '下放前深吸鎖核心 · 下放與拉起時短促控氣呼氣',
     guide: {
       setup: '仰臥於穩固臥推凳，雙手向後緊抓頭頂後方凳緣，只有上背與肩胛接觸凳面（切勿用頸椎承重）。',
@@ -3556,7 +3544,7 @@ const EXERCISES_PART5_ADVANCED = [
     muscle: 'core', secondary: ['arms', 'shoulders', 'legs'], equipment: 'pullup_bar', type: 'compound', difficulty: '進階', pose: 'hanging_leg_raise',
     defaultSets: 3, defaultReps: 23, defaultWeight: 0, unit: '秒',
     primaryMuscles: ['腹直肌', '髂腰肌與股四頭肌'], secondaryMuscles: ['三頭肌', '下斜方肌壓肩', '前臂握力'],
-    tags: ['core', 'calisthenics', 'isometric'],
+    tags: ['core', 'calisthenics', 'isometric', 'coreFatigue'],
     breathing: '保持短促平穩呼吸，維持壓肩與繃腹',
     guide: {
       setup: '於單槓、雙槓或地上平行握把支撐身體，主動用力下壓肩膀遠離耳朵。',
@@ -3570,9 +3558,9 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bb_jefferson_curl', name: '傑佛遜捲背', en: 'Jefferson Curl',
     muscle: 'core', secondary: ['back', 'legs'], equipment: 'barbell', type: 'isolation', difficulty: '中階', pose: 'rdl',
-    defaultSets: 3, defaultReps: 8, defaultWeight: 10, unit: '下',
+    defaultSets: 3, defaultReps: 8, defaultWeight: 10, unit: '下', tempo: '4-1-2-0',
     primaryMuscles: ['豎脊肌（節段控制）', '膕繩肌深度拉伸'], secondaryMuscles: ['深層核心', '小腿後側'],
-    tags: ['mobility', 'spine', 'posterior_chain'],
+    tags: ['mobility', 'spine', 'posterior_chain', 'spinalLoad', 'lowerBack'],
     breathing: '逐節下捲緩慢呼氣 · 逐節捲回吸氣',
     guide: {
       setup: '站在穩固木箱或踏板邊緣，雙腳併攏膝蓋保持伸直，雙手握輕重量啞鈴或空槓（切忌大重量）。',
@@ -3588,9 +3576,9 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'kb_turkish_getup', name: '壺鈴土耳其起身', en: 'Kettlebell Turkish Get-Up',
     muscle: 'power', secondary: ['shoulders', 'core', 'legs'], equipment: 'kettlebell', type: 'compound', difficulty: '進階', pose: 'ohp',
-    defaultSets: 3, defaultReps: 4, defaultWeight: 12, unit: '下',
+    defaultSets: 3, defaultReps: 4, defaultWeight: 12, unit: '下', tempo: '慢速控制',
     primaryMuscles: ['肩袖與肩部動態穩定', '全核心控制'], secondaryMuscles: ['臀腿單邊發力', '胸椎與髖活動度'],
-    tags: ['full_body', 'kettlebell', 'stability', 'shoulder_health'],
+    tags: ['full_body', 'kettlebell', 'stability', 'shoulder_health', 'overheadPress', 'coreFatigue', 'anteriorDelt'],
     breathing: '每個轉換階段吸氣穩核、發力推起時呼氣',
     guide: {
       setup: '仰躺單手握壺鈴垂直舉向天花板，手肘鎖直、視線全程緊盯壺鈴，同側屈膝踩地。',
@@ -3606,7 +3594,7 @@ const EXERCISES_PART5_ADVANCED = [
     muscle: 'shoulders', secondary: ['arms', 'core'], equipment: 'bodyweight', type: 'compound', difficulty: '進階', pose: 'pike_pushup',
     defaultSets: 3, defaultReps: 7, defaultWeight: 0, unit: '下',
     primaryMuscles: ['三角肌前束與中束', '肱三頭肌'], secondaryMuscles: ['上斜方肌', '核心抗伸展'],
-    tags: ['vertical_push', 'calisthenics', 'overhead'],
+    tags: ['vertical_push', 'calisthenics', 'overhead', 'overheadPress', 'anteriorDelt', 'heavyPress'],
     breathing: '受控下放吸氣 · 全力垂直推起呼氣',
     guide: {
       setup: '面對或背對牆壁進入靠牆倒立（建議頭頂下方放軟墊），雙手略寬於肩、核心與臀部夾緊不塌腰。',
@@ -3622,7 +3610,7 @@ const EXERCISES_PART5_ADVANCED = [
     muscle: 'power', secondary: ['back', 'chest', 'arms', 'core'], equipment: 'pullup_bar', type: 'power', difficulty: '進階', pose: 'pullup',
     defaultSets: 4, defaultReps: 4, defaultWeight: 0, unit: '下',
     primaryMuscles: ['背闊肌（高拉爆發）', '胸大肌與三頭肌（過槓推起）'], secondaryMuscles: ['前臂與假握力', '核心擺動控制'],
-    tags: ['vertical_pull', 'vertical_push', 'calisthenics', 'explosive'],
+    tags: ['vertical_pull', 'vertical_push', 'calisthenics', 'explosive', 'overheadPress', 'anteriorDelt', 'gripHeavy', 'verticalPull', 'backCompound'],
     breathing: '起拉前吸氣 · 爆發高拉過槓與推起時呼氣',
     guide: {
       setup: '雙手略寬於肩緊握單槓（力量式可用假握），核心繃緊準備進行高拉爆發。',
@@ -3636,9 +3624,9 @@ const EXERCISES_PART5_ADVANCED = [
   {
     id: 'bb_clean_and_jerk', name: '挺舉', en: 'Clean and Jerk',
     muscle: 'power', secondary: ['legs', 'shoulders', 'back', 'core'], equipment: 'barbell', type: 'power', difficulty: '進階', pose: 'power_clean',
-    defaultSets: 5, defaultReps: 3, defaultWeight: 40, unit: '下',
+    defaultSets: 5, defaultReps: 3, defaultWeight: 40, unit: '下', tempo: 'X-0-X-0',
     primaryMuscles: ['下肢三關節爆發（髖膝踝）', '上肢過頭鎖定'], secondaryMuscles: ['斜方肌與上背', '核心剛性'],
-    tags: ['olympic', 'powerCompound', 'full_body', 'explosive'],
+    tags: ['olympic', 'powerCompound', 'full_body', 'explosive', 'spinalLoad', 'overheadPress', 'gripHeavy', 'heavyCompound'],
     breathing: '提槓前深吸腹壓 · 接槓與上挺鎖定後呼氣',
     guide: {
       setup: '槓鈴置於腳掌中線上方，標準硬舉起手勢，背部挺直、胸口抬起。',
@@ -3662,7 +3650,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'lunge',
     defaultSets: 3, defaultReps: 11, defaultWeight: 12, unit: '下',
     primaryMuscles: ['臀大肌', '股四頭肌'], secondaryMuscles: ['膕繩肌', '臀中肌（骨盆穩定）', '核心'],
-    tags: ['lunge', 'unilateral', 'knee_friendly', 'glute'],
+    tags: ['lunge', 'unilateral', 'knee_friendly', 'glute', 'legCompound'],
     breathing: '後跨下蹲吸氣 · 前腳蹬起呼氣',
     guide: {
       setup: '雙手持啞鈴垂於身體兩側，雙腳與髖同寬站穩，核心微收挺胸。',
@@ -3678,7 +3666,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'squat',
     defaultSets: 3, defaultReps: 9, defaultWeight: 0, unit: '下',
     primaryMuscles: ['大腿內收肌群', '股四頭肌', '臀大肌'], secondaryMuscles: ['髖關節活動度', '踝背屈', '核心'],
-    tags: ['squat', 'frontal_plane', 'mobility', 'unilateral'],
+    tags: ['squat', 'frontal_plane', 'mobility', 'unilateral', 'legCompound'],
     breathing: '側蹲下沉吸氣 · 蹬地換邊呼氣',
     guide: {
       setup: '雙腳大幅張開約兩倍肩寬，腳尖微向外展約 30°，雙手前舉維持平衡。',
@@ -3694,7 +3682,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'legs', secondary: ['core'], equipment: 'dumbbell', type: 'compound', difficulty: '入門', pose: 'squat',
     defaultSets: 4, defaultReps: 11, defaultWeight: 16, unit: '下',
     primaryMuscles: ['股四頭肌（全行程拉伸）'], secondaryMuscles: ['臀大肌', '上背核心穩定'],
-    tags: ['squat', 'quad', 'ankle_friendly'],
+    tags: ['squat', 'quad', 'ankle_friendly', 'legCompound'],
     breathing: '深蹲到底吸氣 · 垂直蹬起呼氣',
     guide: {
       setup: '雙腳腳跟踩在 2.5–5 kg 槓片或深蹲斜板上，雙手於胸前捧穩啞鈴，手肘自然下垂。',
@@ -3744,7 +3732,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'shoulders', secondary: ['back'], equipment: 'cable', type: 'isolation', difficulty: '入門', pose: 'face_pull',
     defaultSets: 3, defaultReps: 18, defaultWeight: 5, unit: '下',
     primaryMuscles: ['棘下肌', '小圓肌（肩袖外旋）'], secondaryMuscles: ['三角肌後束', '中下斜方肌'],
-    tags: ['shoulder_health', 'rotator_cuff', 'rehab', 'cable'],
+    tags: ['shoulder_health', 'rotator_cuff', 'rehab', 'cable', 'rearDelt'],
     breathing: '向外旋轉呼氣 · 慢放還原吸氣',
     guide: {
       setup: '滑輪調至手肘高度，側身站立以外側手握把手，手肘屈曲 90° 並夾緊身側（可夾捲毛巾防外開）。',
@@ -3760,7 +3748,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'back', secondary: ['shoulders', 'arms'], equipment: 'pullup_bar', type: 'isolation', difficulty: '入門', pose: 'pullup',
     defaultSets: 3, defaultReps: 13, defaultWeight: 0, unit: '下',
     primaryMuscles: ['下斜方肌', '背闊肌起始啟動'], secondaryMuscles: ['菱形肌', '前臂握力'],
-    tags: ['vertical_pull', 'scapular', 'calisthenics', 'shoulder_health'],
+    tags: ['vertical_pull', 'scapular', 'calisthenics', 'shoulder_health', 'verticalPull', 'gripHeavy'],
     breathing: '沉肩上提呼氣 · 放鬆回懸垂吸氣',
     guide: {
       setup: '雙手正握單槓略寬於肩，雙臂完全伸直自然懸垂，讓肩膀輕微上提靠近耳朵。',
@@ -3778,7 +3766,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'bicep_curl',
     defaultSets: 3, defaultReps: 11, defaultWeight: 8, unit: '下',
     primaryMuscles: ['肱二頭肌（短頭頂峰收縮）'], secondaryMuscles: ['肱肌', '前臂屈肌'],
-    tags: ['bicep', 'isolation', 'strict'],
+    tags: ['bicep', 'isolation', 'strict', 'bicepsIsolation'],
     breathing: '彎舉擠壓呼氣 · 慢放伸直吸氣',
     guide: {
       setup: '將上斜凳調至約 45°，胸口俯貼靠墊，雙手持啞鈴自然垂直向下垂落於身體前方。',
@@ -3794,7 +3782,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'arms', secondary: [], equipment: 'dumbbell', type: 'isolation', difficulty: '中階', pose: 'bicep_curl',
     defaultSets: 3, defaultReps: 11, defaultWeight: 10, unit: '下',
     primaryMuscles: ['肱二頭肌', '肱橈肌（前臂厚實）'], secondaryMuscles: ['肱肌', '前臂伸肌群'],
-    tags: ['bicep', 'forearm', 'eccentric'],
+    tags: ['bicep', 'forearm', 'eccentric', 'bicepsIsolation'],
     breathing: '正手舉起呼氣 · 翻掌反手慢放吸氣',
     guide: {
       setup: '站姿雙手掌心朝前握啞鈴垂於身側，手肘緊貼軀幹兩側。',
@@ -3810,7 +3798,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'arms', secondary: [], equipment: 'barbell', type: 'isolation', difficulty: '入門', pose: 'bicep_curl',
     defaultSets: 3, defaultReps: 13, defaultWeight: 15, unit: '下',
     primaryMuscles: ['肱橈肌', '前臂伸肌群'], secondaryMuscles: ['肱肌', '肱二頭肌'],
-    tags: ['forearm', 'bicep', 'grip'],
+    tags: ['forearm', 'bicep', 'grip', 'bicepsIsolation', 'gripHeavy'],
     breathing: '反手舉起呼氣 · 控制下放吸氣',
     guide: {
       setup: '雙手與肩同寬、掌心朝下（反握）握住直槓或 W 曲桿，手肘貼近身側、手腕保持中立不折腕。',
@@ -3828,7 +3816,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'core', secondary: ['shoulders'], equipment: 'bodyweight', type: 'compound', difficulty: '入門', pose: 'plank',
     defaultSets: 3, defaultReps: 18, defaultWeight: 0, unit: '下',
     primaryMuscles: ['腹橫肌', '腹斜肌（抗旋轉）'], secondaryMuscles: ['前鋸肌', '肩胛穩定肌群'],
-    tags: ['core', 'anti_rotation', 'bodyweight'],
+    tags: ['core', 'anti_rotation', 'bodyweight', 'coreFatigue'],
     breathing: '抬手輕觸時短呼氣 · 落掌時吸氣',
     guide: {
       setup: '高位伏地挺身棒式支撐，雙手在肩正下方，雙腳略寬於肩增加骨盆抗旋轉底座。',
@@ -3844,7 +3832,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'core', secondary: ['shoulders', 'legs'], equipment: 'bodyweight', type: 'compound', difficulty: '中階', pose: 'plank',
     defaultSets: 3, defaultReps: 25, defaultWeight: 0, unit: '秒',
     primaryMuscles: ['全核心抗旋轉穩定', '前鋸肌與肩胛控制'], secondaryMuscles: ['股四頭肌等長耐力', '髖膝協調'],
-    tags: ['core', 'full_body', 'conditioning', 'locomotion'],
+    tags: ['core', 'full_body', 'conditioning', 'locomotion', 'coreFatigue'],
     breathing: '維持穩定節奏呼吸，核心全程微繃',
     guide: {
       setup: '四足跪姿，手腕在肩下、膝蓋在髖下，核心收緊將雙膝微微抬離地面約 3–5 公分，背部完全平直。',
@@ -3860,7 +3848,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'legs', secondary: ['core'], equipment: 'band', type: 'isolation', difficulty: '入門', pose: 'leg_curl',
     defaultSets: 3, defaultReps: 15, defaultWeight: 0, unit: '下',
     primaryMuscles: ['腿後側膕繩肌'], secondaryMuscles: ['小腿腓腸肌', '臀大肌穩定'],
-    tags: ['hamstring', 'unilateral', 'homeFriendly'], breathing: '勾腿呼氣 · 慢放吸氣',
+    tags: ['hamstring', 'unilateral', 'homeFriendly', 'hamstringIsolation'], breathing: '勾腿呼氣 · 慢放吸氣',
     guide: {
       setup: '將環狀彈力帶套於雙側腳踝，單腳站穩（可輕扶牆面或椅背保持平衡），核心微收、骨盆中立。',
       concentric: '呼氣固定大腿位置不前移，單側腿後側發力將腳跟往臀部方向勾起至膝蓋約 90°，頂峰停頓 1 秒。',
@@ -3905,7 +3893,7 @@ const EXERCISES_PART6_ESSENTIALS = [
     muscle: 'legs', secondary: ['core'], equipment: 'bodyweight', type: 'isolation', difficulty: '入門', pose: 'glute_bridge',
     defaultSets: 3, defaultReps: 40, defaultWeight: 0, unit: '秒', tempo: '等長頂峰停留',
     primaryMuscles: ['臀大肌', '腿後側膕繩肌'], secondaryMuscles: ['豎脊肌（下背）', '腹橫肌'],
-    tags: ['isometric', 'gluteFocus', 'homeFriendly'], breathing: '頂峰平穩呼氣收肋骨，維持骨盆後傾',
+    tags: ['isometric', 'gluteFocus', 'homeFriendly', 'glute'], breathing: '頂峰平穩呼氣收肋骨，維持骨盆後傾',
     guide: {
       setup: '仰躺屈膝，雙腳與髖同寬平踩地面、腳跟距臀部約一腳掌距離，雙手平放體側。',
       concentric: '腳跟發力推地將臀部抬至肩、髖、膝呈一直線，夾緊臀部並微收下肋骨防止腰部反弓，靜態停留。',

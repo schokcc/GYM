@@ -1401,11 +1401,16 @@ function computeAllPRs() {
   return prs;
 }
 
-function computeMuscleSets(logs) {
-  const sets = { chest: 0, back: 0, shoulders: 0, arms: 0, legs: 0, core: 0 };
-  const effectiveSets = { chest: 0, back: 0, shoulders: 0, arms: 0, legs: 0, core: 0 };
-  const volume = { chest: 0, back: 0, shoulders: 0, arms: 0, legs: 0, core: 0 };
-  logs.forEach(log => {
+function computeMuscleSets(logs, includeSecondary = !(typeof state !== 'undefined' && state.directSetsOnly)) {
+  const keys = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'];
+  const sets = Object.fromEntries(keys.map(k => [k, 0]));
+  const directSets = Object.fromEntries(keys.map(k => [k, 0]));
+  const secondarySets = Object.fromEntries(keys.map(k => [k, 0]));
+  const effectiveSets = Object.fromEntries(keys.map(k => [k, 0]));
+  const volume = Object.fromEntries(keys.map(k => [k, 0]));
+  const breakdown = Object.fromEntries(keys.map(k => [k, []]));
+
+  (logs || []).forEach(log => {
     (log.items || []).forEach(it => {
       const ex = EX_MAP[it.id];
       const m = ex ? ex.muscle : (it.customMuscle || null);
@@ -1413,19 +1418,69 @@ function computeMuscleSets(logs) {
       const setsArr = Array.isArray(it.sets) ? it.sets : [];
       const workSets = countEffectiveSets(setsArr) || setsArr.length;
       sets[m] += setsArr.length;
+      directSets[m] += workSets;
       effectiveSets[m] += workSets;
+      breakdown[m].push({
+        logId: log.id,
+        date: log.date,
+        logTitle: log.title || '訓練紀錄',
+        exId: it.id,
+        exName: ex ? ex.name : (it.customName || it.id),
+        workSets,
+        factor: 1,
+        contrib: workSets,
+        isDirect: true
+      });
       setsArr.forEach(s => {
         const loadKg = getEffectiveSetLoadKg(ex, s);
         volume[m] += (s.reps || 0) * (loadKg > 0 ? loadKg : 10);
       });
       if (ex) (ex.secondary || []).forEach(sec => {
         if (sets[sec] === undefined) return;
-        sets[sec] += Math.round(setsArr.length * 0.35 * 10) / 10;
-        effectiveSets[sec] += Math.round(workSets * 0.35 * 10) / 10;
+        const secAll = Math.round(setsArr.length * 0.35 * 10) / 10;
+        const secWork = Math.round(workSets * 0.35 * 10) / 10;
+        secondarySets[sec] = Math.round((secondarySets[sec] + secWork) * 10) / 10;
+        if (includeSecondary) {
+          sets[sec] = Math.round((sets[sec] + secAll) * 10) / 10;
+          effectiveSets[sec] = Math.round((effectiveSets[sec] + secWork) * 10) / 10;
+        }
+        breakdown[sec].push({
+          logId: log.id,
+          date: log.date,
+          logTitle: log.title || '訓練紀錄',
+          exId: it.id,
+          exName: ex.name,
+          primaryMuscleName: MUSCLE_MAP[m]?.name || m,
+          workSets,
+          factor: 0.35,
+          contrib: secWork,
+          isDirect: false
+        });
       });
     });
   });
-  return { sets, effectiveSets, volume };
+  return { sets, directSets, secondarySets, effectiveSets, volume, breakdown };
+}
+
+function getMuscleSetBreakdown(muscleId, scope = '7d') {
+  const todayISO = formatDateISO(new Date());
+  let logs = [];
+  let scopeLabel = '近 7 日';
+  if (scope === 'period' && typeof getPeriodBounds === 'function') {
+    const b = getPeriodBounds();
+    logs = (state.history || []).filter(h => h.date >= b.startISO && h.date <= b.endISO);
+    scopeLabel = b.label || '選定期間';
+  } else {
+    logs = (state.history || []).filter(h => { const d = daysBetween(h.date, todayISO); return d >= 0 && d <= 6; });
+    scopeLabel = '近 7 日';
+  }
+  const includeSec = !state.directSetsOnly;
+  const res = computeMuscleSets(logs, includeSec);
+  const directTotal = Math.round((res.directSets[muscleId] || 0) * 10) / 10;
+  const secondaryTotal = Math.round((res.secondarySets[muscleId] || 0) * 10) / 10;
+  const effectiveTotal = Math.round((res.effectiveSets[muscleId] || 0) * 10) / 10;
+  const entries = (res.breakdown[muscleId] || []).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.isDirect - a.isDirect));
+  return { scope, scopeLabel, includeSec, directTotal, secondaryTotal, effectiveTotal, roundedTotal: Math.round(effectiveTotal), entries };
 }
 
 function analyzeCoachFeedback() {
@@ -1585,6 +1640,7 @@ const state = {
   bodyMeasurements: persisted.bodyMeasurements || [],
   unilateralModeByEx: persisted.unilateralModeByEx || {},
   enableSetEffortTag: Boolean(persisted.enableSetEffortTag),
+  directSetsOnly: Boolean(persisted.directSetsOnly),
   ownedProps: Array.isArray(persisted.ownedProps) ? persisted.ownedProps : [],
   ownedPropsTouched: Boolean(persisted.ownedPropsTouched),
   stretchPropFilter: 'all',

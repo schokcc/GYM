@@ -1337,10 +1337,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_butterfly": {
-    "src": "fe",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/1.jpg"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/butterfly-stretch-main.webp"
     ]
   },
   "st_90_90_hip": {

@@ -42,7 +42,23 @@ function renderCoachTab() {
         ].map(t => `<button data-coach-subtab="${t.id}" class="py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all text-center truncate ${coachSub === t.id ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'}">${t.label}</button>`).join('')}
       </div>
 
-      ${coachSub === 'overview' ? renderSummaryTab() : ''}
+      ${coachSub === 'overview' ? `
+        ${(() => {
+          const readyNames = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].filter(id => (recovery[id] ?? 100) >= 85).map(id => MUSCLE_MAP[id]?.name);
+          const tiredNames = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].filter(id => (recovery[id] ?? 100) < 75).map(id => `${MUSCLE_MAP[id]?.name} ${recovery[id]}%`);
+          return `
+            <button type="button" data-coach-subtab="fitness" class="w-full surface-card rounded-2xl p-3.5 text-left flex items-center justify-between gap-3 border hover:border-[var(--accent)] transition-colors">
+              <div class="min-w-0 space-y-0.5">
+                <div class="text-xs font-bold flex items-center gap-1.5" style="color:var(--accent)">${ic('activity', 'w-3.5 h-3.5')}29 區肌群恢復熱力圖速覽</div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate">
+                  ${tiredNames.length ? `恢復中：${tiredNames.join(' · ')}` : `全部肌群已就緒（${readyNames.slice(0, 4).join('、')}等）`}
+                </div>
+              </div>
+              <span class="px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0" style="background:var(--accent); color:#141416">看解剖圖 →</span>
+            </button>`;
+        })()}
+        ${renderSummaryTab()}
+      ` : ''}
 
       ${coachSub === 'fitness' ? `
       <!-- Row 1: 6-AXIS ALL-AROUND FITNESS RADAR + 18-ZONE MUSCLE RECOVERY HEATMAP (Zero Duplication w/ Plan Tab) -->
@@ -370,7 +386,13 @@ function renderCoachTab() {
       ${coachSub === 'fitness' ? `
       <!-- Row 5: Weekly Sets Diagnostics -->
       <section class="surface-card rounded-2xl p-5 space-y-4">
-        <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('target', 'w-4 h-4 text-[#0284c7]')}近 7 日正式組數與週期診斷</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('target', 'w-4 h-4 text-[#0284c7]')}近 7 日正式組數與週期診斷</h3>
+          <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
+            <button type="button" data-toggle-direct-sets="0" class="px-2 py-1 rounded-md ${!state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${!state.directSetsOnly ? 'background:var(--accent)' : ''}">含協同 (×0.35)</button>
+            <button type="button" data-toggle-direct-sets="1" class="px-2 py-1 rounded-md ${state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.directSetsOnly ? 'background:#059669' : ''}">僅直接組</button>
+          </div>
+        </div>
         <div class="grid lg:grid-cols-12 gap-5 items-start">
           <div class="lg:col-span-5 space-y-2.5">
             ${insights.map(ins => {
@@ -380,7 +402,7 @@ function renderCoachTab() {
             }).join('')}
           </div>
           <div class="lg:col-span-7 space-y-2">
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">上條是本週正式組相對週期目標，滿格即達標，超出會另標。下條是恢復度，跟組數不是同一件事：近 5 日疲勞按恢復窗口消退，100% 代表目前沒有殘餘疲勞（包含還沒練過）。≥85% 可練、45–84% 恢復中、低於 45% 深度修復。部位順序固定。</p>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">點擊任一肌群卡片可展開<strong>正式組來源明細</strong>（拆解直接訓練 ×1.0 與協同貢獻 ×0.35）。上條是本週正式組相對目標，下條是近 5 日恢復度。</p>
             ${['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].map(id => {
               const d = deficits.find(x => x.id === id);
               if (!d) return '';
@@ -392,10 +414,10 @@ function renderCoachTab() {
               const recColor = rec >= 85 ? '#059669' : rec < 45 ? '#e11d48' : '#d97706';
               const recLabel = rec >= 85 ? '可練' : rec < 45 ? '深度修復' : '恢復中';
               const dayTxt = days >= 99 ? '近期未練' : days === 0 ? '今日練過' : `${days} 天前`;
-              return `<div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+              return `<button type="button" data-muscle-breakdown="${id}:7d" class="w-full text-left p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors space-y-1.5">
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <span class="font-bold flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${d.color}"></span>${d.name}</span>
-                  <span class="text-[var(--muted-foreground)]">${dayTxt}</span>
+                  <span class="text-[var(--muted-foreground)] flex items-center gap-1.5"><span>${dayTxt}</span><span class="text-[11px] font-bold" style="color:var(--accent)">明細 ›</span></span>
                 </div>
                 <div class="space-y-0.5">
                   <div class="flex justify-between gap-2 text-[11px]"><span class="text-[var(--muted-foreground)]">本週正式組 / 目標</span><span class="font-mono font-bold">${d.done} / ${d.target}${over ? ' · 已超出' : (setPct > 0 ? ' · ' + setPct + '%' : '')}</span></div>
@@ -405,7 +427,7 @@ function renderCoachTab() {
                   <div class="flex justify-between gap-2 text-[11px]"><span class="text-[var(--muted-foreground)]">恢復度</span><span class="font-mono font-bold" style="color:${recColor}">${rec}% ${recLabel}</span></div>
                   <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(0, Math.min(100, rec))}%; background:${recColor}"></div></div>
                 </div>
-              </div>`;
+              </button>`;
             }).join('')}
           </div>
         </div>
@@ -547,7 +569,7 @@ function renderMuscleShareHTML(mEffSets, workoutCount) {
         ${rows.map((r, i) => r.val > 0 ? `<div class="h-full min-w-0 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden" style="width:${(r.val / sum) * 100}%; background:${r.color}" title="${escapeHtml(r.name)} ${r.val} 組 · ${pcts[i]}%">${(r.val / sum) * 100 >= 6 ? pcts[i] + '%' : ''}</div>` : '').join('')}
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        ${rows.map((r, i) => `<div class="flex items-center justify-between gap-2 text-xs px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><span class="flex items-center gap-1.5 font-semibold min-w-0"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color}"></span><span class="truncate">${r.name}</span></span><span class="font-mono text-[var(--muted-foreground)] shrink-0">${r.val} 組 · ${pcts[i]}%</span></div>`).join('')}
+        ${rows.map((r, i) => `<button type="button" data-muscle-breakdown="${r.id}:period" class="flex items-center justify-between gap-2 text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors text-left"><span class="flex items-center gap-1.5 font-semibold min-w-0"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color}"></span><span class="truncate">${r.name}</span></span><span class="font-mono text-[var(--muted-foreground)] shrink-0">${r.val} 組 · ${pcts[i]}% ›</span></button>`).join('')}
       </div>
     </div>`;
 }
@@ -708,9 +730,15 @@ function renderSummaryTab() {
       </div>
 
       <section class="surface-card rounded-2xl p-5 space-y-3.5">
-        <div>
-          <h3 class="text-sm sm:text-base font-bold">期間各部位正式組數佔比</h3>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">六個部位合成同一條橫條，長度就是正式組佔比。</p>
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">期間各部位正式組數佔比</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">點擊下方任一部位可展開正式組來源明細（直接 ×1.0 vs 協同 ×0.35）。</p>
+          </div>
+          <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold shrink-0">
+            <button type="button" data-toggle-direct-sets="0" class="px-2 py-1 rounded-md ${!state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${!state.directSetsOnly ? 'background:var(--accent)' : ''}">含協同</button>
+            <button type="button" data-toggle-direct-sets="1" class="px-2 py-1 rounded-md ${state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.directSetsOnly ? 'background:#059669' : ''}">僅直接組</button>
+          </div>
         </div>
         ${renderMuscleShareHTML(mEffSets, workoutCount)}
       </section>

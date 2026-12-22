@@ -238,7 +238,22 @@ function renderFocusWorkoutOverlay() {
             </div>
           ` : ''}
 
-          ${cueNote ? `<div class="px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 border" style="background:var(--background); border-color:var(--border); color:var(--muted-foreground)">${ic('bookmark', 'w-3.5 h-3.5 shrink-0')}<span>${escapeHtml(cueNote)}</span></div>` : ''}
+          <div class="px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5 border" style="background:var(--background); border-color:var(--border)">
+            <span style="color:var(--muted-foreground)" class="shrink-0">${ic('bookmark', 'w-3.5 h-3.5')}</span>
+            <input id="fm-cue-in" type="text" value="${escapeHtml(cueNote)}" placeholder="${isCardio ? '備忘（例：坡度 10% 速度 5.0）...' : '點此記錄口訣、椅高或當下感受...'}" class="flex-1 min-w-0 bg-transparent text-xs focus:outline-none" style="color:var(--foreground)" />
+          </div>
+          ${(() => {
+            const ssPartnerIdx = item.supersetNext && qIdx < state.queue.length - 1
+              ? qIdx + 1
+              : (qIdx > 0 && state.queue[qIdx - 1]?.supersetNext ? qIdx - 1 : -1);
+            if (ssPartnerIdx < 0) return '';
+            const pEx = EX_MAP[state.queue[ssPartnerIdx].id];
+            return `
+              <button id="fm-ss-jump" data-ss-idx="${ssPartnerIdx}" type="button" class="w-full px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-2" style="background:color-mix(in srgb, var(--accent) 12%, var(--background)); border-color:var(--accent); color:var(--accent)">
+                <span class="flex items-center gap-1.5 truncate">${ic('link', 'w-3.5 h-3.5 shrink-0')}<span class="truncate">超級組夥伴：${escapeHtml(pEx?.name || '')}</span></span>
+                <span class="shrink-0">立即輪跳 →</span>
+              </button>`;
+          })()}
         </section>
 
         <!-- Giant Thumb-Friendly Set Rows -->
@@ -355,8 +370,21 @@ function renderFocusWorkoutOverlay() {
 
   // Bind Focus Mode events
   document.getElementById('fm-exit').onclick = closeFocusWorkoutMode;
-  document.getElementById('fm-finish').onclick = () => { closeFocusWorkoutMode(); finishWorkout(); };
+  document.getElementById('fm-finish').onclick = () => finishWorkout();
   document.getElementById('fm-inspect').onclick = () => openExerciseDetailModal(ex.id);
+  const fmCueIn = document.getElementById('fm-cue-in');
+  if (fmCueIn) fmCueIn.onchange = () => {
+    const val = fmCueIn.value.trim();
+    if (val) state.exerciseNotes[ex.id] = val;
+    else delete state.exerciseNotes[ex.id];
+    savePersisted();
+    showToast('已儲存動作備忘', 'success');
+  };
+  const fmSsJump = document.getElementById('fm-ss-jump');
+  if (fmSsJump) fmSsJump.onclick = () => {
+    state.focusExIdx = Number(fmSsJump.dataset.ssIdx);
+    renderFocusWorkoutOverlay();
+  };
 
   // In-Focus Quick Tools Popover (⋯)
   const toolsBtn = document.getElementById('fm-tools-btn');
@@ -518,7 +546,14 @@ function renderFocusWorkoutOverlay() {
     const s = item.sets[sIdx]; if (!s) return;
     s.done = !s.done;
     saveWorkoutDraft();
-    if (s.done && !isCardio && state.autoRestOnCheck) {
+    const ssPartnerIdx = item.supersetNext && qIdx < state.queue.length - 1
+      ? qIdx + 1
+      : (qIdx > 0 && state.queue[qIdx - 1]?.supersetNext ? qIdx - 1 : -1);
+    const partnerHasUndone = ssPartnerIdx >= 0 && (state.queue[ssPartnerIdx]?.sets || []).some(x => !x.done);
+    if (s.done && partnerHasUndone) {
+      const pName = EX_MAP[state.queue[ssPartnerIdx].id]?.name || '';
+      showToast(`已完成此組！點上方「立即輪跳」接超級組「${pName}」`, 'success');
+    } else if (s.done && !isCardio && state.autoRestOnCheck) {
       startRestTimer(getExRestSec(item.id));
     }
     renderFocusWorkoutOverlay();
@@ -562,7 +597,7 @@ function renderFocusWorkoutOverlay() {
   };
   document.getElementById('fm-next-ex').onclick = () => {
     if (qIdx < state.queue.length - 1) { state.focusExIdx = qIdx + 1; renderFocusWorkoutOverlay(); }
-    else { closeFocusWorkoutMode(); finishWorkout(); }
+    else { finishWorkout(); }
   };
 }
 

@@ -217,15 +217,17 @@ function renderTrainCatalogResultsHTML(data) {
       <div class="grid sm:grid-cols-2 gap-2.5">
         ${shownAnnotated.map(({ ex, inQueue, forbidden, caution, conceptBadge, gymMachines }) => {
           const m = MUSCLE_MAP[ex.muscle], eq = EQUIP_MAP[ex.equipment];
+          const mCol = typeof getMuscleBadgeColor === 'function' ? getMuscleBadgeColor(m) : m.color;
+          const isGrowLabTheme = state.theme === 'growlab' || state.theme === 'growlab-day';
           const isFav = state.favorites.includes(ex.id);
           const machineLabel = gymMachines.length
             ? (gymMachines.length === 1 ? `${gymMachines[0].brand} ${gymMachines[0].name}` : `${gymMachines[0].brand} 等 ${gymMachines.length} 台機`)
             : '';
           return `
-            <article class="surface-card ex-card rounded-2xl p-2.5 flex flex-col justify-between gap-2 min-w-0 overflow-hidden transition-all ${forbidden ? 'forbidden-card' : 'hover:shadow-md'}" style="border-left: 3.5px solid ${forbidden ? '#94a3b8' : m.color}">
+            <article class="surface-card ex-card rounded-2xl p-2.5 flex flex-col justify-between gap-2 min-w-0 overflow-hidden transition-all ${forbidden ? 'forbidden-card' : 'hover:shadow-md'}" style="border-left: 3.5px solid ${forbidden ? '#94a3b8' : mCol}">
               <div class="flex gap-2.5 items-center">
                 <button data-inspect="${ex.id}" class="w-16 h-14 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden hover:opacity-95" title="點擊查看教學與解剖圖">
-                  ${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, forbidden ? '#64748b' : m.color, Boolean(ex.isCustom))}
+                  ${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, forbidden ? '#64748b' : mCol, Boolean(ex.isCustom))}
                 </button>
                 <div class="min-w-0 flex-1 space-y-0.5">
                   <div class="flex items-start justify-between gap-1">
@@ -234,8 +236,8 @@ function renderTrainCatalogResultsHTML(data) {
                   </div>
                   ${ex.en ? `<div class="text-[11px] text-[var(--muted-foreground)] truncate leading-tight">${escapeHtml(ex.en)}</div>` : ''}
                   <div class="flex items-center gap-1 flex-wrap pt-0.5">
-                    <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold" style="background:color-mix(in srgb, ${m.color} 14%, transparent); color:${m.color}">${m.name}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[11px] font-medium" style="background:color-mix(in srgb, ${eq.color} 13%, transparent); color:${eq.color}">${eq.name}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold" style="background:color-mix(in srgb, ${mCol} 14%, transparent); color:${mCol}">${m.name}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[11px] font-medium" style="${isGrowLabTheme ? 'background:var(--secondary); color:var(--muted-foreground)' : `background:color-mix(in srgb, ${eq.color} 13%, transparent); color:${eq.color}`}">${eq.name}</span>
                     ${conceptBadge ? `<span class="text-[11px] font-semibold" style="color:${conceptBadge.color}">· ${conceptBadge.label}</span>` : ''}
                   </div>
                   ${machineLabel ? `<div class="text-[11px] font-semibold truncate text-[#059669] flex items-center gap-1">${ic('building', 'w-3 h-3 shrink-0')}<span class="truncate">${escapeHtml(machineLabel)}</span></div>` : ''}
@@ -328,7 +330,9 @@ function renderTrainTab() {
             <div class="grid grid-cols-6 gap-1.5">
               ${MUSCLES.slice(0, 6).map(m => {
                 const act = state.filterMuscle === m.id && !useGlobal;
-                return `<button data-muscle="${m.id}" class="muscle-btn h-9 px-1 rounded-xl text-xs font-semibold border flex items-center justify-center transition-all truncate ${act ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--foreground)]/30'}" style="${act ? `background:${m.color}; border-color:${m.color}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
+                const mc = typeof getMuscleBadgeColor === 'function' ? getMuscleBadgeColor(m) : m.color;
+                const actFg = (mc === '#ffb300' || mc === '#e2ff00') ? '#141416' : '#ffffff';
+                return `<button data-muscle="${m.id}" class="muscle-btn h-9 px-1 rounded-xl text-xs font-semibold border flex items-center justify-center transition-all truncate ${act ? 'shadow-sm' : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--foreground)]/30'}" style="${act ? `background:${mc}; border-color:${mc}; color:${actFg}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
               }).join('')}
             </div>
 
@@ -336,10 +340,12 @@ function renderTrainTab() {
             <div class="grid grid-cols-6 gap-1.5">
               ${MUSCLES.slice(6).map(m => {
                 const act = state.filterMuscle === m.id && !useGlobal;
+                const mc = typeof getMuscleBadgeColor === 'function' ? getMuscleBadgeColor(m) : m.color;
+                const actFg = (mc === '#ffb300' || mc === '#e2ff00') ? '#141416' : '#ffffff';
                 const isHybridCat = m.id === 'power' || m.id === 'cardio';
-                return `<button data-muscle="${m.id}" class="muscle-btn h-9 px-1 rounded-xl text-xs font-semibold border flex items-center justify-center transition-all truncate ${act ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${act ? `background:${m.color}; border-color:${m.color}` : isHybridCat ? `border-color:color-mix(in srgb, ${m.color} 45%, var(--border)); color:${m.color}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
+                return `<button data-muscle="${m.id}" class="muscle-btn h-9 px-1 rounded-xl text-xs font-semibold border flex items-center justify-center transition-all truncate ${act ? 'shadow-sm' : 'bg-[var(--background)] border-[var(--border)]'}" style="${act ? `background:${mc}; border-color:${mc}; color:${actFg}` : isHybridCat ? `border-color:color-mix(in srgb, ${mc} 45%, var(--border)); color:${mc}` : ''}">${MUSCLE_SHORT_LABELS[m.id] || m.name}</button>`;
               }).join('')}
-              <button id="train-open-interval" title="間歇計時器" class="h-9 px-1 rounded-xl text-xs font-bold border flex items-center justify-center gap-0.5 transition-all truncate text-[#f97316]" style="background:color-mix(in srgb, #f97316 10%, var(--card)); border-color:color-mix(in srgb, #f97316 45%, var(--border))">${ic('flame', 'w-3 h-3 shrink-0')}間歇</button>
+              <button id="train-open-interval" title="間歇計時器" class="h-9 px-1 rounded-xl text-xs font-bold border flex items-center justify-center gap-0.5 transition-all truncate" style="background:color-mix(in srgb, var(--accent) 10%, var(--card)); border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); color:var(--accent)">${ic('flame', 'w-3 h-3 shrink-0')}間歇</button>
               <div class="col-span-2 relative h-9 flex items-center justify-between gap-1 px-2.5 rounded-xl border text-xs font-semibold transition-all min-w-0 ${state.filterEquip !== 'all' ? '' : 'bg-[var(--background)] border-[var(--border)]'}" style="${state.filterEquip !== 'all' ? 'background:color-mix(in srgb, var(--accent) 11%, var(--card)); border-color:var(--accent); color:var(--accent)' : ''}">
                 <span class="truncate flex items-center gap-1 min-w-0">
                   <span class="${state.filterEquip !== 'all' ? 'opacity-80' : 'text-[var(--muted-foreground)]'} shrink-0">器材</span>

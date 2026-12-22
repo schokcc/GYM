@@ -379,6 +379,23 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
     if (planSub) { state.planSubTab = planSub.dataset.planSubtab; render(); return; }
     const coachSub = t.closest('[data-coach-subtab]');
     if (coachSub) { state.coachSubTab = coachSub.dataset.coachSubtab; render(); return; }
+    const dirTog = t.closest('[data-toggle-direct-sets]');
+    if (dirTog) {
+      const next = dirTog.dataset.toggleDirectSets === '1';
+      if (state.directSetsOnly !== next) {
+        state.directSetsOnly = next;
+        savePersisted();
+        showToast(next ? '已切換為「僅統計直接組（×1.0）」' : '已切換為「含協同肌群貢獻（×0.35）」');
+        render();
+      }
+      return;
+    }
+    const mbBtn = t.closest('[data-muscle-breakdown]');
+    if (mbBtn && typeof openMuscleSetBreakdownModal === 'function') {
+      const [mId, sc] = String(mbBtn.dataset.muscleBreakdown || '').split(':');
+      if (mId) openMuscleSetBreakdownModal(mId, sc || '7d');
+      return;
+    }
     const sumSub = t.closest('[data-sum-subtab]');
     if (sumSub) { state.summarySubTab = sumSub.dataset.sumSubtab; render(); return; }
     const stretchSub = t.closest('[data-st-tab]');
