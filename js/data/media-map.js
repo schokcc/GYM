@@ -1825,37 +1825,37 @@ const EXERCISE_MEDIA_MAP = {
   "st_gun_quad": {
     "src": "custom",
     "frames": [
-      "./assets/custom/iastm_quad.webp"
+      "./assets/custom/gun_quad.webp"
     ]
   },
   "st_gun_glute": {
     "src": "custom",
     "frames": [
-      "./assets/custom/ball_piriformis.webp"
+      "./assets/custom/gun_glute.webp"
     ]
   },
   "st_gun_calf": {
     "src": "custom",
     "frames": [
-      "./assets/custom/iastm_calf.webp"
+      "./assets/custom/gun_calf.webp"
     ]
   },
   "st_gun_chest": {
     "src": "custom",
     "frames": [
-      "./assets/custom/ball_pec_minor.webp"
+      "./assets/custom/gun_chest.webp"
     ]
   },
   "st_gun_trap": {
     "src": "custom",
     "frames": [
-      "./assets/custom/ball_rhomboid.webp"
+      "./assets/custom/gun_trap.webp"
     ]
   },
   "st_gun_forearm": {
     "src": "custom",
     "frames": [
-      "./assets/custom/iastm_forearm.webp"
+      "./assets/custom/gun_forearm.webp"
     ]
   },
   "bw_tibialis_raise": {

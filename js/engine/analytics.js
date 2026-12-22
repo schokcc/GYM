@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '11.7.0';
+const APP_VERSION = '11.7.1';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -1338,23 +1338,23 @@ const INJURY_SHIELDS = [
   { id: 'low_back', name: '下背減壓', color: '#e11d48',
     desc: '鎖定高脊椎軸向／剪力負重與負重屈曲動作（深蹲、硬舉、傑佛遜捲背、高翻、龍旗）',
     rehabStretches: ['st_knee_to_chest', 'st_cat_cow', 'st_child_pose', 'st_figure4', 'st_block_supported_bridge'],
-    match: ex => hasTag(ex, 'spinalLoad') || hasTag(ex, 'lowerBack') || ['kb_swing', 'bw_superman', 'bw_v_up', 'medball_slam', 'bb_power_clean', 'bb_jefferson_curl', 'bb_zercher_squat', 'bb_clean_and_jerk', 'bw_dragon_flag', 'bw_l_sit', 'db_single_leg_rdl'].includes(ex.id) },
+    match: ex => hasTag(ex, 'spinalLoad') || hasTag(ex, 'lowerBack') || ['kb_swing', 'kb_windmill', 'bw_superman', 'bw_v_up', 'medball_slam', 'bb_power_clean', 'bb_jefferson_curl', 'bb_zercher_squat', 'bb_clean_and_jerk', 'bw_dragon_flag', 'bw_l_sit', 'db_single_leg_rdl'].includes(ex.id) },
   { id: 'shoulder', name: '肩峰保護', color: '#d97706',
     desc: '鎖定過頭推舉、抓舉、直立划船、雙槓撐體、倒立撐與雙力臂等高肩峰負荷',
     rehabStretches: ['st_door_chest', 'st_open_book', 'st_wall_angel', 'st_cross_shoulder'],
-    match: ex => hasTag(ex, 'overheadPress') || hasTag(ex, 'impingementRisk') || ['dip_chest', 'dip_tricep', 'bw_bench_dip', 'machine_tricep_dip', 'db_front_raise', 'bb_bench_press', 'bb_incline_press', 'smith_incline_press', 'plyo_clap_pushup', 'kb_snatch', 'bw_handstand_pushup', 'bw_muscle_up', 'bb_landmine_press', 'kb_turkish_getup'].includes(ex.id) },
+    match: ex => hasTag(ex, 'overheadPress') || hasTag(ex, 'impingementRisk') || ['dip_chest', 'dip_tricep', 'bw_bench_dip', 'machine_tricep_dip', 'db_front_raise', 'db_pullover', 'bb_bench_press', 'bb_incline_press', 'smith_bench_press', 'smith_incline_press', 'plyo_clap_pushup', 'kb_snatch', 'bw_handstand_pushup', 'bw_muscle_up', 'bb_landmine_press', 'kb_turkish_getup'].includes(ex.id) },
   { id: 'knee', name: '膝蓋減壓', color: '#059669',
     desc: '鎖定爆發跳躍、西斯深蹲、手槍深蹲、跑步衝刺與大屈膝深蹲類，保留飛輪、划船、倒退雪橇與游泳',
     rehabStretches: ['st_figure4', 'st_supine_hamstring', 'st_hip_flexor_lunge', 'st_soleus_bent_calf'],
     match: ex => hasTag(ex, 'plyometric') || hasTag(ex, 'quadIsolation') || hasTag(ex, 'legCompound') || hasTag(ex, 'runningImpact') || ['bw_sissy_squat', 'bw_pistol_squat', 'bb_zercher_squat', 'bw_wall_sit', 'bw_cossack_squat', 'db_heel_elevated_goblet', 'db_reverse_lunge'].includes(ex.id) },
   { id: 'elbow', name: '手肘護腱', color: '#4f46e5',
-    desc: '鎖定高肘關節孤立彎舉、仰臥臂屈伸、雙力臂與極重拉扯動作',
+    desc: '鎖定高肘關節孤立彎舉、仰臥臂屈伸、反手腕伸展與極重拉扯動作',
     rehabStretches: ['st_wrist_flexor', 'st_wrist_extensor', 'st_wall_bicep', 'st_overhead_tricep'],
-    match: ex => hasTag(ex, 'tricepsIsolation') || hasTag(ex, 'tricepsCompound') || hasTag(ex, 'bicepsIsolation') || ['bw_pullup', 'bw_chinup', 'dip_tricep', 'bw_muscle_up', 'iso_flexed_arm_hang', 'db_spider_curl', 'db_zottman_curl', 'bb_reverse_curl'].includes(ex.id) },
+    match: ex => hasTag(ex, 'tricepsIsolation') || hasTag(ex, 'tricepsCompound') || hasTag(ex, 'bicepsIsolation') || ['bw_pullup', 'bw_chinup', 'dip_tricep', 'bw_muscle_up', 'iso_flexed_arm_hang', 'db_spider_curl', 'db_zottman_curl', 'bb_reverse_curl', 'db_reverse_wrist_curl'].includes(ex.id) },
   { id: 'wrist', name: '手腕減壓', color: '#0284c7',
     desc: '鎖定高伸腕撐地、波比跳、倒立撐、翻舉與直槓旋後扭力動作',
     rehabStretches: ['st_wrist_flexor', 'st_wrist_extensor'],
-    match: ex => ['bb_front_squat', 'bw_pushup', 'bw_decline_pushup', 'bw_diamond_pushup', 'bb_bicep_curl', 'bb_reverse_curl', 'bb_close_bench', 'bw_bench_dip', 'dip_chest', 'dip_tricep', 'bw_ab_wheel', 'bw_l_sit', 'bw_handstand_pushup', 'bw_muscle_up', 'bw_plank_shoulder_tap', 'bw_bear_crawl', 'plyo_clap_pushup', 'cardio_burpee', 'bb_power_clean', 'bb_clean_and_jerk'].includes(ex.id) }
+    match: ex => ['bb_front_squat', 'bw_pushup', 'bw_decline_pushup', 'bw_diamond_pushup', 'bw_scapular_pushup', 'bb_bicep_curl', 'bb_reverse_curl', 'db_reverse_wrist_curl', 'bb_close_bench', 'bw_bench_dip', 'dip_chest', 'dip_tricep', 'bw_ab_wheel', 'bw_l_sit', 'bw_handstand_pushup', 'bw_muscle_up', 'bw_plank_shoulder_tap', 'bw_bear_crawl', 'kb_windmill', 'plyo_clap_pushup', 'cardio_burpee', 'bb_power_clean', 'bb_clean_and_jerk'].includes(ex.id) }
 ];
 const INJURY_MAP = Object.fromEntries(INJURY_SHIELDS.map(s => [s.id, s]));
 

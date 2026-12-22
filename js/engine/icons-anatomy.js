@@ -137,7 +137,7 @@ function mapMuscleNamesToZones(names) {
     // 1. Chest (Upper / Mid / Lower)
     const hasUpperChest = /上胸|鎖骨/.test(s);
     const hasLowerChest = /下胸|下束|肋部/.test(s);
-    const hasMidChest = /中胸|中束|內側/.test(s) && /胸/.test(s);
+    const hasMidChest = /中胸|中束|中部|內側/.test(s) && /胸/.test(s);
     if (hasUpperChest) zones.add('upper_chest');
     if (hasLowerChest) zones.add('lower_chest');
     if (hasMidChest) zones.add('mid_chest');
@@ -190,14 +190,15 @@ function mapMuscleNamesToZones(names) {
       zones.add('forearm_flex'); zones.add('forearm_ext');
     }
 
-    // 6. Core (Upper Abs / Lower Abs / Obliques)
+    // 6. Core (Upper Abs / Lower Abs / Obliques) & Serratus Anterior
     const hasUpAbs = /腹直肌上段|上段與中段/.test(s);
     const hasLowAbs = /腹直肌下段|下腹/.test(s);
     if (hasUpAbs) zones.add('upper_abs');
     if (hasLowAbs) zones.add('lower_abs');
-    if (/腹直肌|腹橫|核心|前鋸|骨盆底/.test(s) && !hasUpAbs && !hasLowAbs) {
+    if (/腹直肌|腹橫|核心|骨盆底/.test(s) && !hasUpAbs && !hasLowAbs) {
       zones.add('upper_abs'); zones.add('lower_abs');
     }
+    if (/前鋸/.test(s)) { zones.add('obliques'); zones.add('lower_chest'); }
     if (/腹斜|腹外斜|腹內斜|腹內外斜|抗旋轉|抗側屈/.test(s)) zones.add('obliques');
 
     // 7. Glutes (Max / Med)
