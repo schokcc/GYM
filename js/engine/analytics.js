@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '12.4.0';
+const APP_VERSION = '12.5.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -1055,14 +1055,47 @@ function computeRelativeStrengthStandards() {
 }
 
 // =========================================================================
-// 5. PUSH / PULL & ANTAGONIST BALANCE RATIO (28-DAY WINDOW)
 // =========================================================================
-function computeBalanceRatios() {
+// 5. DATE RANGE BOUNDS & PUSH / PULL BALANCE RATIO (MULTI-PERIOD)
+// =========================================================================
+function getDateRangeBounds(periodKey = '7d', customStart = '', customEnd = '') {
+  const now = new Date(); now.setHours(12, 0, 0, 0);
+  const todayISO = formatDateISO(now);
+  const shiftDays = (n) => {
+    const d = new Date(now);
+    d.setDate(d.getDate() - n);
+    return formatDateISO(d);
+  };
+  if (periodKey === 'custom' && customStart && customEnd) {
+    const s = customStart <= customEnd ? customStart : customEnd;
+    const e = customStart <= customEnd ? customEnd : customStart;
+    const days = Math.max(1, daysBetween(s, e) + 1);
+    return { startISO: s, endISO: e, days, weeks: Math.max(1 / 7, days / 7), label: `${s.slice(5)} ~ ${e.slice(5)}（${days}天）` };
+  }
+  const map = {
+    '7d': { days: 7, label: '近 7 日' },
+    '1m': { days: 30, label: '近 1 個月（30天）' },
+    '3m': { days: 90, label: '近 3 個月（90天）' },
+    '1y': { days: 365, label: '近 1 年（365天）' }
+  };
+  const cfg = map[periodKey] || map['7d'];
+  return {
+    startISO: shiftDays(cfg.days - 1),
+    endISO: todayISO,
+    days: cfg.days,
+    weeks: cfg.days / 7,
+    label: cfg.label
+  };
+}
+
+function computeBalanceRatios(startISO = null, endISO = null) {
   const todayISO = formatDateISO(new Date());
-  const logs28 = state.history.filter(h => { const d = daysBetween(h.date, todayISO); return d >= 0 && d <= 27; });
+  const logsWin = (startISO && endISO)
+    ? state.history.filter(h => h.date >= startISO && h.date <= endISO)
+    : state.history.filter(h => { const d = daysBetween(h.date, todayISO); return d >= 0 && d <= 27; });
   const c = { hPush: 0, hPull: 0, vPush: 0, vPull: 0, quad: 0, postChain: 0, bi: 0, tri: 0 };
 
-  logs28.forEach(log => {
+  logsWin.forEach(log => {
     (log.items || []).forEach(it => {
       const ex = EX_MAP[it.id]; if (!ex) return;
       const ws = countEffectiveSets(it.sets) || (it.sets?.length || 0);
@@ -1098,7 +1131,7 @@ function computeBalanceRatios() {
       idealText, bandLeft, bandWidth: Math.max(0, Math.round((bandRight - bandLeft) * 10) / 10)
     };
     if (tot === 0) {
-      return { ...base, leftPct: 50, ratioText: '—', status: 'empty', badge: '等待紀錄', color: '#64748b', rel: 0, tip: '完成相關部位訓練後，會用近 28 天正式組比較兩側，並對照各列自己的理想區間（不是 1:1）。' };
+      return { ...base, leftPct: 50, ratioText: '—', status: 'empty', badge: '等待紀錄', color: '#64748b', rel: 0, tip: '此期間尚無相關部位正式組紀錄；完成訓練後將自動對照各列理想比例區間（不是 1:1）。' };
     }
     const ratio = b > 0 ? a / b : 99;
     const leftPct = Math.round((a / tot) * 100);

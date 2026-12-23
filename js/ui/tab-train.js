@@ -434,6 +434,60 @@ function renderTrainJointShieldBar(prof, wholeSug, anchor, showConceptFilters = 
 }
 
 function renderTrainSmartRecommendationHTML() {
+  const isTemplateMode = state.smartRecMode === 'template';
+  const isOpen = Boolean(state.smartRecOpen);
+
+  if (!isTemplateMode && typeof buildDynamicSmartWorkout === 'function') {
+    const dyn = buildDynamicSmartWorkout(state.smartDynSeed || 0);
+    const barColor = dyn.trainedToday ? '#059669' : 'var(--accent)';
+    return `
+      <section class="surface-card rounded-2xl overflow-hidden" style="border-left: 3px solid ${barColor}">
+        <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <button type="button" data-toggle-smart-rec="1" class="flex-1 min-w-0 flex items-center gap-2 text-left text-xs">
+            <span class="shrink-0" style="color:${barColor}">${ic(dyn.trainedToday ? 'check' : 'sparkles', 'w-3.5 h-3.5')}</span>
+            <span class="font-bold truncate">
+              ${dyn.trainedToday
+                ? `今日已完訓（${escapeHtml(dyn.todayMuscleNames.join('、') || '已完成')}）· 建議放鬆拉筋`
+                : `今日滿血：${escapeHtml(dyn.readyNames.join('、'))} · 智慧組課 (${dyn.totalSets}組)`}
+            </span>
+          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${dyn.trainedToday ? `<button type="button" data-mob-tab="stretch" class="px-2 py-1 rounded-lg text-[11px] font-bold text-white" style="background:#059669">去拉筋</button>` : ''}
+            <button type="button" data-toggle-smart-rec="1" class="text-xs text-[var(--muted-foreground)] flex items-center gap-0.5 whitespace-nowrap">
+              <span>${isOpen ? '收起' : '展開'}</span>
+              <span class="transition-transform ${isOpen ? 'rotate-180' : ''}">${ic('chevDown', 'w-3.5 h-3.5')}</span>
+            </button>
+          </div>
+        </div>
+        ${isOpen ? `
+          <div class="p-3.5 border-t border-[var(--border)]/70 space-y-2.5 fade-in">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold">${escapeHtml(dyn.title)}</div>
+                <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${escapeHtml(dyn.reason)}</p>
+              </div>
+              <button type="button" data-smart-dyn-reroll="1" class="btn-ghost px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap">${ic('refresh', 'w-3 h-3')}換一組</button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-1.5">
+              ${dyn.items.map((it, idx) => {
+                const eq = EQUIP_MAP[it.ex.equipment];
+                const m = MUSCLE_MAP[it.ex.muscle];
+                return `
+                  <div class="px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0 flex items-center gap-1.5">
+                      <span class="w-4 h-4 rounded text-[10px] font-mono font-bold text-white flex items-center justify-center shrink-0" style="background:${m?.color || '#475569'}">${idx + 1}</span>
+                      <span class="font-bold truncate">${escapeHtml(it.ex.name)}</span>
+                    </div>
+                    <span class="font-mono text-[11px] text-[var(--muted-foreground)] shrink-0">${eq?.name || ''} · ${it.sets}組</span>
+                  </div>`;
+              }).join('')}
+            </div>
+            <button type="button" data-smart-dyn-apply="1" class="w-full py-2.5 px-3 rounded-xl text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-95 shadow-sm" style="background:var(--accent)">${ic('play', 'w-4 h-4')}一鍵套用動態課表（${dyn.items.length} 動作 · ${dyn.totalSets} 組）</button>
+          </div>
+        ` : ''}
+      </section>`;
+  }
+
   const rec = getSmartDayRecommendations(state.smartPickTodayId || null);
   const activeToday = rec.todayChoices.find(c => c.tpl.id === rec.chosenTodayId) || rec.todayChoices[0];
   if (!activeToday) return '';
@@ -446,50 +500,53 @@ function renderTrainSmartRecommendationHTML() {
   }).filter(Boolean);
 
   return `
-    <section class="surface-card rounded-2xl p-3.5 sm:p-4 space-y-2.5" style="border-top: 3px solid var(--accent)">
-      <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h3 class="text-xs sm:text-sm font-bold flex items-center gap-1.5">${ic('sparkles', 'w-4 h-4')}今日智慧推薦（${rec.todayLabel}）</h3>
-          <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">
-            ${rec.yestTrained
-              ? `昨日已練：${escapeHtml(rec.yestMuscleNames.join('、'))}`
-              : `依恢復度、久未練部位與傷痛護盾動態推薦`}
-          </p>
-        </div>
-        <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold text-[#059669] shrink-0" style="background:color-mix(in srgb, #059669 12%, transparent)">恢復 ${activeToday.avgRec}%</span>
-      </div>
-      ${state.activeGym ? `
-        <div class="px-2.5 py-1 rounded-xl text-[11px] font-semibold flex flex-wrap items-center justify-between gap-1 text-[#059669]" style="background:color-mix(in srgb, #059669 10%, var(--background)); border:1px solid color-mix(in srgb, #059669 30%, transparent)">
-          <span class="flex items-center gap-1 truncate">${ic('building', 'w-3 h-3 shrink-0')}${escapeHtml(activePreset?.shortName || state.activeGym)}</span>
-          <span>${activeToday.gymAdapt?.adaptedCount ? `已適配 ${activeToday.gymAdapt.adaptedCount} 項` : '100% 符合場館器械'}</span>
-        </div>
-      ` : ''}
-      ${rec.neglectedBanner ? `
-        <div class="px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 text-[#b45309]" style="background:color-mix(in srgb, #f59e0b 14%, var(--background)); border:1px solid color-mix(in srgb, #f59e0b 35%, transparent)">
-          ${ic('alert', 'w-3.5 h-3.5 shrink-0')}<span>${escapeHtml(rec.neglectedBanner)}</span>
-        </div>
-      ` : ''}
-      <div class="grid grid-cols-3 gap-2">
-        ${rec.todayChoices.map((c, idx) => {
-          const sel = c.tpl.id === activeToday.tpl.id;
-          const badge = idx === 0 ? '今日首選' : idx === 1 ? '肌力替換' : '有氧輕量';
-          const cCol = c.tpl.color || (idx === 0 ? '#2563eb' : idx === 1 ? '#7c3aed' : '#059669');
-          return `<button type="button" data-smart-today-pick="${c.tpl.id}" class="p-2.5 rounded-xl border text-left transition-all ${sel ? 'shadow-md' : 'bg-[var(--card)] border-[var(--border)] opacity-80 hover:opacity-100'}" style="${sel ? `background:color-mix(in srgb, ${cCol} 14%, var(--card)); border-color:${cCol}; border-width:2px` : ''}">
-            <div class="flex items-center justify-between gap-1 text-[10px] font-bold">
-              <span class="flex items-center gap-1" style="color:${cCol}">${sel ? '✓ ' : ''}${badge}</span>
-              <span class="font-mono text-[var(--muted-foreground)]">${c.avgRec}%</span>
+    <section class="surface-card rounded-2xl overflow-hidden" style="border-left: 3px solid var(--accent)">
+      <button type="button" data-toggle-smart-rec="1" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left text-xs">
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="shrink-0" style="color:var(--accent)">${ic('sparkles', 'w-3.5 h-3.5')}</span>
+          <span class="font-bold truncate">推薦範本：${escapeHtml(activeToday.tpl.name)}（恢復 ${activeToday.avgRec}%）</span>
+        </span>
+        <span class="text-[var(--muted-foreground)] flex items-center gap-0.5 shrink-0 whitespace-nowrap">
+          <span>${isOpen ? '收起' : '展開'}</span>
+          <span class="transition-transform ${isOpen ? 'rotate-180' : ''}">${ic('chevDown', 'w-3.5 h-3.5')}</span>
+        </span>
+      </button>
+      ${isOpen ? `
+        <div class="p-3.5 border-t border-[var(--border)]/70 space-y-2.5 fade-in">
+          ${state.activeGym ? `
+            <div class="px-2.5 py-1 rounded-xl text-[11px] font-semibold flex flex-wrap items-center justify-between gap-1 text-[#059669]" style="background:color-mix(in srgb, #059669 10%, var(--background)); border:1px solid color-mix(in srgb, #059669 30%, transparent)">
+              <span class="flex items-center gap-1 truncate">${ic('building', 'w-3 h-3 shrink-0')}${escapeHtml(activePreset?.shortName || state.activeGym)}</span>
+              <span>${activeToday.gymAdapt?.adaptedCount ? `已適配 ${activeToday.gymAdapt.adaptedCount} 項` : '100% 符合場館器械'}</span>
             </div>
-            <div class="text-xs font-bold leading-snug line-clamp-2 mt-1 text-[var(--foreground)]">${escapeHtml(c.tpl.name)}</div>
-          </button>`;
-        }).join('')}
-      </div>
-      <div class="rounded-xl p-2.5 bg-[var(--secondary)]/60 border border-[var(--border)]/60 space-y-1">
-        <div class="text-[11px] font-semibold text-[var(--muted-foreground)]">本課表包含 ${effIds.length} 項動作：</div>
-        <div class="text-xs font-medium text-[var(--foreground)] leading-relaxed">
-          ${previewItems.map(p => escapeHtml(p.name)).join(' · ')}${effIds.length > 5 ? ` <span class="text-[var(--muted-foreground)] font-normal">等共 ${effIds.length} 項</span>` : ''}
+          ` : ''}
+          ${rec.neglectedBanner ? `
+            <div class="px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 text-[#b45309]" style="background:color-mix(in srgb, #f59e0b 14%, var(--background)); border:1px solid color-mix(in srgb, #f59e0b 35%, transparent)">
+              ${ic('alert', 'w-3.5 h-3.5 shrink-0')}<span>${escapeHtml(rec.neglectedBanner)}</span>
+            </div>
+          ` : ''}
+          <div class="grid grid-cols-3 gap-2">
+            ${rec.todayChoices.map((c, idx) => {
+              const sel = c.tpl.id === activeToday.tpl.id;
+              const badge = idx === 0 ? '今日首選' : idx === 1 ? '肌力替換' : '有氧輕量';
+              const cCol = c.tpl.color || (idx === 0 ? '#2563eb' : idx === 1 ? '#7c3aed' : '#059669');
+              return `<button type="button" data-smart-today-pick="${c.tpl.id}" class="p-2.5 rounded-xl border text-left transition-all ${sel ? 'shadow-md' : 'bg-[var(--card)] border-[var(--border)] opacity-80 hover:opacity-100'}" style="${sel ? `background:color-mix(in srgb, ${cCol} 14%, var(--card)); border-color:${cCol}; border-width:2px` : ''}">
+                <div class="flex items-center justify-between gap-1 text-[10px] font-bold">
+                  <span class="flex items-center gap-1" style="color:${cCol}">${sel ? '✓ ' : ''}${badge}</span>
+                  <span class="font-mono text-[var(--muted-foreground)]">${c.avgRec}%</span>
+                </div>
+                <div class="text-xs font-bold leading-snug line-clamp-2 mt-1 text-[var(--foreground)]">${escapeHtml(c.tpl.name)}</div>
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="rounded-xl p-2.5 bg-[var(--secondary)]/60 border border-[var(--border)]/60 space-y-1">
+            <div class="text-[11px] font-semibold text-[var(--muted-foreground)]">本課表包含 ${effIds.length} 項動作：</div>
+            <div class="text-xs font-medium text-[var(--foreground)] leading-relaxed">
+              ${previewItems.map(p => escapeHtml(p.name)).join(' · ')}${effIds.length > 5 ? ` <span class="text-[var(--muted-foreground)] font-normal">等共 ${effIds.length} 項</span>` : ''}
+            </div>
+          </div>
+          <button type="button" data-smart-load-today="${activeToday.tpl.id}" class="w-full py-2.5 px-3 rounded-xl text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-95 shadow-sm" style="background:var(--accent)">${ic('play', 'w-4 h-4')}一鍵套用：${escapeHtml(activeToday.tpl.name)}</button>
         </div>
-      </div>
-      <button type="button" data-smart-load-today="${activeToday.tpl.id}" class="w-full py-2.5 px-3 rounded-xl text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 hover:opacity-95 shadow-sm" style="background:var(--accent)">${ic('play', 'w-4 h-4')}一鍵套用：${escapeHtml(activeToday.tpl.name)}</button>
+      ` : ''}
     </section>`;
 }
 

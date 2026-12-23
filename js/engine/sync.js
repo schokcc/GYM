@@ -899,6 +899,8 @@ function savePersisted() {
       bodyMeasurements: state.bodyMeasurements || [],
       unilateralModeByEx: state.unilateralModeByEx || {},
       enableSetEffortTag: Boolean(state.enableSetEffortTag),
+      directSetsOnly: Boolean(state.directSetsOnly),
+      smartRecMode: state.smartRecMode || 'dynamic',
       ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
       lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
     }));
@@ -1641,6 +1643,18 @@ const state = {
   unilateralModeByEx: persisted.unilateralModeByEx || {},
   enableSetEffortTag: Boolean(persisted.enableSetEffortTag),
   directSetsOnly: Boolean(persisted.directSetsOnly),
+  smartRecMode: persisted.smartRecMode || 'dynamic',
+  smartRecOpen: false,
+  smartDynSeed: 0,
+  sumDeepOpen: false,
+  setsCardOpen: true,
+  setsPeriod: '7d',
+  setsCustomStart: '',
+  setsCustomEnd: '',
+  balanceCardOpen: true,
+  balancePeriod: '1m',
+  balanceCustomStart: '',
+  balanceCustomEnd: '',
   ownedProps: Array.isArray(persisted.ownedProps) ? persisted.ownedProps : [],
   ownedPropsTouched: Boolean(persisted.ownedPropsTouched),
   stretchPropFilter: 'all',
@@ -2405,4 +2419,104 @@ function completeDynamicWarmup(focusLabel) {
     savePersisted();
   }
 }
+
+// =========================================================================
+// v12.5 DYNAMIC SMART WORKOUT GENERATOR (~18-22 SETS, DB & BODYWEIGHT FIRST)
+// =========================================================================
+function buildDynamicSmartWorkout(seedOffset = 0) {
+  const todayISO = formatDateISO(new Date());
+  const todayLogs = (state.history || []).filter(h => h.date === todayISO);
+  const todayMuscles = Array.from(new Set(todayLogs.flatMap(l => (l.muscles || []))));
+  const todayMuscleNames = todayMuscles.map(m => MUSCLE_MAP[m]?.name).filter(Boolean);
+  const trainedToday = todayLogs.length > 0;
+
+  const recMap = computeMuscleRecoveryMap();
+  const groupRec = recMap.groupRecovery || {};
+  const fb = analyzeCoachFeedback();
+  const deficitMap = {};
+  (fb.deficits || []).forEach(d => { deficitMap[d.id] = d; });
+
+  const majorIds = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core'];
+  const rankedMuscles = majorIds.map(id => {
+    const rec = Number.isFinite(groupRec[id]) ? groupRec[id] : 100;
+    const def = deficitMap[id] || { done: 0, target: 10, ratio: 0 };
+    const trainedNow = todayMuscles.includes(id);
+    // Heavily favor >=80% recovered & under-trained muscles; penalize <65% or trained today
+    let score = rec * 1.15 + Math.max(0, 1 - (def.ratio || 0)) * 55;
+    if (trainedNow) score -= 90;
+    if (rec < 65) score -= 60;
+    if (id === 'core' || id === 'arms') score -= 12; // prefer major movers as lead muscles
+    return { id, rec, ratio: def.ratio || 0, score };
+  }).sort((a, b) => b.score - a.score);
+
+  const primaryM = rankedMuscles[0]?.id || 'back';
+  const secondaryM = rankedMuscles[1]?.id || 'legs';
+  const tertiaryM = rankedMuscles.find(m => m.id !== primaryM && m.id !== secondaryM && m.rec >= 75)?.id || 'core';
+  const targetMuscles = [primaryM, secondaryM, tertiaryM];
+  const readyNames = rankedMuscles.filter(m => m.rec >= 80 && !todayMuscles.includes(m.id)).slice(0, 3).map(m => MUSCLE_MAP[m.id]?.name).filter(Boolean);
+
+  const activeGym = state.activeGym || '';
+  const equipWeight = (eq) => {
+    if (eq === 'dumbbell' || eq === 'bodyweight') return 50;
+    if (eq === 'band' || eq === 'kettlebell' || eq === 'pullup_bar') return 22;
+    if (eq === 'cable') return 14;
+    return 4; // barbell / machine last unless needed
+  };
+
+  // Slot plan: 6 exercises totaling 20 working sets (within 18-22 sets target)
+  const slotPlan = [
+    { muscle: primaryM, wantType: 'compound', sets: 4 },
+    { muscle: secondaryM, wantType: 'compound', sets: 4 },
+    { muscle: primaryM, wantType: 'any', sets: 3 },
+    { muscle: secondaryM, wantType: 'any', sets: 3 },
+    { muscle: tertiaryM, wantType: 'any', sets: 3 },
+    { muscle: primaryM === 'core' ? secondaryM : 'core', wantType: 'any', sets: 3 }
+  ];
+
+  const picked = [];
+  const pickedIds = new Set();
+  const seed = Math.max(0, Number(seedOffset) || 0);
+
+  slotPlan.forEach((slot, sIdx) => {
+    const cands = EXERCISES.filter(ex => {
+      if (!ex || pickedIds.has(ex.id) || isCardioEx(ex) || isPowerEx(ex)) return false;
+      if (ex.muscle !== slot.muscle) return false;
+      if (activeGym && !isExerciseAvailableAtGym(ex, activeGym)) return false;
+      if (checkWholeSessionConflict(picked, ex)) return false;
+      return true;
+    }).map((ex, i) => {
+      let sc = equipWeight(ex.equipment);
+      if (slot.wantType === 'compound' && ex.type === 'compound') sc += 20;
+      if (slot.wantType === 'any' && ex.type === 'isolation') sc += 8;
+      if ((state.favorites || []).includes(ex.id)) sc += 6;
+      // Deterministic rotation when user clicks "換一組"
+      const rot = ((i + seed * 3 + sIdx) % 5) * 3;
+      return { ex, sc: sc + rot };
+    }).sort((a, b) => b.sc - a.sc);
+
+    if (cands.length) {
+      const chosen = cands[0].ex;
+      pickedIds.add(chosen.id);
+      picked.push({ id: chosen.id, ex: chosen, sets: slot.sets });
+    }
+  });
+
+  const totalSets = picked.reduce((s, p) => s + p.sets, 0);
+  const focusNames = Array.from(new Set(targetMuscles.slice(0, 2).map(id => MUSCLE_MAP[id]?.name).filter(Boolean)));
+  const title = `${focusNames.join('＋')} 動態自組課表`;
+  const reason = trainedToday
+    ? `今日已完成「${todayMuscleNames.join('、') || '訓練'}」；若還想加練，已自動避開剛練肌群並優先挑選啞鈴／徒手動作。`
+    : `依目前 29 區恢復度與本週組數缺口，鎖定滿血部位「${focusNames.join('、')}」，優先配置啞鈴與徒手動作（共 ${totalSets} 組）。`;
+
+  return {
+    trainedToday,
+    todayMuscleNames,
+    readyNames: readyNames.length ? readyNames : focusNames,
+    title,
+    reason,
+    totalSets,
+    items: picked
+  };
+}
+
 

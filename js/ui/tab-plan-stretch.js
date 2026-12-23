@@ -538,11 +538,11 @@ function renderStretchTab() {
         })()}
       ` : `
         <div class="space-y-2.5">
-          <!-- 1-Row Horizontal Prop Filter Pills -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-xs">
+          <!-- Multi-Row Wrapped Prop Filter Pills (Zero horizontal swiping) -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
             ${[{ id: 'all', name: '全部方式', color: '#475569' }, { id: 'none', name: '純徒手', color: '#059669' }, ...STRETCH_PROPS].map(pr => {
               const on = pf === pr.id;
-              return `<button data-st-prop="${pr.id}" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all ${on ? 'text-white shadow-sm' : 'surface-card text-[var(--muted-foreground)]'}" style="${on ? `background:${pr.color}; border-color:${pr.color}` : ''}">${pr.name}</button>`;
+              return `<button data-st-prop="${pr.id}" class="whitespace-nowrap px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all ${on ? 'text-white shadow-sm' : 'surface-card text-[var(--muted-foreground)]'}" style="${on ? `background:${pr.color}; border-color:${pr.color}` : ''}">${pr.name}</button>`;
             }).join('')}
           </div>
 

@@ -6,7 +6,25 @@
 function renderCoachTab() {
   const { nextPlan, insights, deficits, recovery, recov, lastTrainedDays, meso } = analyzeCoachFeedback();
   const prList = Object.values(computeAllPRs()).sort((a, b) => b.est1RM - a.est1RM).slice(0, 8);
-  const balances = computeBalanceRatios();
+  const setsPeriod = state.setsPeriod || '7d';
+  const setsBounds = getDateRangeBounds(setsPeriod, state.setsCustomStart, state.setsCustomEnd);
+  const setsLogs = state.history.filter(h => h.date >= setsBounds.startISO && h.date <= setsBounds.endISO);
+  const { effectiveSets: winEffSets } = computeMuscleSets(setsLogs);
+  const setsOpen = state.setsCardOpen !== false;
+
+  const balPeriod = state.balancePeriod || '1m';
+  const balBounds = getDateRangeBounds(balPeriod, state.balanceCustomStart, state.balanceCustomEnd);
+  const balances = computeBalanceRatios(balBounds.startISO, balBounds.endISO);
+  const balOpen = state.balanceCardOpen !== false;
+
+  const PERIOD_PILLS = [
+    { id: '7d', label: '7日' },
+    { id: '1m', label: '1月' },
+    { id: '3m', label: '3月' },
+    { id: '1y', label: '1年' },
+    { id: 'custom', label: '自訂' }
+  ];
+
   const relStrength = computeRelativeStrengthStandards();
   const focusedZoneInfo = state.focusedRecoveryZone ? recov.zoneMap[state.focusedRecoveryZone] : null;
   const radar = computeFiveAxisFitness();
@@ -47,7 +65,7 @@ function renderCoachTab() {
       </div>
 
       ${coachSub === 'status' ? `
-      <!-- 1. 29-ZONE RECOVERY HEATMAP + 7-DAY MUSCLE SETS DIAGNOSTICS -->
+      <!-- 1. 29-ZONE RECOVERY HEATMAP + MULTI-PERIOD FORMAL SETS DIAGNOSTICS -->
       <div class="grid lg:grid-cols-12 gap-5 items-start">
         <section class="lg:col-span-5 surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3" style="border-top: 3px solid #10b981">
           <div>
@@ -82,83 +100,131 @@ function renderCoachTab() {
           </div>
         </section>
 
-        <section class="lg:col-span-7 surface-card rounded-2xl p-4 sm:p-5 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('target', 'w-4 h-4 text-[#0284c7]')}近 7 日正式組數與恢復診斷</h3>
-            <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
-              <button type="button" data-toggle-direct-sets="0" class="px-2 py-1 rounded-md ${!state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${!state.directSetsOnly ? 'background:var(--accent)' : ''}">含協同 (×0.35)</button>
-              <button type="button" data-toggle-direct-sets="1" class="px-2 py-1 rounded-md ${state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.directSetsOnly ? 'background:#059669' : ''}">僅直接組</button>
+        <section class="lg:col-span-7 surface-card rounded-2xl overflow-hidden">
+          <button type="button" data-toggle-sets-card="1" class="w-full p-4 sm:px-5 flex items-center justify-between gap-2 text-left hover:bg-[var(--secondary)]/30 transition-colors">
+            <div class="min-w-0">
+              <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('target', 'w-4 h-4 text-[#0284c7]')}正式組數與恢復診斷（${escapeHtml(setsBounds.label)}）</h3>
+              <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${setsPeriod === '7d' ? '對照本週目標組數' : '已自動換算週均組數，方便跨月／跨年檢視長期訓練量'}</p>
             </div>
-          </div>
+            <span class="text-xs font-bold text-[var(--muted-foreground)] flex items-center gap-0.5 shrink-0 whitespace-nowrap">${setsOpen ? '收起' : '展開'}<span class="transition-transform ${setsOpen ? 'rotate-180' : ''}">${ic('chevDown', 'w-3.5 h-3.5')}</span></span>
+          </button>
 
-          ${insights.length ? `
-            <div class="space-y-2">
-              ${insights.slice(0, 3).map(ins => {
-                const col = ins.type === 'alert' ? '#e11d48' : ins.type === 'warning' ? '#d97706' : ins.type === 'success' ? '#059669' : '#0284c7';
-                const iconName = ins.type === 'alert' || ins.type === 'warning' ? 'alert' : ins.type === 'success' ? 'check' : 'info';
-                return `<div class="p-3 rounded-xl border border-[var(--border)] flex gap-2.5 items-start" style="border-left: 3px solid ${col}; background:color-mix(in srgb, ${col} 5%, var(--background))"><span class="mt-0.5 shrink-0" style="color:${col}">${ic(iconName, 'w-4 h-4')}</span><div><div class="text-xs font-bold">${escapeHtml(ins.title)}</div><p class="text-[11px] text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${escapeHtml(ins.detail)}</p></div></div>`;
-              }).join('')}
+          ${setsOpen ? `
+            <div class="p-4 sm:p-5 border-t border-[var(--border)]/70 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
+                  ${PERIOD_PILLS.map(pp => `<button type="button" data-sets-period="${pp.id}" class="px-2 py-1 rounded-md ${setsPeriod === pp.id ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${setsPeriod === pp.id ? 'background:#0284c7' : ''}">${pp.label}</button>`).join('')}
+                </div>
+                <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
+                  <button type="button" data-toggle-direct-sets="0" class="px-2 py-1 rounded-md ${!state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${!state.directSetsOnly ? 'background:var(--accent)' : ''}">含協同 (×0.35)</button>
+                  <button type="button" data-toggle-direct-sets="1" class="px-2 py-1 rounded-md ${state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.directSetsOnly ? 'background:#059669' : ''}">僅直接組</button>
+                </div>
+              </div>
+
+              ${setsPeriod === 'custom' ? `
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <input type="date" id="sets-custom-start" value="${escapeHtml(state.setsCustomStart || setsBounds.startISO)}" class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+                  <span class="text-[var(--muted-foreground)]">至</span>
+                  <input type="date" id="sets-custom-end" value="${escapeHtml(state.setsCustomEnd || setsBounds.endISO)}" class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+                </div>
+              ` : ''}
+
+              ${setsPeriod === '7d' && insights.length ? `
+                <div class="space-y-2">
+                  ${insights.slice(0, 3).map(ins => {
+                    const col = ins.type === 'alert' ? '#e11d48' : ins.type === 'warning' ? '#d97706' : ins.type === 'success' ? '#059669' : '#0284c7';
+                    const iconName = ins.type === 'alert' || ins.type === 'warning' ? 'alert' : ins.type === 'success' ? 'check' : 'info';
+                    return `<div class="p-3 rounded-xl border border-[var(--border)] flex gap-2.5 items-start" style="border-left: 3px solid ${col}; background:color-mix(in srgb, ${col} 5%, var(--background))"><span class="mt-0.5 shrink-0" style="color:${col}">${ic(iconName, 'w-4 h-4')}</span><div><div class="text-xs font-bold">${escapeHtml(ins.title)}</div><p class="text-[11px] text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${escapeHtml(ins.detail)}</p></div></div>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+
+              <div class="grid sm:grid-cols-2 gap-2">
+                ${['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].map(id => {
+                  const d = deficits.find(x => x.id === id);
+                  if (!d) return '';
+                  const rec = Number.isFinite(recovery[id]) ? recovery[id] : 100;
+                  const days = lastTrainedDays[id];
+                  const winTotal = Math.round((winEffSets[id] || 0) * 10) / 10;
+                  const weeklyAvg = Math.round((winTotal / Math.max(0.2, setsBounds.weeks)) * 10) / 10;
+                  const showVal = setsPeriod === '7d' ? d.done : weeklyAvg;
+                  const setPct = d.target > 0 ? Math.round((showVal / d.target) * 100) : 0;
+                  const barW = showVal > 0 ? Math.max(4, Math.min(100, setPct)) : 0;
+                  const over = showVal > d.target;
+                  const recColor = rec >= 85 ? '#059669' : rec < 45 ? '#e11d48' : '#d97706';
+                  const dayTxt = days >= 99 ? '未練' : days === 0 ? '今日' : `${days}天前`;
+                  return `<button type="button" data-muscle-breakdown="${id}:7d" class="w-full text-left p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-bold flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${d.color}"></span>${d.name}</span>
+                      <span class="text-[11px] text-[var(--muted-foreground)] flex items-center gap-1"><span>${dayTxt}</span><span class="font-bold" style="color:var(--accent)">明細 ›</span></span>
+                    </div>
+                    <div class="space-y-0.5">
+                      <div class="flex justify-between gap-2 text-[11px]">
+                        <span class="text-[var(--muted-foreground)]">${setsPeriod === '7d' ? '正式組 / 目標' : `累計 ${winTotal}組 · 週均`}</span>
+                        <span class="font-mono font-bold">${showVal}/${d.target}${over ? ' 超' : ''}</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${barW}%; background:${d.color}"></div></div>
+                    </div>
+                    <div class="space-y-0.5">
+                      <div class="flex justify-between gap-2 text-[11px]"><span class="text-[var(--muted-foreground)]">恢復度</span><span class="font-mono font-bold" style="color:${recColor}">${rec}%</span></div>
+                      <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(0, Math.min(100, rec))}%; background:${recColor}"></div></div>
+                    </div>
+                  </button>`;
+                }).join('')}
+              </div>
             </div>
           ` : ''}
-
-          <div class="grid sm:grid-cols-2 gap-2">
-            ${['chest', 'back', 'shoulders', 'arms', 'legs', 'core'].map(id => {
-              const d = deficits.find(x => x.id === id);
-              if (!d) return '';
-              const rec = Number.isFinite(recovery[id]) ? recovery[id] : 100;
-              const days = lastTrainedDays[id];
-              const setPct = Math.round(d.ratio * 100);
-              const barW = d.done > 0 ? Math.max(4, Math.min(100, setPct)) : 0;
-              const over = d.done > d.target;
-              const recColor = rec >= 85 ? '#059669' : rec < 45 ? '#e11d48' : '#d97706';
-              const dayTxt = days >= 99 ? '未練' : days === 0 ? '今日' : `${days}天前`;
-              return `<button type="button" data-muscle-breakdown="${id}:7d" class="w-full text-left p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors space-y-1.5">
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-bold flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${d.color}"></span>${d.name}</span>
-                  <span class="text-[11px] text-[var(--muted-foreground)] flex items-center gap-1"><span>${dayTxt}</span><span class="font-bold" style="color:var(--accent)">明細 ›</span></span>
-                </div>
-                <div class="space-y-0.5">
-                  <div class="flex justify-between gap-2 text-[11px]"><span class="text-[var(--muted-foreground)]">正式組 / 目標</span><span class="font-mono font-bold">${d.done}/${d.target}${over ? ' 超' : ''}</span></div>
-                  <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${barW}%; background:${d.color}"></div></div>
-                </div>
-                <div class="space-y-0.5">
-                  <div class="flex justify-between gap-2 text-[11px]"><span class="text-[var(--muted-foreground)]">恢復度</span><span class="font-mono font-bold" style="color:${recColor}">${rec}%</span></div>
-                  <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(0, Math.min(100, rec))}%; background:${recColor}"></div></div>
-                </div>
-              </button>`;
-            }).join('')}
-          </div>
         </section>
       </div>
 
-      <!-- 2. 4-PAIR PUSH / PULL & ANTAGONIST BALANCE RATIO -->
-      <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
-        <div>
-          <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('scale', 'w-4 h-4 text-[#0284c7]')}推拉與拮抗肌群平衡（近 28 天）</h3>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">綠＝落在兩條實線理想區間、琥珀＝略偏、紅＝明顯偏離。</p>
-        </div>
-        <div class="grid md:grid-cols-2 gap-3">
-          ${balances.map(b => `
-            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
-              <div class="flex items-start justify-between gap-2">
-                <span class="font-bold leading-snug">${b.leftLabel} vs ${b.rightLabel}</span>
-                <span class="px-2 py-0.5 rounded font-bold shrink-0" style="background:color-mix(in srgb, ${b.color} 15%, transparent); color:${b.color}">${b.badge}</span>
+      <!-- 2. COLLAPSIBLE MULTI-PERIOD PUSH / PULL & ANTAGONIST BALANCE RATIO -->
+      <section class="surface-card rounded-2xl overflow-hidden">
+        <button type="button" data-toggle-balance-card="1" class="w-full p-4 sm:px-5 flex items-center justify-between gap-2 text-left hover:bg-[var(--secondary)]/30 transition-colors">
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('scale', 'w-4 h-4 text-[#0284c7]')}推拉與拮抗肌群平衡（${escapeHtml(balBounds.label)}）</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">綠＝落在兩條實線理想區間、琥珀＝略偏、紅＝明顯偏離。</p>
+          </div>
+          <span class="text-xs font-bold text-[var(--muted-foreground)] flex items-center gap-0.5 shrink-0 whitespace-nowrap">${balOpen ? '收起' : '展開'}<span class="transition-transform ${balOpen ? 'rotate-180' : ''}">${ic('chevDown', 'w-3.5 h-3.5')}</span></span>
+        </button>
+
+        ${balOpen ? `
+          <div class="p-4 sm:p-5 border-t border-[var(--border)]/70 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
+                ${PERIOD_PILLS.map(pp => `<button type="button" data-bal-period="${pp.id}" class="px-2 py-1 rounded-md ${balPeriod === pp.id ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${balPeriod === pp.id ? 'background:#0284c7' : ''}">${pp.label}</button>`).join('')}
               </div>
-              <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--muted-foreground)]">
-                <span class="font-bold text-[var(--foreground)]">${b.a} : ${b.b} 組</span>
-                <span>現況 ${b.ratioText} · 理想 ${b.idealText}</span>
-              </div>
-              <div class="relative w-full h-3 rounded-full overflow-hidden bg-[var(--secondary)]">
-                ${b.status === 'empty' ? '' : `
-                  <div class="absolute inset-y-0 left-0" style="width:${b.leftPct}%; background:var(--accent)"></div>
-                  <div class="absolute inset-y-0" style="left:${b.leftPct}%; width:${100 - b.leftPct}%; background:#059669"></div>
-                `}
-                <div class="absolute inset-y-0 pointer-events-none" style="left:${b.bandLeft}%; width:${Math.max(b.bandWidth, 1.5)}%; background:color-mix(in srgb, var(--foreground) 12%, transparent); border-left:2px solid var(--foreground); border-right:2px solid var(--foreground)" title="理想區間"></div>
-              </div>
-              <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(b.tip)}</p>
+              ${balPeriod === 'custom' ? `
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <input type="date" id="bal-custom-start" value="${escapeHtml(state.balanceCustomStart || balBounds.startISO)}" class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+                  <span class="text-[var(--muted-foreground)]">至</span>
+                  <input type="date" id="bal-custom-end" value="${escapeHtml(state.balanceCustomEnd || balBounds.endISO)}" class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+                </div>
+              ` : ''}
             </div>
-          `).join('')}
-        </div>
+            <div class="grid md:grid-cols-2 gap-3">
+              ${balances.map(b => `
+                <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="font-bold leading-snug">${b.leftLabel} vs ${b.rightLabel}</span>
+                    <span class="px-2 py-0.5 rounded font-bold shrink-0" style="background:color-mix(in srgb, ${b.color} 15%, transparent); color:${b.color}">${b.badge}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--muted-foreground)]">
+                    <span class="font-bold text-[var(--foreground)]">${b.a} : ${b.b} 組</span>
+                    <span>現況 ${b.ratioText} · 理想 ${b.idealText}</span>
+                  </div>
+                  <div class="relative w-full h-3 rounded-full overflow-hidden bg-[var(--secondary)]">
+                    ${b.status === 'empty' ? '' : `
+                      <div class="absolute inset-y-0 left-0" style="width:${b.leftPct}%; background:var(--accent)"></div>
+                      <div class="absolute inset-y-0" style="left:${b.leftPct}%; width:${100 - b.leftPct}%; background:#059669"></div>
+                    `}
+                    <div class="absolute inset-y-0 pointer-events-none" style="left:${b.bandLeft}%; width:${Math.max(b.bandWidth, 1.5)}%; background:color-mix(in srgb, var(--foreground) 12%, transparent); border-left:2px solid var(--foreground); border-right:2px solid var(--foreground)" title="理想區間"></div>
+                  </div>
+                  <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(b.tip)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
       </section>
 
       <!-- 3. COLLAPSIBLE PHYSIOLOGICAL TOOLS (iOS Health / Garmin & Karvonen HR) -->
@@ -697,26 +763,37 @@ function renderSummaryTab() {
         `}
       </section>
 
-      <!-- Collapsible Deep Charts (Annual Heatmap + Period Muscle Share) -->
-      <details class="surface-card rounded-2xl p-4">
-        <summary style="list-style:none" class="cursor-pointer flex items-center justify-between gap-2 text-sm font-bold">
-          <span>年度打卡熱力圖與期間部位佔比</span>
-          <span class="text-xs text-[var(--muted-foreground)]">展開 ▾</span>
-        </summary>
-        <div class="pt-3 space-y-4">
-          ${renderAnnualHeatmapHTML(state.history)}
-          <div class="space-y-3 pt-2 border-t border-[var(--border)]">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-bold">期間各部位正式組數佔比（點擊看來源明細）</div>
-              <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold shrink-0">
-                <button type="button" data-toggle-direct-sets="0" class="px-2 py-1 rounded-md ${!state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${!state.directSetsOnly ? 'background:var(--accent)' : ''}">含協同</button>
-                <button type="button" data-toggle-direct-sets="1" class="px-2 py-1 rounded-md ${state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.directSetsOnly ? 'background:#059669' : ''}">僅直接組</button>
-              </div>
-            </div>
-            ${renderMuscleShareHTML(mEffSets, workoutCount)}
+      <!-- Persistent Collapsible Deep Charts (Never collapses when toggling direct sets) -->
+      <section class="surface-card rounded-2xl overflow-hidden">
+        <button type="button" data-toggle-sum-deep="1" class="w-full p-4 flex items-center justify-between gap-2 text-left hover:bg-[var(--secondary)]/30 transition-colors">
+          <div class="min-w-0">
+            <div class="text-sm font-bold">近半年打卡熱力圖 ＋ 各部位正式組數佔比</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">熱力圖為近 26 週；部位佔比對應上方區間：${escapeHtml(bounds.label)}</div>
           </div>
-        </div>
-      </details>
+          <span class="text-xs font-bold text-[var(--muted-foreground)] flex items-center gap-0.5 shrink-0 whitespace-nowrap">${state.sumDeepOpen ? '收起' : '展開'}<span class="transition-transform ${state.sumDeepOpen ? 'rotate-180' : ''}">${ic('chevDown', 'w-3.5 h-3.5')}</span></span>
+        </button>
+        ${state.sumDeepOpen ? `
+          <div class="p-4 border-t border-[var(--border)]/70 space-y-4">
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">近半年打卡熱力圖（固定近 26 週）</div>
+              ${renderAnnualHeatmapHTML(state.history)}
+            </div>
+            <div class="space-y-3 pt-3 border-t border-[var(--border)]">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold">各部位正式組數佔比（${escapeHtml(bounds.label)}）</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">點擊下方任一部位可看來源明細</div>
+                </div>
+                <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold shrink-0">
+                  <button type="button" data-toggle-direct-sets="0" class="px-2 py-1 rounded-md ${!state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${!state.directSetsOnly ? 'background:var(--accent)' : ''}">含協同</button>
+                  <button type="button" data-toggle-direct-sets="1" class="px-2 py-1 rounded-md ${state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.directSetsOnly ? 'background:#059669' : ''}">僅直接組</button>
+                </div>
+              </div>
+              ${renderMuscleShareHTML(mEffSets, workoutCount)}
+            </div>
+          </div>
+        ` : ''}
+      </section>
     </div>
   `;
 }
@@ -1091,6 +1168,16 @@ function renderStudioTab() {
             <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0">
               <button id="studio-unit-kg" type="button" class="px-2.5 py-1 rounded-md font-mono text-xs font-bold ${state.volumeUnit === 'kg' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.volumeUnit === 'kg' ? 'background:var(--accent)' : ''}">kg</button>
               <button id="studio-unit-lbs" type="button" class="px-2.5 py-1 rounded-md font-mono text-xs font-bold ${state.volumeUnit === 'lbs' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.volumeUnit === 'lbs' ? 'background:var(--accent)' : ''}">lbs</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold">訓練頁今日推薦模式</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">預設依恢復度動態組出 18–22 組（優先啞鈴／徒手），亦可改回固定課表範本</div>
+            </div>
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0">
+              <button type="button" data-set-smart-mode="dynamic" class="px-2.5 py-1 rounded-md text-xs font-bold ${(state.smartRecMode || 'dynamic') !== 'template' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${(state.smartRecMode || 'dynamic') !== 'template' ? 'background:var(--accent)' : ''}">動態組課</button>
+              <button type="button" data-set-smart-mode="template" class="px-2.5 py-1 rounded-md text-xs font-bold ${state.smartRecMode === 'template' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.smartRecMode === 'template' ? 'background:var(--accent)' : ''}">課表範本</button>
             </div>
           </div>
           <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs">

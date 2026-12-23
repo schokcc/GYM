@@ -244,7 +244,15 @@ assert(modalsSrc.includes('const PICKER_SUBMUSCLES =') && modalsSrc.includes('pk
 assert(modalsSrc.includes('function openZoneExercisesModal') && modalsSrc.includes('zone-reverse-bar'), 'modals.js should expose 29-zone anatomy reverse-lookup modal');
 assert(trainSrc.includes(':pin') && code['js/engine/analytics.js'].includes("effUnit === 'pin'"), 'pin-stack unit (格) should be supported and excluded from kg 1RM/tonnage');
 
-console.log(`✅ GrowLab v12.4.0 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
+// 12. v12.5 Zero-Flash Picker, Dynamic Smart Workout (Plan A), Persistent Deep Charts & Multi-Period Coach Diagnostics
+const syncSrc = fs.readFileSync('js/engine/sync.js', 'utf8');
+assert(syncSrc.includes('function buildDynamicSmartWorkout'), 'sync.js should expose buildDynamicSmartWorkout');
+assert(modalsSrc.includes('id="pk-body-host"') && modalsSrc.includes('flex flex-wrap items-center gap-1'), 'modals.js picker should update in-place without modal flash and wrap equipment pills');
+assert(coachStudioSrc.includes('data-toggle-sum-deep="1"') && coachStudioSrc.includes('近半年打卡熱力圖（固定近 26 週）'), 'Summary deep card should persist open state and label 26-week heatmap vs period bounds');
+assert(coachStudioSrc.includes('data-sets-period=') && coachStudioSrc.includes('data-bal-period=') && coachStudioSrc.includes('data-set-smart-mode='), 'Coach should support multi-period sets/balance + Studio smartRecMode switcher');
+assert(code['js/engine/analytics.js'].includes('function getDateRangeBounds'), 'analytics.js should expose getDateRangeBounds');
+
+console.log(`✅ GrowLab v12.5.0 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
 
 
 

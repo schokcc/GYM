@@ -464,6 +464,80 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
       openExerciseDetailModal(inspBtn.dataset.inspect);
       return;
     }
+    // 6. v12.5 Collapsible cards, Multi-Period selectors, Dynamic Smart Workout & Smart Rec Mode
+    if (t.closest('[data-toggle-smart-rec]')) {
+      state.smartRecOpen = !state.smartRecOpen;
+      render();
+      return;
+    }
+    if (t.closest('[data-smart-dyn-reroll]')) {
+      state.smartDynSeed = (state.smartDynSeed || 0) + 1;
+      render();
+      return;
+    }
+    if (t.closest('[data-smart-dyn-apply]') && typeof buildDynamicSmartWorkout === 'function') {
+      const dyn = buildDynamicSmartWorkout(state.smartDynSeed || 0);
+      if (dyn && dyn.items?.length) {
+        state.queue = dyn.items.map(it => {
+          const entry = createQueueEntry(it.ex);
+          while (entry.sets.length < it.sets) {
+            const last = entry.sets[entry.sets.length - 1] || { weight: it.ex.defaultWeight || 0, reps: it.ex.defaultReps || 10, type: 'N', done: false };
+            entry.sets.push({ ...last, done: false });
+          }
+          if (entry.sets.length > it.sets) entry.sets = entry.sets.slice(0, it.sets);
+          return entry;
+        });
+        state.sessionDate = formatDateISO(new Date());
+        state.smartRecOpen = false;
+        saveWorkoutDraft();
+        showToast(`已套用「${dyn.title}」（${dyn.items.length} 動作 · ${dyn.totalSets} 組）`, 'success');
+        render();
+      }
+      return;
+    }
+    const smModeBtn = t.closest('[data-set-smart-mode]');
+    if (smModeBtn) {
+      state.smartRecMode = smModeBtn.dataset.setSmartMode === 'template' ? 'template' : 'dynamic';
+      savePersisted();
+      showToast(state.smartRecMode === 'template' ? '已切換為「固定課表範本」推薦模式' : '已切換為「智慧動態組課（優先啞鈴／徒手）」模式', 'success');
+      render();
+      return;
+    }
+    if (t.closest('[data-toggle-sum-deep]')) {
+      state.sumDeepOpen = !state.sumDeepOpen;
+      render();
+      return;
+    }
+    if (t.closest('[data-toggle-sets-card]')) {
+      state.setsCardOpen = state.setsCardOpen === false ? true : false;
+      render();
+      return;
+    }
+    const setsPerBtn = t.closest('[data-sets-period]');
+    if (setsPerBtn) {
+      state.setsPeriod = setsPerBtn.dataset.setsPeriod;
+      render();
+      return;
+    }
+    if (t.closest('[data-toggle-balance-card]')) {
+      state.balanceCardOpen = state.balanceCardOpen === false ? true : false;
+      render();
+      return;
+    }
+    const balPerBtn = t.closest('[data-bal-period]');
+    if (balPerBtn) {
+      state.balancePeriod = balPerBtn.dataset.balPeriod;
+      render();
+      return;
+    }
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!el || !el.id) return;
+    if (el.id === 'sets-custom-start') { state.setsCustomStart = el.value; render(); }
+    else if (el.id === 'sets-custom-end') { state.setsCustomEnd = el.value; render(); }
+    else if (el.id === 'bal-custom-start') { state.balanceCustomStart = el.value; render(); }
+    else if (el.id === 'bal-custom-end') { state.balanceCustomEnd = el.value; render(); }
   });
 }
 

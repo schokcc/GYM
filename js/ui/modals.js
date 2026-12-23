@@ -3982,13 +3982,37 @@ function openExercisePickerModal(initialSub = 'exercises') {
     { id: 'hybrid', label: '混合體能' }
   ];
 
+  // Mount picker shell ONCE to eliminate full-modal flash on every filter/muscle tap!
+  openModal(`
+    <div class="picker-shell shadow-2xl fade-in">
+      <div class="px-3 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="pk-close" class="p-2 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        <div id="pk-sub-host" class="inline-flex p-0.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold"></div>
+        <span class="w-7"></span>
+      </div>
+      <div id="pk-body-host" class="flex-1 flex flex-col overflow-hidden" style="min-height:0"></div>
+      <div id="pk-footer-host" class="picker-footer"></div>
+    </div>
+  `);
+  const pkCloseBtn = document.getElementById('pk-close');
+  if (pkCloseBtn) pkCloseBtn.onclick = () => { closeModal(true); render(); };
+
   const paintPicker = () => {
+    const prevSide = document.querySelector('#pk-body-host .picker-sidebar');
+    const prevSideScroll = prevSide ? prevSide.scrollTop : 0;
     const activeGymName = state.activeGym || '';
     const queueIds = state.queue.map(q => q.id);
     const wholeSug = getWholeSessionSuggestions(state.queue, state.selectedAnchorId, pEquip);
     const antSet = new Set(wholeSug.antagonist.map(x => x.ex.id));
     const surSet = new Set(wholeSug.surrounding.map(x => x.ex.id));
     const maSet = new Set(wholeSug.multiAngle.map(x => x.ex.id));
+
+    const subHost = document.getElementById('pk-sub-host');
+    if (subHost) {
+      subHost.innerHTML = `
+        <button type="button" data-pk-sub="exercises" class="px-3.5 py-1.5 rounded-lg transition-all ${sub === 'exercises' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'exercises' ? 'background:var(--accent)' : ''}">動作庫 (${EXERCISES.length})</button>
+        <button type="button" data-pk-sub="templates" class="px-3.5 py-1.5 rounded-lg transition-all ${sub === 'templates' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'templates' ? 'background:var(--accent)' : ''}">課表庫 (${WORKOUT_TEMPLATES.length})</button>`;
+    }
 
     let bodyHTML = '';
     if (sub === 'exercises') {
@@ -4036,7 +4060,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
       }).slice(0, 64);
 
       bodyHTML = `
-        <div class="px-3 py-2 border-b border-[var(--border)] space-y-2 shrink-0 bg-[var(--card)]">
+        <div class="px-3 py-2 border-b border-[var(--border)] space-y-1.5 shrink-0 bg-[var(--card)]">
           <div class="flex items-center gap-1.5">
             <div class="relative flex-1 min-w-0">
               <span class="absolute top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" style="left:10px">${ic('search', 'w-3.5 h-3.5')}</span>
@@ -4054,15 +4078,16 @@ function openExercisePickerModal(initialSub = 'exercises') {
               </select>
             ` : ''}
           </div>
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <!-- Compact Multi-Row Wrapped Equipment Pills (Zero horizontal swiping) -->
+          <div class="flex flex-wrap items-center gap-1">
             ${EQ_PILLS.map(ep => `
-              <button type="button" data-pk-eq="${ep.id}" class="px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 transition-all ${pEquip === ep.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pEquip === ep.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${ep.name}</button>
+              <button type="button" data-pk-eq="${ep.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold border whitespace-nowrap transition-all ${pEquip === ep.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pEquip === ep.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${ep.name}</button>
             `).join('')}
           </div>
           ${subOpts ? `
-            <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
+            <div class="flex flex-wrap items-center gap-1 pt-0.5 border-t border-[var(--border)]/50">
               ${subOpts.map(so => `
-                <button type="button" data-pk-subm="${so.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border whitespace-nowrap shrink-0 transition-all ${pSubMuscle === so.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pSubMuscle === so.id ? 'background:#059669;border-color:#059669' : ''}">${so.label}</button>
+                <button type="button" data-pk-subm="${so.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold border whitespace-nowrap transition-all ${pSubMuscle === so.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pSubMuscle === so.id ? 'background:#059669;border-color:#059669' : ''}">${so.label}</button>
               `).join('')}
             </div>
           ` : ''}
@@ -4107,9 +4132,9 @@ function openExercisePickerModal(initialSub = 'exercises') {
     } else {
       const shownTpls = pTplCat === 'all' ? WORKOUT_TEMPLATES : WORKOUT_TEMPLATES.filter(t => t.cat === pTplCat);
       bodyHTML = `
-        <div class="px-3 py-2 border-b border-[var(--border)] flex items-center gap-1.5 overflow-x-auto shrink-0 bg-[var(--card)]">
+        <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center gap-1.5 shrink-0 bg-[var(--card)]">
           ${TPL_CATS.map(c => `
-            <button type="button" data-pk-tplcat="${c.id}" class="px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 transition-all ${pTplCat === c.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pTplCat === c.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${c.label}</button>
+            <button type="button" data-pk-tplcat="${c.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap transition-all ${pTplCat === c.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pTplCat === c.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${c.label}</button>
           `).join('')}
         </div>
         <div class="picker-main space-y-3">
@@ -4145,26 +4170,21 @@ function openExercisePickerModal(initialSub = 'exercises') {
       `;
     }
 
-    openModal(`
-      <div class="picker-shell shadow-2xl fade-in">
-        <div class="px-3 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
-          <button type="button" id="pk-close" class="p-2 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
-          <div class="inline-flex p-0.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold">
-            <button type="button" data-pk-sub="exercises" class="px-3.5 py-1.5 rounded-lg transition-all ${sub === 'exercises' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'exercises' ? 'background:var(--accent)' : ''}">動作庫 (${EXERCISES.length})</button>
-            <button type="button" data-pk-sub="templates" class="px-3.5 py-1.5 rounded-lg transition-all ${sub === 'templates' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${sub === 'templates' ? 'background:var(--accent)' : ''}">課表庫 (${WORKOUT_TEMPLATES.length})</button>
-          </div>
-          <span class="w-7"></span>
-        </div>
-        ${bodyHTML}
-        <div class="picker-footer">
-          <div class="text-xs font-bold">已選 <span class="font-mono text-sm" style="color:#10b981">${state.queue.length}</span> 個動作</div>
-          <button type="button" id="pk-done" class="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '完成並回到開練 ▶' : '關閉'}</button>
-        </div>
-      </div>
-    `);
+    const bodyHost = document.getElementById('pk-body-host');
+    if (bodyHost) {
+      bodyHost.innerHTML = bodyHTML;
+      const newSide = bodyHost.querySelector('.picker-sidebar');
+      if (newSide && prevSideScroll) newSide.scrollTop = prevSideScroll;
+    }
+    const footerHost = document.getElementById('pk-footer-host');
+    if (footerHost) {
+      footerHost.innerHTML = `
+        <div class="text-xs font-bold">已選 <span class="font-mono text-sm" style="color:#10b981">${state.queue.length}</span> 個動作</div>
+        <button type="button" id="pk-done" class="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '完成並回到開練 ▶' : '關閉'}</button>`;
+    }
 
-    document.getElementById('pk-close').onclick = () => { closeModal(true); render(); };
-    document.getElementById('pk-done').onclick = () => { closeModal(true); render(); };
+    const doneBtn = document.getElementById('pk-done');
+    if (doneBtn) doneBtn.onclick = () => { closeModal(true); render(); };
     document.querySelectorAll('[data-pk-sub]').forEach(b => b.onclick = () => { sub = b.dataset.pkSub; paintPicker(); });
     document.querySelectorAll('[data-pk-muscle]').forEach(b => b.onclick = () => { pMuscle = b.dataset.pkMuscle; pSubMuscle = 'all'; paintPicker(); });
     document.querySelectorAll('[data-pk-subm]').forEach(b => b.onclick = () => { pSubMuscle = b.dataset.pkSubm; paintPicker(); });
