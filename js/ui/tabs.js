@@ -146,11 +146,7 @@ function bindQueueEvents() {
   document.querySelectorAll('[data-set-type]').forEach(b => b.onclick = () => { const [q, s] = b.dataset.setType.split(':').map(Number); toggleSetTypePicker(q, s); });
   document.querySelectorAll('[data-pick-set-type]').forEach(b => b.onclick = () => { const [q, s, t] = b.dataset.pickSetType.split(':'); setSetType(Number(q), Number(s), t); });
   document.querySelectorAll('[data-close-set-picker]').forEach(b => b.onclick = () => { state.openSetTypePicker = null; render(); });
-  document.querySelectorAll('[data-set-done]').forEach(b => b.onclick = () => { state.activeSetStepper = null; const [q, s] = b.dataset.setDone.split(':').map(Number); toggleSetDone(q, s); });
-  document.querySelectorAll('[data-open-step]').forEach(inp => inp.addEventListener('focus', () => {
-    const key = inp.dataset.openStep;
-    if (state.activeSetStepper !== key) { state.activeSetStepper = key; render(); }
-  }));
+  document.querySelectorAll('[data-set-done]').forEach(b => b.onclick = () => { const [q, s] = b.dataset.setDone.split(':').map(Number); toggleSetDone(q, s); });
   document.querySelectorAll('[data-set-weight]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setWeight.split(':').map(Number); updateSetWeightCascade(q, s, inp.value, true); });
   document.querySelectorAll('[data-set-zone]').forEach(sel => sel.onchange = () => { const [q, s] = sel.dataset.setZone.split(':').map(Number); if (state.queue[q]?.sets?.[s]) { state.queue[q].sets[s].zone = Math.max(1, Math.min(5, Number(sel.value) || 2)); saveWorkoutDraft(); } });
   document.querySelectorAll('[data-set-reps]').forEach(inp => inp.onchange = () => { const [q, s] = inp.dataset.setReps.split(':').map(Number); updateSetRepsCascade(q, s, inp.value, true); });
@@ -187,7 +183,7 @@ function bindQueueEvents() {
     const [q, s, dir] = b.dataset.stepWeight.split(':').map(Number);
     const item = state.queue[q]; const st = item?.sets?.[s]; if (!st) return;
     const u = item.weightUnit || 'kg';
-    const step = u === 'lbs' ? 5 : 2.5;
+    const step = u === 'lbs' ? 2 : 1;
     const curDisp = Number(fmtWeight(st.weight, u)) || 0;
     const nextDisp = curDisp + dir * step;
     updateSetWeightCascade(q, s, String(nextDisp), true);
@@ -261,16 +257,16 @@ function renderHeaderGymSelector() {
   if (wrap.dataset.gymKey === gymKey) return;
   wrap.dataset.gymKey = gymKey;
   const isAct = Boolean(state.activeGym);
-  const activeLabel = isAct ? (getGymPreset(state.activeGym)?.shortName || state.activeGym) : '分店：全部';
+  const activeLabel = isAct ? (getGymPreset(state.activeGym)?.shortName || state.activeGym) : '場館：全部';
   wrap.innerHTML = `
-    <div class="relative flex items-center justify-between gap-1.5 h-9 px-2.5 rounded-xl border transition-colors min-w-0 w-full overflow-hidden cursor-pointer ${isAct ? 'border-[#059669]/60 text-[#059669]' : 'btn-ghost'}" style="${isAct ? 'background:color-mix(in srgb, #059669 10%, var(--card))' : ''}" title="切換目前所在分店，全站自動依分店器械推薦與篩選">
+    <div class="relative flex items-center justify-between gap-1.5 h-9 px-2.5 rounded-xl border transition-colors min-w-0 w-full overflow-hidden cursor-pointer ${isAct ? 'border-[#059669]/60 text-[#059669]' : 'btn-ghost'}" style="${isAct ? 'background:color-mix(in srgb, #059669 10%, var(--card))' : ''}" title="切換目前所在場館，全站自動依場館器械推薦與篩選">
       <span class="flex items-center gap-1.5 min-w-0">
         <span class="shrink-0 ${isAct ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${ic('building', 'w-3.5 h-3.5')}</span>
         <span class="font-bold text-xs truncate">${escapeHtml(activeLabel)}</span>
       </span>
       <span class="shrink-0 ${isAct ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${ic('chevDown', 'w-3.5 h-3.5')}</span>
-      <select id="hdr-active-gym-select" data-gym-count="${gyms.length}" aria-label="切換訓練分店" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-        <option value="" ${!isAct ? 'selected' : ''} style="color:#0f172a; background:#ffffff">分店：全部</option>
+      <select id="hdr-active-gym-select" data-gym-count="${gyms.length}" aria-label="切換訓練場館" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+        <option value="" ${!isAct ? 'selected' : ''} style="color:#0f172a; background:#ffffff">場館：全部</option>
         ${gyms.map(g => {
           const preset = getGymPreset(g);
           const label = preset ? preset.shortName : g;
@@ -430,6 +426,44 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
       render();
       return;
     }
+    const zoneExBtn = t.closest('[data-open-zone-ex]');
+    if (zoneExBtn && typeof openZoneExercisesModal === 'function') {
+      openZoneExercisesModal(zoneExBtn.dataset.openZoneEx, false);
+      return;
+    }
+    const pStBtn = t.closest('[data-posture-start-stretch]');
+    if (pStBtn && typeof POSTURE_CONCERNS !== 'undefined' && typeof openGuidedStretchPlayer === 'function') {
+      const pc = POSTURE_CONCERNS.find(x => x.id === pStBtn.dataset.postureStartStretch);
+      if (pc && pc.stretchIds?.length) {
+        const steps = pc.stretchIds.map(id => STRETCH_MAP[id]).filter(Boolean).map(st => ({ id: st.id, sec: st.defaultSec || 40 }));
+        openGuidedStretchPlayer({ id: 'posture_' + pc.id, title: pc.title + ' · 放鬆跟練', minutes: Math.max(3, Math.round(steps.reduce((s, x) => s + x.sec, 0) / 60)), steps });
+      }
+      return;
+    }
+    const pExBtn = t.closest('[data-posture-add-ex]');
+    if (pExBtn && typeof POSTURE_CONCERNS !== 'undefined') {
+      const pc = POSTURE_CONCERNS.find(x => x.id === pExBtn.dataset.postureAddEx);
+      if (pc && pc.exerciseIds?.length) {
+        let added = 0;
+        pc.exerciseIds.forEach(id => {
+          if (EX_MAP[id] && !state.queue.some(q => q.id === id)) {
+            state.queue.push(createQueueEntry(EX_MAP[id]));
+            added++;
+          }
+        });
+        saveWorkoutDraft();
+        state.tab = 'train';
+        state._resetScroll = true;
+        showToast(added > 0 ? `已加入 ${added} 項「${pc.title}」啟動強化動作` : '相關強化動作已在今日課表中', 'success');
+        render();
+      }
+      return;
+    }
+    const inspBtn = t.closest('[data-inspect]');
+    if (inspBtn && state.tab === 'stretch' && typeof openExerciseDetailModal === 'function') {
+      openExerciseDetailModal(inspBtn.dataset.inspect);
+      return;
+    }
   });
 }
 
@@ -472,7 +506,7 @@ function render() {
   }
 
   if (state.tab === 'plan') { state.tab = 'train'; }
-  if (state.tab === 'summary') { state.tab = 'coach'; state.coachSubTab = 'progress'; }
+  if (state.tab === 'summary') { state.tab = 'coach'; state.coachSubTab = 'logs'; }
   applyTheme(state.theme);
   saveWorkoutDraft();
 

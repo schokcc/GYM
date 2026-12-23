@@ -134,7 +134,7 @@ function renderFocusWorkoutOverlay() {
   const isCardio = isCardioEx(ex);
   const isBW = isBodyweightLoadEx(ex);
   const u = item.weightUnit || 'kg';
-  const weightStep = u === 'lbs' ? 5 : 2.5;
+  const weightStep = u === 'lbs' ? 2 : 1;
   const repStep = item.unit === '秒' ? 5 : 1;
   const curVar = getVariantObj(ex.id, item.variantId);
   const specsStr = formatVariantSpecs(curVar);
@@ -225,7 +225,9 @@ function renderFocusWorkoutOverlay() {
               </div>
               <h1 class="text-base sm:text-lg font-bold mt-1 leading-snug">${escapeHtml(ex.name)}</h1>
               <div class="text-xs mt-0.5 flex items-center gap-2 flex-wrap" style="color:var(--muted-foreground)">
-                ${stats.bestSet ? `<span class="font-mono font-bold" style="color:var(--accent)">最佳 ${fmtWeight(stats.bestSet.effectiveLoadKg || stats.bestSet.weight, u)}${u} × ${stats.bestSet.reps}</span>` : '<span>首次紀錄</span>'}
+                ${u === 'pin' ? `<span class="px-1.5 py-0.5 rounded font-mono text-[11px]" style="background:var(--secondary)">插銷格數 · 不計1RM</span>`
+                  : stats.bestSet ? `<span class="font-mono font-bold" style="color:var(--accent)">最佳 ${fmtWeight(stats.bestSet.effectiveLoadKg || stats.bestSet.weight, u)}${fmtUnitLabel(u)} × ${stats.bestSet.reps}</span>`
+                  : '<span>首次紀錄</span>'}
                 ${specsStr ? `<span class="truncate">· ${escapeHtml(specsStr)}</span>` : ''}
               </div>
             </div>

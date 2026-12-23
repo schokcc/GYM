@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '12.2.0';
+const APP_VERSION = '12.4.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -193,14 +193,19 @@ function applyTheme(themeId) {
 
 // --- UNIT CONVERSION, BODYWEIGHT LOAD & WORKING SET UTILITIES ---
 const KG_TO_LBS = 2.20462;
+function fmtUnitLabel(u) {
+  return u === 'pin' ? '格' : (u || 'kg');
+}
 function fmtWeight(kgVal, unit = 'kg') {
   const n = Number(kgVal) || 0;
   if (n === 0) return 0;
+  if (unit === 'pin') return Math.round(n * 2) / 2;
   return unit === 'lbs' ? Math.round(n * KG_TO_LBS * 2) / 2 : Math.round(n * 2) / 2;
 }
 function inputToKg(displayVal, unit = 'kg', allowNegative = false) {
   let n = Number(displayVal) || 0;
   if (!allowNegative) n = Math.max(0, n);
+  if (unit === 'pin') return Math.round(n * 2) / 2;
   return unit === 'lbs' ? Math.round((n / KG_TO_LBS) * 100) / 100 : Math.round(n * 100) / 100;
 }
 function fmtVolume(kgVol, unit = state.volumeUnit) {
@@ -227,8 +232,10 @@ function getLatestBodyweightKg() {
   return Number(sorted[0].weightKg) || 0;
 }
 
-function getEffectiveSetLoadKg(ex, setObj) {
+function getEffectiveSetLoadKg(ex, setObj, weightUnit = null) {
   if (isCardioEx(ex)) return 0;
+  const effUnit = weightUnit || setObj?.weightUnit || null;
+  if (effUnit === 'pin') return 0; // Pin-stack slots (格) are machine-specific and never pollute kg tonnage / 1RM
   const w = Number(setObj?.weight) || 0;
   if (setObj?.unit === '秒' || setObj?.unit === '分' || ex?.unit === '秒' || ex?.unit === '分') return 0;
   if (isBodyweightLoadEx(ex)) {
@@ -252,6 +259,34 @@ function getEffectiveSetLoadKg(ex, setObj) {
   }
   const mult = (typeof state !== 'undefined' && ex?.id && state.unilateralModeByEx?.[ex.id] === 'per_side') ? 2 : 1;
   return Math.max(0, w * mult);
+}
+
+function getExercisesByAnatomyZone(zoneId) {
+  if (!zoneId || typeof mapMuscleNamesToZones !== 'function') return { primary: [], secondary: [] };
+  const primary = [], secondary = [];
+  (EXERCISES || []).forEach(ex => {
+    const pZones = mapMuscleNamesToZones(ex.primaryMuscles || []);
+    if (pZones.includes(zoneId)) { primary.push(ex); return; }
+    const sZones = mapMuscleNamesToZones(ex.secondaryMuscles || []);
+    if (sZones.includes(zoneId)) secondary.push(ex);
+  });
+  return { primary, secondary };
+}
+
+function getComparableExercises(exId) {
+  const ex = EX_MAP[exId];
+  if (!ex) return [];
+  const seen = new Set([exId]);
+  const out = [];
+  const push = (id) => {
+    if (!id || seen.has(id) || !EX_MAP[id]) return;
+    seen.add(id);
+    out.push(EX_MAP[id]);
+  };
+  (ex.concepts?.multiAngle || []).forEach(push);
+  (EXERCISES || []).filter(c => c.id !== exId && c.muscle === ex.muscle && c.type === ex.type && c.equipment !== ex.equipment).forEach(c => push(c.id));
+  (EXERCISES || []).filter(c => c.id !== exId && c.muscle === ex.muscle).forEach(c => push(c.id));
+  return out.slice(0, 14);
 }
 
 // Effective working sets: every non-warmup set (N / D / F) — simple, intuitive, zero RIR friction!
@@ -641,7 +676,7 @@ function getExerciseHistoryStats(exId, variantId = null) {
   let bestSet = null, best1RM = 0, bestDate = null, bestRepsOnly = null;
   pool.forEach(({ date, item }) => {
     (item.sets || []).forEach(s => {
-      const loadKg = getEffectiveSetLoadKg(ex, s);
+      const loadKg = getEffectiveSetLoadKg(ex, s, item.weightUnit);
       if (loadKg > 0 && s.unit !== '秒' && s.unit !== '分') {
         const e1 = calcEpley1RM(loadKg, s.reps);
         if (e1 > best1RM) { best1RM = e1; bestSet = { ...s, effectiveLoadKg: loadKg }; bestDate = date; }
@@ -1406,7 +1441,7 @@ function getExerciseProgressionSeries(exId, variantId = null) {
     if (!found || !found.sets?.length) return;
     let best1RM = 0, topW = 0, topR = 0, vol = 0;
     found.sets.forEach(s => {
-      const loadKg = getEffectiveSetLoadKg(ex, s), r = Number(s.reps) || 0;
+      const loadKg = getEffectiveSetLoadKg(ex, s, found.weightUnit), r = Number(s.reps) || 0;
       if (loadKg > 0 && s.unit !== '秒') {
         const e1 = calcEpley1RM(loadKg, r);
         if (e1 > best1RM) { best1RM = e1; topW = loadKg; topR = r; }

@@ -421,9 +421,10 @@ function renderStretchTab() {
 
   return `
     <div class="space-y-4 fade-in">
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl surface-card border border-[var(--border)]">
-        <button data-st-tab="library" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${state.stretchSubTab === 'library' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'library' ? 'background:#059669' : ''}">動作庫 (${STRETCHES.length})</button>
-        <button data-st-tab="plans" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${state.stretchSubTab === 'plans' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'plans' ? 'background:#059669' : ''}">推介計劃 (${STRETCH_PLANS.length})</button>
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl surface-card border border-[var(--border)]">
+        <button data-st-tab="library" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${state.stretchSubTab === 'library' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'library' ? 'background:#059669' : ''}">動作庫 (${STRETCHES.length})</button>
+        <button data-st-tab="plans" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${state.stretchSubTab === 'plans' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'plans' ? 'background:#059669' : ''}">推介計劃 (${STRETCH_PLANS.length})</button>
+        <button data-st-tab="posture" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${state.stretchSubTab === 'posture' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'posture' ? 'background:#0284c7' : ''}">體態痛點 (${typeof POSTURE_CONCERNS !== 'undefined' ? POSTURE_CONCERNS.length : 0})</button>
       </div>
 
       ${rehabList.length ? `
@@ -441,7 +442,55 @@ function renderStretchTab() {
         </section>
       ` : ''}
 
-      ${state.stretchSubTab === 'plans' ? `
+      ${state.stretchSubTab === 'posture' ? `
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl border border-[#e11d48]/35 text-xs leading-relaxed flex items-start gap-2" style="background:color-mix(in srgb, #e11d48 7%, var(--card))">
+            <span class="text-[#e11d48] shrink-0 mt-0.5">${ic('shieldAlert', 'w-4 h-4')}</span>
+            <span class="text-[var(--muted-foreground)]"><strong class="text-[#e11d48]">安全紅旗提醒：</strong>以下為日常姿勢改善與運動控制指南，無法取代醫療診斷。若出現四肢麻木無力、夜間靜止劇痛、急性紅腫或外傷後卡鎖，請優先就醫檢查。</span>
+          </div>
+          <div class="grid md:grid-cols-2 gap-3.5">
+            ${(typeof POSTURE_CONCERNS !== 'undefined' ? POSTURE_CONCERNS : []).map(pc => {
+              const stItems = (pc.stretchIds || []).map(id => STRETCH_MAP[id]).filter(Boolean);
+              const exItems = (pc.exerciseIds || []).map(id => EX_MAP[id]).filter(Boolean);
+              return `
+                <article class="surface-card rounded-2xl p-4 flex flex-col justify-between gap-3" style="border-top: 3.5px solid ${pc.color}">
+                  <div class="space-y-2.5">
+                    <div>
+                      <h3 class="text-sm sm:text-base font-bold leading-snug" style="color:${pc.color}">${escapeHtml(pc.title)}</h3>
+                      <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(pc.subtitle)}</p>
+                    </div>
+                    <div class="space-y-1.5 text-xs">
+                      ${(pc.stages || []).map(sg => `
+                        <div class="p-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                          <div class="font-bold text-[var(--foreground)]">${escapeHtml(sg.step)}</div>
+                          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 leading-snug">${escapeHtml(sg.desc)}</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <div class="space-y-1.5 text-[11px]">
+                      <div class="font-bold text-[#059669]">放鬆伸展（點擊看圖解）：</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${stItems.map(st => `<button type="button" data-st-detail="${st.id}" class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[#059669]/40 hover:border-[#059669] text-[var(--foreground)] font-semibold">${escapeHtml(st.name)}</button>`).join('')}
+                      </div>
+                      <div class="font-bold pt-1" style="color:var(--accent)">啟動與強化動作（點擊看教學）：</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${exItems.map(ex => `<button type="button" data-inspect="${ex.id}" class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--foreground)] font-semibold">${escapeHtml(ex.name)}</button>`).join('')}
+                      </div>
+                    </div>
+                    <div class="p-2 rounded-lg text-[11px] text-[var(--muted-foreground)] bg-[var(--secondary)]/50 leading-snug">
+                      <strong>實證觀點：</strong>${escapeHtml(pc.evidence)}
+                    </div>
+                    <div class="text-[11px] text-[#e11d48] leading-snug">⚠ ${escapeHtml(pc.redFlag)}</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]">
+                    <button type="button" data-posture-start-stretch="${pc.id}" class="py-2 px-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1" style="background:#059669">${ic('play', 'w-3.5 h-3.5')}開始放鬆跟練</button>
+                    <button type="button" data-posture-add-ex="${pc.id}" class="py-2 px-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1" style="background:${pc.color}">${ic('plus', 'w-3.5 h-3.5')}加入強化動作</button>
+                  </div>
+                </article>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : state.stretchSubTab === 'plans' ? `
         ${(() => {
           const recSt = typeof getSmartStretchRecommendation === 'function' ? getSmartStretchRecommendation() : null;
           if (!recSt) return '';
@@ -488,31 +537,51 @@ function renderStretchTab() {
           `;
         })()}
       ` : `
-        <div class="space-y-2">
-          <div class="stretch-part-grid">${STRETCH_PARTS.map(p => `<button data-st-part="${p.id}" class="py-1.5 px-1 rounded-xl text-xs font-semibold border text-center truncate transition-all ${state.stretchPart === p.id ? 'text-white shadow-sm' : 'surface-card'}" style="${state.stretchPart === p.id ? `background:${p.color}; border-color:${p.color}` : ''}">${p.name}</button>`).join('')}</div>
+        <div class="space-y-2.5">
+          <!-- 1-Row Horizontal Prop Filter Pills -->
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-xs">
             ${[{ id: 'all', name: '全部方式', color: '#475569' }, { id: 'none', name: '純徒手', color: '#059669' }, ...STRETCH_PROPS].map(pr => {
               const on = pf === pr.id;
-              return `<button data-st-prop="${pr.id}" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all ${on ? 'text-white shadow-sm' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${on ? `background:${pr.color}; border-color:${pr.color}` : ''}">${pr.name}</button>`;
+              return `<button data-st-prop="${pr.id}" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all ${on ? 'text-white shadow-sm' : 'surface-card text-[var(--muted-foreground)]'}" style="${on ? `background:${pr.color}; border-color:${pr.color}` : ''}">${pr.name}</button>`;
             }).join('')}
           </div>
-        </div>
-        ${(() => {
-          const vis = state.stretchShowAll ? filteredStretches : filteredStretches.slice(0, 6);
-          return `
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              ${vis.map(st => {
-                const pc = STRETCH_PART_MAP[st.part]?.color || '#059669';
-                return `
-                  <article class="surface-card rounded-2xl p-3 flex flex-col justify-between gap-2.5 hover:shadow-md transition-shadow" style="border-left: 3.5px solid ${pc}">
-                    <div class="flex gap-2.5 items-center"><button data-st-detail="${st.id}" class="w-16 h-12 rounded-xl pose-stage border border-[var(--border)] shrink-0 overflow-hidden">${renderItemThumbHTML(st.id, st.pose, st.motion === 'flow' ? 0.35 : 0.9, 'bodyweight', pc)}</button><div class="min-w-0 flex-1"><span class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold" style="background:color-mix(in srgb, ${pc} 14%, transparent); color:${pc}">${STRETCH_PART_MAP[st.part]?.name}</span><button data-st-detail="${st.id}" class="text-sm font-bold text-left hover:underline block mt-0.5 truncate w-full">${escapeHtml(st.name)}</button><div class="text-xs text-[var(--muted-foreground)] font-mono">${formatStretchDose(st)} · ${st.level}</div></div></div>
-                    <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]"><span class="text-xs truncate flex items-center gap-1" style="color:${pc}">${ic('wind', 'w-3 h-3')}${escapeHtml(st.breathing)}</span><button data-st-detail="${st.id}" class="px-2.5 py-1 rounded-lg text-white text-xs font-semibold shrink-0 ml-2" style="background:${pc}">圖解計時</button></div>
-                  </article>`;
+
+          <!-- Dual-Column Stretch Library (Left Vertical Part Sidebar + Right Visual Grid) -->
+          <div class="stretch-dual-shell">
+            <nav class="stretch-dual-sidebar" aria-label="拉筋部位分類">
+              ${STRETCH_PARTS.map(p => {
+                const act = state.stretchPart === p.id;
+                const cnt = STRETCHES.filter(s => (p.id === 'all' || s.part === p.id) && (pf === 'all' || getStretchProp(s) === pf)).length;
+                return `<button type="button" data-st-part="${p.id}" class="picker-side-btn ${act ? 'active' : ''}">
+                  <span>${p.name}</span>
+                  <span style="font-size:10px; opacity:0.75; font-family:monospace">${cnt}</span>
+                </button>`;
               }).join('')}
+            </nav>
+            <div class="min-w-0 space-y-2.5">
+              ${filteredStretches.length === 0 ? `
+                <div class="surface-card rounded-2xl p-8 text-center text-xs text-[var(--muted-foreground)]">此部位與輔具條件下暫無動作</div>
+              ` : `
+                <div class="stretch-dual-grid">
+                  ${filteredStretches.map(st => {
+                    const pc = STRETCH_PART_MAP[st.part]?.color || '#059669';
+                    return `
+                      <article class="surface-card rounded-2xl p-2 flex flex-col justify-between gap-1.5 hover:shadow-md transition-shadow min-w-0 overflow-hidden" style="border-top: 2.5px solid ${pc}">
+                        <button type="button" data-st-detail="${st.id}" class="w-full h-24 rounded-xl pose-stage border border-[var(--border)] overflow-hidden relative flex items-center justify-center">
+                          ${renderItemThumbHTML(st.id, st.pose, st.motion === 'flow' ? 0.35 : 0.9, 'bodyweight', pc)}
+                        </button>
+                        <div class="px-0.5 space-y-0.5 min-w-0">
+                          <button type="button" data-st-detail="${st.id}" class="text-xs font-bold text-left hover:underline block leading-snug line-clamp-2 w-full">${escapeHtml(st.name)}</button>
+                          <div class="text-[10px] text-[var(--muted-foreground)] font-mono truncate">${formatStretchDose(st)} · ${st.level}</div>
+                        </div>
+                        <button type="button" data-st-detail="${st.id}" class="w-full py-1.5 rounded-lg text-white text-[11px] font-bold text-center" style="background:${pc}">圖解計時</button>
+                      </article>`;
+                  }).join('')}
+                </div>
+              `}
             </div>
-            ${filteredStretches.length > 6 ? `<button id="stretch-toggle-all" class="w-full py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${state.stretchShowAll ? '收起（只看前 6 項）' : `展開全部拉筋動作（還有 ${filteredStretches.length - 6} 項）`}</button>` : ''}
-          `;
-        })()}
+          </div>
+        </div>
       `}
     </div>
   `;

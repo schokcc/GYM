@@ -1159,6 +1159,7 @@ function openExerciseDetailModal(exId, asOverlay = false) {
           <h2 class="text-base sm:text-xl font-bold mt-1 tracking-tight leading-snug">${escapeHtml(ex.name)} <span class="text-xs sm:text-sm font-normal text-[var(--muted-foreground)]">${escapeHtml(ex.en)}</span></h2>
         </div>
         <div class="flex items-center gap-1 shrink-0">
+          ${!ex.isCustom ? `<button id="modal-compare-btn" title="與同肌群其他動作並排比較" class="px-2.5 py-2 rounded-xl border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold flex items-center gap-1 whitespace-nowrap">${ic('scale', 'w-3.5 h-3.5')}<span>比較同類</span></button>` : ''}
           <button id="modal-fav-btn" class="p-2 rounded-xl border border-[var(--border)] hover:bg-[var(--secondary)] ${isFav ? 'text-[#d97706]' : 'text-[var(--muted-foreground)]'}">${ic('star', 'w-4 h-4', isFav ? 'currentColor' : 'none')}</button>
           <button id="modal-close-btn" class="p-2 rounded-xl hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
         </div>
@@ -1252,9 +1253,11 @@ function openExerciseDetailModal(exId, asOverlay = false) {
             }).join('')}
           </div>
           <div id="detail-body-map" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2 max-w-md mx-auto">${renderAnatomicalBodyMap(primaryZones, secondaryZones, focusedZone, true)}</div>
+          <div id="zone-reverse-bar" class="hidden p-2.5 rounded-xl bg-[var(--card)] border border-[var(--accent)]/40 flex items-center justify-between gap-2 text-xs"></div>
           <div class="flex items-center justify-center gap-4 text-xs text-[var(--muted-foreground)]">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#f43f5e"></span>主要發力</span>
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#f59e0b"></span>次要協同</span>
+            <span class="text-[11px]">（點擊部位可反查動作）</span>
           </div>
         </section>
 
@@ -1340,14 +1343,32 @@ function openExerciseDetailModal(exId, asOverlay = false) {
 
   const mapBox = document.getElementById('detail-body-map');
   const lbl = document.getElementById('zone-focus-label');
+  const revBar = document.getElementById('zone-reverse-bar');
   const focusOn = (zId, label) => {
     focusedZone = focusedZone === zId ? null : zId;
     if (mapBox) mapBox.innerHTML = renderAnatomicalBodyMap(primaryZones, secondaryZones, focusedZone, true);
     if (lbl) lbl.textContent = focusedZone ? `已點亮：${label || ZONE_META[focusedZone]?.name}` : '自動標示前後分布';
+    if (revBar) {
+      if (focusedZone && typeof getExercisesByAnatomyZone === 'function') {
+        const res = getExercisesByAnatomyZone(focusedZone);
+        const zName = ZONE_META[focusedZone]?.name || label || focusedZone;
+        revBar.classList.remove('hidden');
+        revBar.innerHTML = `
+          <span class="min-w-0 truncate"><strong>${escapeHtml(zName)}</strong> · 主動 ${res.primary.length} · 協同 ${res.secondary.length}</span>
+          <button type="button" id="zone-rev-open" class="px-2.5 py-1 rounded-lg text-white font-bold shrink-0 whitespace-nowrap" style="background:var(--accent)">查看所有動作 →</button>`;
+        const openBtn = document.getElementById('zone-rev-open');
+        if (openBtn) openBtn.onclick = () => openZoneExercisesModal(focusedZone, true);
+      } else {
+        revBar.classList.add('hidden');
+      }
+    }
     if (mapBox) mapBox.querySelectorAll('[data-zone]').forEach(el => el.onclick = () => focusOn(el.getAttribute('data-zone'), ZONE_META[el.getAttribute('data-zone')]?.name));
   };
   document.querySelectorAll('[data-hl-zone]').forEach(b => b.onclick = () => { if (b.dataset.hlZone) focusOn(b.dataset.hlZone, b.dataset.hlName); });
   if (mapBox) mapBox.querySelectorAll('[data-zone]').forEach(el => el.onclick = () => focusOn(el.getAttribute('data-zone'), ZONE_META[el.getAttribute('data-zone')]?.name));
+
+  const cmpBtn = document.getElementById('modal-compare-btn');
+  if (cmpBtn) cmpBtn.onclick = () => openCompareExercisesModal(ex.id, null, asOverlay);
 
   document.getElementById('modal-save-cue').onclick = () => {
     setExerciseNote(ex.id, document.getElementById('modal-cue-input').value);
@@ -3892,9 +3913,53 @@ function openMuscleSetBreakdownModal(muscleId, scope = '7d') {
 // =========================================================================
 // v12.1 FULL-SCREEN DUAL-COLUMN EXERCISE & TEMPLATE PICKER (IMG_3763 UX)
 // =========================================================================
+const PICKER_SUBMUSCLES = {
+  chest: [
+    { id: 'all', label: '全部胸' },
+    { id: 'upper_chest', label: '上胸', zones: ['upper_chest'] },
+    { id: 'mid_chest', label: '中胸', zones: ['mid_chest'] },
+    { id: 'lower_chest', label: '下胸', zones: ['lower_chest'] }
+  ],
+  back: [
+    { id: 'all', label: '全部背' },
+    { id: 'lats', label: '背闊', zones: ['lats'] },
+    { id: 'mid_traps', label: '上背/菱形', zones: ['mid_traps'] },
+    { id: 'traps', label: '斜方', zones: ['upper_traps', 'lower_traps'] },
+    { id: 'lower_back', label: '下背', zones: ['lower_back'] }
+  ],
+  shoulders: [
+    { id: 'all', label: '全部肩' },
+    { id: 'front_delt', label: '前束', zones: ['front_delt'] },
+    { id: 'side_delt', label: '中束', zones: ['side_delt'] },
+    { id: 'rear_delt', label: '後束/肩袖', zones: ['rear_delt'] }
+  ],
+  arms: [
+    { id: 'all', label: '全部手臂' },
+    { id: 'biceps', label: '二頭', zones: ['biceps'] },
+    { id: 'triceps', label: '三頭', zones: ['triceps_long', 'triceps_lat'] },
+    { id: 'forearms', label: '前臂', zones: ['forearm_flex', 'forearm_ext'] }
+  ],
+  legs: [
+    { id: 'all', label: '全部腿臀' },
+    { id: 'quads', label: '股四頭', zones: ['quads_rectus', 'quads_vmo', 'quads_lat'] },
+    { id: 'hamstrings', label: '腿後', zones: ['hamstrings'] },
+    { id: 'glutes', label: '臀部', zones: ['glute_max', 'glute_med'] },
+    { id: 'adductors', label: '內收', zones: ['adductors'] },
+    { id: 'calves', label: '小腿/脛前', zones: ['calves_gastroc', 'calves_soleus', 'tibialis'] }
+  ],
+  core: [
+    { id: 'all', label: '全部核心' },
+    { id: 'upper_abs', label: '上腹', zones: ['upper_abs'] },
+    { id: 'lower_abs', label: '下腹', zones: ['lower_abs'] },
+    { id: 'obliques', label: '腹斜', zones: ['obliques'] }
+  ]
+};
+
 function openExercisePickerModal(initialSub = 'exercises') {
   let sub = initialSub === 'templates' ? 'templates' : 'exercises';
   let pMuscle = 'all';
+  let pSubMuscle = 'all';
+  let pIncludeSyn = false;
   let pEquip = 'all';
   let pConcept = 'all';
   let pQuery = '';
@@ -3928,20 +3993,47 @@ function openExercisePickerModal(initialSub = 'exercises') {
     let bodyHTML = '';
     if (sub === 'exercises') {
       const qLow = pQuery.trim().toLowerCase();
+      const subOpts = PICKER_SUBMUSCLES[pMuscle] || null;
+      const activeSubObj = subOpts ? (subOpts.find(x => x.id === pSubMuscle) || subOpts[0]) : null;
+      const targetZones = activeSubObj?.zones || null;
+      const synMatchedIds = new Set();
+
       const list = EXERCISES.filter(ex => {
         if (activeGymName && !qLow && !isExerciseAvailableAtGym(ex, activeGymName)) return false;
         if (pEquip !== 'all' && ex.equipment !== pEquip) return false;
-        if (pMuscle === 'fav') { if (!state.favorites.includes(ex.id)) return false; }
-        else if (pMuscle !== 'all' && ex.muscle !== pMuscle && !(Array.isArray(ex.altMuscles) && ex.altMuscles.includes(pMuscle))) return false;
+        if (pMuscle === 'fav') {
+          if (!state.favorites.includes(ex.id)) return false;
+        } else if (pMuscle !== 'all') {
+          const isPrimaryMuscle = ex.muscle === pMuscle || (Array.isArray(ex.altMuscles) && ex.altMuscles.includes(pMuscle));
+          const isSecondaryMuscle = Array.isArray(ex.secondary) && ex.secondary.includes(pMuscle);
+          if (targetZones && typeof mapMuscleNamesToZones === 'function') {
+            const pZ = mapMuscleNamesToZones(ex.primaryMuscles || []);
+            const hitP = targetZones.some(z => pZ.includes(z));
+            if (hitP) {
+              // direct sub-muscle match
+            } else if (pIncludeSyn) {
+              const sZ = mapMuscleNamesToZones(ex.secondaryMuscles || []);
+              if (targetZones.some(z => sZ.includes(z))) synMatchedIds.add(ex.id);
+              else return false;
+            } else {
+              return false;
+            }
+          } else {
+            if (!isPrimaryMuscle) {
+              if (pIncludeSyn && isSecondaryMuscle) synMatchedIds.add(ex.id);
+              else return false;
+            }
+          }
+        }
         if (pConcept === 'antagonist' && !antSet.has(ex.id)) return false;
         if (pConcept === 'surrounding' && !surSet.has(ex.id)) return false;
         if (pConcept === 'multiAngle' && !maSet.has(ex.id)) return false;
         if (qLow) {
-          const hay = `${ex.name} ${ex.en || ''} ${ex.id} ${(ex.primaryMuscles || []).join(' ')}`.toLowerCase();
+          const hay = `${ex.name} ${ex.en || ''} ${ex.id} ${(ex.primaryMuscles || []).join(' ')} ${(ex.secondaryMuscles || []).join(' ')}`.toLowerCase();
           if (!hay.includes(qLow)) return false;
         }
         return true;
-      }).slice(0, 60);
+      }).slice(0, 64);
 
       bodyHTML = `
         <div class="px-3 py-2 border-b border-[var(--border)] space-y-2 shrink-0 bg-[var(--card)]">
@@ -3950,6 +4042,9 @@ function openExercisePickerModal(initialSub = 'exercises') {
               <span class="absolute top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" style="left:10px">${ic('search', 'w-3.5 h-3.5')}</span>
               <input id="pk-search" type="search" value="${escapeHtml(pQuery)}" placeholder="搜尋動作、肌群或英文名..." class="w-full py-1.5 pr-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs focus:outline-none" style="padding-left:30px" />
             </div>
+            ${pMuscle !== 'all' && pMuscle !== 'fav' ? `
+              <button type="button" id="pk-syn-toggle" title="同時顯示將此部位作為協同／穩定肌的複合動作" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border whitespace-nowrap shrink-0 transition-all ${pIncludeSyn ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pIncludeSyn ? 'background:#0284c7;border-color:#0284c7' : ''}">含協同</button>
+            ` : ''}
             ${state.queue.length > 0 ? `
               <select id="pk-concept" class="px-2 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold shrink-0">
                 <option value="all" ${pConcept === 'all' ? 'selected' : ''}>全部銜接</option>
@@ -3964,6 +4059,13 @@ function openExercisePickerModal(initialSub = 'exercises') {
               <button type="button" data-pk-eq="${ep.id}" class="px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 transition-all ${pEquip === ep.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pEquip === ep.id ? 'background:var(--accent);border-color:var(--accent)' : ''}">${ep.name}</button>
             `).join('')}
           </div>
+          ${subOpts ? `
+            <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
+              ${subOpts.map(so => `
+                <button type="button" data-pk-subm="${so.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border whitespace-nowrap shrink-0 transition-all ${pSubMuscle === so.id ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pSubMuscle === so.id ? 'background:#059669;border-color:#059669' : ''}">${so.label}</button>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
         <div class="picker-body">
           <aside class="picker-sidebar">
@@ -3977,6 +4079,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
                 ${list.map(ex => {
                   const qIdx = queueIds.indexOf(ex.id);
                   const isSel = qIdx >= 0;
+                  const isSyn = synMatchedIds.has(ex.id);
                   const forb = isSel ? null : checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId);
                   const m = MUSCLE_MAP[ex.muscle], eq = EQUIP_MAP[ex.equipment];
                   return `
@@ -3985,7 +4088,8 @@ function openExercisePickerModal(initialSub = 'exercises') {
                         <div class="relative w-full h-24 pose-stage overflow-hidden">
                           ${renderItemThumbHTML(ex.id, ex.pose, 0.88, ex.equipment, forb ? '#64748b' : m.color, Boolean(ex.isCustom))}
                           ${isSel ? `<span class="absolute w-6 h-6 rounded-full text-xs font-extrabold font-mono text-white flex items-center justify-center shadow" style="left:6px;top:6px;background:#10b981">${qIdx + 1}</span>` : ''}
-                          ${forb ? `<span class="absolute px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="left:6px;bottom:4px;background:#e11d48">禁忌</span>` : ''}
+                          ${isSyn ? `<span class="absolute px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="left:6px;bottom:4px;background:#0284c7">協同</span>` : ''}
+                          ${forb ? `<span class="absolute px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="right:6px;bottom:4px;background:#e11d48">禁忌</span>` : ''}
                         </div>
                         <div class="p-2 space-y-0.5 flex-1">
                           <div class="text-xs font-bold leading-snug line-clamp-2">${escapeHtml(ex.name)}</div>
@@ -3996,7 +4100,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
                     </div>`;
                 }).join('')}
               </div>
-            ` : `<div class="p-8 text-center text-xs text-[var(--muted-foreground)]">找不到符合條件的動作，請切換器材或部位。</div>`}
+            ` : `<div class="p-8 text-center text-xs text-[var(--muted-foreground)]">找不到符合條件的動作，請切換器材、子肌群或開啟「含協同」。</div>`}
           </div>
         </div>
       `;
@@ -4062,7 +4166,10 @@ function openExercisePickerModal(initialSub = 'exercises') {
     document.getElementById('pk-close').onclick = () => { closeModal(true); render(); };
     document.getElementById('pk-done').onclick = () => { closeModal(true); render(); };
     document.querySelectorAll('[data-pk-sub]').forEach(b => b.onclick = () => { sub = b.dataset.pkSub; paintPicker(); });
-    document.querySelectorAll('[data-pk-muscle]').forEach(b => b.onclick = () => { pMuscle = b.dataset.pkMuscle; paintPicker(); });
+    document.querySelectorAll('[data-pk-muscle]').forEach(b => b.onclick = () => { pMuscle = b.dataset.pkMuscle; pSubMuscle = 'all'; paintPicker(); });
+    document.querySelectorAll('[data-pk-subm]').forEach(b => b.onclick = () => { pSubMuscle = b.dataset.pkSubm; paintPicker(); });
+    const synBtn = document.getElementById('pk-syn-toggle');
+    if (synBtn) synBtn.onclick = () => { pIncludeSyn = !pIncludeSyn; paintPicker(); };
     document.querySelectorAll('[data-pk-eq]').forEach(b => b.onclick = () => { pEquip = b.dataset.pkEq; paintPicker(); });
     document.querySelectorAll('[data-pk-tplcat]').forEach(b => b.onclick = () => { pTplCat = b.dataset.pkTplcat; paintPicker(); });
     const cSel = document.getElementById('pk-concept');
@@ -4118,4 +4225,175 @@ function openExercisePickerModal(initialSub = 'exercises') {
     });
   };
   paintPicker();
+}
+
+// =========================================================================
+// v12.4 — SIDE-BY-SIDE SAME-CATEGORY EXERCISE COMPARISON MODAL
+// =========================================================================
+function openCompareExercisesModal(exIdA, exIdB = null, asOverlay = false) {
+  const exA0 = EX_MAP[exIdA];
+  if (!exA0) return;
+  const candidates = typeof getComparableExercises === 'function' ? getComparableExercises(exIdA) : [];
+  let idA = exIdA;
+  let idB = (exIdB && EX_MAP[exIdB]) ? exIdB : (candidates[0]?.id || exIdA);
+  let phase = 0;
+
+  const getJointSummary = (ex) => {
+    const tags = ex.tags || [];
+    const out = [];
+    if (tags.includes('spinalLoad') || tags.includes('heavyHinge')) out.push('下背承重');
+    if (tags.includes('anteriorDelt') || tags.includes('overheadPress') || tags.includes('heavyPress')) out.push('肩前負荷');
+    if (tags.includes('tricepsIsolation') || tags.includes('bicepsIsolation')) out.push('肘關節集中');
+    if (tags.includes('legCompound') || tags.includes('kneeHeavy')) out.push('膝關節主導');
+    if (tags.includes('gripHeavy')) out.push('握力需求高');
+    return out.length ? out.join(' · ') : '關節壓力較低／溫和';
+  };
+
+  const buildChoiceTip = (a, b) => {
+    const tips = [];
+    if (a.equipment === 'machine' && b.equipment !== 'machine') tips.push(`「${a.name}」軌跡固定穩定、易單獨衝力竭；「${b.name}」需更多核心與小肌群穩定。`);
+    else if (b.equipment === 'machine' && a.equipment !== 'machine') tips.push(`「${b.name}」軌跡固定穩定、易單獨衝力竭；「${a.name}」需更多核心與小肌群穩定。`);
+    const aSp = (a.tags || []).includes('spinalLoad'), bSp = (b.tags || []).includes('spinalLoad');
+    if (aSp && !bSp) tips.push(`若下背疲勞或已排硬舉，優先改選「${b.name}」可降低脊椎負荷。`);
+    else if (bSp && !aSp) tips.push(`若下背疲勞或已排硬舉，優先改選「${a.name}」可降低脊椎負荷。`);
+    if (a.type === 'compound' && b.type === 'isolation') tips.push(`「${a.name}」屬多關節複合動作，適合排在課表前段；「${b.name}」適合中後段孤立收尾。`);
+    else if (b.type === 'compound' && a.type === 'isolation') tips.push(`「${b.name}」屬多關節複合動作，適合排在課表前段；「${a.name}」適合中後段孤立收尾。`);
+    if (!tips.length) tips.push('兩者同屬相近動作模式，可依當日場館器械空位、關節舒適度與發力感受擇一執行；不同器械間重量不可直接 1:1 換算。');
+    return tips.join(' ');
+  };
+
+  const paintCompare = () => {
+    const a = EX_MAP[idA], b = EX_MAP[idB];
+    if (!a || !b) return;
+    const pool = [a, ...(typeof getComparableExercises === 'function' ? getComparableExercises(a.id) : [])];
+    const eqA = EQUIP_MAP[a.equipment], eqB = EQUIP_MAP[b.equipment];
+    const mA = MUSCLE_MAP[a.muscle], mB = MUSCLE_MAP[b.muscle];
+    const tpA = typeof getExerciseTempo === 'function' ? getExerciseTempo(a) : null;
+    const tpB = typeof getExerciseTempo === 'function' ? getExerciseTempo(b) : null;
+    const phVal = phase === 0 ? 0.1 : 0.9;
+
+    (asOverlay ? openOverlayModal : openModal)(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+        <div class="shrink-0 px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('scale', 'w-4 h-4')}同類動作並排比較</h2>
+            <p class="text-[11px] text-[var(--muted-foreground)]">比較動圖、肌群、關節負荷與選用時機</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
+              <button type="button" data-cmp-phase="0" class="px-2 py-1 rounded ${phase === 0 ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${phase === 0 ? 'background:var(--accent)' : ''}">1. 起始</button>
+              <button type="button" data-cmp-phase="1" class="px-2 py-1 rounded ${phase === 1 ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${phase === 1 ? 'background:var(--accent)' : ''}">2. 頂峰</button>
+            </div>
+            <button id="cmp-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            ${[
+              { slot: 'A', ex: a, eq: eqA, m: mA, tp: tpA },
+              { slot: 'B', ex: b, eq: eqB, m: mB, tp: tpB }
+            ].map(col => `
+              <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 min-w-0">
+                <select data-cmp-sel="${col.slot}" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold truncate">
+                  ${pool.map(opt => `<option value="${opt.id}" ${opt.id === col.ex.id ? 'selected' : ''}>${escapeHtml(opt.name)}</option>`).join('')}
+                </select>
+                <div class="w-full h-28 rounded-xl pose-stage border border-[var(--border)] overflow-hidden flex items-center justify-center">
+                  ${renderItemThumbHTML(col.ex.id, col.ex.pose, phVal, col.ex.equipment, col.m?.color || '#ffb300')}
+                </div>
+                <div class="space-y-1.5 text-[11px]">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="px-1.5 py-0.5 rounded font-bold text-white" style="background:${col.m?.color || '#475569'}">${col.eq?.name || ''}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">${col.ex.type === 'compound' ? '複合' : col.ex.type === 'isolation' ? '孤立' : col.ex.type}</span>
+                    ${col.tp ? `<span class="px-1.5 py-0.5 rounded font-mono bg-[var(--card)] border border-[var(--border)]">${escapeHtml(col.tp.code)}</span>` : ''}
+                  </div>
+                  <div><span class="text-[var(--muted-foreground)]">主肌群：</span><strong>${escapeHtml((col.ex.primaryMuscles || []).join('、') || col.m?.name)}</strong></div>
+                  <div><span class="text-[var(--muted-foreground)]">協同肌：</span>${escapeHtml((col.ex.secondaryMuscles || []).join('、') || '—')}</div>
+                  <div><span class="text-[var(--muted-foreground)]">關節負荷：</span><span class="font-semibold text-[#d97706]">${escapeHtml(getJointSummary(col.ex))}</span></div>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" data-cmp-detail="${col.ex.id}" class="btn-ghost flex-1 py-1.5 rounded-lg text-[11px] font-bold">詳情</button>
+                  <button type="button" data-cmp-add="${col.ex.id}" class="flex-1 py-1.5 rounded-lg text-white text-[11px] font-bold" style="background:var(--accent)">＋ 加入</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="p-3 rounded-xl border border-[var(--accent)]/35 text-xs leading-relaxed" style="background:color-mix(in srgb, var(--accent) 8%, var(--background))">
+            <strong style="color:var(--accent)">如何選擇：</strong>${escapeHtml(buildChoiceTip(a, b))}
+          </div>
+        </div>
+      </div>
+    `);
+
+    document.getElementById('cmp-close').onclick = () => closeModal(asOverlay);
+    document.querySelectorAll('[data-cmp-phase]').forEach(btn => btn.onclick = () => { phase = Number(btn.dataset.cmpPhase); paintCompare(); });
+    document.querySelectorAll('[data-cmp-sel]').forEach(sel => sel.onchange = () => {
+      if (sel.dataset.cmpSel === 'A') idA = sel.value;
+      else idB = sel.value;
+      paintCompare();
+    });
+    document.querySelectorAll('[data-cmp-detail]').forEach(btn => btn.onclick = () => openExerciseDetailModal(btn.dataset.cmpDetail, asOverlay));
+    document.querySelectorAll('[data-cmp-add]').forEach(btn => btn.onclick = () => {
+      addToQueue(btn.dataset.cmpAdd);
+      closeModal(true);
+    });
+  };
+  paintCompare();
+}
+
+// =========================================================================
+// v12.4 — 29-ZONE ANATOMY REVERSE-LOOKUP MODAL (MUSCLE → EXERCISES)
+// =========================================================================
+function openZoneExercisesModal(zoneId, asOverlay = false) {
+  const zMeta = ZONE_META[zoneId];
+  if (!zMeta || typeof getExercisesByAnatomyZone !== 'function') return;
+  const { primary, secondary } = getExercisesByAnatomyZone(zoneId);
+  const queueIds = state.queue.map(q => q.id);
+
+  const renderRow = (ex, isPrimary) => {
+    const eq = EQUIP_MAP[ex.equipment], m = MUSCLE_MAP[ex.muscle];
+    const inQ = queueIds.includes(ex.id);
+    return `
+      <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+        <button type="button" data-zrev-detail="${ex.id}" class="flex items-center gap-2 min-w-0 flex-1 text-left">
+          <div class="w-12 h-10 rounded-lg pose-stage border border-[var(--border)] shrink-0 overflow-hidden">${renderItemThumbHTML(ex.id, ex.pose, 0.85, ex.equipment, m?.color || '#ffb300')}</div>
+          <div class="min-w-0">
+            <div class="font-bold truncate">${escapeHtml(ex.name)}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] truncate">${eq?.name || ''} · ${isPrimary ? '主要發力' : '協同／穩定'}</div>
+          </div>
+        </button>
+        <button type="button" data-zrev-add="${ex.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold shrink-0 ${inQ ? 'text-[#059669] bg-[var(--secondary)]' : 'text-white'}" style="${inQ ? '' : 'background:var(--accent)'}">${inQ ? '已在課表' : '＋ 加入'}</button>
+      </div>`;
+  };
+
+  (asOverlay ? openOverlayModal : openModal)(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+      <div class="shrink-0 px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[11px] font-bold" style="color:var(--accent)">29 區解剖反查動作</div>
+          <h2 class="text-base font-bold">${escapeHtml(zMeta.name)}</h2>
+        </div>
+        <button id="zrev-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-[#e11d48]">主要發力動作（${primary.length}）</div>
+          ${primary.length ? primary.map(ex => renderRow(ex, true)).join('') : '<div class="text-xs text-[var(--muted-foreground)]">暫無將此區列為主動肌的動作</div>'}
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-[#d97706]">次要協同／穩定動作（${secondary.length}）</div>
+          ${secondary.length ? secondary.slice(0, 24).map(ex => renderRow(ex, false)).join('') : '<div class="text-xs text-[var(--muted-foreground)]">無</div>'}
+        </div>
+      </div>
+    </div>
+  `);
+
+  document.getElementById('zrev-close').onclick = () => closeModal(asOverlay);
+  document.querySelectorAll('[data-zrev-detail]').forEach(b => b.onclick = () => openExerciseDetailModal(b.dataset.zrevDetail, asOverlay));
+  document.querySelectorAll('[data-zrev-add]').forEach(b => b.onclick = () => {
+    const id = b.dataset.zrevAdd;
+    if (!state.queue.some(q => q.id === id)) addToQueue(id);
+    openZoneExercisesModal(zoneId, asOverlay);
+  });
 }

@@ -277,3 +277,100 @@ const WORKOUT_TEMPLATES = [
   { id: 'tpl_everyday_run_rope', cat: 'cardio', goal: 'endurance', name: '日常輕鬆跑跳燃脂（30 分）', desc: '戶外輕鬆慢跑 ＋ 節奏跳繩 ＋ 靠牆靜蹲護膝與核心支撐。', color: '#0891b2', ids: ['cardio_zone2_run', 'cardio_jump_rope', 'bw_wall_sit', 'bw_plank'] },
   { id: 'tpl_isometric_strength', cat: 'endurance', goal: 'endurance', name: '靜態等長肌力與肌腱強化（20 分）', desc: '低關節衝擊的等長靜態專項：靠牆靜蹲護膝、單槓死掛減壓握力、臀橋頂峰、棒式與哥本哈根內收支撐。', color: '#7c3aed', ids: ['bw_wall_sit', 'iso_dead_hang', 'iso_glute_bridge_hold', 'bw_plank', 'bw_copenhagen_plank'] }
 ];
+
+// =========================================================================
+// POSTURE & PAIN CONCERN REHAB GUIDES (v12.4 — Symptom-Driven 3-Stage Flow)
+// =========================================================================
+const POSTURE_CONCERNS = [
+  {
+    id: 'pelvic_tilt',
+    title: '骨盆前傾（久坐腰痠）',
+    subtitle: '久坐起身下背緊、站久腰椎過度前凸',
+    color: '#0284c7',
+    redFlag: '若伴隨下肢放射麻痛、腳無力或大小便異常，請先就醫評估，勿自行強行訓練。',
+    evidence: '靜態骨盆角度與疼痛未必 1:1 畫上等號，重點在於恢復髖屈肌活動度、臀大肌發力感與核心抗伸展控制。',
+    stretchIds: ['st_hip_flexor_lunge', 'st_child_pose', 'st_cat_cow'],
+    exerciseIds: ['bw_glute_bridge', 'bw_dead_bug', 'db_rdl'],
+    stages: [
+      { step: '1. 放鬆緊繃', desc: '先鬆開長期縮短的髖屈肌與下背豎脊肌，降低腰椎前拉張力。' },
+      { step: '2. 啟動控制', desc: '練習骨盆後傾、死蟲式核心貼地與臀橋夾臀，找回腹臀協同。' },
+      { step: '3. 強化後鏈', desc: '加入輕重量羅馬尼亞硬舉，建立日常彎腰與搬物時的髖鉸鏈保護。' }
+    ]
+  },
+  {
+    id: 'rounded_shoulders',
+    title: '圓肩與駝背（胸緊背弱）',
+    subtitle: '長期看電腦滑手機、肩胛前引卡卡',
+    color: '#059669',
+    redFlag: '若抬手伴隨尖銳夾擠痛、夜間痛醒或手臂發麻，建議先由物理治療師或醫師檢查肩袖。',
+    evidence: '單純拉胸效果短暫，必須結合胸椎伸展／旋轉活動度，加上下斜方與肩外旋肌力才能長期維持挺拔。',
+    stretchIds: ['st_door_chest', 'st_open_book', 'st_wall_angel'],
+    exerciseIds: ['cable_face_pull', 'bw_prone_ytw', 'cable_seated_row'],
+    stages: [
+      { step: '1. 開展胸椎與胸肌', desc: '門框開胸搭配仰臥開書與靠牆天使，恢復胸椎伸展與肩胛滑動。' },
+      { step: '2. 啟動肩袖與中下斜方', desc: '用臉拉與俯臥 Y-T-W 喚醒外旋肌群，改善肩胛翼狀與內扣。' },
+      { step: '3. 強化水平拉', desc: '坐姿划船刻意在頂峰停留 1 秒收緊肩胛骨，鞏固上背支撐力。' }
+    ]
+  },
+  {
+    id: 'forward_head',
+    title: '頭前傾與肩頸緊繃',
+    subtitle: '低頭族頸後痠脹、斜方肌硬如石頭',
+    color: '#0ea5e9',
+    redFlag: '若出現雙手麻木、步態不穩、劇烈頭痛或暈眩，請立即就醫排除頸椎神經壓迫。',
+    evidence: '過度按摩緊繃斜方肌只會暫時舒服，配合鎖骨前側開展與肩胛前鋸肌／上背穩定訓練才能治本。',
+    stretchIds: ['st_neck_side', 'st_neck_chest_open', 'st_ball_rhomboid'],
+    exerciseIds: ['bw_scapular_pushup', 'band_pull_apart', 'bw_prone_ytw'],
+    stages: [
+      { step: '1. 舒緩肩頸表層張力', desc: '溫和側頸伸展、鎖骨前側開展與筋膜球滾壓肩胛內側（避開頸椎骨）。' },
+      { step: '2. 重建肩胛底座', desc: '前鋸肌伏地挺身讓肩胛貼合胸廓，減少上斜方代償聳肩。' },
+      { step: '3. 強化上背耐力', desc: '彈力帶水平拉開與俯臥 Y-T-W，建立支撐頭部的後側肌群耐力。' }
+    ]
+  },
+  {
+    id: 'knee_valgus',
+    title: '膝蓋內夾（深蹲／落地代償）',
+    subtitle: '深蹲起身或單腳下階時膝蓋往內扣',
+    color: '#7c3aed',
+    redFlag: '若伴隨膝關節卡鎖、明顯腫脹或急性扭傷後不穩，請先停止負重並就醫檢查韌帶／半月板。',
+    evidence: '膝蓋內夾常源自足踝背屈受限與臀中肌外旋控制不足，改善踝關節活動度＋單腳穩定訓練最直接有效。',
+    stretchIds: ['st_soleus_bent_calf', 'st_butterfly', 'st_90_90_hip'],
+    exerciseIds: ['machine_hip_abduction', 'bw_glute_bridge', 'db_bulgarian_split'],
+    stages: [
+      { step: '1. 解鎖足踝與內收', desc: '屈膝比目魚肌伸展改善踝背屈，蝴蝶式與 90/90 鬆開緊繃內收與髖囊。' },
+      { step: '2. 喚醒臀中肌外旋', desc: '坐姿髖外展與臀橋刻意保持膝蓋朝向腳尖外側，建立骨盆側向穩定。' },
+      { step: '3. 單腳對位控制', desc: '輕負重保加利亞分腿蹲慢放 3 秒，全程盯緊膝蓋對準第二腳趾。' }
+    ]
+  },
+  {
+    id: 'lower_back_stiff',
+    title: '久坐反覆下背緊繃',
+    subtitle: '久坐後腰部悶緊、彎腰活動受限',
+    color: '#d97706',
+    redFlag: '若伴隨坐骨神經痛、腳底發麻、夜間靜止劇痛或外傷史，請優先就醫影像評估。',
+    evidence: '臨床指引顯示「適度溫和活動＋核心穩定」比完全臥床休息更能加速下背不適恢復並降低復發率。',
+    stretchIds: ['st_ball_piriformis', 'st_cat_cow', 'st_supine_twist'],
+    exerciseIds: ['bw_bird_dog', 'bw_dead_bug', 'bw_plank'],
+    stages: [
+      { step: '1. 釋放深層臀髖張力', desc: '筋膜球鬆開梨狀肌，搭配貓牛式與仰臥脊柱扭轉溫和潤滑腰椎。' },
+      { step: '2. 脊柱中立抗旋', desc: '鳥狗式與死蟲式以「骨盆不動」為原則，重新編程深層腹橫肌保護。' },
+      { step: '3. 等長核心支撐', desc: '短時間高品質前臂棒式（20–30 秒/組），提升日常久坐耐力。' }
+    ]
+  },
+  {
+    id: 'anterior_knee',
+    title: '上下樓膝前不適（髕骨壓力）',
+    subtitle: '上下樓梯、久坐起身或蹲下時膝蓋前方痠軟',
+    color: '#e11d48',
+    redFlag: '若膝蓋出現明顯紅腫熱痛、積水或突然軟腳無力，請先就醫確認軟骨與肌腱狀態。',
+    evidence: '髕股關節疼痛（PFPS）一線實證建議結合「等長止痛負荷（靠牆靜蹲）＋髖外展/臀肌分擔＋股四頭漸進強化」。',
+    stretchIds: ['st_standing_quad', 'st_smr_quad', 'st_soleus_bent_calf'],
+    exerciseIds: ['bw_wall_sit', 'bw_tibialis_raise', 'bw_glute_bridge'],
+    stages: [
+      { step: '1. 降低大腿前側張力', desc: '滾筒與伸展放鬆股四頭肌與小腿，減輕髕骨肌腱牽拉壓力。' },
+      { step: '2. 等長負荷與脛前強化', desc: '低角度靠牆靜蹲（無痛範圍 30 秒）搭配靠牆脛前肌提舉，強化吸震能力。' },
+      { step: '3. 臀肌分擔膝蓋受力', desc: '透過臀橋強化髖伸展發力，讓上下樓梯與蹲站由臀腿共同分擔。' }
+    ]
+  }
+];
+

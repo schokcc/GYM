@@ -214,22 +214,37 @@ for (const file of UI_SCAN_FILES) {
 }
 assert(unknownClassHits.length === 0, `Uncompiled Tailwind/CSS classes found (${unknownClassHits.length}): ${[...new Set(unknownClassHits)].slice(0, 15).join(', ')}`);
 
-// 10. v12.1 3-Pillar Architecture & Dual-Column Picker Checks
+// 10. v12.3 3-Pillar Architecture, Dual-Column Picker & Recovery, 3-Tab Analytics & 5-Button Settings
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 const tabsSrc = fs.readFileSync('js/ui/tabs.js', 'utf8');
 const modalsSrc = fs.readFileSync('js/ui/modals.js', 'utf8');
 const coachStudioSrc = fs.readFileSync('js/ui/tab-coach-studio.js', 'utf8');
+const trainSrc = fs.readFileSync('js/ui/tab-train.js', 'utf8');
+const stretchSrc = fs.readFileSync('js/ui/tab-plan-stretch.js', 'utf8');
+const cssSrc = fs.readFileSync('css/app.css', 'utf8');
 assert(!indexHtml.includes('data-tab="plan"'), 'index.html should not have deprecated plan nav button');
 assert(indexHtml.includes('id="hdr-theme-wrap" class="relative hidden lg:block"'), 'index.html should hide top theme dropdown on mobile <1024px');
-assert(tabsSrc.includes("grid-cols-3") && !tabsSrc.includes("{ id: 'plan'"), 'mobile bottom nav should be 3 clean pillars without plan');
+assert(tabsSrc.includes('grid-cols-3') && !tabsSrc.includes("{ id: 'plan'"), 'mobile bottom nav should be 3 clean pillars without plan');
+assert(tabsSrc.includes('場館：全部') && !tabsSrc.includes('分店：全部'), 'header gym selector should use 場館 terminology');
+assert(tabsSrc.includes("const step = u === 'lbs' ? 2 : 1;"), 'inline weight stepper should use kg ±1 and lbs ±2');
 assert(modalsSrc.includes('function openExercisePickerModal'), 'modals.js should expose openExercisePickerModal');
-assert(coachStudioSrc.includes("id: 'recovery'") && coachStudioSrc.includes("id: 'progress'"), 'Coach tab should have 2 streamlined views (recovery & progress)');
-assert(coachStudioSrc.includes('data-studio-sub="schedule"') && coachStudioSrc.includes('data-studio-theme='), 'Studio tab should host schedule sub-tab and theme switcher');
+assert(coachStudioSrc.includes("id: 'status'") && coachStudioSrc.includes("id: 'logs'") && coachStudioSrc.includes("id: 'growth'"), 'Coach tab should have 3 clean views (狀態 / 訓練日誌 / 成長紀錄)');
+assert(coachStudioSrc.includes('data-studio-sub="gyms"') && coachStudioSrc.includes('data-studio-sub="custom"') && coachStudioSrc.includes('data-studio-sub="schedule"') && coachStudioSrc.includes('data-studio-sub="sync"') && coachStudioSrc.includes('data-studio-sub="system"'), 'Studio tab should have 2-row 5-button switcher (gyms/custom/schedule + sync/system)');
 assert(indexHtml.includes('id="modal-root-2"'), 'index.html should include #modal-root-2 for 2-layer modal stack');
-assert(fs.readFileSync('css/app.css', 'utf8').includes('100dvh') && fs.readFileSync('css/app.css', 'utf8').includes('q-quick-step'), 'css/app.css should include iOS 100dvh picker & streamlined quick-step bar');
-assert(fs.readFileSync('js/ui/tab-train.js', 'utf8').includes('SUPERSET ${ssLabel}') && fs.readFileSync('js/ui/tab-train.js', 'utf8').includes('data-open-step='), 'tab-train.js should include Superset eyebrow and streamlined set stepper');
+assert(cssSrc.includes('100dvh') && cssSrc.includes('q-inline-step') && cssSrc.includes('stretch-dual-shell'), 'css/app.css should include iOS 100dvh picker, inline steppers, and dual-column recovery');
+assert(trainSrc.includes('SUPERSET ${ssLabel}') && trainSrc.includes('q-inline-step') && !trainSrc.includes('q-quick-step'), 'tab-train.js should include Superset eyebrow and inline +/- steppers without quick-step bar');
+assert(stretchSrc.includes('stretch-dual-shell') && stretchSrc.includes('stretch-dual-sidebar'), 'tab-plan-stretch.js should render dual-column recovery stretch library');
 
-console.log(`✅ GrowLab v12.2 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
+// 11. v12.4 Strength-Atlas-Inspired Upgrades (Compare, Sub-Muscle+Synergist, Posture Rehab, Pin Unit, 29-Zone Reverse Lookup)
+const stretchesDataSrc = fs.readFileSync('js/data/stretches.js', 'utf8');
+assert(stretchesDataSrc.includes('const POSTURE_CONCERNS ='), 'stretches.js should define POSTURE_CONCERNS');
+assert(stretchSrc.includes('data-st-tab="posture"') && stretchSrc.includes('data-posture-start-stretch='), 'tab-plan-stretch.js should include 體態痛點 3rd sub-tab');
+assert(modalsSrc.includes('function openCompareExercisesModal') && modalsSrc.includes('modal-compare-btn'), 'modals.js should expose side-by-side comparison modal');
+assert(modalsSrc.includes('const PICKER_SUBMUSCLES =') && modalsSrc.includes('pk-syn-toggle'), 'modals.js should include sub-muscle filter chips and synergist toggle');
+assert(modalsSrc.includes('function openZoneExercisesModal') && modalsSrc.includes('zone-reverse-bar'), 'modals.js should expose 29-zone anatomy reverse-lookup modal');
+assert(trainSrc.includes(':pin') && code['js/engine/analytics.js'].includes("effUnit === 'pin'"), 'pin-stack unit (格) should be supported and excluded from kg 1RM/tonnage');
+
+console.log(`✅ GrowLab v12.4.0 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
 
 
 
