@@ -103,21 +103,21 @@ function renderCoachTab() {
         <section class="lg:col-span-7 surface-card rounded-2xl overflow-hidden">
           <button type="button" data-toggle-sets-card="1" class="w-full p-4 sm:px-5 flex items-center justify-between gap-2 text-left hover:bg-[var(--secondary)]/30 transition-colors">
             <div class="min-w-0">
-              <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('target', 'w-4 h-4 text-[#0284c7]')}正式組數與恢復診斷（${escapeHtml(setsBounds.label)}）</h3>
-              <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${setsPeriod === '7d' ? '對照本週目標組數' : '已自動換算週均組數，方便跨月／跨年檢視長期訓練量'}</p>
+              <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">${ic('target', 'w-4 h-4 text-[#0284c7]')}${setsPeriod === '7d' ? '正式組數與恢復診斷（近 7 日）' : `期間正式組數統計（${escapeHtml(setsBounds.label)}）`}</h3>
+              <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${setsPeriod === '7d' ? '對照本週目標組數與即時肌群恢復度' : '已自動換算週均組數與達標率（恢復度屬即時指標，僅於 7 日顯示）'}</p>
             </div>
             <span class="text-xs font-bold text-[var(--muted-foreground)] flex items-center gap-0.5 shrink-0 whitespace-nowrap">${setsOpen ? '收起' : '展開'}<span class="transition-transform ${setsOpen ? 'rotate-180' : ''}">${ic('chevDown', 'w-3.5 h-3.5')}</span></span>
           </button>
 
           ${setsOpen ? `
             <div class="p-4 sm:p-5 border-t border-[var(--border)]/70 space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
-                  ${PERIOD_PILLS.map(pp => `<button type="button" data-sets-period="${pp.id}" class="px-2 py-1 rounded-md ${setsPeriod === pp.id ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${setsPeriod === pp.id ? 'background:#0284c7' : ''}">${pp.label}</button>`).join('')}
+              <div class="flex items-center justify-between gap-1.5 flex-nowrap overflow-x-auto">
+                <div class="inline-flex shrink-0 p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
+                  ${PERIOD_PILLS.map(pp => `<button type="button" data-sets-period="${pp.id}" class="px-1.5 py-1 rounded-md whitespace-nowrap ${setsPeriod === pp.id ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${setsPeriod === pp.id ? 'background:#0284c7' : ''}">${pp.label}</button>`).join('')}
                 </div>
-                <div class="inline-flex p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
-                  <button type="button" data-toggle-direct-sets="0" class="px-2 py-1 rounded-md ${!state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${!state.directSetsOnly ? 'background:var(--accent)' : ''}">含協同 (×0.35)</button>
-                  <button type="button" data-toggle-direct-sets="1" class="px-2 py-1 rounded-md ${state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.directSetsOnly ? 'background:#059669' : ''}">僅直接組</button>
+                <div class="inline-flex shrink-0 p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] font-bold">
+                  <button type="button" data-toggle-direct-sets="0" title="含協同肌群貢獻 (×0.35)" class="px-1.5 py-1 rounded-md whitespace-nowrap ${!state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${!state.directSetsOnly ? 'background:var(--accent)' : ''}">含協同</button>
+                  <button type="button" data-toggle-direct-sets="1" title="僅計算主訓練肌群直接組數" class="px-1.5 py-1 rounded-md whitespace-nowrap ${state.directSetsOnly ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.directSetsOnly ? 'background:#059669' : ''}">僅直接</button>
                 </div>
               </div>
 
@@ -153,22 +153,24 @@ function renderCoachTab() {
                   const over = showVal > d.target;
                   const recColor = rec >= 85 ? '#059669' : rec < 45 ? '#e11d48' : '#d97706';
                   const dayTxt = days >= 99 ? '未練' : days === 0 ? '今日' : `${days}天前`;
-                  return `<button type="button" data-muscle-breakdown="${id}:7d" class="w-full text-left p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors space-y-1.5">
+                  return `<button type="button" data-muscle-breakdown="${id}:setsPeriod" class="w-full text-left p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors space-y-1.5">
                     <div class="flex items-center justify-between gap-2 text-xs">
                       <span class="font-bold flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${d.color}"></span>${d.name}</span>
-                      <span class="text-[11px] text-[var(--muted-foreground)] flex items-center gap-1"><span>${dayTxt}</span><span class="font-bold" style="color:var(--accent)">明細 ›</span></span>
+                      <span class="text-[11px] text-[var(--muted-foreground)] flex items-center gap-1"><span>${setsPeriod === '7d' ? dayTxt : `累計 ${winTotal}組`}</span><span class="font-bold" style="color:var(--accent)">明細 ›</span></span>
                     </div>
                     <div class="space-y-0.5">
                       <div class="flex justify-between gap-2 text-[11px]">
-                        <span class="text-[var(--muted-foreground)]">${setsPeriod === '7d' ? '正式組 / 目標' : `累計 ${winTotal}組 · 週均`}</span>
-                        <span class="font-mono font-bold">${showVal}/${d.target}${over ? ' 超' : ''}</span>
+                        <span class="text-[var(--muted-foreground)]">${setsPeriod === '7d' ? '正式組 / 目標' : '週均組數 / 目標'}</span>
+                        <span class="font-mono font-bold">${showVal}/${d.target}${setsPeriod !== '7d' ? ` (${setPct}%)` : ''}${over ? ' 超' : ''}</span>
                       </div>
                       <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${barW}%; background:${d.color}"></div></div>
                     </div>
-                    <div class="space-y-0.5">
-                      <div class="flex justify-between gap-2 text-[11px]"><span class="text-[var(--muted-foreground)]">恢復度</span><span class="font-mono font-bold" style="color:${recColor}">${rec}%</span></div>
-                      <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(0, Math.min(100, rec))}%; background:${recColor}"></div></div>
-                    </div>
+                    ${setsPeriod === '7d' ? `
+                      <div class="space-y-0.5">
+                        <div class="flex justify-between gap-2 text-[11px]"><span class="text-[var(--muted-foreground)]">恢復度</span><span class="font-mono font-bold" style="color:${recColor}">${rec}%</span></div>
+                        <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(0, Math.min(100, rec))}%; background:${recColor}"></div></div>
+                      </div>
+                    ` : ''}
                   </button>`;
                 }).join('')}
               </div>
@@ -840,25 +842,84 @@ function renderStudioTab() {
         </div>
       </section>
 
-      ${sub === 'schedule' ? `
+      ${sub === 'schedule' ? (() => {
+        const smartCfg = typeof getSmartScheduleConfig === 'function' ? getSmartScheduleConfig() : { includeStrength: true, strengthDays: 3, includeRun: true, runDays: 1, includeStretch: true, strengthStyle: 'auto' };
+        const isSmart = split.presetId === 'smart_dynamic';
+        return `
         <div class="space-y-4">
           <!-- Weekly Split Template -->
           <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5" style="border-top: 3px solid var(--accent)">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('calendarCheck', 'w-4 h-4')}一週訓練分部範本（同步至訓練頁 7 日行事曆）</h3>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">選擇經典課表或自訂每日訓練目標，訓練頁頂部將自動依此排程提示今日課表</p>
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('calendarCheck', 'w-4 h-4')}一週訓練排程（同步至訓練頁 7 日行事曆）</h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">預設為智能動態排程（可自訂元素與每日課表），亦可隨時切換回自由混合或經典分化</p>
+              </div>
+              ${isSmart ? `<button type="button" data-smart-schedule-rebuild="1" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm hover:opacity-90 transition-opacity whitespace-nowrap" style="background:var(--accent)">↻ 一鍵重建本週</button>` : ''}
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              ${WEEKLY_SPLIT_PRESETS.map(p => `<button data-split-preset="${p.id}" class="px-3 py-2 rounded-xl text-xs font-bold border transition-all text-center ${split.presetId === p.id ? 'shadow-sm' : 'btn-ghost'}" style="${split.presetId === p.id ? 'background:color-mix(in srgb, var(--accent) 12%, var(--card)); border-color:var(--accent); color:var(--accent)' : ''}">${p.name}</button>`).join('')}
+              ${WEEKLY_SPLIT_PRESETS.map(p => `<button type="button" data-split-preset="${p.id}" class="px-3 py-2 rounded-xl text-xs font-bold border transition-all text-center ${split.presetId === p.id ? 'shadow-sm' : 'btn-ghost'}" style="${split.presetId === p.id ? 'background:color-mix(in srgb, var(--accent) 12%, var(--card)); border-color:var(--accent); color:var(--accent)' : ''}">${p.name}</button>`).join('')}
             </div>
+
+            ${isSmart ? `
+              <div class="p-3 sm:p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="text-xs font-bold flex items-center gap-1.5">${ic('sparkles', 'w-3.5 h-3.5 text-[#0284c7]')}智能課表生成元素</div>
+                  <span class="text-[11px] text-[var(--muted-foreground)]">勾選元素後自動錯開腿部與跑步日，下方每日仍可手動微調</span>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-2 text-xs">
+                  <!-- Strength toggle + days -->
+                  <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 font-bold cursor-pointer select-none">
+                      <input type="checkbox" data-smart-cfg="includeStrength" ${smartCfg.includeStrength ? 'checked' : ''} class="w-4 h-4 rounded" />
+                      <span>重訓</span>
+                    </label>
+                    <select data-smart-cfg-num="strengthDays" ${!smartCfg.includeStrength ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono font-bold ${!smartCfg.includeStrength ? 'opacity-40' : ''}">
+                      ${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${smartCfg.strengthDays === n ? 'selected' : ''}>${n} 日/週</option>`).join('')}
+                    </select>
+                  </div>
+                  <!-- Running / Cardio toggle + days -->
+                  <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 font-bold cursor-pointer select-none">
+                      <input type="checkbox" data-smart-cfg="includeRun" ${smartCfg.includeRun ? 'checked' : ''} class="w-4 h-4 rounded" />
+                      <span>跑步有氧</span>
+                    </label>
+                    <select data-smart-cfg-num="runDays" ${!smartCfg.includeRun ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono font-bold ${!smartCfg.includeRun ? 'opacity-40' : ''}">
+                      ${[1, 2, 3].map(n => `<option value="${n}" ${smartCfg.runDays === n ? 'selected' : ''}>${n} 日/週</option>`).join('')}
+                    </select>
+                  </div>
+                  <!-- Active stretch recovery toggle -->
+                  <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 font-bold cursor-pointer select-none">
+                      <input type="checkbox" data-smart-cfg="includeStretch" ${smartCfg.includeStretch ? 'checked' : ''} class="w-4 h-4 rounded" />
+                      <span>拉筋恢復（休息日）</span>
+                    </label>
+                  </div>
+                </div>
+                ${smartCfg.includeStrength ? `
+                  <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-[var(--border)]/60 text-xs">
+                    <span class="font-semibold text-[var(--muted-foreground)]">重訓分化偏好：</span>
+                    <div class="inline-flex p-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] font-bold">
+                      ${[
+                        { id: 'auto', lbl: '自動配對' },
+                        { id: 'ppl', lbl: '推拉腿' },
+                        { id: 'upper_lower', lbl: '上下肢' },
+                        { id: 'full_body', lbl: '全身' }
+                      ].map(st => `<button type="button" data-smart-cfg-style="${st.id}" class="px-2 py-1 rounded-md ${smartCfg.strengthStyle === st.id ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${smartCfg.strengthStyle === st.id ? 'background:#0284c7' : ''}">${st.lbl}</button>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
               ${WEEKDAY_LABELS.map((wlbl, idx) => {
                 const code = split.days?.[idx] || 'rest';
                 const meta = SPLIT_DAY_MAP[code] || SPLIT_DAY_MAP.rest;
+                const isLocked = Boolean(split.lockedDays?.[idx]);
                 return `
                   <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5" style="border-top: 3px solid ${meta.color}">
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-bold">${wlbl}</span>
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xs font-bold">${wlbl}${isLocked ? ' <span class="text-[10px] font-normal text-[var(--muted-foreground)]">·手動</span>' : ''}</span>
                       <span class="px-1.5 py-0.5 rounded text-[11px] font-bold text-white" style="background:${meta.color}">${meta.short}</span>
                     </div>
                     <select data-split-day="${idx}" class="w-full px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold">
@@ -916,7 +977,7 @@ function renderStudioTab() {
             </div>
           </section>
         </div>
-      ` : sub === 'gyms' ? `
+      `; })() : sub === 'gyms' ? `
         <!-- Built-in 24/7 Fitness Gym Equipment Directory -->
         ${GYM_PRESETS.map(preset => {
           const isAct = state.activeGym === preset.name;

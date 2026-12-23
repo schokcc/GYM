@@ -22,7 +22,8 @@ function renderTrainFocusStrip() {
     ? state.selectedPlanDayIdx : todayIdx;
   const selDay = weekDays[selIdx] || weekDays[todayIdx];
   const trainedThisWeek = weekDays.filter(d => d.trained).length;
-  const scheduledDays = weekDays.filter(d => d.sched.id !== 'rest').length || 3;
+  const scheduledDays = weekDays.filter(d => d.sched.id !== 'rest' && d.sched.id !== 'stretch').length || 3;
+  const isSmartPreset = (state.weeklySplit?.presetId || 'smart_dynamic') === 'smart_dynamic';
 
   return `
     <section class="surface-card rounded-2xl px-3.5 py-2.5 space-y-2">
@@ -46,21 +47,34 @@ function renderTrainFocusStrip() {
           ${meso.isDeload ? `<button id="focus-go-plan-deload" class="px-2 py-1 rounded-lg text-xs font-bold text-white whitespace-nowrap" style="background:#0d9488">減量</button>` : ''}
           ${state.injuryShields.length ? `<button id="focus-go-plan-inj" class="px-2 py-1 rounded-lg text-xs font-bold text-white flex items-center gap-1 whitespace-nowrap" style="background:#e11d48">${ic('shieldAlert', 'w-3 h-3')}${state.injuryShields.length}</button>` : ''}
           ${totalSets > 0 ? `<button id="hero-abort-workout" title="取消並清空目前課表" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white flex items-center gap-1 shadow-sm hover:opacity-90 transition-opacity whitespace-nowrap" style="background:#e11d48">${ic('x', 'w-3.5 h-3.5')}取消課表</button>` : ''}
-          ${totalSets === 0 && todaySplit.dayCode !== 'rest' ? `<button id="hero-load-split" class="btn-ghost px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 whitespace-nowrap">${ic('zap', 'w-3 h-3')}載入今日</button>` : ''}
+          ${totalSets === 0 && todaySplit.dayCode === 'stretch' ? `<button id="hero-load-split" class="btn-ghost px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 whitespace-nowrap" style="color:#14b8a6">${ic('sparkles', 'w-3 h-3')}去拉筋</button>` : ''}
+          ${totalSets === 0 && todaySplit.dayCode !== 'rest' && todaySplit.dayCode !== 'stretch' ? `<button id="hero-load-split" class="btn-ghost px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 whitespace-nowrap">${ic('zap', 'w-3 h-3')}載入今日</button>` : ''}
         </div>
       </div>
 
-      <!-- Compact 1-Row 7-Day Smart Calendar Strip (Subtle, Non-Competing) -->
+      <!-- Upgraded 7-Day Smart Calendar Strip (2-char labels + ✓+muscle completed badges) -->
       <div class="pt-1.5 border-t border-[var(--border)]/70 space-y-2">
         <div class="grid grid-cols-7 gap-1">
           ${weekDays.map(d => {
             const isSel = state.planDayDrawerOpen && d.idx === selIdx;
             const badgeMeta = d.trained ? (d.actualMeta || d.sched) : d.smartMeta;
+            const isOff = badgeMeta.id === 'rest';
+            const pillBg = d.trained
+              ? '#10b981'
+              : !isOff
+                ? `color-mix(in srgb, ${badgeMeta.color} 16%, var(--background))`
+                : 'var(--secondary)';
+            const pillColor = d.trained
+              ? '#ffffff'
+              : !isOff
+                ? badgeMeta.color
+                : 'var(--muted-foreground)';
+            const pillLabel = d.trained ? `✓ ${d.doneTag || badgeMeta.doneShort || '練'}` : badgeMeta.short;
             return `
-              <button type="button" data-plan-select-day="${d.idx}" class="relative flex flex-col items-center gap-0.5 py-1 rounded-xl border transition-all ${isSel ? 'border-[var(--accent)] bg-[var(--secondary)]' : d.isToday ? 'border-[var(--foreground)]/30 bg-[var(--background)]' : 'border-transparent hover:bg-[var(--background)]'}">
-                <span class="text-[10px] font-mono leading-none ${isSel || d.isToday ? 'font-bold text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">${d.shortLbl}</span>
-                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold" style="background:${d.trained ? '#10b981' : badgeMeta.id !== 'rest' ? `color-mix(in srgb, ${badgeMeta.color} 22%, var(--background))` : 'var(--secondary)'}; color:${d.trained ? '#ffffff' : badgeMeta.id !== 'rest' ? badgeMeta.color : 'var(--muted-foreground)'}">
-                  ${d.trained ? ic('check', 'w-3 h-3') : badgeMeta.short}
+              <button type="button" data-plan-select-day="${d.idx}" class="relative flex flex-col items-center gap-1 px-0.5 py-1 rounded-xl border transition-all ${isSel ? 'border-[var(--accent)] bg-[var(--secondary)]' : d.isToday ? 'border-[var(--accent)]/60 bg-[var(--background)]' : 'border-transparent hover:bg-[var(--background)]'}">
+                <span class="text-[10px] font-mono leading-none flex items-center gap-0.5 ${isSel || d.isToday ? 'font-bold text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">${d.shortLbl}${d.isToday ? '<span class="w-1.5 h-1.5 rounded-full" style="background:var(--accent)"></span>' : ''}</span>
+                <span class="w-full py-1 px-0.5 rounded-lg text-[10px] font-bold leading-none text-center truncate" style="background:${pillBg}; color:${pillColor}">
+                  ${escapeHtml(pillLabel)}
                 </span>
                 ${d.adapted ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#f59e0b]" title="${escapeHtml(d.adaptReason)}"></span>` : ''}
               </button>`;
@@ -73,12 +87,14 @@ function renderTrainFocusStrip() {
               <div class="font-bold flex items-center gap-1.5 flex-wrap">
                 <span>${selDay.lbl}（${selDay.iso}）</span>
                 ${selDay.isToday ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[var(--secondary)]">今天</span>` : ''}
+                ${selDay.isLocked && !selDay.trained ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[var(--secondary)] text-[var(--muted-foreground)]">手動調整</span>` : ''}
                 ${selDay.trained ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#10b981] text-white">已完訓 · ${escapeHtml(selDay.actualMuscles.join('、') || selDay.actualMeta?.short || '')}</span>`
                   : selDay.adapted ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#f59e0b] text-white">智慧順延：${escapeHtml(selDay.smartMeta.label)}</span>`
                   : `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[var(--secondary)] text-[var(--muted-foreground)]">排定：${escapeHtml(selDay.sched.label)}</span>`}
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${smartWeek.hasAnyAdapt ? `<button id="plan-smart-rebalance" class="px-2 py-1 rounded-lg bg-[#f59e0b] text-white text-[11px] font-semibold">依實練重排</button>` : ''}
+                ${isSmartPreset ? `<button type="button" data-smart-schedule-rebuild="1" class="btn-ghost px-2 py-1 rounded-lg text-[11px] font-semibold">↻ 一鍵重建</button>` : ''}
                 ${!selDay.trained ? `
                   <select data-split-day="${selDay.idx}" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] font-semibold">
                     ${SPLIT_DAY_OPTIONS.map(opt => `<option value="${opt.id}" ${selDay.schedCode === opt.id ? 'selected' : ''}>${opt.label}</option>`).join('')}

@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '12.5.0';
+const APP_VERSION = '12.6.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -1363,24 +1363,37 @@ const renderFiveAxisRadarSVG = renderSixAxisRadarSVG;
 // 6. WEEKLY SPLIT SCHEDULER (6 PRESETS + CUSTOM MON–SUN HYBRID PLANNER)
 // =========================================================================
 const SPLIT_DAY_OPTIONS = [
-  { id: 'rest', label: '休息恢復日', short: '休', color: '#64748b', muscles: [], tplId: null },
-  { id: 'push', label: '推日 (胸/肩/三頭)', short: '推', color: '#e11d48', muscles: ['chest', 'shoulders', 'arms'], tplId: 'tpl_push' },
-  { id: 'pull', label: '拉日 (背/後束/二頭)', short: '拉', color: '#0284c7', muscles: ['back', 'arms'], tplId: 'tpl_pull' },
-  { id: 'legs', label: '腿臀與核心日', short: '腿', color: '#059669', muscles: ['legs', 'core'], tplId: 'tpl_legs' },
-  { id: 'upper', label: '上肢推拉日', short: '上', color: '#4f46e5', muscles: ['chest', 'back', 'shoulders'], tplId: 'tpl_upper' },
-  { id: 'lower', label: '下肢力量日', short: '下', color: '#0d9488', muscles: ['legs', 'core'], tplId: 'tpl_legs' },
-  { id: 'shoulders_arms', label: '肩部與手臂雕塑', short: '肩臂', color: '#d97706', muscles: ['shoulders', 'arms'], tplId: 'tpl_shoulders_arms' },
-  { id: 'full_body', label: '全身高效訓練', short: '全', color: '#db2777', muscles: ['legs', 'chest', 'back'], tplId: 'tpl_fullbody_gym' },
-  { id: 'power_strength', label: '爆發與力量強化日', short: '爆發', color: '#f97316', muscles: ['power', 'legs'], tplId: 'tpl_power_lower' },
-  { id: 'zone2', label: 'Zone 2 基礎有氧日', short: 'Z2', color: '#06b6d4', muscles: ['cardio'], tplId: 'tpl_cardio_z2_45' },
-  { id: 'hiit', label: 'HIIT / VO2max 體能日', short: 'HIIT', color: '#dc2626', muscles: ['cardio', 'core'], tplId: 'tpl_cardio_norwegian_4x4' },
-  { id: 'endurance', label: '肌耐力代謝循環日', short: '耐力', color: '#10b981', muscles: ['legs', 'core'], tplId: 'tpl_endurance_full' }
+  { id: 'rest', label: '休息日', short: '休息', doneShort: '休', color: '#64748b', muscles: [], tplId: null },
+  { id: 'stretch', label: '拉筋／主動恢復日', short: '拉筋', doneShort: '拉筋', color: '#14b8a6', muscles: [], tplId: null },
+  { id: 'push', label: '胸推日 (胸/肩/三頭)', short: '胸推', doneShort: '推', color: '#e11d48', muscles: ['chest', 'shoulders', 'arms'], tplId: 'tpl_push' },
+  { id: 'pull', label: '背拉日 (背/後束/二頭)', short: '背拉', doneShort: '拉', color: '#0284c7', muscles: ['back', 'arms'], tplId: 'tpl_pull' },
+  { id: 'legs', label: '腿臀與核心日', short: '腿臀', doneShort: '腿', color: '#059669', muscles: ['legs', 'core'], tplId: 'tpl_legs' },
+  { id: 'upper', label: '上肢推拉日', short: '上肢', doneShort: '上', color: '#4f46e5', muscles: ['chest', 'back', 'shoulders'], tplId: 'tpl_upper' },
+  { id: 'lower', label: '下肢力量日', short: '下肢', doneShort: '下', color: '#0d9488', muscles: ['legs', 'core'], tplId: 'tpl_legs' },
+  { id: 'shoulders_arms', label: '肩部與手臂雕塑', short: '肩臂', doneShort: '肩臂', color: '#d97706', muscles: ['shoulders', 'arms'], tplId: 'tpl_shoulders_arms' },
+  { id: 'full_body', label: '全身高效訓練', short: '全身', doneShort: '全', color: '#db2777', muscles: ['legs', 'chest', 'back'], tplId: 'tpl_fullbody_gym' },
+  { id: 'power_strength', label: '爆發與力量強化日', short: '爆發', doneShort: '爆', color: '#f97316', muscles: ['power', 'legs'], tplId: 'tpl_power_lower' },
+  { id: 'zone2', label: '跑步／Zone 2 有氧日', short: '跑步', doneShort: '跑', color: '#06b6d4', muscles: ['cardio'], tplId: 'tpl_cardio_z2_45' },
+  { id: 'hiit', label: 'HIIT / VO2max 體能日', short: 'HIIT', doneShort: 'HIIT', color: '#dc2626', muscles: ['cardio', 'core'], tplId: 'tpl_cardio_norwegian_4x4' },
+  { id: 'endurance', label: '肌耐力代謝循環日', short: '耐力', doneShort: '耐', color: '#10b981', muscles: ['legs', 'core'], tplId: 'tpl_endurance_full' }
 ];
 const SPLIT_DAY_MAP = Object.fromEntries(SPLIT_DAY_OPTIONS.map(o => [o.id, o]));
 const WEEKDAY_LABELS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
 
+function getDefaultSmartScheduleConfig() {
+  return {
+    includeStrength: true,
+    strengthDays: 3,
+    includeRun: true,
+    runDays: 1,
+    includeStretch: true,
+    strengthStyle: 'auto' // 'auto' | 'ppl' | 'upper_lower' | 'full_body'
+  };
+}
+
 const WEEKLY_SPLIT_PRESETS = [
-  { id: 'freeform', name: '自由混合（系統自動動態推薦）', days: ['full_body', 'rest', 'full_body', 'rest', 'full_body', 'rest', 'rest'] },
+  { id: 'smart_dynamic', name: '⚡ 智能動態排程（預設）', days: ['push', 'stretch', 'legs', 'stretch', 'pull', 'zone2', 'stretch'] },
+  { id: 'freeform', name: '自由混合（不綁固定課表）', days: ['full_body', 'rest', 'full_body', 'rest', 'full_body', 'rest', 'rest'] },
   { id: 'ppl', name: '推拉腿 3 日循環 (PPL)', days: ['push', 'rest', 'pull', 'rest', 'legs', 'rest', 'rest'] },
   { id: 'upper_lower', name: '上下肢 4 日分化 (U/L)', days: ['upper', 'lower', 'rest', 'upper', 'lower', 'rest', 'rest'] },
   { id: 'hybrid_5', name: '混合體能 5 日 (重訓+爆發+心肺)', days: ['push', 'pull', 'zone2', 'power_strength', 'hiit', 'rest', 'rest'] },
@@ -1389,7 +1402,12 @@ const WEEKLY_SPLIT_PRESETS = [
 ];
 
 function getDefaultWeeklySplit() {
-  return { presetId: 'ppl', days: ['push', 'rest', 'pull', 'rest', 'legs', 'rest', 'rest'] };
+  return {
+    presetId: 'smart_dynamic',
+    days: ['push', 'stretch', 'legs', 'stretch', 'pull', 'zone2', 'stretch'],
+    smartConfig: getDefaultSmartScheduleConfig(),
+    lockedDays: {}
+  };
 }
 
 function getTodaySplitInfo() {

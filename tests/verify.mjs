@@ -252,7 +252,11 @@ assert(coachStudioSrc.includes('data-toggle-sum-deep="1"') && coachStudioSrc.inc
 assert(coachStudioSrc.includes('data-sets-period=') && coachStudioSrc.includes('data-bal-period=') && coachStudioSrc.includes('data-set-smart-mode='), 'Coach should support multi-period sets/balance + Studio smartRecMode switcher');
 assert(code['js/engine/analytics.js'].includes('function getDateRangeBounds'), 'analytics.js should expose getDateRangeBounds');
 
-console.log(`✅ GrowLab v12.5.0 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);
+// 13. v12.6 Smart Dynamic Weekly Schedule, 2-Char + ✓Done Strip, 1-Row Formal Sets Toolbar & >7d Recovery Hiding
+assert(syncSrc.includes('function generateSmartWeeklyDays') && syncSrc.includes('function rebuildSmartWeeklySchedule'), 'sync.js should expose Smart Dynamic Weekly Schedule generator');
+assert(code['js/engine/analytics.js'].includes("id: 'smart_dynamic'") && code['js/engine/analytics.js'].includes("id: 'stretch'"), 'analytics.js should include smart_dynamic default preset and stretch day option');
+assert(code['js/engine/analytics.js'].includes("id: 'freeform'"), 'analytics.js must retain existing freeform preset alongside smart_dynamic');
+assert(coachStudioSrc.includes('data-muscle-breakdown="${id}:setsPeriod"') && coachStudioSrc.includes('data-smart-schedule-rebuild="1"') && coachStudioSrc.includes('data-smart-cfg="includeRun"'), 'tab-coach-studio.js should link setsPeriod breakdown and expose Smart Schedule config UI');
+assert(trainSrc.includes('✓ ${d.doneTag') && trainSrc.includes('data-smart-schedule-rebuild="1"'), 'tab-train.js should display ✓+muscle on completed days and expose 1-tap smart schedule rebuild');
 
-
-
+console.log(`✅ GrowLab v12.6.0 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);

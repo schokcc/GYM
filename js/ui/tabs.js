@@ -815,11 +815,20 @@ function bindTabEvents() {
       showToast('已依本週實練紀錄智慧重排剩餘行程！', 'success');
       render();
     };
+    document.querySelectorAll('[data-smart-schedule-rebuild]').forEach(b => b.onclick = () => {
+      if (typeof rebuildSmartWeeklySchedule === 'function') rebuildSmartWeeklySchedule();
+      showToast('已依所選元素與近期恢復度一鍵重建本週排程！', 'success');
+      render();
+    });
     document.querySelectorAll('[data-split-day]').forEach(sel => sel.onchange = () => {
       const idx = Number(sel.dataset.splitDay);
       if (!state.weeklySplit || !Array.isArray(state.weeklySplit.days)) state.weeklySplit = getDefaultWeeklySplit();
       state.weeklySplit.days[idx] = sel.value;
-      state.weeklySplit.presetId = 'custom';
+      if (state.weeklySplit.presetId === 'smart_dynamic') {
+        state.weeklySplit.lockedDays = { ...(state.weeklySplit.lockedDays || {}), [idx]: true };
+      } else {
+        state.weeklySplit.presetId = 'custom';
+      }
       savePersisted(); showToast(`已更新${WEEKDAY_LABELS[idx]}排程`, 'success'); render();
     });
     document.querySelectorAll('[data-plan-quick-backfill]').forEach(b => b.onclick = () => {
@@ -892,13 +901,24 @@ function bindTabEvents() {
     };
     document.querySelectorAll('[data-split-preset]').forEach(b => b.onclick = () => {
       const p = WEEKLY_SPLIT_PRESETS.find(x => x.id === b.dataset.splitPreset);
-      if (p) { state.weeklySplit = { presetId: p.id, days: [...p.days] }; savePersisted(); showToast(`已套用「${p.name}」週排程`, 'success'); render(); }
+      if (!p) return;
+      if (p.id === 'smart_dynamic' && typeof rebuildSmartWeeklySchedule === 'function') {
+        rebuildSmartWeeklySchedule();
+      } else {
+        state.weeklySplit = { ...(state.weeklySplit || {}), presetId: p.id, days: [...p.days], lockedDays: {} };
+        savePersisted();
+      }
+      showToast(`已套用「${p.name}」週排程`, 'success'); render();
     });
     document.querySelectorAll('[data-split-day]').forEach(sel => sel.onchange = () => {
       const idx = Number(sel.dataset.splitDay);
       if (!state.weeklySplit || !Array.isArray(state.weeklySplit.days)) state.weeklySplit = getDefaultWeeklySplit();
       state.weeklySplit.days[idx] = sel.value;
-      state.weeklySplit.presetId = 'custom';
+      if (state.weeklySplit.presetId === 'smart_dynamic') {
+        state.weeklySplit.lockedDays = { ...(state.weeklySplit.lockedDays || {}), [idx]: true };
+      } else {
+        state.weeklySplit.presetId = 'custom';
+      }
       savePersisted(); showToast(`已更新${WEEKDAY_LABELS[idx]}排程`, 'success'); render();
     });
     const mesoLen = document.getElementById('meso-len-select');
@@ -1177,13 +1197,50 @@ function bindTabEvents() {
     });
     document.querySelectorAll('[data-split-preset]').forEach(b => b.onclick = () => {
       const p = WEEKLY_SPLIT_PRESETS.find(x => x.id === b.dataset.splitPreset);
-      if (p) { state.weeklySplit = { presetId: p.id, days: [...p.days] }; savePersisted(); showToast(`已套用「${p.name}」週排程`, 'success'); render(); }
+      if (!p) return;
+      if (p.id === 'smart_dynamic' && typeof rebuildSmartWeeklySchedule === 'function') {
+        rebuildSmartWeeklySchedule();
+      } else {
+        state.weeklySplit = { ...(state.weeklySplit || {}), presetId: p.id, days: [...p.days], lockedDays: {} };
+        savePersisted();
+      }
+      showToast(`已套用「${p.name}」週排程`, 'success'); render();
+    });
+    document.querySelectorAll('[data-smart-schedule-rebuild]').forEach(b => b.onclick = () => {
+      if (typeof rebuildSmartWeeklySchedule === 'function') rebuildSmartWeeklySchedule();
+      showToast('已依所選元素與近期恢復度一鍵重建本週排程！', 'success');
+      render();
+    });
+    document.querySelectorAll('[data-smart-cfg]').forEach(cb => cb.onchange = () => {
+      const key = cb.dataset.smartCfg;
+      if (typeof rebuildSmartWeeklySchedule === 'function') {
+        rebuildSmartWeeklySchedule({ [key]: cb.checked });
+      }
+      render();
+    });
+    document.querySelectorAll('[data-smart-cfg-num]').forEach(sel => sel.onchange = () => {
+      const key = sel.dataset.smartCfgNum;
+      if (typeof rebuildSmartWeeklySchedule === 'function') {
+        rebuildSmartWeeklySchedule({ [key]: Number(sel.value) });
+      }
+      render();
+    });
+    document.querySelectorAll('[data-smart-cfg-style]').forEach(b => b.onclick = () => {
+      const style = b.dataset.smartCfgStyle;
+      if (typeof rebuildSmartWeeklySchedule === 'function') {
+        rebuildSmartWeeklySchedule({ strengthStyle: style });
+      }
+      render();
     });
     document.querySelectorAll('[data-split-day]').forEach(sel => sel.onchange = () => {
       const idx = Number(sel.dataset.splitDay);
       if (!state.weeklySplit || !Array.isArray(state.weeklySplit.days)) state.weeklySplit = getDefaultWeeklySplit();
       state.weeklySplit.days[idx] = sel.value;
-      state.weeklySplit.presetId = 'custom';
+      if (state.weeklySplit.presetId === 'smart_dynamic') {
+        state.weeklySplit.lockedDays = { ...(state.weeklySplit.lockedDays || {}), [idx]: true };
+      } else {
+        state.weeklySplit.presetId = 'custom';
+      }
       savePersisted(); showToast(`已更新${WEEKDAY_LABELS[idx]}排程`, 'success'); render();
     });
     const mesoLen = document.getElementById('meso-len-select');

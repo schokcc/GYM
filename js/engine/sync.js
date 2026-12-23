@@ -1468,7 +1468,11 @@ function getMuscleSetBreakdown(muscleId, scope = '7d') {
   const todayISO = formatDateISO(new Date());
   let logs = [];
   let scopeLabel = '近 7 日';
-  if (scope === 'period' && typeof getPeriodBounds === 'function') {
+  if (scope === 'setsPeriod' && typeof getDateRangeBounds === 'function') {
+    const b = getDateRangeBounds(state.setsPeriod || '7d', state.setsCustomStart, state.setsCustomEnd);
+    logs = (state.history || []).filter(h => h.date >= b.startISO && h.date <= b.endISO);
+    scopeLabel = b.label || '近 7 日';
+  } else if (scope === 'period' && typeof getPeriodBounds === 'function') {
     const b = getPeriodBounds();
     logs = (state.history || []).filter(h => h.date >= b.startISO && h.date <= b.endISO);
     scopeLabel = b.label || '選定期間';
@@ -2243,6 +2247,153 @@ function inferSplitCodeFromLogs(dayLogs) {
   return 'full_body';
 }
 
+function getSmartScheduleConfig() {
+  const base = typeof getDefaultSmartScheduleConfig === 'function'
+    ? getDefaultSmartScheduleConfig()
+    : { includeStrength: true, strengthDays: 3, includeRun: true, runDays: 1, includeStretch: true, strengthStyle: 'auto' };
+  const raw = state.weeklySplit?.smartConfig || {};
+  return {
+    includeStrength: raw.includeStrength !== undefined ? Boolean(raw.includeStrength) : base.includeStrength,
+    strengthDays: Math.max(1, Math.min(6, Number(raw.strengthDays) || base.strengthDays)),
+    includeRun: raw.includeRun !== undefined ? Boolean(raw.includeRun) : base.includeRun,
+    runDays: Math.max(1, Math.min(3, Number(raw.runDays) || base.runDays)),
+    includeStretch: raw.includeStretch !== undefined ? Boolean(raw.includeStretch) : base.includeStretch,
+    strengthStyle: ['auto', 'ppl', 'upper_lower', 'full_body'].includes(raw.strengthStyle) ? raw.strengthStyle : 'auto'
+  };
+}
+
+function generateSmartWeeklyDays(cfgInput = null) {
+  const cfg = cfgInput || getSmartScheduleConfig();
+  const offCode = cfg.includeStretch ? 'stretch' : 'rest';
+  const strCount = cfg.includeStrength ? Math.max(1, Math.min(6, Number(cfg.strengthDays) || 3)) : 0;
+  const maxRun = Math.max(0, 7 - strCount);
+  const runCount = cfg.includeRun ? Math.min(maxRun, Math.max(1, Math.min(3, Number(cfg.runDays) || 1))) : 0;
+  const activeCount = Math.min(7, strCount + runCount);
+  if (activeCount === 0) return Array(7).fill(offCode);
+
+  // 1) Choose base strength sequence
+  let strSeq = [];
+  if (strCount > 0) {
+    if (cfg.strengthStyle === 'full_body') {
+      strSeq = Array(strCount).fill('full_body');
+    } else if (cfg.strengthStyle === 'upper_lower') {
+      strSeq = ['upper', 'lower', 'upper', 'lower', 'upper', 'lower'].slice(0, strCount);
+    } else if (cfg.strengthStyle === 'ppl') {
+      strSeq = ['push', 'pull', 'legs', 'push', 'pull', 'legs'].slice(0, strCount);
+    } else {
+      // 'auto' smart split by strength frequency
+      if (strCount <= 2) strSeq = Array(strCount).fill('full_body');
+      else if (strCount === 3) strSeq = ['push', 'legs', 'pull'];
+      else if (strCount === 4) strSeq = ['upper', 'lower', 'push', 'pull'];
+      else if (strCount === 5) strSeq = ['push', 'pull', 'legs', 'upper', 'lower'];
+      else strSeq = ['push', 'pull', 'legs', 'push', 'pull', 'legs'];
+    }
+  }
+
+  // 2) Smart priority rotation using 29-zone recovery & 7d volume deficits
+  if (strSeq.length >= 2 && new Set(strSeq).size > 1 && typeof computeMuscleRecoveryMap === 'function') {
+    try {
+      const recMap = computeMuscleRecoveryMap().groupRecovery || {};
+      const scoreCode = (code) => {
+        const ms = SPLIT_DAY_MAP[code]?.muscles || [];
+        if (!ms.length) return 50;
+        return ms.reduce((acc, m) => acc + (Number.isFinite(recMap[m]) ? recMap[m] : 100), 0) / ms.length;
+      };
+      // Rotate sequence so the most recovered split starts earliest, while keeping alternating rhythm
+      let bestIdx = 0;
+      let bestScore = -1;
+      strSeq.forEach((c, i) => {
+        const sc = scoreCode(c);
+        if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+      });
+      if (bestIdx > 0) {
+        strSeq = [...strSeq.slice(bestIdx), ...strSeq.slice(0, bestIdx)];
+      }
+    } catch (_) {}
+  }
+
+  // 3) Balanced weekday slot templates (0=Mon .. 6=Sun)
+  const slotTemplates = {
+    1: [2],
+    2: [1, 4],
+    3: [0, 2, 4],
+    4: [0, 2, 4, 5],
+    5: [0, 1, 3, 4, 5],
+    6: [0, 1, 2, 3, 4, 5],
+    7: [0, 1, 2, 3, 4, 5, 6]
+  };
+  const slots = slotTemplates[activeCount] || [0, 2, 4, 5];
+  const days = Array(7).fill(offCode);
+
+  // 4) Interleave strength & run slots so running isn't directly adjacent to legs/lower whenever possible
+  if (runCount === 0) {
+    slots.forEach((dayIdx, i) => { days[dayIdx] = strSeq[i] || 'full_body'; });
+  } else if (strCount === 0) {
+    slots.forEach((dayIdx, i) => { days[dayIdx] = (runCount >= 3 && i === 1) ? 'hiit' : 'zone2'; });
+  } else {
+    // Pick run slot positions spread cleanly across active slots
+    const runSlotPositions = new Set();
+    if (runCount === 1) {
+      runSlotPositions.add(slots.length - 1); // e.g., Sat for 4-day [Mon, Wed, Fri, Sat]
+    } else if (runCount === 2) {
+      runSlotPositions.add(Math.floor(slots.length / 2));
+      runSlotPositions.add(slots.length - 1);
+    } else {
+      for (let i = 0; i < runCount; i++) {
+        runSlotPositions.add(Math.min(slots.length - 1, Math.round(((i + 1) * slots.length) / (runCount + 1))));
+      }
+      while (runSlotPositions.size < runCount) {
+        for (let i = slots.length - 1; i >= 0 && runSlotPositions.size < runCount; i--) runSlotPositions.add(i);
+      }
+    }
+
+    // Reorder strSeq so that the slot right before a run slot is NOT legs/lower if avoidable
+    const sQueue = [...strSeq];
+    let sPtr = 0;
+    let rPtr = 0;
+    slots.forEach((dayIdx, pos) => {
+      if (runSlotPositions.has(pos)) {
+        days[dayIdx] = (runCount >= 2 && rPtr === 1) ? 'hiit' : 'zone2';
+        rPtr++;
+      } else {
+        days[dayIdx] = sQueue[sPtr++] || 'full_body';
+      }
+    });
+
+    // Avoid legs/lower immediately preceding or following a run day by swapping with an upper/pull/push day
+    const isLegDay = (c) => c === 'legs' || c === 'lower';
+    const isRunDay = (c) => c === 'zone2' || c === 'hiit';
+    for (let d = 0; d < 7; d++) {
+      if (isLegDay(days[d]) && ((d > 0 && isRunDay(days[d - 1])) || (d < 6 && isRunDay(days[d + 1])))) {
+        const swapIdx = days.findIndex((c, idx) =>
+          idx !== d && !isLegDay(c) && !isRunDay(c) && c !== 'rest' && c !== 'stretch' &&
+          !(idx > 0 && isRunDay(days[idx - 1])) && !(idx < 6 && isRunDay(days[idx + 1]))
+        );
+        if (swapIdx >= 0) {
+          const tmp = days[d];
+          days[d] = days[swapIdx];
+          days[swapIdx] = tmp;
+        }
+      }
+    }
+  }
+
+  return days;
+}
+
+function rebuildSmartWeeklySchedule(cfgOverride = null) {
+  const cfg = cfgOverride ? { ...getSmartScheduleConfig(), ...cfgOverride } : getSmartScheduleConfig();
+  const nextDays = generateSmartWeeklyDays(cfg);
+  state.weeklySplit = {
+    presetId: 'smart_dynamic',
+    days: nextDays,
+    smartConfig: cfg,
+    lockedDays: {}
+  };
+  savePersisted();
+  return state.weeklySplit;
+}
+
 function computeSmartWeekSchedule() {
   const split = state.weeklySplit || getDefaultWeeklySplit();
   const mon = getStartOfWeek(new Date());
@@ -2259,12 +2410,18 @@ function computeSmartWeekSchedule() {
     const actualMuscles = trained
       ? Array.from(new Set(dayLogs.flatMap(l => l.muscles || []))).map(m => MUSCLE_MAP[m]?.name || m)
       : [];
+    const actualMeta = actualCode ? (SPLIT_DAY_MAP[actualCode] || SPLIT_DAY_MAP.full_body) : null;
+    const doneTag = trained
+      ? (actualMeta?.doneShort || (actualMuscles[0] ? actualMuscles[0].slice(0, 1) : '練'))
+      : '';
     return {
       idx: i, lbl, shortLbl: lbl.slice(1), iso,
       isToday: iso === todayISO, isPast: iso < todayISO,
       trained, dayLogs, actualCode,
-      actualMeta: actualCode ? (SPLIT_DAY_MAP[actualCode] || SPLIT_DAY_MAP.full) : null,
+      actualMeta,
       actualMuscles,
+      doneTag,
+      isLocked: Boolean(split.lockedDays?.[i]),
       schedCode, sched: SPLIT_DAY_MAP[schedCode] || SPLIT_DAY_MAP.rest,
       smartCode: schedCode, smartMeta: SPLIT_DAY_MAP[schedCode] || SPLIT_DAY_MAP.rest,
       adapted: false, adaptReason: ''
@@ -2272,18 +2429,20 @@ function computeSmartWeekSchedule() {
   });
 
   // Smart-adapt today & remaining days based on what was ACTUALLY trained earlier this week
-  const coreCycle = ['push', 'pull', 'legs', 'cardio', 'upper', 'lower'];
+  const coreCycle = ['push', 'pull', 'legs', 'zone2', 'upper', 'lower'];
   const plannedSoFar = new Set(trainedCodesThisWeek);
   let prevCode = null;
-  days.forEach((d, i) => {
+  days.forEach((d) => {
     if (d.trained) { prevCode = d.actualCode; return; }
     if (d.isPast) { prevCode = null; return; }
-    if (d.schedCode === 'rest') { prevCode = null; return; }
+    if (d.schedCode === 'rest' || d.schedCode === 'stretch') { prevCode = null; return; }
+    if (d.isLocked) { plannedSoFar.add(d.schedCode); prevCode = d.schedCode; return; }
 
     let pick = d.schedCode;
     let reason = '';
-    const conflictWithPrev = prevCode && prevCode === pick && pick !== 'cardio';
-    const alreadyDoneEarly = trainedCodesThisWeek.has(pick) && !plannedSoFar.has('legs') && pick !== 'cardio';
+    const isCardio = pick === 'zone2' || pick === 'hiit';
+    const conflictWithPrev = prevCode && prevCode === pick && !isCardio;
+    const alreadyDoneEarly = trainedCodesThisWeek.has(pick) && !plannedSoFar.has('legs') && !isCardio;
 
     if (conflictWithPrev || alreadyDoneEarly) {
       const nextBest = coreCycle.find(c => !plannedSoFar.has(c) && c !== prevCode && SPLIT_DAY_MAP[c])
@@ -2312,7 +2471,11 @@ function applySmartWeekSchedule() {
   const { days } = computeSmartWeekSchedule();
   if (!state.weeklySplit) state.weeklySplit = getDefaultWeeklySplit();
   const nextDays = days.map(d => (d.trained || d.isPast) ? d.schedCode : d.smartCode);
-  state.weeklySplit = { presetId: 'custom', days: nextDays };
+  state.weeklySplit = {
+    ...state.weeklySplit,
+    presetId: state.weeklySplit.presetId === 'smart_dynamic' ? 'smart_dynamic' : 'custom',
+    days: nextDays
+  };
   savePersisted();
   return true;
 }

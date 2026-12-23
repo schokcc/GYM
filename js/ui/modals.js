@@ -564,9 +564,9 @@ function loadTemplate(tplId) {
 
 function loadTodaySplitWorkout() {
   const today = getTodaySplitInfo();
-  if (today.dayCode === 'rest') {
+  if (today.dayCode === 'rest' || today.dayCode === 'stretch') {
     state.tab = 'stretch';
-    showToast('今日排定為休息恢復日，為你開啟放鬆拉筋中心', 'success');
+    showToast(today.dayCode === 'stretch' ? '今日排定為拉筋／主動恢復日，為你開啟恢復中心' : '今日排定為休息恢復日，為你開啟放鬆拉筋中心', 'success');
     render();
     return;
   }
