@@ -693,6 +693,9 @@ function exportSyncCode() {
     exRestPrefs: state.exRestPrefs || {}, restAlertMode: state.restAlertMode || 'both',
     unilateralModeByEx: state.unilateralModeByEx || {},
     enableSetEffortTag: Boolean(state.enableSetEffortTag),
+    userProfile: state.userProfile || {},
+    customJointCaps: state.customJointCaps || {},
+    wakeLockEnabled: state.wakeLockEnabled !== false,
     ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
     lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
   };
@@ -792,6 +795,9 @@ function importSyncCode(codeStr, mode = 'merge') {
   if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
   if (data.customGoal && typeof data.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...data.customGoal };
   if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
+  if (data.userProfile && typeof data.userProfile === 'object') state.userProfile = { ...(state.userProfile || {}), ...data.userProfile };
+  if (data.customJointCaps && typeof data.customJointCaps === 'object') state.customJointCaps = { ...(state.customJointCaps || {}), ...data.customJointCaps };
+  if (typeof data.wakeLockEnabled === 'boolean') state.wakeLockEnabled = data.wakeLockEnabled;
   if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
   syncExerciseRegistry();
   repairLegacyHevyData();
@@ -901,6 +907,9 @@ function savePersisted() {
       enableSetEffortTag: Boolean(state.enableSetEffortTag),
       directSetsOnly: Boolean(state.directSetsOnly),
       smartRecMode: state.smartRecMode || 'dynamic',
+      userProfile: state.userProfile || {},
+      customJointCaps: state.customJointCaps || {},
+      wakeLockEnabled: state.wakeLockEnabled !== false,
       ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
       lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
     }));
@@ -930,16 +939,45 @@ function getBackupHealthStatus() {
   return { needsBackup, daysSince, newWorkouts, reason };
 }
 
+const MAX_CUSTOM_TEMPLATES = 20;
+
 function saveQueueAsCustomTemplate(name) {
   const clean = String(name || '').trim();
   if (!clean || !state.queue || state.queue.length === 0) return null;
   if (!Array.isArray(state.customTemplates)) state.customTemplates = [];
+  if (state.customTemplates.length >= MAX_CUSTOM_TEMPLATES) {
+    return { error: 'LIMIT', max: MAX_CUSTOM_TEMPLATES };
+  }
   const tpl = {
     id: 'ctpl_' + Date.now(),
     name: clean,
     ids: state.queue.map(q => q.id),
     supersets: state.queue.map(q => Boolean(q.supersetNext)),
     goal: state.trainingGoal || 'hypertrophy',
+    createdAt: formatDateISO(new Date())
+  };
+  state.customTemplates.unshift(tpl);
+  savePersisted();
+  return tpl;
+}
+
+function saveLogAsCustomTemplate(logId, name) {
+  const clean = String(name || '').trim();
+  const log = (state.history || []).find(h => h.id === logId);
+  if (!clean || !log || !Array.isArray(log.items) || log.items.length === 0) return null;
+  if (!Array.isArray(state.customTemplates)) state.customTemplates = [];
+  if (state.customTemplates.length >= MAX_CUSTOM_TEMPLATES) {
+    return { error: 'LIMIT', max: MAX_CUSTOM_TEMPLATES };
+  }
+  const ids = Array.from(new Set(log.items.map(it => it.id).filter(id => Boolean(EX_MAP[id]))));
+  if (!ids.length) return null;
+  const tpl = {
+    id: 'ctpl_' + Date.now(),
+    name: clean,
+    ids,
+    supersets: ids.map(() => false),
+    goal: state.trainingGoal || 'hypertrophy',
+    sourceDate: log.date || '',
     createdAt: formatDateISO(new Date())
   };
   state.customTemplates.unshift(tpl);
@@ -1648,6 +1686,9 @@ const state = {
   enableSetEffortTag: Boolean(persisted.enableSetEffortTag),
   directSetsOnly: Boolean(persisted.directSetsOnly),
   smartRecMode: persisted.smartRecMode || 'dynamic',
+  userProfile: persisted.userProfile || { age: persisted.hrProfile?.age || 30, gender: 'unspecified', heightCm: '', weightKg: '', bodyFat: '' },
+  customJointCaps: persisted.customJointCaps || {},
+  wakeLockEnabled: persisted.wakeLockEnabled !== false,
   smartRecOpen: false,
   smartDynSeed: 0,
   sumDeepOpen: false,
@@ -1752,7 +1793,9 @@ if (typeof document !== 'undefined') {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-      if (state.restRunning || state.focusModeActive) requestWakeLock();
+      const hasActiveClock = Boolean(state.workoutStartTs && !state.workoutPaused && state.queue.length > 0);
+      if (state.restRunning || state.focusModeActive || hasActiveClock) requestWakeLock();
+      if (typeof syncRestTimerNow === 'function') syncRestTimerNow();
       if (typeof updateRestTimerUI === 'function') updateRestTimerUI();
       if (typeof updateHeaderClockUI === 'function') updateHeaderClockUI();
     }
@@ -1770,7 +1813,8 @@ function syncRestTimerNow() {
   if (rem === 0) {
     state.restRunning = false;
     state.restEndAt = 0;
-    releaseWakeLock();
+    const hasActiveClock = Boolean(state.workoutStartTs && !state.workoutPaused && state.queue.length > 0);
+    if (!hasActiveClock && !state.focusModeActive) releaseWakeLock();
     triggerRestAlert(true);
     sendRestNotification('組間休息結束，準備開始下一組！');
     showToast('組間休息結束，準備開始下一組', 'success');
@@ -1801,12 +1845,14 @@ function startWorkoutClock(silent = false) {
     const prevSec = state.workoutElapsedSec || 0;
     state.workoutStartTs = Date.now() - prevSec * 1000;
     state.workoutPaused = false;
+    requestWakeLock();
     saveWorkoutDraft();
     updateHeaderClockUI();
     if (!silent && typeof showToast === 'function') showToast('▶ 訓練計時已開始！完成每組將自動記錄', 'success');
   } else if (state.workoutPaused) {
     state.workoutStartTs = Date.now() - (state.workoutElapsedSec || 0) * 1000;
     state.workoutPaused = false;
+    requestWakeLock();
     saveWorkoutDraft();
     updateHeaderClockUI();
     if (!silent && typeof showToast === 'function') showToast('▶ 已繼續訓練計時', 'info');

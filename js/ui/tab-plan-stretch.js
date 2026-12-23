@@ -448,45 +448,24 @@ function renderStretchTab() {
             <span class="text-[#e11d48] shrink-0 mt-0.5">${ic('shieldAlert', 'w-4 h-4')}</span>
             <span class="text-[var(--muted-foreground)]"><strong class="text-[#e11d48]">安全紅旗提醒：</strong>以下為日常姿勢改善與運動控制指南，無法取代醫療診斷。若出現四肢麻木無力、夜間靜止劇痛、急性紅腫或外傷後卡鎖，請優先就醫檢查。</span>
           </div>
-          <div class="grid md:grid-cols-2 gap-3.5">
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${(typeof POSTURE_CONCERNS !== 'undefined' ? POSTURE_CONCERNS : []).map(pc => {
-              const stItems = (pc.stretchIds || []).map(id => STRETCH_MAP[id]).filter(Boolean);
-              const exItems = (pc.exerciseIds || []).map(id => EX_MAP[id]).filter(Boolean);
+              const stCnt = (pc.stretchIds || []).filter(id => Boolean(STRETCH_MAP[id])).length;
+              const exCnt = (pc.exerciseIds || []).filter(id => Boolean(EX_MAP[id])).length;
               return `
-                <article class="surface-card rounded-2xl p-4 flex flex-col justify-between gap-3" style="border-top: 3.5px solid ${pc.color}">
-                  <div class="space-y-2.5">
-                    <div>
-                      <h3 class="text-sm sm:text-base font-bold leading-snug" style="color:${pc.color}">${escapeHtml(pc.title)}</h3>
-                      <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(pc.subtitle)}</p>
+                <button type="button" data-posture-detail="${pc.id}" class="surface-card rounded-2xl p-4 text-left hover:border-[var(--accent)] transition-all flex flex-col justify-between gap-2.5" style="border-left: 3.5px solid ${pc.color}">
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="text-sm font-bold leading-snug" style="color:${pc.color}">${escapeHtml(pc.title)}</h3>
+                      <span class="text-xs font-bold shrink-0 text-[var(--muted-foreground)]">詳情 ›</span>
                     </div>
-                    <div class="space-y-1.5 text-xs">
-                      ${(pc.stages || []).map(sg => `
-                        <div class="p-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                          <div class="font-bold text-[var(--foreground)]">${escapeHtml(sg.step)}</div>
-                          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 leading-snug">${escapeHtml(sg.desc)}</div>
-                        </div>
-                      `).join('')}
-                    </div>
-                    <div class="space-y-1.5 text-[11px]">
-                      <div class="font-bold text-[#059669]">放鬆伸展（點擊看圖解）：</div>
-                      <div class="flex flex-wrap gap-1.5">
-                        ${stItems.map(st => `<button type="button" data-st-detail="${st.id}" class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[#059669]/40 hover:border-[#059669] text-[var(--foreground)] font-semibold">${escapeHtml(st.name)}</button>`).join('')}
-                      </div>
-                      <div class="font-bold pt-1" style="color:var(--accent)">啟動與強化動作（點擊看教學）：</div>
-                      <div class="flex flex-wrap gap-1.5">
-                        ${exItems.map(ex => `<button type="button" data-inspect="${ex.id}" class="px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--foreground)] font-semibold">${escapeHtml(ex.name)}</button>`).join('')}
-                      </div>
-                    </div>
-                    <div class="p-2 rounded-lg text-[11px] text-[var(--muted-foreground)] bg-[var(--secondary)]/50 leading-snug">
-                      <strong>實證觀點：</strong>${escapeHtml(pc.evidence)}
-                    </div>
-                    <div class="text-[11px] text-[#e11d48] leading-snug">⚠ ${escapeHtml(pc.redFlag)}</div>
+                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed line-clamp-2">${escapeHtml(pc.subtitle)}</p>
                   </div>
-                  <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]">
-                    <button type="button" data-posture-start-stretch="${pc.id}" class="py-2 px-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1" style="background:#059669">${ic('play', 'w-3.5 h-3.5')}開始放鬆跟練</button>
-                    <button type="button" data-posture-add-ex="${pc.id}" class="py-2 px-2.5 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1" style="background:${pc.color}">${ic('plus', 'w-3.5 h-3.5')}加入強化動作</button>
+                  <div class="flex items-center gap-1.5 flex-wrap text-[11px] font-semibold">
+                    <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[#059669]">放鬆 ${stCnt} 項</span>
+                    <span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]" style="color:var(--accent)">強化 ${exCnt} 項</span>
                   </div>
-                </article>`;
+                </button>`;
             }).join('')}
           </div>
         </div>

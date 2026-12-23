@@ -1969,9 +1969,13 @@ function openSaveCustomTemplateModal() {
   document.getElementById('sct-save').onclick = () => {
     const nm = document.getElementById('sct-name')?.value?.trim();
     if (!nm) { showToast('請輸入課表名稱', 'error'); return; }
-    saveQueueAsCustomTemplate(nm);
+    const res = saveQueueAsCustomTemplate(nm);
+    if (res?.error === 'LIMIT') {
+      showToast(`常用課表已達上限（${res.max} 個），請先刪除舊模版`, 'error');
+      return;
+    }
     closeModal();
-    showToast(`已儲存常用課表「${nm}」`, 'success');
+    showToast(`已儲存常用課表「${nm}」（${(state.customTemplates || []).length}/${typeof MAX_CUSTOM_TEMPLATES !== 'undefined' ? MAX_CUSTOM_TEMPLATES : 20}）`, 'success');
     render();
   };
 }
@@ -4091,6 +4095,22 @@ function openExercisePickerModal(initialSub = 'exercises') {
               `).join('')}
             </div>
           ` : ''}
+          ${state.queue.length > 0 ? (() => {
+            const pkProf = analyzeWholeSession(state.queue);
+            const warnJoints = (pkProf.joints || []).filter(j => j.overloaded || j.softOverloaded || j.pct >= 75);
+            const forbCount = list.filter(ex => !queueIds.includes(ex.id) && checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId)).length;
+            return `
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-[var(--border)]/50 text-[11px]">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${(pkProf.joints || []).map(j => {
+                    const col = j.overloaded ? '#e11d48' : (j.softOverloaded || j.pct >= 75) ? '#d97706' : 'var(--muted-foreground)';
+                    const bg = j.overloaded ? 'color-mix(in srgb, #e11d48 14%, var(--background))' : (j.softOverloaded || j.pct >= 75) ? 'color-mix(in srgb, #d97706 14%, var(--background))' : 'var(--background)';
+                    return `<span class="px-1.5 py-0.5 rounded-md font-mono font-bold border border-[var(--border)]" style="color:${col};background:${bg}">${j.name.slice(0, 2)} ${j.sets}/${j.cap}</span>`;
+                  }).join('')}
+                </div>
+                ${forbCount > 0 ? `<span class="font-bold text-[#e11d48] whitespace-nowrap">本頁 ${forbCount} 項禁忌</span>` : warnJoints.length ? `<span class="font-bold text-[#d97706] whitespace-nowrap">⚠ ${warnJoints.length} 關節達黃燈</span>` : ''}
+              </div>`;
+          })() : ''}
         </div>
         <div class="picker-body">
           <aside class="picker-sidebar">
@@ -4106,19 +4126,23 @@ function openExercisePickerModal(initialSub = 'exercises') {
                   const isSel = qIdx >= 0;
                   const isSyn = synMatchedIds.has(ex.id);
                   const forb = isSel ? null : checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId);
+                  const caution = (!isSel && !forb && typeof getJointCautionReason === 'function') ? getJointCautionReason(state.queue, ex) : '';
                   const m = MUSCLE_MAP[ex.muscle], eq = EQUIP_MAP[ex.equipment];
                   return `
-                    <div class="picker-card ${isSel ? 'selected' : ''} ${forb ? 'forbidden' : ''}">
+                    <div class="picker-card ${isSel ? 'selected' : ''} ${forb ? 'forbidden' : ''}" style="${!isSel && !forb && caution ? 'border-color:#d97706' : ''}">
                       <button type="button" data-pk-toggle="${ex.id}" class="w-full text-left flex flex-col flex-1">
                         <div class="relative w-full h-24 pose-stage overflow-hidden">
                           ${renderItemThumbHTML(ex.id, ex.pose, 0.88, ex.equipment, forb ? '#64748b' : m.color, Boolean(ex.isCustom))}
                           ${isSel ? `<span class="absolute w-6 h-6 rounded-full text-xs font-extrabold font-mono text-white flex items-center justify-center shadow" style="left:6px;top:6px;background:#10b981">${qIdx + 1}</span>` : ''}
                           ${isSyn ? `<span class="absolute px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="left:6px;bottom:4px;background:#0284c7">協同</span>` : ''}
                           ${forb ? `<span class="absolute px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="right:6px;bottom:4px;background:#e11d48">禁忌</span>` : ''}
+                          ${!forb && caution ? `<span class="absolute px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="right:6px;bottom:4px;background:#d97706">⚠ 注意</span>` : ''}
                         </div>
                         <div class="p-2 space-y-0.5 flex-1">
                           <div class="text-xs font-bold leading-snug line-clamp-2">${escapeHtml(ex.name)}</div>
                           <div class="text-[10px] text-[var(--muted-foreground)] truncate">${m.name} · ${eq.name}</div>
+                          ${forb ? `<div class="text-[10px] font-bold text-[#e11d48] leading-tight line-clamp-2 pt-0.5">⛔ ${escapeHtml(forb.title || forb.reason || '與現有課表衝突或超載')}</div>` : ''}
+                          ${!forb && caution ? `<div class="text-[10px] font-semibold text-[#d97706] leading-tight line-clamp-2 pt-0.5">⚠ ${escapeHtml(caution)}</div>` : ''}
                         </div>
                       </button>
                       <button type="button" data-pk-info="${ex.id}" title="查看教學、要訣與 29 區解剖" class="absolute w-7 h-7 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center text-xs font-bold shadow-sm" style="right:6px;top:6px">i</button>
@@ -4140,7 +4164,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
         <div class="picker-main space-y-3">
           ${(state.customTemplates || []).length ? `
             <div class="space-y-1.5">
-              <div class="text-xs font-bold text-[#d97706]">★ 我的常用課表 (${state.customTemplates.length})</div>
+              <div class="text-xs font-bold text-[#d97706]">★ 我的常用課表 (${state.customTemplates.length}/${typeof MAX_CUSTOM_TEMPLATES !== 'undefined' ? MAX_CUSTOM_TEMPLATES : 20})</div>
               <div class="grid sm:grid-cols-2 gap-2">
                 ${state.customTemplates.map(ct => `
                   <div class="p-3 rounded-xl bg-[var(--background)] border border-[#d97706]/40 flex flex-col justify-between gap-2">
@@ -4180,7 +4204,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
     if (footerHost) {
       footerHost.innerHTML = `
         <div class="text-xs font-bold">已選 <span class="font-mono text-sm" style="color:#10b981">${state.queue.length}</span> 個動作</div>
-        <button type="button" id="pk-done" class="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '完成並回到開練 ▶' : '關閉'}</button>`;
+        <button type="button" id="pk-done" class="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '增加動作並開始 ▶' : '關閉'}</button>`;
     }
 
     const doneBtn = document.getElementById('pk-done');
@@ -4214,7 +4238,11 @@ function openExercisePickerModal(initialSub = 'exercises') {
         const ex = EX_MAP[id];
         if (!ex) return;
         const forb = checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId);
-        if (forb) { openExerciseDetailModal(id, true); return; }
+        if (forb) {
+          showToast(`⛔ ${forb.title || '此動作與目前課表衝突或關節超載'}`, 'error');
+          openExerciseDetailModal(id, true);
+          return;
+        }
         addToQueue(id);
       }
       paintPicker();
@@ -4417,3 +4445,223 @@ function openZoneExercisesModal(zoneId, asOverlay = false) {
     openZoneExercisesModal(zoneId, asOverlay);
   });
 }
+
+function openPostureConcernModal(pcId) {
+  if (typeof POSTURE_CONCERNS === 'undefined') return;
+  const pc = POSTURE_CONCERNS.find(x => x.id === pcId);
+  if (!pc) return;
+  const stItems = (pc.stretchIds || []).map(id => STRETCH_MAP[id]).filter(Boolean);
+  const exItems = (pc.exerciseIds || []).map(id => EX_MAP[id]).filter(Boolean);
+
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[88vh] overflow-y-auto shadow-2xl fade-in" style="border-top: 4px solid ${pc.color}">
+      <div class="sticky top-0 z-10 bg-[var(--card)] border-b border-[var(--border)] px-5 py-3.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-bold" style="color:${pc.color}">體態痛點修復指南</div>
+          <h2 class="text-base font-bold mt-0.5 truncate">${escapeHtml(pc.title)}</h2>
+        </div>
+        <button id="pcm-close" type="button" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3.5">
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(pc.subtitle)}</p>
+        <div class="space-y-1.5 text-xs">
+          ${(pc.stages || []).map(sg => `
+            <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="font-bold text-[var(--foreground)]">${escapeHtml(sg.step)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 leading-snug">${escapeHtml(sg.desc)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="font-bold text-[#059669]">放鬆伸展（點擊看圖解）：</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${stItems.map(st => `<button type="button" data-pcm-st="${st.id}" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[#059669]/40 hover:border-[#059669] text-[var(--foreground)] font-semibold">${escapeHtml(st.name)}</button>`).join('')}
+          </div>
+          <div class="font-bold pt-1.5" style="color:var(--accent)">啟動與強化動作（點擊看教學）：</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${exItems.map(ex => `<button type="button" data-pcm-ex="${ex.id}" class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--foreground)] font-semibold">${escapeHtml(ex.name)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl text-[11px] text-[var(--muted-foreground)] bg-[var(--secondary)]/50 leading-relaxed">
+          <strong>實證觀點：</strong>${escapeHtml(pc.evidence)}
+        </div>
+        <div class="text-[11px] text-[#e11d48] leading-snug">⚠ ${escapeHtml(pc.redFlag)}</div>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)]">
+          <button type="button" id="pcm-start-stretch" class="py-2.5 px-3 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1" style="background:#059669">${ic('play', 'w-3.5 h-3.5')}開始放鬆跟練</button>
+          <button type="button" id="pcm-add-ex" class="py-2.5 px-3 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1" style="background:${pc.color}">${ic('plus', 'w-3.5 h-3.5')}加入強化動作</button>
+        </div>
+      </div>
+    </div>
+  `);
+
+  document.getElementById('pcm-close').onclick = () => closeModal();
+  document.querySelectorAll('[data-pcm-st]').forEach(b => b.onclick = () => {
+    const st = STRETCH_MAP[b.dataset.pcmSt];
+    if (st && typeof openStretchDetailModal === 'function') openStretchDetailModal(st.id, true);
+  });
+  document.querySelectorAll('[data-pcm-ex]').forEach(b => b.onclick = () => {
+    if (typeof openExerciseDetailModal === 'function') openExerciseDetailModal(b.dataset.pcmEx, true);
+  });
+  document.getElementById('pcm-start-stretch').onclick = () => {
+    closeModal();
+    if (typeof openGuidedStretchPlayer === 'function' && pc.stretchIds?.length) {
+      const steps = pc.stretchIds.map(id => STRETCH_MAP[id]).filter(Boolean).map(st => ({ id: st.id, sec: st.defaultSec || 40 }));
+      openGuidedStretchPlayer({ id: 'posture_' + pc.id, title: pc.title + ' · 放鬆跟練', minutes: Math.max(3, Math.round(steps.reduce((s, x) => s + x.sec, 0) / 60)), steps });
+    }
+  };
+  document.getElementById('pcm-add-ex').onclick = () => {
+    let added = 0;
+    (pc.exerciseIds || []).forEach(id => {
+      if (EX_MAP[id] && !state.queue.some(q => q.id === id)) { addToQueue(id); added++; }
+    });
+    closeModal();
+    state.tab = 'train'; state.trainFocusMode = 'queue';
+    showToast(added > 0 ? `已加入 ${added} 項「${pc.title}」強化動作至今日課表` : '強化動作皆已在今日課表中', 'success');
+    render();
+  };
+}
+
+function openSaveLogAsTemplateModal(logId) {
+  const log = (state.history || []).find(h => h.id === logId);
+  if (!log) return;
+  const maxCap = typeof MAX_CUSTOM_TEMPLATES !== 'undefined' ? MAX_CUSTOM_TEMPLATES : 20;
+  const exNames = (log.items || []).map(it => EX_MAP[it.id]?.name || it.customName || it.id);
+  const muscleLbl = (log.muscles || []).map(m => MUSCLE_MAP[m]?.name || m).join('＋');
+  const defaultName = log.title || `${log.date} ${muscleLbl || '訓練課表'}`;
+
+  const paint = () => {
+    const tpls = state.customTemplates || [];
+    const atLimit = tpls.length >= maxCap;
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full max-h-[88vh] overflow-y-auto shadow-2xl fade-in">
+        <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-[#d97706]">存成我的常用模版（${tpls.length}/${maxCap}）</div>
+            <h2 class="text-base font-bold mt-0.5">以 ${escapeHtml(log.date)} 訓練建立模版</h2>
+          </div>
+          <button id="slt-close" type="button" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="p-4 sm:p-5 space-y-3.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">
+            <strong class="text-[var(--foreground)]">包含動作（${exNames.length} 項）：</strong>${escapeHtml(exNames.join(' · '))}
+          </div>
+          ${atLimit ? `
+            <div class="p-3 rounded-xl border border-[#e11d48]/40 text-[#e11d48] space-y-2" style="background:color-mix(in srgb, #e11d48 8%, var(--background))">
+              <div class="font-bold">已達常用模版上限（${maxCap}/${maxCap}）</div>
+              <p class="text-[11px] leading-snug">請先刪除一個舊模版，才能儲存新的常用課表：</p>
+              <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                ${tpls.map(ct => `
+                  <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+                    <span class="font-semibold truncate">${escapeHtml(ct.name)}</span>
+                    <button type="button" data-slt-del="${ct.id}" class="px-2 py-0.5 rounded bg-[#e11d48] text-white text-[11px] font-bold shrink-0">刪除</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <label class="block space-y-1">
+              <span class="font-bold">模版名稱</span>
+              <input id="slt-name" type="text" maxlength="40" value="${escapeHtml(defaultName)}" placeholder="例：週一胸推標準課表" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-semibold" />
+            </label>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button id="slt-cancel" type="button" class="btn-ghost px-3.5 py-2 rounded-xl font-bold">取消</button>
+              <button id="slt-save" type="button" class="px-4 py-2 rounded-xl text-white font-bold shadow-sm" style="background:#d97706">儲存模版</button>
+            </div>
+          `}
+        </div>
+      </div>
+    `);
+    document.getElementById('slt-close').onclick = () => closeModal();
+    const cancelBtn = document.getElementById('slt-cancel');
+    if (cancelBtn) cancelBtn.onclick = () => closeModal();
+    document.querySelectorAll('[data-slt-del]').forEach(b => b.onclick = () => {
+      deleteCustomTemplate(b.dataset.sltDel);
+      showToast('已刪除舊模版');
+      paint();
+    });
+    const saveBtn = document.getElementById('slt-save');
+    if (saveBtn) saveBtn.onclick = () => {
+      const nameVal = (document.getElementById('slt-name')?.value || '').trim();
+      if (!nameVal) { showToast('請輸入模版名稱', 'error'); return; }
+      const res = saveLogAsCustomTemplate(logId, nameVal);
+      if (res?.error === 'LIMIT') { showToast(`已達 ${maxCap} 個模版上限，請先刪除舊模版`, 'error'); paint(); return; }
+      if (!res) { showToast('此筆紀錄無可儲存的動作', 'error'); return; }
+      closeModal();
+      showToast(`已存為常用模版「${res.name}」（${(state.customTemplates || []).length}/${maxCap}）`, 'success');
+      render();
+    };
+  };
+  paint();
+}
+
+function openBodyRecordModal() {
+  const prof = state.userProfile || {};
+  const todayISO = formatDateISO(new Date());
+  const latestBw = (state.bodyweightLogs || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  const latestBm = (state.bodyMeasurements || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] || {};
+  const defH = prof.heightCm || latestBm.heightCm || '';
+  const defW = latestBw?.kg || prof.weightKg || latestBm.weightKg || '';
+  const defBf = latestBm.bodyFat || prof.bodyFat || '';
+
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full max-h-[88vh] overflow-y-auto shadow-2xl fade-in">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold" style="color:var(--accent)">BODY LOG · 身體數據紀錄</div>
+          <h2 class="text-base font-bold mt-0.5">新增身體紀錄（身高 / 體重 / 體脂 / 圍度）</h2>
+        </div>
+        <button id="brm-close" type="button" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="space-y-1"><span class="font-bold">紀錄日期</span><input id="brm-date" type="date" value="${todayISO}" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+          <label class="space-y-1"><span class="font-bold">身高 (cm)</span><input id="brm-height" type="number" step="0.5" inputmode="decimal" value="${escapeHtml(defH)}" placeholder="例：175" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+          <label class="space-y-1"><span class="font-bold">體重 (kg)</span><input id="brm-weight" type="number" step="0.1" inputmode="decimal" value="${escapeHtml(defW)}" placeholder="例：72.5" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+          <label class="space-y-1"><span class="font-bold">體脂率 (%)</span><input id="brm-bf" type="number" step="0.1" inputmode="decimal" value="${escapeHtml(defBf)}" placeholder="例：16.5" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+        </div>
+        <div class="pt-1 border-t border-[var(--border)]/60">
+          <div class="font-bold text-[var(--muted-foreground)] mb-2">圍度紀錄（cm，選填）</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <label class="space-y-1"><span class="font-semibold">胸圍</span><input id="brm-chest" type="number" step="0.5" inputmode="decimal" placeholder="${latestBm.chest || '98'}" class="w-full px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+            <label class="space-y-1"><span class="font-semibold">腰圍</span><input id="brm-waist" type="number" step="0.5" inputmode="decimal" placeholder="${latestBm.waist || '78'}" class="w-full px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+            <label class="space-y-1"><span class="font-semibold">臀圍</span><input id="brm-hip" type="number" step="0.5" inputmode="decimal" placeholder="${latestBm.hip || '95'}" class="w-full px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+            <label class="space-y-1"><span class="font-semibold">手臂圍</span><input id="brm-arm" type="number" step="0.5" inputmode="decimal" placeholder="${latestBm.arm || '36'}" class="w-full px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+            <label class="space-y-1"><span class="font-semibold">大腿圍</span><input id="brm-thigh" type="number" step="0.5" inputmode="decimal" placeholder="${latestBm.thigh || '56'}" class="w-full px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono" /></label>
+          </div>
+        </div>
+        <button id="brm-save" type="button" class="w-full py-2.5 rounded-xl text-white font-bold shadow-sm" style="background:var(--accent)">儲存本次身體紀錄</button>
+      </div>
+    </div>
+  `);
+
+  document.getElementById('brm-close').onclick = () => closeModal();
+  document.getElementById('brm-save').onclick = () => {
+    const date = document.getElementById('brm-date')?.value || todayISO;
+    const num = (id) => { const v = parseFloat(document.getElementById(id)?.value); return Number.isFinite(v) && v > 0 ? v : null; };
+    const h = num('brm-height'), w = num('brm-weight'), bf = num('brm-bf');
+    const chest = num('brm-chest'), waist = num('brm-waist'), hip = num('brm-hip'), arm = num('brm-arm'), thigh = num('brm-thigh');
+    if (!h && !w && !bf && !chest && !waist && !hip && !arm && !thigh) {
+      showToast('請至少輸入一項身體數據', 'error'); return;
+    }
+    if (!state.userProfile) state.userProfile = { age: state.hrProfile?.age || 30, gender: 'unspecified' };
+    if (h) state.userProfile.heightCm = h;
+    if (w) {
+      state.userProfile.weightKg = w;
+      if (!Array.isArray(state.bodyweightLogs)) state.bodyweightLogs = [];
+      const exBw = state.bodyweightLogs.find(b => b.date === date);
+      if (exBw) exBw.kg = w; else state.bodyweightLogs.unshift({ date, kg: w });
+    }
+    if (bf) state.userProfile.bodyFat = bf;
+    if (!Array.isArray(state.bodyMeasurements)) state.bodyMeasurements = [];
+    state.bodyMeasurements.unshift({
+      id: 'bm_' + Date.now(), date,
+      heightCm: h, weightKg: w, bodyFat: bf,
+      chest, waist, hip, arm, thigh
+    });
+    savePersisted();
+    closeModal();
+    showToast('已儲存身體數據紀錄並更新分析報表', 'success');
+    render();
+  };
+}
+

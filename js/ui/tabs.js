@@ -431,6 +431,27 @@ if (typeof document !== 'undefined' && !window.__flGlobalNavBound) {
       openZoneExercisesModal(zoneExBtn.dataset.openZoneEx, false);
       return;
     }
+    const pDetBtn = t.closest('[data-posture-detail]');
+    if (pDetBtn && typeof openPostureConcernModal === 'function') {
+      openPostureConcernModal(pDetBtn.dataset.postureDetail);
+      return;
+    }
+    const saveLogTplBtn = t.closest('[data-save-log-tpl]');
+    if (saveLogTplBtn && typeof openSaveLogAsTemplateModal === 'function') {
+      openSaveLogAsTemplateModal(saveLogTplBtn.dataset.saveLogTpl);
+      return;
+    }
+    if (t.closest('[data-go-profile]')) {
+      state.tab = 'studio';
+      state.studioSubTab = 'profile';
+      state._resetScroll = true;
+      render();
+      return;
+    }
+    if (t.closest('[data-open-body-record]') && typeof openBodyRecordModal === 'function') {
+      openBodyRecordModal();
+      return;
+    }
     const pStBtn = t.closest('[data-posture-start-stretch]');
     if (pStBtn && typeof POSTURE_CONCERNS !== 'undefined' && typeof openGuidedStretchPlayer === 'function') {
       const pc = POSTURE_CONCERNS.find(x => x.id === pStBtn.dataset.postureStartStretch);
@@ -675,6 +696,9 @@ function downloadJSONBackup() {
     exRestPrefs: state.exRestPrefs || {}, restAlertMode: state.restAlertMode || 'both',
     unilateralModeByEx: state.unilateralModeByEx || {},
     enableSetEffortTag: Boolean(state.enableSetEffortTag),
+    userProfile: state.userProfile || {},
+    customJointCaps: state.customJointCaps || {},
+    wakeLockEnabled: state.wakeLockEnabled !== false,
     ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
     lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
   }, null, 2)], { type: 'application/json' });
@@ -721,6 +745,9 @@ function handleJSONRestoreFile(f, inputEl = null) {
       if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
       if (data.customGoal && typeof data.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...data.customGoal };
       if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
+      if (data.userProfile && typeof data.userProfile === 'object') state.userProfile = { ...(state.userProfile || {}), ...data.userProfile };
+      if (data.customJointCaps && typeof data.customJointCaps === 'object') state.customJointCaps = { ...(state.customJointCaps || {}), ...data.customJointCaps };
+      if (typeof data.wakeLockEnabled === 'boolean') state.wakeLockEnabled = data.wakeLockEnabled;
       if (data.lastBackupAt) state.lastBackupAt = Number(data.lastBackupAt);
       repairLegacyHevyData();
       markBackupCompleted();
@@ -1024,7 +1051,7 @@ function bindTabEvents() {
     });
     const hrSave = document.getElementById('hr-save-btn');
     if (hrSave) hrSave.onclick = () => {
-      const a = document.getElementById('hr-age-input')?.value;
+      const a = document.getElementById('hr-age-input')?.value || state.userProfile?.age || state.hrProfile?.age || 30;
       const r = document.getElementById('hr-rest-input')?.value;
       const calc = updateHRProfile(a, r);
       showToast(`已更新個人心率區間（最大心率 ${calc.maxHR} bpm · Zone 2: ${calc.zones[1].minBpm}–${calc.zones[1].maxBpm} bpm）`, 'success');
@@ -1189,6 +1216,62 @@ function bindTabEvents() {
 
   if (state.tab === 'studio') {
     document.querySelectorAll('[data-studio-sub]').forEach(b => b.onclick = () => { state.studioSubTab = b.dataset.studioSub; render(); });
+    const profSave = document.getElementById('prof-save-basic');
+    if (profSave) profSave.onclick = () => {
+      const ageRaw = parseInt(document.getElementById('prof-age')?.value, 10);
+      const age = Number.isFinite(ageRaw) ? Math.max(14, Math.min(85, ageRaw)) : (state.hrProfile?.age || 30);
+      const gender = document.getElementById('prof-gender')?.value || 'unspecified';
+      const numOrEmpty = (id) => { const v = parseFloat(document.getElementById(id)?.value); return Number.isFinite(v) && v > 0 ? v : ''; };
+      const heightCm = numOrEmpty('prof-height');
+      const weightKg = numOrEmpty('prof-weight');
+      const bodyFat = numOrEmpty('prof-bf');
+      state.userProfile = { ...(state.userProfile || {}), age, gender, heightCm, weightKg, bodyFat };
+      state.hrProfile = { ...(state.hrProfile || { restHR: 60 }), age };
+      if (weightKg) {
+        const todayISO = formatDateISO(new Date());
+        if (!Array.isArray(state.bodyweightLogs)) state.bodyweightLogs = [];
+        const exBw = state.bodyweightLogs.find(b => b.date === todayISO);
+        if (exBw) exBw.kg = weightKg; else state.bodyweightLogs.unshift({ date: todayISO, kg: weightKg });
+      }
+      savePersisted();
+      showToast('已更新個人基本資料與身體報表', 'success');
+      render();
+    };
+    document.querySelectorAll('[data-del-bm]').forEach(b => b.onclick = () => {
+      const key = String(b.dataset.delBm);
+      state.bodyMeasurements = (state.bodyMeasurements || []).filter((r, i) => String(r.id || i) !== key);
+      savePersisted();
+      showToast('已刪除該筆身體紀錄');
+      render();
+    });
+    document.querySelectorAll('[data-joint-cap-in]').forEach(inp => inp.onchange = () => {
+      const k = inp.dataset.jointCapIn;
+      const def = DEFAULT_JOINT_CAPS[k];
+      if (!def) return;
+      const raw = Math.round(Number(inp.value) || def.cap);
+      const clamped = Math.max(def.min, Math.min(def.max, raw));
+      if (!state.customJointCaps || typeof state.customJointCaps !== 'object') state.customJointCaps = {};
+      state.customJointCaps[k] = clamped;
+      savePersisted();
+      showToast(`已更新「${def.name}」單次上限為 ${clamped} 組`, 'success');
+      render();
+    });
+    const resetJointBtn = document.getElementById('prof-reset-joint-caps');
+    if (resetJointBtn) resetJointBtn.onclick = () => {
+      state.customJointCaps = {};
+      savePersisted();
+      showToast('已一鍵回復運動科學預設關節上限', 'success');
+      render();
+    };
+    const wlToggle = document.getElementById('sys-wakelock-toggle');
+    if (wlToggle) wlToggle.onclick = () => {
+      state.wakeLockEnabled = state.wakeLockEnabled === false;
+      if (!state.wakeLockEnabled) releaseWakeLock();
+      else if (state.restRunning || state.focusModeActive || (state.workoutStartTs && !state.workoutPaused)) requestWakeLock();
+      savePersisted();
+      showToast(state.wakeLockEnabled ? '已開啟訓練螢幕常亮（Wake Lock）' : '已關閉訓練螢幕常亮', 'success');
+      render();
+    };
     document.querySelectorAll('[data-studio-theme]').forEach(b => b.onclick = () => {
       state.theme = applyTheme(b.dataset.studioTheme);
       savePersisted();

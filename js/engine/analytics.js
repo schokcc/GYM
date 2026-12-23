@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '12.6.0';
+const APP_VERSION = '13.0.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -313,8 +313,10 @@ function playBeep(freq = 660, durationMs = 180) {
 
 function playCountdownBeep(isFinal = false) {
   if (isFinal) {
-    playBeep(880, 180);
-    setTimeout(() => playBeep(1174, 240), 170);
+    playBeep(880, 160);
+    setTimeout(() => playBeep(1174, 180), 150);
+    setTimeout(() => playBeep(1568, 260), 320);
+    try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate([120, 70, 160]); } catch (_) {}
   } else {
     playBeep(620, 90);
   }
@@ -323,6 +325,7 @@ function playCountdownBeep(isFinal = false) {
 let _wakeLockSentinel = null;
 async function requestWakeLock() {
   try {
+    if (typeof state !== 'undefined' && state.wakeLockEnabled === false) return;
     if (typeof navigator !== 'undefined' && navigator.wakeLock && !_wakeLockSentinel) {
       _wakeLockSentinel = await navigator.wakeLock.request('screen');
       _wakeLockSentinel.addEventListener?.('release', () => { _wakeLockSentinel = null; });
@@ -1647,15 +1650,96 @@ function checkForbiddenNext(prevEx, candidateEx) {
   return null;
 }
 
-const JOINT_CAPS = {
-  spine: { name: '脊椎承重', cap: 7, color: '#e11d48' },
-  shoulderFront: { name: '肩前側／肩袖', cap: 8, color: '#d97706' },
-  elbow: { name: '肘關節肌腱', cap: 10, color: '#4f46e5' },
-  grip: { name: '前臂握力', cap: 8, color: '#0284c7' },
-  knee: { name: '膝關節負荷', cap: 15, color: '#059669' }
+const DEFAULT_JOINT_CAPS = {
+  spine: { name: '脊椎承重', cap: 7, min: 3, max: 14, color: '#e11d48', sciNote: '單次軸向承重 ≤7 組可避免豎脊肌與椎間盤剪切疲勞（McGill 脊柱力學建議）' },
+  shoulderFront: { name: '肩前側／肩袖', cap: 8, min: 4, max: 16, color: '#d97706', sciNote: '單次推舉＋前束負荷 6–10 組（默認 8）可降低肩峰下夾擠與前囊疲勞風險' },
+  elbow: { name: '肘關節肌腱', cap: 10, min: 5, max: 18, color: '#4f46e5', sciNote: '肘屈伸肌腱單次耐受約 8–12 組（默認 10），高量易誘發網球肘／高爾夫球肘' },
+  grip: { name: '前臂握力', cap: 8, min: 4, max: 16, color: '#0284c7', sciNote: '重拉與屈腕累計 8 組內可維持握力輸出，避免神經疲勞限制背部募集' },
+  knee: { name: '膝關節負荷', cap: 15, min: 6, max: 24, color: '#059669', sciNote: '髕股肌腱單次有效組 12–16 組（默認 15）為肌肥大與軟骨恢復之平衡區間' }
 };
+const JOINT_CAPS = DEFAULT_JOINT_CAPS;
 const MUSCLE_SESSION_CAP = 16;
 const CALF_SESSION_CAP = 6;
+
+function getEffectiveJointCaps() {
+  const custom = (typeof state !== 'undefined' && state.customJointCaps && typeof state.customJointCaps === 'object') ? state.customJointCaps : {};
+  const out = {};
+  Object.keys(DEFAULT_JOINT_CAPS).forEach(k => {
+    const def = DEFAULT_JOINT_CAPS[k];
+    const v = Number(custom[k]);
+    const cap = (Number.isFinite(v) && v >= def.min && v <= def.max) ? Math.round(v) : def.cap;
+    out[k] = { ...def, cap };
+  });
+  return out;
+}
+
+function computeBodyProfileMetrics(profile = {}, bwLogs = [], bmLogs = []) {
+  const sortedBw = [...(bwLogs || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const sortedBm = [...(bmLogs || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const latestBm = sortedBm[0] || {};
+  const prevBm = sortedBm[1] || null;
+  const latestBw = sortedBw[0] || null;
+  const prevBw = sortedBw[1] || null;
+
+  const heightCm = Number(profile.heightCm) || Number(latestBm.heightCm) || 0;
+  const weightKg = Number(latestBw?.kg) || Number(latestBm.weightKg) || Number(profile.weightKg) || 0;
+  const bodyFat = Number(latestBm.bodyFat) || Number(profile.bodyFat) || 0;
+  const waistCm = Number(latestBm.waist) || 0;
+  const hipCm = Number(latestBm.hip) || 0;
+  const age = Number(profile.age) || Number(state?.hrProfile?.age) || 30;
+  const gender = profile.gender || 'unspecified';
+
+  const heightM = heightCm > 0 ? heightCm / 100 : 0;
+  const bmi = (heightM > 0 && weightKg > 0) ? Math.round((weightKg / (heightM * heightM)) * 10) / 10 : null;
+  let bmiLabel = '未輸入身高／體重', bmiColor = '#64748b';
+  if (bmi !== null) {
+    if (bmi < 18.5) { bmiLabel = '偏輕'; bmiColor = '#0284c7'; }
+    else if (bmi < 24) { bmiLabel = '理想健康區間'; bmiColor = '#059669'; }
+    else if (bmi < 27) { bmiLabel = '略重（需配合體脂看肌肉量）'; bmiColor = '#d97706'; }
+    else { bmiLabel = '偏高（建議結合腰圍與體脂評估）'; bmiColor = '#e11d48'; }
+  }
+
+  const leanMassKg = (weightKg > 0 && bodyFat > 0 && bodyFat < 65) ? Math.round(weightKg * (1 - bodyFat / 100) * 10) / 10 : null;
+  const fatMassKg = (weightKg > 0 && leanMassKg !== null) ? Math.round((weightKg - leanMassKg) * 10) / 10 : null;
+  const ffmi = (leanMassKg !== null && heightM > 0) ? Math.round((leanMassKg / (heightM * heightM) + 6.1 * (1.8 - heightM)) * 10) / 10 : null;
+  let ffmiLabel = '需填寫身高、體重與體脂', ffmiColor = '#64748b';
+  if (ffmi !== null) {
+    if (gender === 'female') {
+      if (ffmi < 14) { ffmiLabel = '基礎肌肉量'; ffmiColor = '#0284c7'; }
+      else if (ffmi < 16.5) { ffmiLabel = '健康運動水平'; ffmiColor = '#059669'; }
+      else if (ffmi < 19) { ffmiLabel = '進階訓練者'; ffmiColor = '#4f46e5'; }
+      else { ffmiLabel = '菁英級肌肉量'; ffmiColor = '#d97706'; }
+    } else {
+      if (ffmi < 18) { ffmiLabel = '基礎肌肉量'; ffmiColor = '#0284c7'; }
+      else if (ffmi < 20.5) { ffmiLabel = '健康運動水平'; ffmiColor = '#059669'; }
+      else if (ffmi < 23) { ffmiLabel = '進階訓練者'; ffmiColor = '#4f46e5'; }
+      else { ffmiLabel = '菁英級肌肉量'; ffmiColor = '#d97706'; }
+    }
+  }
+
+  const whtr = (waistCm > 0 && heightCm > 0) ? Math.round((waistCm / heightCm) * 100) / 100 : null;
+  const whr = (waistCm > 0 && hipCm > 0) ? Math.round((waistCm / hipCm) * 100) / 100 : null;
+  let whtrLabel = '需填寫身高與腰圍', whtrColor = '#64748b';
+  if (whtr !== null) {
+    if (whtr < 0.43) { whtrLabel = '偏纖細'; whtrColor = '#0284c7'; }
+    else if (whtr < 0.5) { whtrLabel = '低內臟脂肪風險（理想）'; whtrColor = '#059669'; }
+    else if (whtr < 0.58) { whtrLabel = '中度注意（建議控腰圍）'; whtrColor = '#d97706'; }
+    else { whtrLabel = '高代謝風險區間'; whtrColor = '#e11d48'; }
+  }
+
+  const bwDelta = (latestBw && prevBw) ? Math.round((latestBw.kg - prevBw.kg) * 10) / 10 : null;
+  const bfDelta = (latestBm.bodyFat && prevBm?.bodyFat) ? Math.round((latestBm.bodyFat - prevBm.bodyFat) * 10) / 10 : null;
+  const waistDelta = (latestBm.waist && prevBm?.waist) ? Math.round((latestBm.waist - prevBm.waist) * 10) / 10 : null;
+
+  return {
+    age, gender, heightCm, weightKg, bodyFat, waistCm, hipCm,
+    bmi, bmiLabel, bmiColor,
+    leanMassKg, fatMassKg, ffmi, ffmiLabel, ffmiColor,
+    whtr, whr, whtrLabel, whtrColor,
+    bwDelta, bfDelta, waistDelta,
+    latestBm, bmCount: sortedBm.length, bwCount: sortedBw.length
+  };
+}
 
 // Equipment stability weighting: fixed machines demand less stabilizer / rotator-cuff / axial control than free weights
 function getEquipmentJointWeight(ex) {
@@ -1708,12 +1792,13 @@ function computeSessionProfile(queue) {
 
   const meso = getMesocyclePhase();
   const capMult = meso.isDeload ? 0.7 : 1;
+  const effJointCaps = getEffectiveJointCaps();
   const joints = [
-    { id: 'spine', ...JOINT_CAPS.spine, sets: roundJointSets(spinalSets), contributors: jContrib.spine },
-    { id: 'shoulderFront', ...JOINT_CAPS.shoulderFront, sets: roundJointSets(shoulderFrontSets), contributors: jContrib.shoulderFront },
-    { id: 'elbow', ...JOINT_CAPS.elbow, sets: roundJointSets(elbowSets), contributors: jContrib.elbow },
-    { id: 'grip', ...JOINT_CAPS.grip, sets: roundJointSets(gripSets), contributors: jContrib.grip },
-    { id: 'knee', ...JOINT_CAPS.knee, sets: roundJointSets(kneeSets), contributors: jContrib.knee }
+    { id: 'spine', ...effJointCaps.spine, sets: roundJointSets(spinalSets), contributors: jContrib.spine },
+    { id: 'shoulderFront', ...effJointCaps.shoulderFront, sets: roundJointSets(shoulderFrontSets), contributors: jContrib.shoulderFront },
+    { id: 'elbow', ...effJointCaps.elbow, sets: roundJointSets(elbowSets), contributors: jContrib.elbow },
+    { id: 'grip', ...effJointCaps.grip, sets: roundJointSets(gripSets), contributors: jContrib.grip },
+    { id: 'knee', ...effJointCaps.knee, sets: roundJointSets(kneeSets), contributors: jContrib.knee }
   ].map(j => {
     const effCap = Math.max(2, Math.round(j.cap * capMult));
     const hardCap = Math.max(effCap + 2, Math.ceil(effCap * 1.3));

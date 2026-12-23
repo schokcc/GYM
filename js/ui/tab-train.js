@@ -109,8 +109,9 @@ function renderTrainFocusStrip() {
                   <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                       <span class="font-bold truncate">${escapeHtml(log.title || (log.muscles || []).map(m => MUSCLE_MAP[m]?.name || m).join('＋') || '訓練紀錄')}</span>
-                      <div class="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
+                      <div class="flex items-center gap-1.5 shrink-0 font-mono text-[11px] flex-wrap">
                         <span>${log.effectiveSets ?? log.totalSets}組 · ${log.durationMin}分</span>
+                        <button type="button" data-save-log-tpl="${log.id}" class="btn-ghost px-1.5 py-0.5 rounded font-sans font-semibold text-[#d97706]">存模版</button>
                         <button data-share-log="${log.id}" class="btn-ghost px-1.5 py-0.5 rounded font-sans font-semibold">圖卡</button>
                         <button data-edit-log="${log.id}" class="btn-ghost px-1.5 py-0.5 rounded font-sans font-semibold">編輯</button>
                         <button data-del-log="${log.id}" class="px-1.5 py-0.5 rounded bg-[#e11d48]/80 hover:bg-[#e11d48] text-white font-sans font-semibold">刪除</button>
@@ -394,25 +395,29 @@ function renderTrainJointShieldBar(prof, wholeSug, anchor, showConceptFilters = 
           <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap ${shCnt > 0 ? 'text-white' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}" style="${shCnt > 0 ? 'background:#e11d48' : ''}">護盾 ${shCnt > 0 ? shCnt : '關'}</span>
         </div>
         <span class="text-xs text-[var(--muted-foreground)] flex items-center gap-1 shrink-0 whitespace-nowrap">
-          <span>${isOpen ? '收起' : '展開'}</span>
+          <span>${isOpen ? '收起護盾' : '護盾/篩選'}</span>
           <span class="transition-transform ${isOpen ? 'rotate-180' : ''}">${ic('chevDown', 'w-3.5 h-3.5')}</span>
         </span>
       </button>
 
+      ${state.queue.length > 0 ? `
+        <div class="px-3.5 py-2 border-t border-[var(--border)]/60">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+            ${joints.map(j => {
+              const tierLbl = j.overloaded ? '紅鎖' : (j.softOverloaded || j.pct >= 75) ? '黃燈' : '';
+              return `
+              <button type="button" data-joint-detail="${j.id}" title="點擊查看 ${j.name} 負荷明細與三級規則" class="text-left p-1.5 rounded-xl bg-[var(--background)] border hover:border-[var(--accent)] transition-colors ${j.overloaded ? 'border-[#e11d48]' : (j.softOverloaded || j.pct >= 75) ? 'border-[#d97706]' : 'border-[var(--border)]'} space-y-1">
+                <div class="flex items-center justify-between gap-1 text-[11px]"><span class="font-semibold truncate">${j.name}</span><span class="font-mono font-bold shrink-0 ${j.overloaded ? 'text-[#e11d48]' : (j.softOverloaded || j.pct >= 75) ? 'text-[#d97706]' : ''}">${j.sets}/${j.cap}${tierLbl ? ` ${tierLbl}` : ''}</span></div>
+                <div class="w-full h-1 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${j.pct}%; background:${j.overloaded ? '#e11d48' : (j.softOverloaded || j.pct >= 75) ? '#d97706' : j.color}"></div></div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+
       ${isOpen ? `
         <div class="p-3.5 border-t border-[var(--border)]/70 space-y-2.5 fade-in">
-          ${state.queue.length > 0 ? `
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-              ${joints.map(j => {
-                const tierLbl = j.overloaded ? '紅鎖' : j.softOverloaded ? '黃燈' : '';
-                return `
-                <button type="button" data-joint-detail="${j.id}" title="點擊查看 ${j.name} 負荷明細與三級規則" class="text-left p-1.5 rounded-xl bg-[var(--background)] border hover:border-[var(--accent)] transition-colors ${j.overloaded ? 'border-[#e11d48]' : (j.softOverloaded || j.pct >= 75) ? 'border-[#d97706]' : 'border-[var(--border)]'} space-y-1">
-                  <div class="flex items-center justify-between gap-1 text-[11px]"><span class="font-semibold truncate">${j.name}</span><span class="font-mono font-bold shrink-0 ${j.overloaded ? 'text-[#e11d48]' : (j.softOverloaded || j.pct >= 75) ? 'text-[#d97706]' : ''}">${j.sets}/${j.cap}${tierLbl ? ` ${tierLbl}` : ''}</span></div>
-                  <div class="w-full h-1 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${j.pct}%; background:${j.overloaded ? '#e11d48' : (j.softOverloaded || j.pct >= 75) ? '#d97706' : j.color}"></div></div>
-                </button>`;
-              }).join('')}
-            </div>
-          ` : `<div class="text-[11px] text-[var(--muted-foreground)]">加入動作後將即時追蹤下背、肩前、肘關節、膝蓋與握力三級安全上限（點擊關節格可看組數拆解）。</div>`}
+          ${state.queue.length === 0 ? `<div class="text-[11px] text-[var(--muted-foreground)]">加入動作後將即時顯示脊椎、肩前、肘關節、握力與膝蓋 5 關節安全上限（可在「設定 → 個人資料」自訂個人上限）。</div>` : ''}
 
           <!-- 1-Tap 5 Injury Shields -->
           <div class="space-y-1.5 pt-1 border-t border-[var(--border)]/60">

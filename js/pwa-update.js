@@ -1,5 +1,5 @@
     (function() {
-      var LOCAL_APP_VERSION = '12.6.0';
+      var LOCAL_APP_VERSION = '13.0.0';
       var swReg = null;
       var waitingWorker = null;
       var refreshing = false;

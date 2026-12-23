@@ -280,16 +280,19 @@ function renderCoachTab() {
             <span class="text-xs font-bold shrink-0 whitespace-nowrap text-[var(--muted-foreground)]">展開 ▾</span>
           </summary>
           <div class="pt-3 space-y-3">
-            <div class="flex items-center gap-1.5 text-xs flex-wrap">
-              <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <span class="text-[var(--muted-foreground)]">年齡</span>
-                <input id="hr-age-input" type="number" inputmode="numeric" min="14" max="85" value="${hrData.age}" class="ios-num-input w-11 bg-transparent font-mono font-bold text-center" />
-              </label>
-              <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                <span class="text-[var(--muted-foreground)]">靜息</span>
-                <input id="hr-rest-input" type="number" inputmode="numeric" min="38" max="110" value="${hrData.restHR}" class="ios-num-input w-11 bg-transparent font-mono font-bold text-center" />
-              </label>
-              <button id="hr-save-btn" class="px-3 py-1.5 rounded-lg text-white font-semibold shrink-0" style="background:var(--accent)">計算</button>
+            <div class="flex items-center justify-between gap-2 text-xs flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-go-profile="1" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors">
+                  <span class="text-[var(--muted-foreground)]">年齡</span>
+                  <strong class="font-mono">${hrData.age} 歲</strong>
+                  <span class="text-[11px] font-bold" style="color:var(--accent)">個人資料 ›</span>
+                </button>
+                <label class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                  <span class="text-[var(--muted-foreground)]">靜息</span>
+                  <input id="hr-rest-input" type="number" inputmode="numeric" min="38" max="110" value="${hrData.restHR}" class="ios-num-input w-11 bg-transparent font-mono font-bold text-center" />
+                </label>
+                <button id="hr-save-btn" class="px-3 py-1.5 rounded-lg text-white font-semibold shrink-0" style="background:var(--accent)">計算</button>
+              </div>
             </div>
             <div class="space-y-1.5">
               ${hrData.zones.map(z => `
@@ -669,19 +672,20 @@ function renderSummaryTab() {
         </section>
       ` : ''}
 
-      <section class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2 flex-wrap">
+      <section class="surface-card rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="inline-flex p-1 rounded-xl bg-[var(--background)] border border-[var(--border)]">
             <button data-sum-period="week" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${state.summaryPeriod === 'week' ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] border border-transparent'}">當週</button>
             <button data-sum-period="month" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${state.summaryPeriod === 'month' ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] border border-transparent'}">當月</button>
             <button data-sum-period="all" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${state.summaryPeriod === 'all' ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] border border-transparent'}">全部</button>
           </div>
-          ${state.summaryPeriod !== 'all' ? `<div class="flex items-center gap-1"><button id="sum-prev" class="btn-ghost p-1.5 rounded-lg">${ic('chevLeft', 'w-4 h-4')}</button><span class="text-xs sm:text-sm font-bold px-1.5 font-mono">${bounds.label}</span><button id="sum-next" class="btn-ghost p-1.5 rounded-lg ${state.summaryOffset >= 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevRight', 'w-4 h-4')}</button></div>` : `<span class="text-sm font-bold px-2">${bounds.label}</span>`}
+          <div class="flex items-center gap-1.5 text-xs shrink-0">
+            <button id="sum-backfill-btn" class="px-2.5 py-1.5 rounded-xl text-white font-semibold flex items-center gap-1 shadow-sm whitespace-nowrap" style="background:var(--accent)">${ic('calendar', 'w-3.5 h-3.5')}30秒快錄</button>
+            <button id="sum-open-wrapped" class="px-2.5 py-1.5 rounded-xl font-bold border flex items-center gap-1 transition-colors whitespace-nowrap" style="background:color-mix(in srgb, #059669 11%, var(--card)); color:#059669; border-color:color-mix(in srgb, #059669 35%, transparent)">${ic('sparkles', 'w-3.5 h-3.5')}回顧</button>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5 flex-wrap text-xs">
-          <button id="sum-backfill-btn" class="px-3 py-1.5 rounded-xl text-white font-semibold flex items-center gap-1.5 shadow-sm" style="background:var(--accent)">${ic('calendar', 'w-3.5 h-3.5')}30秒快錄</button>
-          <button id="sum-open-bm" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #7c3aed 11%, var(--card)); color:#7c3aed; border-color:color-mix(in srgb, #7c3aed 35%, transparent)">${ic('activity', 'w-3.5 h-3.5')}圍度/體脂</button>
-          <button id="sum-open-wrapped" class="px-3 py-1.5 rounded-xl font-bold border flex items-center gap-1.5 transition-colors" style="background:color-mix(in srgb, #059669 11%, var(--card)); color:#059669; border-color:color-mix(in srgb, #059669 35%, transparent)">${ic('sparkles', 'w-3.5 h-3.5')}回顧</button>
+        <div class="flex items-center justify-between gap-2">
+          ${state.summaryPeriod !== 'all' ? `<div class="flex items-center gap-1"><button id="sum-prev" class="btn-ghost p-1.5 rounded-lg">${ic('chevLeft', 'w-4 h-4')}</button><span class="text-xs sm:text-sm font-bold px-1.5 font-mono">${bounds.label}</span><button id="sum-next" class="btn-ghost p-1.5 rounded-lg ${state.summaryOffset >= 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevRight', 'w-4 h-4')}</button></div>` : `<span class="text-sm font-bold px-1">${bounds.label}</span>`}
         </div>
       </section>
 
@@ -736,8 +740,9 @@ function renderSummaryTab() {
                       ${feelLbl ? `<span class="px-2 py-0.5 rounded text-xs bg-[var(--secondary)] text-[var(--muted-foreground)]">${feelLbl}</span>` : ''}
                       ${log.stretched ? `<span class="px-2 py-0.5 rounded text-xs font-semibold text-[#059669]" style="background:color-mix(in srgb, #059669 12%, transparent)">已拉筋 ${log.stretchMins}分</span>` : ''}
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs">
+                    <div class="flex items-center gap-1.5 text-xs flex-wrap">
                       <span class="font-mono text-[var(--muted-foreground)]">${log.totalVolume > 0 ? `${fmtVolume(log.totalVolume)}${state.volumeUnit} · ` : ''}${log.durationMin}分</span>
+                      <button type="button" data-save-log-tpl="${log.id}" class="btn-ghost px-2 py-1 rounded-lg font-semibold text-[#d97706]">存模版</button>
                       <button data-replay-log="${log.id}" class="btn-ghost px-2 py-1 rounded-lg font-semibold">再練</button>
                       <button data-share-log="${log.id}" class="btn-ghost px-2 py-1 rounded-lg font-semibold">圖卡</button>
                       <button data-edit-log="${log.id}" class="btn-ghost px-2 py-1 rounded-lg font-semibold">編輯</button>
@@ -820,7 +825,7 @@ function renderStudioTab() {
     byGym[g].push(item);
   });
 
-  const sub = ['gyms', 'custom', 'schedule', 'sync', 'system'].includes(state.studioSubTab) ? state.studioSubTab : 'gyms';
+  const sub = ['profile', 'gyms', 'custom', 'schedule', 'sync', 'system'].includes(state.studioSubTab) ? state.studioSubTab : 'profile';
   const notifState = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
   const studioGymCount = new Set([...GYM_PRESETS.map(p => p.name), ...Object.keys(byGym || {})]).size;
   const meso = getMesocyclePhase();
@@ -829,20 +834,168 @@ function renderStudioTab() {
 
   return `
     <div class="space-y-4 fade-in">
-      <!-- Clean 2-Row 5-Button Settings Switcher (No redundant Hero title/desc) -->
+      <!-- Clean 2-Row 6-Button Settings Switcher (3 + 3) -->
       <section class="surface-card rounded-2xl p-2 space-y-1.5">
         <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-studio-sub="profile" class="${btnCls('profile')}">個人資料</button>
           <button type="button" data-studio-sub="gyms" class="${btnCls('gyms')}">場館 (${studioGymCount})</button>
           <button type="button" data-studio-sub="custom" class="${btnCls('custom')}">自訂動作 (${state.customExercises.length})</button>
-          <button type="button" data-studio-sub="schedule" class="${btnCls('schedule')}">排程 / 週期</button>
         </div>
-        <div class="grid grid-cols-2 gap-1.5">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-studio-sub="schedule" class="${btnCls('schedule')}">排程 / 週期</button>
           <button type="button" data-studio-sub="sync" class="${btnCls('sync')}">同步</button>
           <button type="button" data-studio-sub="system" class="${btnCls('system')}">系統設定</button>
         </div>
       </section>
 
-      ${sub === 'schedule' ? (() => {
+      ${sub === 'profile' ? (() => {
+        const up = state.userProfile || { age: state.hrProfile?.age || 30, gender: 'unspecified', heightCm: '', weightKg: '', bodyFat: '' };
+        const bmLogs = (state.bodyMeasurements || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        const met = typeof computeBodyProfileMetrics === 'function' ? computeBodyProfileMetrics(up, state.bodyweightLogs || [], bmLogs) : {};
+        const effCaps = typeof getEffectiveJointCaps === 'function' ? getEffectiveJointCaps() : JOINT_CAPS;
+        const fmtDelta = (v, unit) => v === null || v === undefined ? '' : `<span class="font-mono text-[11px] font-bold ${v > 0 ? 'text-[#d97706]' : v < 0 ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${v > 0 ? `+${v}` : v}${unit}</span>`;
+        return `
+        <div class="space-y-4">
+          <!-- 1. Basic Profile & Quick Body Record Button -->
+          <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5" style="border-top: 3px solid var(--accent)">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('activity', 'w-4 h-4')}個人基本資料與身體紀錄</h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">年齡同步用於心率區間，身高／體重／體脂／圍度自動計算 BMI、FFMI 與代謝風險報表</p>
+              </div>
+              <button type="button" data-open-body-record="1" class="px-3 py-1.5 rounded-xl text-white text-xs font-bold shadow-sm hover:opacity-90 transition-opacity whitespace-nowrap flex items-center gap-1" style="background:#059669">${ic('plus', 'w-3.5 h-3.5')}紀錄身體數據</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+              <label class="space-y-1">
+                <span class="font-bold text-[var(--muted-foreground)]">年齡 (歲)</span>
+                <input id="prof-age" type="number" inputmode="numeric" min="14" max="85" value="${escapeHtml(met.age || 30)}" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono font-bold" />
+              </label>
+              <label class="space-y-1">
+                <span class="font-bold text-[var(--muted-foreground)]">性別</span>
+                <select id="prof-gender" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold">
+                  <option value="unspecified" ${(up.gender || 'unspecified') === 'unspecified' ? 'selected' : ''}>不指定</option>
+                  <option value="male" ${up.gender === 'male' ? 'selected' : ''}>男性</option>
+                  <option value="female" ${up.gender === 'female' ? 'selected' : ''}>女性</option>
+                </select>
+              </label>
+              <label class="space-y-1">
+                <span class="font-bold text-[var(--muted-foreground)]">身高 (cm)</span>
+                <input id="prof-height" type="number" step="0.5" inputmode="decimal" value="${escapeHtml(met.heightCm || '')}" placeholder="175" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono font-bold" />
+              </label>
+              <label class="space-y-1">
+                <span class="font-bold text-[var(--muted-foreground)]">體重 (kg)</span>
+                <input id="prof-weight" type="number" step="0.1" inputmode="decimal" value="${escapeHtml(met.weightKg || '')}" placeholder="72.5" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono font-bold" />
+              </label>
+              <label class="space-y-1">
+                <span class="font-bold text-[var(--muted-foreground)]">體脂 (%)</span>
+                <input id="prof-bf" type="number" step="0.1" inputmode="decimal" value="${escapeHtml(met.bodyFat || '')}" placeholder="16.5" class="w-full px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono font-bold" />
+              </label>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" id="prof-save-basic" class="px-4 py-2 rounded-xl text-white text-xs font-bold shadow-sm" style="background:var(--accent)">儲存基本資料</button>
+            </div>
+          </section>
+
+          <!-- 2. Body Composition Analytics & Reports -->
+          <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5" style="border-top: 3px solid #0284c7">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('trendingUp', 'w-4 h-4 text-[#0284c7]')}身體組成報表與科學分析</h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">綜合身高、體重、體脂與圍度評估肌肉量水平與健康風險</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                ${met.bwDelta !== null ? `<span>體重 ${fmtDelta(met.bwDelta, 'kg')}</span>` : ''}
+                ${met.bfDelta !== null ? `<span>體脂 ${fmtDelta(met.bfDelta, '%')}</span>` : ''}
+                ${met.waistDelta !== null ? `<span>腰圍 ${fmtDelta(met.waistDelta, 'cm')}</span>` : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="text-[11px] font-bold text-[var(--muted-foreground)]">BMI 身體質量指數</div>
+                <div class="text-xl font-extrabold font-mono" style="color:${met.bmiColor}">${met.bmi ?? '—'}</div>
+                <div class="text-[11px] font-semibold leading-snug" style="color:${met.bmiColor}">${escapeHtml(met.bmiLabel)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="text-[11px] font-bold text-[var(--muted-foreground)]">FFMI 無脂體重指數</div>
+                <div class="text-xl font-extrabold font-mono" style="color:${met.ffmiColor}">${met.ffmi ?? '—'}</div>
+                <div class="text-[11px] font-semibold leading-snug" style="color:${met.ffmiColor}">${escapeHtml(met.ffmiLabel)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="text-[11px] font-bold text-[var(--muted-foreground)]">瘦體重 / 脂肪重</div>
+                <div class="text-lg font-extrabold font-mono">${met.leanMassKg !== null ? `${met.leanMassKg} / ${met.fatMassKg}` : '—'} <span class="text-[11px] font-normal text-[var(--muted-foreground)]">kg</span></div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">${met.leanMassKg !== null ? `瘦體重佔比 ${Math.round(100 - met.bodyFat)}%` : '填入體重與體脂自動拆解'}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="text-[11px] font-bold text-[var(--muted-foreground)]">腰高比 WHtR${met.whr ? ` · 腰臀 ${met.whr}` : ''}</div>
+                <div class="text-xl font-extrabold font-mono" style="color:${met.whtrColor}">${met.whtr ?? '—'}</div>
+                <div class="text-[11px] font-semibold leading-snug" style="color:${met.whtrColor}">${escapeHtml(met.whtrLabel)}</div>
+              </div>
+            </div>
+
+            <!-- Measurement History List -->
+            <div class="space-y-2 pt-1 border-t border-[var(--border)]/60">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-[var(--muted-foreground)]">歷史身體紀錄（共 ${bmLogs.length} 筆）</span>
+                <button type="button" data-open-body-record="1" class="font-bold hover:underline" style="color:var(--accent)">＋ 新增一筆</button>
+              </div>
+              ${bmLogs.length === 0 ? `
+                <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] text-center">尚無身體圍度／體脂紀錄，點擊上方「紀錄身體數據」即可開始追蹤變化。</div>
+              ` : `
+                <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                  ${bmLogs.slice(0, 15).map((r, i) => {
+                    const parts = [];
+                    if (r.heightCm) parts.push(`高 ${r.heightCm}cm`);
+                    if (r.weightKg) parts.push(`重 ${r.weightKg}kg`);
+                    if (r.bodyFat) parts.push(`脂 ${r.bodyFat}%`);
+                    if (r.chest) parts.push(`胸 ${r.chest}`);
+                    if (r.waist) parts.push(`腰 ${r.waist}`);
+                    if (r.hip) parts.push(`臀 ${r.hip}`);
+                    if (r.arm) parts.push(`臂 ${r.arm}`);
+                    if (r.thigh) parts.push(`腿 ${r.thigh}`);
+                    return `
+                      <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0 flex items-center gap-2 flex-wrap">
+                          <span class="font-mono font-bold">${escapeHtml(r.date)}</span>
+                          <span class="text-[var(--muted-foreground)]">${escapeHtml(parts.join(' · ') || '—')}</span>
+                        </div>
+                        <button type="button" data-del-bm="${escapeHtml(r.id || i)}" class="px-2 py-0.5 rounded text-[11px] font-semibold text-[#e11d48] hover:bg-[#e11d48]/10 shrink-0">刪除</button>
+                      </div>`;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </section>
+
+          <!-- 3. Personal Joint Single-Session Safe Caps -->
+          <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5" style="border-top: 3px solid #d97706">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('shieldAlert', 'w-4 h-4 text-[#d97706]')}個人關節單次安全上限（即時套用至整套監控與預警）</h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">預設數值依人體生物力學與肌腱單次耐受量訂定；可依個人訓練資歷或舊傷史微調</p>
+              </div>
+              <button type="button" id="prof-reset-joint-caps" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">↺ 一鍵回復科學預設</button>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${Object.keys(DEFAULT_JOINT_CAPS).map(k => {
+                const def = DEFAULT_JOINT_CAPS[k];
+                const cur = effCaps[k]?.cap ?? def.cap;
+                const isMod = cur !== def.cap;
+                return `
+                  <div class="p-3 rounded-xl bg-[var(--background)] border ${isMod ? 'border-[#d97706]' : 'border-[var(--border)]'} space-y-1.5" style="border-left: 3px solid ${def.color}">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold">${def.name}</span>
+                      <div class="flex items-center gap-1">
+                        <input type="number" data-joint-cap-in="${k}" min="${def.min}" max="${def.max}" value="${cur}" class="ios-num-input w-14 px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs font-bold text-center" />
+                        <span class="text-[11px] text-[var(--muted-foreground)]">組</span>
+                      </div>
+                    </div>
+                    <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">科學預設 <strong class="font-mono text-[var(--foreground)]">${def.cap} 組</strong>：${escapeHtml(def.sciNote)}</p>
+                  </div>`;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `; })() : sub === 'schedule' ? (() => {
         const smartCfg = typeof getSmartScheduleConfig === 'function' ? getSmartScheduleConfig() : { includeStrength: true, strengthDays: 3, includeRun: true, runDays: 1, includeStretch: true, strengthStyle: 'auto' };
         const isSmart = split.presetId === 'smart_dynamic';
         return `
@@ -1240,6 +1393,13 @@ function renderStudioTab() {
               <button type="button" data-set-smart-mode="dynamic" class="px-2.5 py-1 rounded-md text-xs font-bold ${(state.smartRecMode || 'dynamic') !== 'template' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${(state.smartRecMode || 'dynamic') !== 'template' ? 'background:var(--accent)' : ''}">動態組課</button>
               <button type="button" data-set-smart-mode="template" class="px-2.5 py-1 rounded-md text-xs font-bold ${state.smartRecMode === 'template' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.smartRecMode === 'template' ? 'background:var(--accent)' : ''}">課表範本</button>
             </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold">訓練與倒數時保持螢幕常亮（Wake Lock）</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">開練或休息倒數時自動防止螢幕熄滅，回前景時精準補算剩餘秒數與三音提示</div>
+            </div>
+            <button type="button" id="sys-wakelock-toggle" class="px-3 py-1.5 rounded-lg font-bold shrink-0 ${state.wakeLockEnabled !== false ? 'text-white' : 'btn-ghost'}" style="${state.wakeLockEnabled !== false ? 'background:#059669' : ''}">${state.wakeLockEnabled !== false ? '已開啟' : '已關閉'}</button>
           </div>
           <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs">
             <div class="min-w-0">
