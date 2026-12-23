@@ -4096,7 +4096,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
             </div>
           ` : ''}
           ${state.queue.length > 0 ? (() => {
-            const pkProf = analyzeWholeSession(state.queue);
+            const pkProf = computeSessionProfile(state.queue);
             const warnJoints = (pkProf.joints || []).filter(j => j.overloaded || j.softOverloaded || j.pct >= 75);
             const forbCount = list.filter(ex => !queueIds.includes(ex.id) && checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId)).length;
             return `
@@ -4126,7 +4126,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
                   const isSel = qIdx >= 0;
                   const isSyn = synMatchedIds.has(ex.id);
                   const forb = isSel ? null : checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId);
-                  const caution = (!isSel && !forb && typeof getJointCautionReason === 'function') ? getJointCautionReason(state.queue, ex) : '';
+                  const caution = (!isSel && !forb && typeof checkSessionCaution === 'function') ? (checkSessionCaution(state.queue, ex) || '') : '';
                   const m = MUSCLE_MAP[ex.muscle], eq = EQUIP_MAP[ex.equipment];
                   return `
                     <div class="picker-card ${isSel ? 'selected' : ''} ${forb ? 'forbidden' : ''}" style="${!isSel && !forb && caution ? 'border-color:#d97706' : ''}">

@@ -421,7 +421,7 @@ function renderStretchTab() {
 
   return `
     <div class="space-y-4 fade-in">
-      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl surface-card border border-[var(--border)]">
+      <div class="stretch-sticky-tabs grid grid-cols-3 gap-1.5 p-1 rounded-2xl surface-card border border-[var(--border)]">
         <button data-st-tab="library" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${state.stretchSubTab === 'library' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'library' ? 'background:#059669' : ''}">動作庫 (${STRETCHES.length})</button>
         <button data-st-tab="plans" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${state.stretchSubTab === 'plans' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'plans' ? 'background:#059669' : ''}">推介計劃 (${STRETCH_PLANS.length})</button>
         <button data-st-tab="posture" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${state.stretchSubTab === 'posture' ? 'text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" style="${state.stretchSubTab === 'posture' ? 'background:#0284c7' : ''}">體態痛點 (${typeof POSTURE_CONCERNS !== 'undefined' ? POSTURE_CONCERNS.length : 0})</button>

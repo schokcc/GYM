@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '13.0.0';
+const APP_VERSION = '13.0.1';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;

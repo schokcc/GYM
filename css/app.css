@@ -647,6 +647,12 @@ body.focus-mode-open #mobile-queue-bar {
   font-size: 14px !important;
   font-weight: 700;
 }
+.stretch-sticky-tabs {
+  position: sticky;
+  top: calc(3.75rem + env(safe-area-inset-top, 0px));
+  z-index: 25;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
 .stretch-dual-shell {
   display: flex;
   align-items: flex-start;
@@ -656,7 +662,7 @@ body.focus-mode-open #mobile-queue-bar {
   width: 72px;
   flex-shrink: 0;
   position: sticky;
-  top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  top: calc(7.1rem + env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
   gap: 4px;

@@ -369,10 +369,28 @@ function renderCoachTab() {
                   <h3 class="text-sm sm:text-base font-bold flex items-center gap-1.5">${ic('award', 'w-4 h-4 text-[#d97706]')}體態追蹤與相對肌力基準</h3>
                   <p class="text-xs text-[var(--muted-foreground)] mt-0.5">記錄體重／體脂／腰圍，自動連動自體重負荷與五大力量等級</p>
                 </div>
-                <div class="grid grid-cols-4 gap-1.5">
-                  <input id="coach-bw-input" type="number" inputmode="decimal" step="0.1" min="25" max="260" value="${latestBw ? fmtWeight(latestBw, state.volumeUnit) : ''}" placeholder="體重(${state.volumeUnit})" class="ios-num-input h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-center" />
-                  <input id="coach-bf-input" type="number" inputmode="decimal" step="0.1" min="3" max="60" value="${bm.latestBf !== null ? bm.latestBf : ''}" placeholder="體脂%" class="ios-num-input h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-center" />
-                  <input id="coach-waist-input" type="number" inputmode="decimal" step="0.5" min="45" max="180" value="${bm.latestWaist !== null ? bm.latestWaist : ''}" placeholder="腰圍cm" class="ios-num-input h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-center" />
+                <div class="grid grid-cols-4 gap-1.5 items-end">
+                  <label class="space-y-0.5 min-w-0">
+                    <span class="block text-[10px] font-bold text-[var(--muted-foreground)] px-0.5">體重</span>
+                    <div class="flex items-center h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] gap-1">
+                      <input id="coach-bw-input" type="number" inputmode="decimal" step="0.1" min="25" max="260" value="${latestBw ? fmtWeight(latestBw, state.volumeUnit) : ''}" placeholder="72.5" class="ios-num-input w-full min-w-0 bg-transparent font-mono text-xs font-bold text-right" />
+                      <span class="text-[10px] font-mono text-[var(--muted-foreground)] shrink-0">${state.volumeUnit}</span>
+                    </div>
+                  </label>
+                  <label class="space-y-0.5 min-w-0">
+                    <span class="block text-[10px] font-bold text-[var(--muted-foreground)] px-0.5">體脂</span>
+                    <div class="flex items-center h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] gap-1">
+                      <input id="coach-bf-input" type="number" inputmode="decimal" step="0.1" min="3" max="60" value="${bm.latestBf !== null ? bm.latestBf : ''}" placeholder="16.5" class="ios-num-input w-full min-w-0 bg-transparent font-mono text-xs font-bold text-right" />
+                      <span class="text-[10px] font-mono text-[var(--muted-foreground)] shrink-0">%</span>
+                    </div>
+                  </label>
+                  <label class="space-y-0.5 min-w-0">
+                    <span class="block text-[10px] font-bold text-[var(--muted-foreground)] px-0.5">腰圍</span>
+                    <div class="flex items-center h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] gap-1">
+                      <input id="coach-waist-input" type="number" inputmode="decimal" step="0.5" min="45" max="180" value="${bm.latestWaist !== null ? bm.latestWaist : ''}" placeholder="78" class="ios-num-input w-full min-w-0 bg-transparent font-mono text-xs font-bold text-right" />
+                      <span class="text-[10px] font-mono text-[var(--muted-foreground)] shrink-0">cm</span>
+                    </div>
+                  </label>
                   <button id="coach-bw-save" class="h-9 px-2 rounded-lg text-white text-xs font-semibold" style="background:#d97706">記錄</button>
                 </div>
                 ${bm.hasData ? `
