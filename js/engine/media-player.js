@@ -15,7 +15,7 @@ function getMediaEntry(itemId) {
 }
 
 function isFlatLightMedia(src) {
-  return src === 'rp' || src === 'custom' || src === 'gl';
+  return src === 'rp' || src === 'custom';
 }
 
 function renderCustomNoMediaThumbHTML(color = '#4f46e5') {
@@ -75,7 +75,7 @@ function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 s
   }
   const total = m.frames.length;
   const isMulti = total >= 2;
-  const srcLabel = m.src === 'fe' ? '實拍示範' : (m.src === 'gl' ? 'GrowLab 動畫' : (m.src === 'wm' ? '動畫示範' : '插畫示範'));
+  const srcLabel = m.src === 'fe' ? '實拍示範' : (m.src === 'wm' ? '動畫示範' : '插畫示範');
   const srcBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">${srcLabel}</span>`;
   const phaseBadge = isMulti
     ? `<span id="${prefix}-phase-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white transition-colors" style="background:var(--accent)">${getMediaFrameLabel(itemId, 0, total, m)}</span>`

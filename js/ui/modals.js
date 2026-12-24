@@ -335,17 +335,20 @@ function openJointLoadBreakdownModal(jointId) {
   if (!j) return;
   const statusTxt = j.overloaded ? '紅燈硬鎖（≥130%）' : j.softOverloaded ? '黃燈控組區（100–129%）' : j.pct >= 75 ? '接近上限（75–99%）' : '安全區間（<75%）';
   const statusCol = j.overloaded ? '#e11d48' : (j.softOverloaded || j.pct >= 75) ? '#d97706' : '#059669';
-  openModal(`
+  const modalRoot = document.getElementById('modal-root');
+  const useOverlay = Boolean(modalRoot && !modalRoot.classList.contains('hidden') && typeof openOverlayModal === 'function');
+  const html = `
     <div class="surface-card rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-3.5 shadow-2xl">
       <div class="flex items-start justify-between gap-2">
         <div>
           <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background:${statusCol}">${statusTxt}</span>
           <h3 class="text-base font-bold mt-1">${escapeHtml(j.name)} 負荷明細</h3>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">目前加權負荷 <strong class="font-mono">${j.sets} 組</strong>（建議上限 ${j.cap} 組 · 極限紅線 ${j.hardCap} 組）</p>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">本次課表預估負荷 <strong class="font-mono">${j.sets} 組</strong>（建議上限 ${j.cap} 組 · 極限紅線 ${j.hardCap} 組）</p>
         </div>
-        <button id="modal-close-btn" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>
+        <button id="joint-bd-close-btn" type="button" aria-label="關閉負荷明細" class="p-1.5 rounded-lg hover:bg-[var(--secondary)]">${ic('x', 'w-4 h-4')}</button>
       </div>
       <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] space-y-1">
+        <div><strong>計算依據：</strong>依目前課表內所有正式組數預估（非歷史紀錄），可於「設定 → 個人資料」自訂各關節上限。</div>
         <div><strong>器材關節權重：</strong>固定器械 ×0.7 · 滑輪／彈力帶 ×0.85 · 自由重量 ×1.0</div>
         <div><strong>三級防護規則：</strong><span style="color:#059669">安全 &lt;${j.cap}組</span> · <span style="color:#d97706">黃燈自動縮組 ${j.cap}–${j.hardCap - 1}組</span> · <span style="color:#e11d48">紅燈鎖定 ≥${j.hardCap}組</span></div>
       </div>
@@ -360,8 +363,16 @@ function openJointLoadBreakdownModal(jointId) {
           </div>`).join('') : '<p class="text-xs text-[var(--muted-foreground)]">目前課表沒有動作對此關節造成負荷。</p>'}
       </div>
     </div>
-  `);
-  document.getElementById('modal-close-btn').onclick = closeModal;
+  `;
+  if (useOverlay) {
+    openOverlayModal(html);
+    const btn = document.getElementById('joint-bd-close-btn');
+    if (btn) btn.onclick = closeOverlayModal;
+  } else {
+    openModal(html);
+    const btn = document.getElementById('joint-bd-close-btn');
+    if (btn) btn.onclick = closeModal;
+  }
 }
 function applyAutoOptimizeOrder() {
   state.queue = optimizeQueueOrder(state.queue).map(q => ({ ...q, supersetNext: false }));
@@ -460,7 +471,7 @@ function toggleSetDone(qIdx, sIdx) {
         if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 120);
     } else if (state.autoRestOnCheck && state.sessionDate === formatDateISO(new Date())) {
-      startRestTimer(getExRestSec(item.id));
+      startRestTimer(s.type === 'W' ? 35 : getExRestSec(item.id));
     }
     // Auto-collapse once all working sets of this exercise are completed (including the last exercise)
     const workSets = item.sets.filter(st => st.type !== 'W');
@@ -468,6 +479,8 @@ function toggleSetDone(qIdx, sIdx) {
     if (allDone) {
       item.collapsed = true;
     }
+  } else if (state.restRunning && typeof stopRestTimer === 'function') {
+    stopRestTimer();
   }
   render();
 }
@@ -508,9 +521,9 @@ function updateSetWeightCascade(qIdx, sIdx, rawDisplayVal, silent = false) {
   const newKg = inputToKg(rawDisplayVal, item.weightUnit, allowNeg);
   item.sets[sIdx].weight = newKg;
   let cascaded = 0;
-  if (item.sets[sIdx].type !== 'W') {
+  if (item.sets[sIdx].type !== 'W' && item.sets[sIdx].type !== 'D') {
     for (let i = sIdx + 1; i < item.sets.length; i++) {
-      if (!item.sets[i].done && item.sets[i].type !== 'W') { item.sets[i].weight = newKg; cascaded++; }
+      if (!item.sets[i].done && item.sets[i].type !== 'W' && item.sets[i].type !== 'D') { item.sets[i].weight = newKg; cascaded++; }
     }
   }
   if (cascaded > 0 && !silent) showToast(`已同步套用 ${fmtWeight(newKg, item.weightUnit)} ${item.weightUnit} 至後續 ${cascaded} 個未完成組`);
@@ -534,7 +547,10 @@ function syncQueueNumberInputs(qIdx) {
   if (liveVolEl) {
     const liveVolKg = state.queue.reduce((sum, q) => {
       const ex2 = EX_MAP[q.id];
-      return sum + q.sets.reduce((s2, st) => s2 + (st.reps || 0) * getEffectiveSetLoadKg(ex2, st), 0);
+      if (isCardioEx(ex2) || q.weightUnit === 'pin') return sum;
+      return sum + q.sets.reduce((s2, st) => (st.done && st.type !== 'W' && st.unit !== '秒' && st.unit !== '分')
+        ? s2 + (Number(st.reps) || 0) * getEffectiveSetLoadKg(ex2, st, q.weightUnit)
+        : s2, 0);
     }, 0);
     liveVolEl.textContent = fmtVolume(liveVolKg);
   }
@@ -555,7 +571,10 @@ function loadTemplate(tplId) {
   const filtered = adapted.ids.map(id => EX_MAP[id]).filter(ex => ex && !checkInjuryConflict(ex));
   const skipped = adapted.ids.length - filtered.length;
   state.queue = filtered.map(ex => createQueueEntry(ex));
-  if (state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
+  state.workoutStartTs = null;
+  state.workoutPaused = false;
+  state.workoutElapsedSec = 0;
+  if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
   saveWorkoutDraft();
   const gymMsg = adapted.adaptedCount > 0 ? `，已依「${adapted.gymShort}」器械替換 ${adapted.adaptedCount} 項` : (gymName ? `（已套用 ${adapted.gymShort} 器械）` : '');
   showToast(`已載入「${tpl.name}」（${filtered.length} 項動作${gymMsg}${skipped ? `，略過 ${skipped} 項傷痛鎖定` : ''}）`, 'success');
@@ -572,8 +591,11 @@ function loadTodaySplitWorkout() {
   }
   const gymName = state.activeGym || '';
   if (gymName && getGymPreset(gymName)) seedGymPresetProfiles(gymName, true);
-  const targetMuscles = today.meta.muscles || [];
-  const prevMatch = state.history.find(h => h.muscles && targetMuscles.some(m => h.muscles.includes(m)));
+  const prevMatch = state.history.find(h => {
+    if (!h || !Array.isArray(h.items) || h.items.length < 2) return false;
+    const hSplit = typeof inferSplitCodeFromLogs === 'function' ? inferSplitCodeFromLogs([h]) : null;
+    return hSplit && hSplit === today.dayCode;
+  });
   if (prevMatch && prevMatch.items?.length) {
     const used = new Set();
     const resolvedItems = [];
@@ -593,7 +615,10 @@ function loadTodaySplitWorkout() {
     if (resolvedItems.length >= 2) {
       state.queue = resolvedItems.map(r => createQueueEntry(r.ex, r.variantId));
       state.sessionDate = formatDateISO(new Date());
-      state.workoutStartTs = Date.now();
+      state.workoutStartTs = null;
+      state.workoutPaused = false;
+      state.workoutElapsedSec = 0;
+      if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
       saveWorkoutDraft();
       const preset = getGymPreset(gymName);
       showToast(`已載入上次同分化課表（${prevMatch.date} · ${resolvedItems.length} 項${replaced ? `，依${preset?.shortName || gymName}替換 ${replaced} 項` : ''}）`, 'success');
@@ -635,16 +660,47 @@ function finishWorkout(postMode = null) {
   const todayISO = formatDateISO(new Date());
   const targetDate = state.sessionDate || todayISO;
   const isBackfill = targetDate !== todayISO;
+  const doneSetsTotal = state.queue.reduce((s, q) => s + (q.sets || []).filter(x => x.done === true).length, 0);
+  const totalSetsAll = state.queue.reduce((s, q) => s + (q.sets || []).length, 0);
+
+  if (!isBackfill && doneSetsTotal === 0) {
+    showToast('請至少勾選 1 組已完成組數再完訓（未勾選的組不會寫入紀錄）', 'error');
+    return;
+  }
+
+  if (isBackfill && doneSetsTotal === 0 && postMode !== 'backfill_all') {
+    openModal(`
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#0284c7]">BACKFILL CONFIRMATION</div>
+            <h2 class="text-base font-bold mt-0.5">補錄 ${escapeHtml(targetDate)} 訓練紀錄</h2>
+          </div>
+          <button id="bf-cancel-x" type="button" aria-label="關閉" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">目前尚未勾選個別組數（0/${totalSetsAll} 組）。是否將這 ${state.queue.length} 個動作的全部 ${totalSetsAll} 組標記為已完成並補錄至 ${escapeHtml(targetDate)}？</p>
+        <div class="flex justify-end gap-2">
+          <button id="bf-cancel" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">返回手動勾選</button>
+          <button id="bf-confirm" type="button" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:#0284c7">全部標記完成並補錄</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('bf-cancel-x').onclick = closeModal;
+    document.getElementById('bf-cancel').onclick = closeModal;
+    document.getElementById('bf-confirm').onclick = () => { closeModal(); finishWorkout('backfill_all'); };
+    return;
+  }
 
   // Live workout without pre-selected stretch mode -> show 3-option chooser with exact pre-calculated minutes!
   if (!isBackfill && !postMode) {
-    const previewItems = state.queue.map(q => ({ id: q.id, sets: q.sets }));
+    const previewItems = state.queue
+      .map(q => ({ id: q.id, sets: (q.sets || []).filter(s => s.done === true) }))
+      .filter(it => it.sets.length > 0);
     const quickR = buildPostWorkoutRoutine(previewItems, 'quick');
     const fullR = buildPostWorkoutRoutine(previewItems, 'full');
     const quickMins = Math.max(1, Math.round(quickR.reduce((s, r) => s + r.sec, 0) / 60));
     const fullMins = Math.max(quickMins + 1, Math.round(fullR.reduce((s, r) => s + r.sec, 0) / 60));
-    const doneSets = state.queue.reduce((s, q) => s + (q.sets || []).filter(x => x.done).length, 0);
-    const totalSets = state.queue.reduce((s, q) => s + (q.sets || []).length, 0);
+    const skippedSets = Math.max(0, totalSetsAll - doneSetsTotal);
 
     openModal(`
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-4">
@@ -652,9 +708,9 @@ function finishWorkout(postMode = null) {
           <div>
             <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">FINISH WORKOUT · 完訓選擇</div>
             <h2 class="text-base sm:text-lg font-bold mt-0.5">準備完成今日訓練？</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">共 ${state.queue.length} 個動作 · 已完成 ${doneSets}/${totalSets} 組（點選下方方式立即存檔）</p>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">已完成 <strong>${doneSetsTotal}/${totalSetsAll}</strong> 組（共 ${previewItems.length} 個動作）${skippedSets > 0 ? ` · 未勾選的 ${skippedSets} 組將自動略過不存檔` : ''}</p>
           </div>
-          <button id="fw-cancel-x" type="button" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+          <button id="fw-cancel-x" type="button" aria-label="關閉" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
         </div>
 
         <div class="space-y-2.5">
@@ -697,12 +753,15 @@ function finishWorkout(postMode = null) {
   }
 
   const beforePRs = computeAllPRs();
+  const allowAllBackfill = isBackfill && postMode === 'backfill_all';
 
   const items = state.queue.map(q => {
     const vObj = getVariantObj(q.id, q.variantId);
     const ex = EX_MAP[q.id];
     const isCardio = isCardioEx(ex);
     const allowNeg = isBodyweightLoadEx(ex);
+    const completedSets = allowAllBackfill ? (q.sets || []) : (q.sets || []).filter(s => s.done === true);
+    if (!completedSets.length) return null;
     if (!isCardio) state.lastVariantByEx[q.id] = q.variantId || '';
     return {
       id: q.id,
@@ -710,7 +769,7 @@ function finishWorkout(postMode = null) {
       variantLabel: vObj ? `${vObj.brand} · ${vObj.gym}` : '',
       weightUnit: q.weightUnit || 'kg',
       supersetNext: Boolean(q.supersetNext),
-      sets: q.sets.map(s => ({
+      sets: completedSets.map(s => ({
         weight: isCardio ? 0 : (allowNeg ? (Number(s.weight) || 0) : Math.max(0, Number(s.weight) || 0)),
         reps: Math.max(1, Number(s.reps) || 1),
         unit: isCardio ? '分' : q.unit,
@@ -721,17 +780,23 @@ function finishWorkout(postMode = null) {
         done: true
       }))
     };
-  });
+  }).filter(Boolean);
+
+  if (items.length === 0) {
+    showToast('沒有已完成組數可存檔', 'error');
+    return;
+  }
 
   const newPRs = [];
   items.forEach(it => {
     const ex = EX_MAP[it.id];
-    if (isCardioEx(ex)) return;
+    if (isCardioEx(ex) || it.weightUnit === 'pin') return;
     const key = it.variantId ? `${it.id}__${it.variantId}` : it.id;
     const prevBest = beforePRs[key]?.est1RM || 0;
     let bestHere = 0, bestSet = null;
     it.sets.forEach(s => {
-      const loadKg = getEffectiveSetLoadKg(ex, s);
+      if (s.type === 'W') return;
+      const loadKg = getEffectiveSetLoadKg(ex, s, it.weightUnit);
       if (loadKg > 0 && s.unit !== '秒' && s.unit !== '分') {
         const e1 = calcEpley1RM(loadKg, s.reps);
         if (e1 > bestHere) { bestHere = e1; bestSet = { ...s, loadKg }; }
@@ -743,8 +808,8 @@ function finishWorkout(postMode = null) {
   });
 
   const cardioSumMin = items.reduce((sum, it) => isCardioEx(EX_MAP[it.id]) ? sum + it.sets.reduce((s2, x) => s2 + (Number(x.reps) || 0), 0) : sum, 0);
-  const strengthSetsCnt = items.reduce((sum, it) => !isCardioEx(EX_MAP[it.id]) ? sum + it.sets.length : sum, 0);
-  const estDur = Math.max(15, Math.round(cardioSumMin + strengthSetsCnt * 2.5));
+  const strengthSetsCnt = items.reduce((sum, it) => !isCardioEx(EX_MAP[it.id]) ? sum + countEffectiveSets(it.sets) : sum, 0);
+  const estDur = Math.max(5, Math.round(cardioSumMin + strengthSetsCnt * 2.5));
   const durMin = isBackfill
     ? Math.max(5, parseInt(state.sessionDurationOverride || String(estDur), 10) || estDur)
     : (state.workoutElapsedSec > 120 ? Math.round(state.workoutElapsedSec / 60) : estDur);
@@ -778,8 +843,10 @@ function finishWorkout(postMode = null) {
   state.sessionNote = '';
   state.sessionDate = todayISO;
   state.workoutStartTs = null;
+  state.workoutPaused = false;
   state.workoutElapsedSec = 0;
   stopRestTimer();
+  if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
   state.trainFocusMode = 'catalog';
   savePersisted();
 
@@ -2894,7 +2961,7 @@ function openIntervalTimerModal(presetKey = 'tabata') {
       const existIdx = state.queue.findIndex(q => q.id === ex.id);
       if (existIdx >= 0) state.queue[existIdx].sets.push({ weight: 0, reps: totMin, zone: cfg.zone, type: 'N', done: true });
       else state.queue.push(entry);
-      if (!state.workoutStartTs) state.workoutStartTs = Date.now();
+      if (typeof startWorkoutClock === 'function') startWorkoutClock(true);
       closeModal();
       state.tab = 'train';
       showToast(`已記錄 ${totMin} 分鐘「${cfg.name} (Z${cfg.zone})」至今日日誌`, 'success');
@@ -4207,7 +4274,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
         jointMeterHTML = `
           <div class="w-full px-2.5 py-1.5 rounded-xl border border-[var(--border)]/80 space-y-1" style="background:color-mix(in srgb, var(--foreground) 5%, var(--background))">
             <div class="flex items-center justify-between gap-2 text-[10px]">
-              <span class="font-bold text-[var(--muted-foreground)] flex items-center gap-1">${ic('shieldAlert', 'w-3 h-3')}即時關節負荷儀表</span>
+              <span class="font-bold text-[var(--muted-foreground)] flex items-center gap-1">${ic('shieldAlert', 'w-3 h-3')}即時關節負荷儀表（點看明細）</span>
               ${warnCnt > 0 ? `<span class="font-bold text-[#d97706]">⚠ ${warnCnt} 關節接近／達上限</span>` : `<span class="font-bold text-[#059669]">5 關節安全</span>`}
             </div>
             <div class="grid grid-cols-5 gap-1.5">
@@ -4215,13 +4282,13 @@ function openExercisePickerModal(initialSub = 'exercises') {
                 const barCol = j.overloaded ? '#e11d48' : (j.softOverloaded || j.pct >= 75) ? '#f59e0b' : '#10b981';
                 const pctW = j.sets > 0 ? Math.max(8, Math.min(100, j.pct)) : 0;
                 return `
-                  <div class="min-w-0 space-y-0.5">
+                  <button type="button" data-pk-joint="${j.id}" title="點擊查看 ${escapeHtml(j.name)} 計算依據與組數來源" class="min-w-0 space-y-0.5 text-left rounded-md hover:opacity-90 transition-opacity">
                     <div class="flex items-center justify-between gap-0.5 text-[10px] leading-none">
                       <span class="font-semibold text-[var(--muted-foreground)] truncate">${j.name.slice(0, 2)}</span>
                       <span class="font-mono font-bold shrink-0" style="color:${j.sets > 0 ? barCol : 'var(--muted-foreground)'}">${j.sets}/${j.cap}</span>
                     </div>
                     <div class="w-full h-1 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${pctW}%; background:${barCol}"></div></div>
-                  </div>`;
+                  </button>`;
               }).join('')}
             </div>
           </div>`;
@@ -4234,6 +4301,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
             <button type="button" id="pk-done" class="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '增加動作並開始 ▶' : '關閉'}</button>
           </div>
         </div>`;
+      footerHost.querySelectorAll('[data-pk-joint]').forEach(b => b.onclick = () => openJointLoadBreakdownModal(b.dataset.pkJoint));
     }
 
     const doneBtn = document.getElementById('pk-done');

@@ -63,6 +63,15 @@ function renderCoachTab() {
           { id: 'growth', label: '成長紀錄' }
         ].map(t => `<button data-coach-subtab="${t.id}" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-center whitespace-nowrap ${coachSub === t.id ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'}">${t.label}</button>`).join('')}
       </div>
+      ${state.history.length === 0 ? `
+        <section class="surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border" style="border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); background:color-mix(in srgb, var(--accent) 7%, var(--card))">
+          <div class="min-w-0 space-y-0.5">
+            <div class="text-sm font-bold flex items-center gap-1.5">${ic('sparkles', 'w-4 h-4 text-[#ffb300]')}尚無訓練紀錄 · 開始你的第一堂課</div>
+            <p class="text-xs text-[var(--muted-foreground)]">完成 1 堂訓練後，這裡會自動解鎖 29 區疲勞熱圖、推拉平衡、1RM 成長曲線與 PR 紀錄。</p>
+          </div>
+          <button type="button" data-empty-start-train="1" class="px-4 py-2 rounded-xl text-xs font-bold text-[#141416] flex items-center gap-1.5 shrink-0 shadow-sm" style="background:var(--accent)">${ic('zap', 'w-3.5 h-3.5')}載入今日課表開練</button>
+        </section>
+      ` : ''}
 
       ${coachSub === 'status' ? `
       <!-- 1. 29-ZONE RECOVERY HEATMAP + MULTI-PERIOD FORMAL SETS DIAGNOSTICS -->

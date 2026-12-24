@@ -8,7 +8,10 @@ function renderTrainFocusStrip() {
   const doneSets = state.queue.reduce((s, q) => s + q.sets.filter(x => x.done).length, 0);
   const liveVolKg = state.queue.reduce((sum, q) => {
     const ex = EX_MAP[q.id];
-    return sum + q.sets.reduce((s2, st) => s2 + (st.reps || 0) * getEffectiveSetLoadKg(ex, st, q.weightUnit), 0);
+    if (isCardioEx(ex) || q.weightUnit === 'pin') return sum;
+    return sum + q.sets.reduce((s2, st) => (st.done && st.type !== 'W' && st.unit !== '秒' && st.unit !== '分')
+      ? s2 + (Number(st.reps) || 0) * getEffectiveSetLoadKg(ex, st, q.weightUnit)
+      : s2, 0);
   }, 0);
   const liveCardioMin = state.queue.reduce((sum, q) => isCardioEx(EX_MAP[q.id]) ? sum + q.sets.reduce((s2, st) => s2 + (Number(st.reps) || 0), 0) : sum, 0);
   const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
@@ -723,7 +726,10 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
   const progressPct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
   const liveVolKg = state.queue.reduce((sum, q) => {
     const ex = EX_MAP[q.id];
-    return sum + q.sets.reduce((s2, st) => s2 + (st.reps || 0) * getEffectiveSetLoadKg(ex, st, q.weightUnit), 0);
+    if (isCardioEx(ex) || q.weightUnit === 'pin') return sum;
+    return sum + q.sets.reduce((s2, st) => (st.done && st.type !== 'W' && st.unit !== '秒' && st.unit !== '分')
+      ? s2 + (Number(st.reps) || 0) * getEffectiveSetLoadKg(ex, st, q.weightUnit)
+      : s2, 0);
   }, 0);
   const todayISO = formatDateISO(new Date());
   const isBackfill = state.sessionDate && state.sessionDate !== todayISO;

@@ -80,8 +80,8 @@ function openFocusWorkoutMode(startIdx = null) {
     const firstOpen = state.queue.findIndex(q => (q.sets || []).some(s => !s.done));
     state.focusExIdx = firstOpen >= 0 ? firstOpen : 0;
   }
-  if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) {
-    state.workoutStartTs = Date.now();
+  if (state.sessionDate === formatDateISO(new Date()) && typeof startWorkoutClock === 'function') {
+    startWorkoutClock(true);
   }
   document.body.classList.add('focus-mode-open');
   renderFocusWorkoutOverlay();
@@ -362,7 +362,7 @@ function renderFocusWorkoutOverlay() {
       <footer class="fm-footer">
         <div class="grid grid-cols-2 gap-2">
           <button id="fm-prev-ex" type="button" class="py-3 rounded-xl btn-ghost text-sm font-bold flex items-center justify-center gap-1 ${qIdx === 0 ? 'opacity-40 pointer-events-none' : ''}">${ic('chevLeft', 'w-4 h-4')}上一動作</button>
-          <button id="fm-next-ex" type="button" class="py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1 ${curExAllDone ? 'fm-next-ready' : ''}" style="background:var(--accent); color:#141416">${qIdx === state.queue.length - 1 ? (curExAllDone ? '✓ 全部完成 · 完訓' : '完成全部訓練 ✓') : (curExAllDone ? '✓ 完成 · 下一動作 →' : '下一動作 →')}</button>
+          <button id="fm-next-ex" type="button" class="py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1 ${curExAllDone ? 'fm-next-ready' : ''}" style="background:var(--accent); color:#141416">${qIdx === state.queue.length - 1 ? (doneSetsAll >= totalSetsAll && totalSetsAll > 0 ? '✓ 全部完成 · 完訓' : `結束訓練（已勾 ${doneSetsAll}/${totalSetsAll}）`) : (curExAllDone ? '✓ 完成 · 下一動作 →' : '下一動作 →')}</button>
         </div>
       </footer>
     </div>
@@ -552,11 +552,16 @@ function renderFocusWorkoutOverlay() {
       ? qIdx + 1
       : (qIdx > 0 && state.queue[qIdx - 1]?.supersetNext ? qIdx - 1 : -1);
     const partnerHasUndone = ssPartnerIdx >= 0 && (state.queue[ssPartnerIdx]?.sets || []).some(x => !x.done);
-    if (s.done && partnerHasUndone) {
-      const pName = EX_MAP[state.queue[ssPartnerIdx].id]?.name || '';
-      showToast(`已完成此組！點上方「立即輪跳」接超級組「${pName}」`, 'success');
-    } else if (s.done && !isCardio && state.autoRestOnCheck) {
-      startRestTimer(getExRestSec(item.id));
+    if (s.done) {
+      if (typeof startWorkoutClock === 'function') startWorkoutClock(true);
+      if (partnerHasUndone) {
+        const pName = EX_MAP[state.queue[ssPartnerIdx].id]?.name || '';
+        showToast(`已完成此組！點上方「立即輪跳」接超級組「${pName}」`, 'success');
+      } else if (!isCardio && state.autoRestOnCheck) {
+        startRestTimer(s.type === 'W' ? 35 : getExRestSec(item.id));
+      }
+    } else if (state.restRunning && typeof stopRestTimer === 'function') {
+      stopRestTimer();
     }
     renderFocusWorkoutOverlay();
   });

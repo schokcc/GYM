@@ -1243,45 +1243,41 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_neck_side": {
-    "src": "gl",
+    "src": "fe",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_neck_side_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_neck_side_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Neck_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Neck_Stretch/1.jpg"
     ]
   },
   "st_chin_tuck": {
-    "src": "gl",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_chin_tuck_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_chin_tuck_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/chin-tuck-hold-main.webp"
     ]
   },
   "st_door_chest": {
-    "src": "gl",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_door_chest_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_door_chest_1.webp"
+      "./assets/custom/door_chest.webp"
     ]
   },
   "st_cross_shoulder": {
-    "src": "gl",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_cross_shoulder_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_cross_shoulder_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cross-body-shoulder-stretch-main.webp"
     ]
   },
   "st_child_pose": {
-    "src": "gl",
+    "src": "fe",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_child_pose_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_child_pose_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Childs_Pose/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Childs_Pose/1.jpg"
     ]
   },
   "st_cat_cow": {
-    "src": "gl",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_cat_cow_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_cat_cow_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/cat-cow-main.webp"
     ]
   },
   "st_thread_needle": {
@@ -1322,10 +1318,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_pigeon": {
-    "src": "gl",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_pigeon_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_pigeon_1.webp"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/pigeon-stretch-main.webp"
     ]
   },
   "st_figure4": {
@@ -1531,10 +1526,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_neck_chest_open": {
-    "src": "gl",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_neck_chest_open_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_neck_chest_open_1.webp"
+      "./assets/custom/neck_chest_open.webp"
     ]
   },
   "st_wrist_extensor": {
@@ -1544,10 +1538,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_wall_angel": {
-    "src": "gl",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_wall_angel_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_wall_angel_1.webp"
+      "assets/custom/wall_angel_0.webp",
+      "assets/custom/wall_angel_1.webp"
     ]
   },
   "st_open_book": {
@@ -1558,10 +1552,9 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_sleeper_stretch": {
-    "src": "gl",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_sleeper_stretch_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_sleeper_stretch_1.webp"
+      "assets/custom/sleeper_stretch.webp"
     ]
   },
   "machine_v_squat": {
@@ -1598,10 +1591,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_levator_scap": {
-    "src": "gl",
+    "src": "fe",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_levator_scap_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_levator_scap_1.webp"
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chin_To_Chest_Stretch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chin_To_Chest_Stretch/1.jpg"
     ]
   },
   "db_reverse_lunge": {

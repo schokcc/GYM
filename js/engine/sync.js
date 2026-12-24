@@ -1018,9 +1018,11 @@ function summarizeLogItems(items) {
       });
     } else {
       setsArr.forEach(s => {
-        const loadKg = getEffectiveSetLoadKg(ex, s);
-        const effW = loadKg > 0 ? loadKg : (s.unit === '秒' ? 5 : 10);
-        totalVolume += (s.reps || 0) * effW;
+        if (s.type === 'W' || it.weightUnit === 'pin') return;
+        const loadKg = getEffectiveSetLoadKg(ex, s, it.weightUnit);
+        if (loadKg > 0 && s.unit !== '秒' && s.unit !== '分') {
+          totalVolume += (Number(s.reps) || 0) * loadKg;
+        }
       });
     }
   });
@@ -2808,7 +2810,8 @@ function computeSmartWeekSchedule() {
       return prev && prev === d.schedCode && !isRunCode(d.schedCode);
     });
     const scheduledOpenActive = openDays.filter(d => !isOffCode(d.schedCode)).length;
-    const needRebalance = missedPastActive.length > 0 || totalNeed !== scheduledOpenActive || hasConflict;
+    const hasAnyHistory = Array.isArray(state.history) && state.history.length > 0;
+    const needRebalance = hasAnyHistory && (missedPastActive.length > 0 || totalNeed !== scheduledOpenActive || hasConflict);
 
     if (openDays.length > 0 && needRebalance) {
       // Build ordered base strength queue and filter out splits already trained this week

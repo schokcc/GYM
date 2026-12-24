@@ -260,11 +260,11 @@ function renderHeaderGymSelector() {
   const activeLabel = isAct ? (getGymPreset(state.activeGym)?.shortName || state.activeGym) : '場館：全部';
   wrap.innerHTML = `
     <div class="relative flex items-center justify-between gap-1.5 h-9 px-2.5 rounded-xl border transition-colors min-w-0 w-full overflow-hidden cursor-pointer ${isAct ? 'border-[#059669]/60 text-[#059669]' : 'btn-ghost'}" style="${isAct ? 'background:color-mix(in srgb, #059669 10%, var(--card))' : ''}" title="切換目前所在場館，全站自動依場館器械推薦與篩選">
-      <span class="flex items-center gap-1.5 min-w-0">
+      <span aria-hidden="true" class="flex items-center gap-1.5 min-w-0">
         <span class="shrink-0 ${isAct ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${ic('building', 'w-3.5 h-3.5')}</span>
         <span class="font-bold text-xs truncate">${escapeHtml(activeLabel)}</span>
       </span>
-      <span class="shrink-0 ${isAct ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${ic('chevDown', 'w-3.5 h-3.5')}</span>
+      <span aria-hidden="true" class="shrink-0 ${isAct ? 'text-[#059669]' : 'text-[var(--muted-foreground)]'}">${ic('chevDown', 'w-3.5 h-3.5')}</span>
       <select id="hdr-active-gym-select" data-gym-count="${gyms.length}" aria-label="切換訓練場館" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
         <option value="" ${!isAct ? 'selected' : ''} style="color:#0f172a; background:#ffffff">場館：全部</option>
         ${gyms.map(g => {
@@ -1048,7 +1048,9 @@ function bindTabEvents() {
         if (Array.isArray(ct.supersets) && ct.supersets[i]) entry.supersetNext = true;
         return entry;
       }).filter(Boolean);
-      state.sessionDate = formatDateISO(new Date()); state.workoutStartTs = Date.now();
+      state.sessionDate = formatDateISO(new Date());
+      state.workoutStartTs = null; state.workoutPaused = false; state.workoutElapsedSec = 0;
+      if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
       saveWorkoutDraft();
       state.tab = 'train'; state.trainFocusMode = 'queue';
       showToast(`已載入我的課表「${ct.name}」`, 'success'); render();
@@ -1258,9 +1260,19 @@ function bindTabEvents() {
         unit: it.sets?.[0]?.unit || EX_MAP[it.id]?.unit || '下', supersetNext: Boolean(it.supersetNext),
         sets: (it.sets || []).map(s => ({ weight: s.weight, reps: s.reps, zone: s.zone, type: s.type || 'N', done: false }))
       }));
-      state.sessionDate = formatDateISO(new Date()); state.workoutStartTs = Date.now();
+      state.sessionDate = formatDateISO(new Date());
+      state.workoutStartTs = null; state.workoutPaused = false; state.workoutElapsedSec = 0;
+      if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
       saveWorkoutDraft();
       state.tab = 'train'; state.trainFocusMode = 'queue'; showToast('已載入歷史課表至今日日誌', 'success'); render();
+    });
+    document.querySelectorAll('[data-empty-start-train]').forEach(b => b.onclick = () => {
+      state.tab = 'train';
+      if (state.queue.length === 0 && typeof loadTodaySplitWorkout === 'function') {
+        loadTodaySplitWorkout();
+      } else {
+        render();
+      }
     });
     document.querySelectorAll('[data-share-log]').forEach(b => b.onclick = () => openShareWorkoutCardModal(b.dataset.shareLog));
     document.querySelectorAll('[data-edit-log]').forEach(b => b.onclick = () => openEditHistoryModal(b.dataset.editLog));
