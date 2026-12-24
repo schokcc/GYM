@@ -819,6 +819,8 @@ const PRE_RESTORE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 let _historyDbPromise = null;
 let _historyIdbReady = false;
 let _historyWriteQueue = Promise.resolve(true);
+let _historySaveRev = 0;
+let _preRestoreMeta = null;
 
 function _isQuotaExceededError(e) {
   if (!e) return false;
@@ -937,34 +939,164 @@ function clearHistoryStoreIDB() {
   return _historyWriteQueue;
 }
 
-function savePreRestoreSnapshot(prevRaw, prevHistory) {
-  let lsOk = true;
+async function _readPreRestoreSnapshotIDB() {
+  const db = await _withIdbTimeout(_openHistoryDB(), 3000, null);
+  if (!db) return null;
+  return _withIdbTimeout(new Promise((resolve) => {
+    try {
+      const tx = db.transaction(HISTORY_IDB_STORE, 'readonly');
+      const req = tx.objectStore(HISTORY_IDB_STORE).get(HISTORY_IDB_PRE_RESTORE_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+      tx.onabort = () => resolve(null);
+    } catch (_) { resolve(null); }
+  }), 3000, null);
+}
+
+function _deletePreRestoreSnapshotIDB() {
+  const task = async () => {
+    const db = await _withIdbTimeout(_openHistoryDB(), 3000, null);
+    if (!db) return false;
+    return _withIdbTimeout(new Promise((resolve) => {
+      try {
+        const tx = db.transaction(HISTORY_IDB_STORE, 'readwrite');
+        tx.objectStore(HISTORY_IDB_STORE).delete(HISTORY_IDB_PRE_RESTORE_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (_) { resolve(false); }
+    }), 5000, false);
+  };
+  _historyWriteQueue = _historyWriteQueue.catch(() => false).then(task);
+  return _historyWriteQueue;
+}
+
+async function getPreRestoreSnapshotInfo() {
+  const snap = await _readPreRestoreSnapshotIDB();
+  if (snap && typeof snap.at === 'number' && Array.isArray(snap.history) && (Date.now() - snap.at) < PRE_RESTORE_TTL_MS) {
+    _preRestoreMeta = { at: snap.at, count: snap.history.length };
+    return _preRestoreMeta;
+  }
+  _preRestoreMeta = null;
+  return null;
+}
+
+async function savePreRestoreSnapshot(prevRaw, prevHistory) {
+  const at = Date.now();
+  let histCopy = [];
+  try {
+    histCopy = Array.isArray(prevHistory) ? JSON.parse(JSON.stringify(prevHistory)) : [];
+  } catch (_) {
+    histCopy = Array.isArray(prevHistory) ? prevHistory.slice() : [];
+  }
+  // 1) Write full history snapshot into IndexedDB via serialized queue
+  const writeTask = async () => {
+    const db = await _withIdbTimeout(_openHistoryDB(), 3000, null);
+    if (!db) return false;
+    return _withIdbTimeout(new Promise((resolve) => {
+      try {
+        const tx = db.transaction(HISTORY_IDB_STORE, 'readwrite');
+        tx.objectStore(HISTORY_IDB_STORE).put({ at, history: histCopy }, HISTORY_IDB_PRE_RESTORE_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (_) { resolve(false); }
+    }), 5000, false);
+  };
+  _historyWriteQueue = _historyWriteQueue.catch(() => false).then(writeTask);
+  const wroteIdb = await _historyWriteQueue;
+  if (!wroteIdb) return false;
+
+  // 2) Read back from IndexedDB and verify both timestamp and record count before authorizing overwrite
+  const back = await _readPreRestoreSnapshotIDB();
+  const verified = Boolean(back && back.at === at && Array.isArray(back.history) && back.history.length === histCopy.length);
+  if (!verified) return false;
+
+  // 3) Best-effort save settings snapshot in localStorage (never counts as success on its own)
   if (prevRaw) {
     try {
-      localStorage.setItem(PRE_RESTORE_KEY, JSON.stringify({ at: Date.now(), raw: prevRaw }));
-    } catch (_) {
-      lsOk = false;
+      localStorage.setItem(PRE_RESTORE_KEY, JSON.stringify({ at, raw: prevRaw }));
+    } catch (_) {}
+  }
+  _preRestoreMeta = { at, count: histCopy.length };
+  return true;
+}
+
+async function undoPreRestoreSnapshot() {
+  const snap = await _readPreRestoreSnapshotIDB();
+  if (!snap || typeof snap.at !== 'number' || !Array.isArray(snap.history) || (Date.now() - snap.at) >= PRE_RESTORE_TTL_MS) {
+    _preRestoreMeta = null;
+    return { ok: false, reason: '找不到有效的 7 日內還原前快照（或已過期）' };
+  }
+  const restoredHistory = snap.history.filter(h => h && typeof h === 'object' && !h.isDemo && typeof h.date === 'string');
+  // 1) Write restored history back into IDB 'all' and verify read-back length
+  const wrote = await saveHistoryToIDB(restoredHistory);
+  const back = await loadHistoryFromIDB();
+  if (!(wrote && Array.isArray(back) && back.length === restoredHistory.length)) {
+    return { ok: false, reason: '寫回 IndexedDB 驗證失敗，未更動目前資料' };
+  }
+
+  // 2) Restore settings ONLY from localStorage pre-restore raw (never use its history field)
+  try {
+    const lsRaw = localStorage.getItem(PRE_RESTORE_KEY);
+    if (lsRaw) {
+      const parsedWrap = JSON.parse(lsRaw);
+      const settingsJson = (parsedWrap && typeof parsedWrap === 'object' && typeof parsedWrap.raw === 'string') ? parsedWrap.raw : lsRaw;
+      const settingsObj = JSON.parse(settingsJson);
+      const clean = sanitizeLoadedPayload({ ...settingsObj, history: [] });
+      if (clean) {
+        if (Array.isArray(clean.stretchLogs)) state.stretchLogs = clean.stretchLogs;
+        if (Array.isArray(clean.favorites)) state.favorites = clean.favorites;
+        if (Array.isArray(clean.bodyweightLogs)) state.bodyweightLogs = clean.bodyweightLogs;
+        if (Array.isArray(clean.healthLogs)) state.healthLogs = clean.healthLogs;
+        if (Array.isArray(clean.bodyMeasurements)) state.bodyMeasurements = clean.bodyMeasurements;
+        if (clean.exerciseNotes) state.exerciseNotes = clean.exerciseNotes;
+        if (clean.weeklySplit) state.weeklySplit = clean.weeklySplit;
+        if (clean.machineProfiles) state.machineProfiles = clean.machineProfiles;
+        if (Array.isArray(clean.customExercises)) state.customExercises = clean.customExercises;
+        if (Array.isArray(clean.customTemplates)) state.customTemplates = clean.customTemplates;
+        if (clean.exerciseUnits) state.exerciseUnits = clean.exerciseUnits;
+        if (clean.lastVariantByEx) state.lastVariantByEx = clean.lastVariantByEx;
+        if (clean.repRanges) state.repRanges = clean.repRanges;
+        if (clean.exRestPrefs) state.exRestPrefs = clean.exRestPrefs;
+        if (clean.unilateralModeByEx) state.unilateralModeByEx = clean.unilateralModeByEx;
+        if (clean.userProfile) state.userProfile = clean.userProfile;
+        if (clean.customJointCaps) state.customJointCaps = clean.customJointCaps;
+        if (Array.isArray(clean.ownedProps)) state.ownedProps = clean.ownedProps;
+        if (typeof clean.ownedPropsTouched === 'boolean') state.ownedPropsTouched = clean.ownedPropsTouched;
+        if (clean.volumeUnit === 'kg' || clean.volumeUnit === 'lbs') state.volumeUnit = clean.volumeUnit;
+        if (clean.trainingGoal) state.trainingGoal = clean.trainingGoal;
+        if (clean.customGoal) state.customGoal = clean.customGoal;
+        if (clean.hrProfile) state.hrProfile = clean.hrProfile;
+        if (clean.mesocycle) state.mesocycle = clean.mesocycle;
+        if (Array.isArray(clean.injuryShields)) state.injuryShields = clean.injuryShields;
+        if (typeof clean.activeGym === 'string') state.activeGym = clean.activeGym;
+        if (clean.smartRecMode === 'dynamic' || clean.smartRecMode === 'template') state.smartRecMode = clean.smartRecMode;
+        if (typeof clean.wakeLockEnabled === 'boolean') state.wakeLockEnabled = clean.wakeLockEnabled;
+        if (typeof clean.directSetsOnly === 'boolean') state.directSetsOnly = clean.directSetsOnly;
+        if (typeof clean.enableSetEffortTag === 'boolean') state.enableSetEffortTag = clean.enableSetEffortTag;
+        if (clean.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(clean.restAlertMode)) state.restAlertMode = clean.restAlertMode;
+        if (clean.theme && typeof THEMES !== 'undefined' && THEMES[clean.theme]) {
+          state.theme = clean.theme;
+          if (typeof applyTheme === 'function') applyTheme(state.theme);
+        }
+        if (clean.fontScale === 'large' || clean.fontScale === 'normal') {
+          state.fontScale = typeof applyFontScale === 'function' ? applyFontScale(clean.fontScale) : clean.fontScale;
+        }
+      }
     }
-  }
-  if (_historyIdbReady && Array.isArray(prevHistory) && prevHistory.length > 0) {
-    let histCopy = [];
-    try { histCopy = JSON.parse(JSON.stringify(prevHistory)); } catch (_) { histCopy = prevHistory.slice(); }
-    const task = async () => {
-      const db = await _withIdbTimeout(_openHistoryDB(), 3000, null);
-      if (!db) return false;
-      return _withIdbTimeout(new Promise((resolve) => {
-        try {
-          const tx = db.transaction(HISTORY_IDB_STORE, 'readwrite');
-          tx.objectStore(HISTORY_IDB_STORE).put({ at: Date.now(), history: histCopy }, HISTORY_IDB_PRE_RESTORE_KEY);
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-          tx.onabort = () => resolve(false);
-        } catch (_) { resolve(false); }
-      }), 5000, false);
-    };
-    _historyWriteQueue = _historyWriteQueue.catch(() => false).then(task);
-  }
-  return lsOk;
+  } catch (_) {}
+
+  // 3) Apply verified history, persist, and delete both snapshots
+  state.history = restoredHistory;
+  _historyIdbReady = true;
+  if (typeof syncExerciseRegistry === 'function') syncExerciseRegistry();
+  savePersisted();
+  try { localStorage.removeItem(PRE_RESTORE_KEY); } catch (_) {}
+  await _deletePreRestoreSnapshotIDB();
+  _preRestoreMeta = null;
+  if (typeof hydrateMachinePhotosFromIDB === 'function') hydrateMachinePhotosFromIDB();
+  return { ok: true, count: restoredHistory.length };
 }
 
 function cleanupExpiredPreRestoreSnapshot() {
@@ -1000,6 +1132,7 @@ function cleanupExpiredPreRestoreSnapshot() {
         const snap = req.result;
         if (snap && typeof snap.at === 'number' && now - snap.at >= PRE_RESTORE_TTL_MS) {
           try { store.delete(HISTORY_IDB_PRE_RESTORE_KEY); } catch (_) {}
+          _preRestoreMeta = null;
         }
       };
     } catch (_) {}
@@ -1027,6 +1160,7 @@ function _mergeHistoryListsById(idbLogs, lsLogs) {
 
 async function hydrateAndMigrateHistoryFromIDB() {
   cleanupExpiredPreRestoreSnapshot();
+  await getPreRestoreSnapshotInfo();
   const res = await _withIdbTimeout(_readHistoryRecordIDB(), 3000, { ok: false, exists: false, logs: null });
   if (!res.ok) {
     _historyIdbReady = false;
@@ -1164,17 +1298,18 @@ function exportSyncCode() {
   return 'FL7:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 }
 
-function importSyncPayloadObject(rawData, mode = 'merge') {
+async function importSyncPayloadObject(rawData, mode = 'merge') {
   const data = sanitizeLoadedPayload(rawData);
   if (!data) throw new Error('無效的同步碼格式或型別損壞');
 
   let mergedLogs = 0;
   if (mode === 'replace') {
-    // Save pre-restore snapshot (localStorage settings + IDB history) so user can recover
+    // Wait for verified IndexedDB pre-restore snapshot before touching state.history
     let cur = null;
     try { cur = localStorage.getItem(STORAGE_KEY); } catch (_) {}
-    if (!savePreRestoreSnapshot(cur, state.history)) {
-      if (typeof showToast === 'function') showToast('⚠️ 空間不足，未能保存還原前快照', 'info');
+    const snapOk = await savePreRestoreSnapshot(cur, state.history);
+    if (!snapOk) {
+      throw new Error('還原前快照寫入驗證失敗，已中止覆寫以保護現有紀錄');
     }
     state.history = data.history;
     state.stretchLogs = data.stretchLogs;
@@ -1284,12 +1419,12 @@ function importSyncPayloadObject(rawData, mode = 'merge') {
   return { mergedLogs, totalHistory: state.history.length };
 }
 
-function importSyncCode(codeStr, mode = 'merge') {
+async function importSyncCode(codeStr, mode = 'merge') {
   const clean = String(codeStr || '').trim();
   const rawB64 = (clean.startsWith('FL7:') || clean.startsWith('FL6:')) ? clean.slice(4) : clean;
   const b64 = rawB64.replace(/\s+/g, '');
   const rawData = JSON.parse(decodeURIComponent(escape(atob(b64))));
-  return importSyncPayloadObject(rawData, mode);
+  return await importSyncPayloadObject(rawData, mode);
 }
 
 // =========================================================================
@@ -1429,11 +1564,22 @@ function _writeLocalStorageWithQuotaRetry(jsonStr) {
     return true;
   } catch (e) {
     if (_isQuotaExceededError(e)) {
+      // Only evict legacy (no timestamp) or expired (>=7d) pre-restore snapshots; keep valid <7d undo snapshots intact
       try {
-        if (localStorage.getItem(PRE_RESTORE_KEY) !== null) {
-          localStorage.removeItem(PRE_RESTORE_KEY);
-          localStorage.setItem(STORAGE_KEY, jsonStr);
-          return true;
+        const snapRaw = localStorage.getItem(PRE_RESTORE_KEY);
+        if (snapRaw !== null) {
+          let isFreshValid = false;
+          try {
+            const p = JSON.parse(snapRaw);
+            if (p && typeof p === 'object' && !Array.isArray(p) && typeof p.at === 'number' && typeof p.raw === 'string' && (Date.now() - p.at) < PRE_RESTORE_TTL_MS) {
+              isFreshValid = true;
+            }
+          } catch (_) {}
+          if (!isFreshValid) {
+            localStorage.removeItem(PRE_RESTORE_KEY);
+            localStorage.setItem(STORAGE_KEY, jsonStr);
+            return true;
+          }
         }
       } catch (_) {}
     }
@@ -1455,27 +1601,46 @@ function savePersisted() {
     if (Array.isArray(state.history)) {
       state.history.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     }
+    const rev = ++_historySaveRev;
     const useIdb = _historyIdbReady === true;
-    const payloadStr = JSON.stringify(_buildPersistedPayload(!useIdb));
-    const wroteLs = _writeLocalStorageWithQuotaRetry(payloadStr);
-    if (!wroteLs) {
-      _notifyStorageFullToast();
-      return false;
+    if (!useIdb) {
+      const ok = _writeLocalStorageWithQuotaRetry(JSON.stringify(_buildPersistedPayload(true)));
+      if (!ok) { _notifyStorageFullToast(); return false; }
+      state._storageSaveFailed = false;
+      return true;
     }
-    state._storageSaveFailed = false;
-    if (useIdb) {
-      saveHistoryToIDB(state.history).then((ok) => {
+
+    let snapshot = [];
+    try { snapshot = JSON.parse(JSON.stringify(state.history || [])); } catch (_) { snapshot = (state.history || []).slice(); }
+
+    // 1) Synchronous write with full history first (eliminates kill-app crash window while history fits in localStorage)
+    const fullOk = _writeLocalStorageWithQuotaRetry(JSON.stringify(_buildPersistedPayload(true)));
+    if (fullOk) {
+      state._storageSaveFailed = false;
+      saveHistoryToIDB(snapshot).then((ok) => {
+        if (rev !== _historySaveRev) return;
         if (!ok) {
           _historyIdbReady = false;
-          const fallbackStr = JSON.stringify(_buildPersistedPayload(true));
-          if (!_writeLocalStorageWithQuotaRetry(fallbackStr)) {
-            _notifyStorageFullToast();
-          } else if (typeof showToast === 'function') {
-            showToast('⚠️ IndexedDB 寫入失敗，紀錄已自動改存回本機儲存', 'info');
-          }
+          if (typeof showToast === 'function') showToast('⚠️ IndexedDB 寫入失敗，紀錄仍留在本機儲存', 'info');
+          return;
         }
+        // Only slim localStorage after IndexedDB commit succeeds for this latest revision
+        _writeLocalStorageWithQuotaRetry(JSON.stringify(_buildPersistedPayload(false)));
       }).catch(() => {});
+      return true;
     }
+
+    // 2) Full history no longer fits in localStorage (~2.5MB+): save slim settings synchronously and persist history in IDB
+    const slimOk = _writeLocalStorageWithQuotaRetry(JSON.stringify(_buildPersistedPayload(false)));
+    if (!slimOk) { _notifyStorageFullToast(); return false; }
+    state._storageSaveFailed = false;
+    saveHistoryToIDB(snapshot).then((ok) => {
+      if (rev !== _historySaveRev) return;
+      if (!ok) {
+        _historyIdbReady = false;
+        _notifyStorageFullToast();
+      }
+    }).catch(() => {});
     return true;
   } catch (e) {
     _notifyStorageFullToast();
@@ -2000,6 +2165,7 @@ function clearAllUserData() {
   if (typeof clearHistoryStoreIDB === 'function') {
     clearHistoryStoreIDB().catch(() => {});
   }
+  _preRestoreMeta = null;
   syncExerciseRegistry();
   savePersisted();
 }

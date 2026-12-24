@@ -1384,6 +1384,19 @@ function renderStudioTab() {
             <button id="sync-replace-btn" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold hover:text-[#e11d48]">完整覆寫還原</button>
           </div>
           ${(() => {
+            const snap = (typeof _preRestoreMeta !== 'undefined' && _preRestoreMeta && typeof _preRestoreMeta.at === 'number' && (Date.now() - _preRestoreMeta.at) < 7 * 86400000) ? _preRestoreMeta : null;
+            if (!snap) return '';
+            const snapTime = new Date(snap.at).toLocaleString('zh-Hant', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+            return `
+              <div class="p-3 rounded-xl border border-[#f59e0b]/45 flex flex-wrap items-center justify-between gap-2 text-xs" style="background:color-mix(in srgb, #f59e0b 9%, var(--card))">
+                <div class="min-w-0">
+                  <div class="font-bold text-[#d97706]">已保留還原前快照（7 日內可一鍵倒回）</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">覆蓋時間：${escapeHtml(snapTime)} · 共 <span class="font-mono font-bold">${snap.count}</span> 筆訓練紀錄</div>
+                </div>
+                <button id="sync-undo-restore-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold text-[#141416] shrink-0" style="background:#f59e0b">復原到覆蓋前</button>
+              </div>`;
+          })()}
+          ${(() => {
             const gc = typeof loadGistConfig === 'function' ? loadGistConfig() : { token: '', gistId: '', lastSyncAt: 0, tokenExpiresAt: '' };
             const exp = typeof getGistTokenExpiryStatus === 'function' ? getGistTokenExpiryStatus(gc) : { hasExpiry: false, expiringSoon: false, expired: false, label: '' };
             const syncStr = gc.lastSyncAt ? new Date(gc.lastSyncAt).toLocaleString('zh-Hant', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '尚未同步';

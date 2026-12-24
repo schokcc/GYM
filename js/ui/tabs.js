@@ -756,17 +756,18 @@ function handleJSONRestoreFile(f, inputEl = null) {
 
       document.getElementById('json-rst-close').onclick = closeModal;
       document.getElementById('json-rst-cancel').onclick = closeModal;
-      document.getElementById('json-rst-confirm').onclick = () => {
-        let snapWarn = false;
-        try {
-          const prevRaw = localStorage.getItem(STORAGE_KEY);
-          if (typeof savePreRestoreSnapshot === 'function') {
-            if (!savePreRestoreSnapshot(prevRaw, state.history)) snapWarn = true;
-          } else if (prevRaw) {
-            localStorage.setItem('fitlogic_v7_pre_restore', JSON.stringify({ at: Date.now(), raw: prevRaw }));
-          }
-        } catch (_) {
-          snapWarn = true;
+      document.getElementById('json-rst-confirm').onclick = async () => {
+        const confirmBtn = document.getElementById('json-rst-confirm');
+        if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = '建立快照中…'; }
+        let prevRaw = null;
+        try { prevRaw = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+        const snapOk = typeof savePreRestoreSnapshot === 'function'
+          ? await savePreRestoreSnapshot(prevRaw, state.history)
+          : false;
+        if (!snapOk) {
+          if (confirmBtn) { confirmBtn.disabled = false; confirmBtn.textContent = '確認還原覆蓋'; }
+          showToast('⚠️ 還原前快照寫入驗證失敗，已中止覆蓋還原以保護現有紀錄', 'error');
+          return;
         }
         state.history = (data.history || []).filter(h => !h.isDemo);
         if (Array.isArray(data.stretchLogs)) state.stretchLogs = data.stretchLogs;
@@ -810,7 +811,7 @@ function handleJSONRestoreFile(f, inputEl = null) {
           hydrateMachinePhotosFromIDB().then(() => render()).catch(() => {});
         }
         closeModal();
-        showToast(snapWarn ? `已還原 ${state.history.length} 筆紀錄（⚠️ 空間不足，未能保存還原前快照）` : `成功還原 ${state.history.length} 筆紀錄（已保留還原前快照）`, snapWarn ? 'info' : 'success');
+        showToast(`成功還原 ${state.history.length} 筆紀錄（已保留還原前快照，7 日內可於同步頁復原）`, 'success');
         render();
       };
     } catch { showToast('JSON 格式無效', 'error'); }
@@ -1598,16 +1599,35 @@ function bindTabEvents() {
     };
     const syncClrBtn = document.getElementById('sync-clear-data-btn');
     if (syncClrBtn) syncClrBtn.onclick = openTieredDeleteDataModal;
-    const doSyncImport = (mode) => {
+    const doSyncImport = async (mode) => {
       const txt = document.getElementById('sync-code-box')?.value || '';
       try {
-        const res = importSyncCode(txt, mode);
-        showToast(mode === 'merge' ? `智慧合併成功：新增 ${res.mergedLogs} 筆訓練（總計 ${res.totalHistory} 筆）` : `已完整還原 ${res.totalHistory} 筆紀錄`, 'success');
+        const res = await importSyncCode(txt, mode);
+        showToast(mode === 'merge' ? `智慧合併成功：新增 ${res.mergedLogs} 筆訓練（總計 ${res.totalHistory} 筆）` : `已完整還原 ${res.totalHistory} 筆紀錄（已保留還原前快照，7 日內可一鍵復原）`, 'success');
         render();
-      } catch (err) { showToast('同步碼無效：' + err.message, 'error'); }
+      } catch (err) { showToast('同步碼無效或覆寫中止：' + err.message, 'error'); }
     };
     const mergeBtn = document.getElementById('sync-merge-btn'); if (mergeBtn) mergeBtn.onclick = () => doSyncImport('merge');
     const repBtn = document.getElementById('sync-replace-btn'); if (repBtn) repBtn.onclick = () => doSyncImport('replace');
+    const undoSnapBtn = document.getElementById('sync-undo-restore-btn');
+    if (undoSnapBtn) undoSnapBtn.onclick = async () => {
+      if (typeof undoPreRestoreSnapshot !== 'function') return;
+      undoSnapBtn.disabled = true;
+      undoSnapBtn.textContent = '復原中…';
+      try {
+        const res = await undoPreRestoreSnapshot();
+        if (res && res.ok) {
+          showToast(`已復原至覆蓋前狀態（共 ${res.count} 筆訓練紀錄）`, 'success');
+          render();
+        } else {
+          showToast('⚠️ 無法復原：' + (res && res.reason ? res.reason : '快照已過期或讀取失敗'), 'error');
+          render();
+        }
+      } catch (err) {
+        showToast('復原失敗：' + (err && err.message ? err.message : err), 'error');
+        render();
+      }
+    };
     const uKgBtn = document.getElementById('studio-unit-kg');
     if (uKgBtn) uKgBtn.onclick = () => {
       if (state.volumeUnit !== 'kg') { state.volumeUnit = 'kg'; savePersisted(); showToast('統計與體重單位已切換為 KG'); render(); }

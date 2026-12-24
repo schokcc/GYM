@@ -228,7 +228,7 @@ async function pullFromGitHubGist(mode = 'merge') {
     rawText = fileObj.content;
   }
   const rawData = JSON.parse(rawText);
-  const result = importSyncPayloadObject(rawData, mode);
+  const result = await importSyncPayloadObject(rawData, mode);
   cfg.lastSyncAt = Date.now();
   saveGistConfig(cfg);
   return result;
