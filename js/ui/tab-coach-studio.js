@@ -1269,11 +1269,12 @@ function renderStudioTab() {
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   ${[...list].sort((a, b) => (Boolean(formatVariantSpecs(b.v) || b.v.photo) ? 1 : 0) - (Boolean(formatVariantSpecs(a.v) || a.v.photo) ? 1 : 0)).map(({ ex, v }) => {
                     const mc = MUSCLE_MAP[ex.muscle]?.color || '#4f46e5';
-                    const useCompactIcon = list.length > 12 && !v.photo;
+                    const pSrc = typeof getResolvedPhotoURL === 'function' ? getResolvedPhotoURL(v.photo) : '';
+                    const useCompactIcon = list.length > 12 && !pSrc;
                     return `
                     <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col justify-between gap-2.5 text-xs">
                       <div class="flex items-start gap-2.5">
-                        ${v.photo ? `<img src="${escapeHtml(v.photo)}" alt="調校照片" class="w-12 h-12 rounded-lg object-cover border border-[var(--border)] shrink-0" />`
+                        ${pSrc ? `<img src="${escapeHtml(pSrc)}" alt="調校照片" class="w-12 h-12 rounded-lg object-cover border border-[var(--border)] shrink-0" />`
                           : useCompactIcon ? `<div class="w-10 h-10 rounded-lg border border-[var(--border)] shrink-0 flex items-center justify-center" style="background:color-mix(in srgb, ${mc} 12%, var(--card)); color:${mc}">${ic('sliders', 'w-4 h-4')}</div>`
                           : `<div class="w-12 h-12 rounded-lg pose-stage border border-[var(--border)] shrink-0 overflow-hidden">${renderItemThumbHTML(ex.id, ex.pose, 0.72, ex.equipment, mc)}</div>`}
                         <div class="min-w-0 flex-1">

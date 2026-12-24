@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '13.3.4';
+const APP_VERSION = '13.3.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -174,10 +174,7 @@ function isCardioEx(ex) { return Boolean(ex) && (ex.mode === 'cardio' || ex.musc
 function isPowerEx(ex) { return Boolean(ex) && (ex.muscle === 'power' || ex.type === 'power' || hasTag(ex, 'plyometric') || hasTag(ex, 'powerCompound')); }
 
 function syncExerciseRegistry() {
-  const rawCustoms = (typeof state !== 'undefined' && Array.isArray(state.customExercises)) ? state.customExercises : [];
-  const baseIds = new Set(BASE_EXERCISES.map(e => e.id));
-  const seen = new Set();
-  const customs = rawCustoms.filter(c => c && c.id && !baseIds.has(c.id) && !seen.has(c.id) && seen.add(c.id));
+  const customs = (typeof state !== 'undefined' && Array.isArray(state.customExercises)) ? state.customExercises : [];
   EXERCISES = [...BASE_EXERCISES, ...customs];
   EX_MAP = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
 }

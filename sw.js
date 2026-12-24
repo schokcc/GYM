@@ -1,6 +1,6 @@
-const APP_VERSION = '13.3.4';
-const CACHE_NAME = 'growlab-v13-cache-07';
-const MEDIA_CACHE_NAME = 'growlab-media-cache-v13-3-4';
+const APP_VERSION = '13.3.0';
+const CACHE_NAME = 'growlab-v13-cache-05';
+const MEDIA_CACHE_NAME = 'growlab-media-cache-v2';
 const MAX_MEDIA_CACHE_ITEMS = 160;
 
 async function trimCache(cacheName, maxItems) {
@@ -112,19 +112,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => Promise.all(
-        CORE_ASSETS.map((url) => {
-          const critical = url === './' || /\.(html|js|css)$/.test(url) || url.endsWith('manifest.json');
-          return fetch(new Request(url, { cache: 'reload' }))
-            .then((res) => {
-              if (res && res.ok) return cache.put(url, res);
-              if (critical) throw new Error('core asset failed: ' + url);
-              return null;
-            })
-            .catch((err) => {
-              if (critical) throw err;
-              return cache.add(url).catch(() => null);
-            });
-        })
+        CORE_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'reload' }))
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => cache.add(url).catch(() => null))
+        )
       ))
       .then(() => self.clients.matchAll({ includeUncontrolled: false }))
       .then((clients) => {
@@ -164,41 +156,27 @@ self.addEventListener('fetch', (event) => {
   // Never cache GitHub API calls (Gist sync)
   if (url.hostname === 'api.github.com') return;
 
-  // GrowLab animation keyframes: runtime stale-while-revalidate ONLY (never precached
-  // on app open). Cached copy shows instantly; network refresh ensures corrected
-  // artwork replaces older same-name files instead of being stuck in cache forever.
-  if (url.pathname.includes('/assets/anim/')) {
+  // Local custom WebP illustrations: Stale-While-Revalidate so fixed animations auto-refresh in background
+  if (url.pathname.includes('/assets/custom/')) {
     event.respondWith(
-      caches.open(MEDIA_CACHE_NAME).then((mediaCache) =>
-        mediaCache.match(event.request).then((cached) => {
-          const network = fetch(event.request).then((res) => {
-            if (res && res.status === 200) {
-              mediaCache.put(event.request, res.clone()).then(() => trimCache(MEDIA_CACHE_NAME, MAX_MEDIA_CACHE_ITEMS));
-            }
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          const networkPromise = fetch(event.request).then((res) => {
+            if (res && res.status === 200) cache.put(event.request, res.clone());
             return res;
           }).catch(() => cached);
-          return cached || network;
+          if (cached) {
+            event.waitUntil(networkPromise);
+            return cached;
+          }
+          return networkPromise;
         })
       )
     );
     return;
   }
 
-  // Local custom WebP illustrations: pure Cache-First from versioned CORE cache
-  if (url.pathname.includes('/assets/custom/')) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => cached || fetch(event.request).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      }))
-    );
-    return;
-  }
-
-  // External exercise media (jsDelivr CDN / Wikimedia): persistent Cache-First surviving app upgrades (160-item cap)
+  // External exercise media (jsDelivr CDN / Wikimedia): versioned Stale-While-Revalidate (160-item cap)
   const isExternalMedia =
     url.hostname === 'upload.wikimedia.org' ||
     (url.hostname === 'cdn.jsdelivr.net' &&
@@ -210,13 +188,17 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(MEDIA_CACHE_NAME).then((mediaCache) =>
         mediaCache.match(event.request).then((cached) => {
-          if (cached) return cached;
-          return fetch(event.request).then((res) => {
+          const networkPromise = fetch(event.request).then((res) => {
             if (res && (res.status === 200 || res.type === 'opaque')) {
               mediaCache.put(event.request, res.clone()).then(() => trimCache(MEDIA_CACHE_NAME, MAX_MEDIA_CACHE_ITEMS));
             }
             return res;
-          });
+          }).catch(() => cached);
+          if (cached) {
+            event.waitUntil(networkPromise);
+            return cached;
+          }
+          return networkPromise;
         })
       )
     );
@@ -225,15 +207,14 @@ self.addEventListener('fetch', (event) => {
 
   const isNav = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isNav) {
-    // Serve HTML from this version's cache so HTML+JS always match; the update
-    // prompt activates a whole new cache version atomically.
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match('./index.html').then((cached) => cached || fetch(event.request).then((res) => {
-          if (res && res.status === 200) cache.put('./index.html', res.clone());
-          return res;
-        }))
-      )
+      fetch(event.request).then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      }).catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
     );
     return;
   }

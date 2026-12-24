@@ -499,8 +499,7 @@ function deleteAllWorkoutHistory() {
 
 function buildStandardCSV() {
   const esc = (v) => {
-    let s = String(v ?? '');
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    const s = String(v ?? '');
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const header = ['date', 'workout_title', 'duration_min', 'exercise_name', 'exercise_en', 'machine_variant', 'set_index', 'set_type', 'weight', 'unit', 'reps_or_min', 'rep_unit', 'hr_zone', 'est_1rm_kg', 'notes'];
@@ -602,8 +601,7 @@ function getStrongExerciseName(ex, customName) {
 
 function buildStrongCSV() {
   const esc = (v) => {
-    let s = String(v ?? '');
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    const s = String(v ?? '');
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const fmtStrongDate = (log) => {
@@ -675,6 +673,187 @@ function exportHevyStrongCSV() {
   showToast(`已匯出 ${state.history.length} 筆訓練（Strong CSV / kg），請至 Hevy → Import Strong CSV 匯入`, 'success');
 }
 
+// =========================================================================
+// 10.5 PHOTO XSS SANITIZER & INDEXEDDB PHOTO STORE (SAVES LOCALSTORAGE QUOTA)
+// =========================================================================
+const PHOTO_IDB_NAME = 'growlab_photo_db';
+const PHOTO_IDB_STORE = 'photos';
+const _photoCache = new Map();
+let _photoDbPromise = null;
+
+function isPhotoRef(val) {
+  return typeof val === 'string' && /^idb:photo_[A-Za-z0-9_-]+$/.test(val);
+}
+
+function sanitizePhotoDataURL(val) {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (!trimmed) return '';
+  // Strict whitelist: only raster base64 data URIs (blocks svg+xml, javascript:, quotes, HTML tags)
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    return trimmed;
+  }
+  return '';
+}
+
+function getResolvedPhotoURL(val) {
+  if (!val || typeof val !== 'string') return '';
+  if (isPhotoRef(val)) return sanitizePhotoDataURL(_photoCache.get(val) || '');
+  return sanitizePhotoDataURL(val);
+}
+
+function _openPhotoDB() {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  if (_photoDbPromise) return _photoDbPromise;
+  _photoDbPromise = new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(PHOTO_IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(PHOTO_IDB_STORE)) db.createObjectStore(PHOTO_IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+  return _photoDbPromise;
+}
+
+async function putPhotoToIDB(rawDataUrl) {
+  const safe = sanitizePhotoDataURL(rawDataUrl);
+  if (!safe) return '';
+  const key = 'idb:photo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  _photoCache.set(key, safe);
+  try {
+    const db = await _openPhotoDB();
+    if (!db) return safe; // fallback cleanly if IDB unavailable
+    await new Promise((resolve) => {
+      const tx = db.transaction(PHOTO_IDB_STORE, 'readwrite');
+      tx.objectStore(PHOTO_IDB_STORE).put(safe, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+    return key;
+  } catch (_) {
+    return safe;
+  }
+}
+
+async function clearPhotoStoreIDB() {
+  _photoCache.clear();
+  try {
+    const db = await _openPhotoDB();
+    if (!db) return;
+    await new Promise((resolve) => {
+      const tx = db.transaction(PHOTO_IDB_STORE, 'readwrite');
+      tx.objectStore(PHOTO_IDB_STORE).clear();
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch (_) {}
+}
+
+async function hydrateMachinePhotosFromIDB() {
+  try {
+    const db = await _openPhotoDB();
+    let changed = false;
+    let migrated = false;
+    if (db) {
+      // 1) Load all stored photos into synchronous cache
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(PHOTO_IDB_STORE, 'readonly');
+          const store = tx.objectStore(PHOTO_IDB_STORE);
+          const curReq = store.openCursor();
+          curReq.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              const safe = sanitizePhotoDataURL(cursor.value);
+              if (safe && isPhotoRef(cursor.key)) {
+                if (!_photoCache.has(cursor.key)) changed = true;
+                _photoCache.set(cursor.key, safe);
+              }
+              cursor.continue();
+            } else {
+              resolve(true);
+            }
+          };
+          curReq.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+    // 2) Auto-migrate any inline base64 machine photos from localStorage to IndexedDB
+    const mp = state.machineProfiles || {};
+    for (const exId of Object.keys(mp)) {
+      const arr = Array.isArray(mp[exId]) ? mp[exId] : [];
+      for (const v of arr) {
+        if (!v || !v.photo || isPhotoRef(v.photo)) continue;
+        const safe = sanitizePhotoDataURL(v.photo);
+        if (!safe) { v.photo = ''; migrated = true; continue; }
+        const ref = await putPhotoToIDB(safe);
+        if (isPhotoRef(ref)) { v.photo = ref; migrated = true; }
+      }
+    }
+    if (migrated) savePersisted();
+    if ((changed || migrated) && typeof render === 'function') render();
+  } catch (_) {}
+}
+
+function getExportableMachineProfiles() {
+  const out = {};
+  Object.entries(state.machineProfiles || {}).forEach(([exId, arr]) => {
+    if (!Array.isArray(arr)) return;
+    out[exId] = arr.map(v => {
+      if (!v || typeof v !== 'object') return v;
+      const resolved = getResolvedPhotoURL(v.photo);
+      return { ...v, photo: resolved };
+    });
+  });
+  return out;
+}
+
+function sanitizeMachineProfilesMap(rawMap) {
+  const out = {};
+  if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return out;
+  Object.entries(rawMap).forEach(([exId, arr]) => {
+    if (!Array.isArray(arr)) return;
+    out[exId] = arr.filter(v => v && typeof v === 'object').map(v => {
+      const p = v.photo;
+      const safePhoto = isPhotoRef(p) ? p : sanitizePhotoDataURL(p);
+      return { ...v, photo: safePhoto };
+    });
+  });
+  return out;
+}
+
+function sanitizeLoadedPayload(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+  if (!Array.isArray(p.history)) return null;
+  const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  return {
+    ...p,
+    history: p.history.filter(h => h && typeof h === 'object' && !h.isDemo && typeof h.date === 'string'),
+    stretchLogs: Array.isArray(p.stretchLogs) ? p.stretchLogs.filter(s => s && typeof s === 'object') : [],
+    favorites: Array.isArray(p.favorites) ? p.favorites.filter(x => typeof x === 'string') : [],
+    bodyweightLogs: Array.isArray(p.bodyweightLogs) ? p.bodyweightLogs.filter(b => b && typeof b === 'object' && b.date) : [],
+    healthLogs: Array.isArray(p.healthLogs) ? p.healthLogs.filter(h => h && typeof h === 'object' && h.date) : [],
+    bodyMeasurements: Array.isArray(p.bodyMeasurements) ? p.bodyMeasurements.filter(r => r && typeof r === 'object') : [],
+    customExercises: Array.isArray(p.customExercises) ? p.customExercises.filter(c => c && typeof c === 'object' && c.id) : [],
+    customTemplates: Array.isArray(p.customTemplates) ? p.customTemplates.filter(t => t && typeof t === 'object' && t.id) : [],
+    injuryShields: Array.isArray(p.injuryShields) ? p.injuryShields.filter(x => typeof x === 'string') : [],
+    ownedProps: Array.isArray(p.ownedProps) ? p.ownedProps.filter(x => typeof x === 'string') : [],
+    machineProfiles: sanitizeMachineProfilesMap(p.machineProfiles),
+    exerciseNotes: isObj(p.exerciseNotes) ? p.exerciseNotes : {},
+    exerciseUnits: isObj(p.exerciseUnits) ? p.exerciseUnits : {},
+    lastVariantByEx: isObj(p.lastVariantByEx) ? p.lastVariantByEx : {},
+    repRanges: isObj(p.repRanges) ? p.repRanges : {},
+    exRestPrefs: isObj(p.exRestPrefs) ? p.exRestPrefs : {},
+    unilateralModeByEx: isObj(p.unilateralModeByEx) ? p.unilateralModeByEx : {},
+    userProfile: isObj(p.userProfile) ? p.userProfile : {},
+    customJointCaps: isObj(p.customJointCaps) ? p.customJointCaps : {}
+  };
+}
+
 // Cross-Device Sync Code (FL7: UTF-8 safe Base64 snapshot with Smart Merge, compatible with FL6!)
 function exportSyncCode() {
   const payload = {
@@ -688,7 +867,7 @@ function exportSyncCode() {
     bodyMeasurements: state.bodyMeasurements || [],
     exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
     volumeUnit: state.volumeUnit, exerciseUnits: state.exerciseUnits,
-    lastVariantByEx: state.lastVariantByEx, machineProfiles: state.machineProfiles,
+    lastVariantByEx: state.lastVariantByEx, machineProfiles: getExportableMachineProfiles(),
     customExercises: state.customExercises, customTemplates: state.customTemplates || [], activeGym: state.activeGym,
     mesocycle: state.mesocycle, injuryShields: state.injuryShields, repRanges: state.repRanges,
     exRestPrefs: state.exRestPrefs || {}, restAlertMode: state.restAlertMode || 'both',
@@ -707,59 +886,60 @@ function importSyncCode(codeStr, mode = 'merge') {
   const clean = String(codeStr || '').trim();
   const rawB64 = (clean.startsWith('FL7:') || clean.startsWith('FL6:')) ? clean.slice(4) : clean;
   const b64 = rawB64.replace(/\s+/g, '');
-  const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
-  if (!data || !Array.isArray(data.history)) throw new Error('無效的同步碼格式');
-  data.history = sanitizeHistory(data.history);
-  data.machineProfiles = sanitizeMachineProfiles(data.machineProfiles);
+  const rawData = JSON.parse(decodeURIComponent(escape(atob(b64))));
+  const data = sanitizeLoadedPayload(rawData);
+  if (!data) throw new Error('無效的同步碼格式或型別損壞');
 
   let mergedLogs = 0;
   if (mode === 'replace') {
-    state.history = data.history.filter(h => !h.isDemo);
-    state.stretchLogs = data.stretchLogs || [];
-    state.customExercises = data.customExercises || [];
-    state.customTemplates = Array.isArray(data.customTemplates) ? data.customTemplates : [];
-    state.machineProfiles = data.machineProfiles || {};
-    state.bodyweightLogs = data.bodyweightLogs || [];
-    state.healthLogs = Array.isArray(data.healthLogs) ? data.healthLogs : [];
-    state.bodyMeasurements = Array.isArray(data.bodyMeasurements) ? data.bodyMeasurements : [];
-    state.exerciseNotes = data.exerciseNotes || {};
-    state.favorites = Array.isArray(data.favorites) ? data.favorites : [];
-    state.exerciseUnits = data.exerciseUnits || {};
-    state.lastVariantByEx = data.lastVariantByEx || {};
-    state.repRanges = data.repRanges || {};
-    state.exRestPrefs = data.exRestPrefs || {};
-    state.unilateralModeByEx = data.unilateralModeByEx || {};
-    if (Array.isArray(data.ownedProps)) state.ownedProps = data.ownedProps;
-    if (typeof data.ownedPropsTouched === 'boolean') state.ownedPropsTouched = data.ownedPropsTouched;
-    state.activeGym = typeof data.activeGym === 'string' ? data.activeGym : '';
-    if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
+    // Save pre-restore snapshot so user can always recover
+    try { const cur = localStorage.getItem(STORAGE_KEY); if (cur) localStorage.setItem('fitlogic_v7_pre_restore', cur); } catch (_) {}
+    state.history = data.history;
+    state.stretchLogs = data.stretchLogs;
+    state.customExercises = data.customExercises;
+    state.customTemplates = data.customTemplates;
+    state.machineProfiles = data.machineProfiles;
+    state.bodyweightLogs = data.bodyweightLogs;
+    state.healthLogs = data.healthLogs;
+    state.bodyMeasurements = data.bodyMeasurements;
+    state.exerciseNotes = data.exerciseNotes;
+    state.favorites = data.favorites;
+    state.exerciseUnits = data.exerciseUnits;
+    state.lastVariantByEx = data.lastVariantByEx;
+    state.repRanges = data.repRanges;
+    state.exRestPrefs = data.exRestPrefs;
+    state.unilateralModeByEx = data.unilateralModeByEx;
+    if (Array.isArray(rawData.ownedProps)) state.ownedProps = data.ownedProps;
+    if (typeof rawData.ownedPropsTouched === 'boolean') state.ownedPropsTouched = rawData.ownedPropsTouched;
+    state.activeGym = typeof rawData.activeGym === 'string' ? rawData.activeGym : '';
+    if (rawData.weeklySplit && typeof rawData.weeklySplit === 'object') state.weeklySplit = rawData.weeklySplit;
     mergedLogs = state.history.length;
   } else {
-    const existingIds = new Set(state.history.map(h => h.id).filter(Boolean));
-    const contentKeys = new Set(state.history.filter(h => !h.id).map(h => `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`));
-    data.history.filter(h => !h.isDemo).forEach(h => {
-      const k = `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`;
-      const dup = h.id ? existingIds.has(h.id) : contentKeys.has(k);
-      if (!dup) { state.history.push(h); if (h.id) existingIds.add(h.id); else contentKeys.add(k); mergedLogs++; }
+    // Strict ID-based dedup (never eats two workouts on the same day!)
+    const histKey = (h) => h.id ? `id:${h.id}` : `legacy:${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}|${(h.items || []).map(x => x.id).join(',')}`;
+    const keys = new Set(state.history.map(histKey));
+    data.history.forEach(h => {
+      const k = histKey(h);
+      if (!keys.has(k)) { state.history.push(h); keys.add(k); mergedLogs++; }
     });
     const stKeys = new Set(state.stretchLogs.map(s => s.id || `${s.date}|${s.type || ''}|${s.title}`));
-    (data.stretchLogs || []).forEach(s => {
+    data.stretchLogs.forEach(s => {
       const k = s.id || `${s.date}|${s.type || ''}|${s.title}`;
       if (!stKeys.has(k)) { state.stretchLogs.push(s); stKeys.add(k); }
     });
     state.stretchLogs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     const cIds = new Set(state.customExercises.map(c => c.id));
-    (data.customExercises || []).forEach(c => { if (!cIds.has(c.id)) state.customExercises.push(c); });
+    data.customExercises.forEach(c => { if (!cIds.has(c.id)) state.customExercises.push(c); });
     if (!Array.isArray(state.customTemplates)) state.customTemplates = [];
     const ctIds = new Set(state.customTemplates.map(t => t.id));
-    (data.customTemplates || []).forEach(t => { if (t && t.id && !ctIds.has(t.id)) { state.customTemplates.push(t); ctIds.add(t.id); } });
-    Object.entries(data.machineProfiles || {}).forEach(([exId, arr]) => {
+    data.customTemplates.forEach(t => { if (t && t.id && !ctIds.has(t.id)) { state.customTemplates.push(t); ctIds.add(t.id); } });
+    Object.entries(data.machineProfiles).forEach(([exId, arr]) => {
       if (!state.machineProfiles[exId]) state.machineProfiles[exId] = [];
       const vIds = new Set(state.machineProfiles[exId].map(v => v.id));
-      (arr || []).forEach(v => { if (!vIds.has(v.id)) state.machineProfiles[exId].push(v); });
+      arr.forEach(v => { if (!vIds.has(v.id)) state.machineProfiles[exId].push(v); });
     });
     const bwByDate = new Map(state.bodyweightLogs.map(b => [b.date, b]));
-    (data.bodyweightLogs || []).forEach(b => {
+    data.bodyweightLogs.forEach(b => {
       const exBw = bwByDate.get(b.date);
       if (!exBw) { state.bodyweightLogs.push(b); bwByDate.set(b.date, b); }
       else {
@@ -767,46 +947,46 @@ function importSyncCode(codeStr, mode = 'merge') {
         if (exBw.waistCm === undefined && b.waistCm !== undefined) exBw.waistCm = b.waistCm;
       }
     });
-    state.bodyweightLogs.sort((a, b) => a.date.localeCompare(b.date));
+    state.bodyweightLogs.sort((a, b) => String(a.date).localeCompare(String(b.date)));
     if (!Array.isArray(state.healthLogs)) state.healthLogs = [];
     const hlByDate = new Map(state.healthLogs.map(h => [h.date, h]));
-    (data.healthLogs || []).forEach(h => {
-      if (!h || !h.date) return;
+    data.healthLogs.forEach(h => {
       const exH = hlByDate.get(h.date);
       if (!exH) { state.healthLogs.push({ ...h }); hlByDate.set(h.date, state.healthLogs[state.healthLogs.length - 1]); }
       else { Object.assign(exH, h); }
     });
-    state.healthLogs.sort((a, b) => a.date.localeCompare(b.date));
-    if (data.exerciseNotes) state.exerciseNotes = { ...state.exerciseNotes, ...data.exerciseNotes };
-    if (data.lastVariantByEx) state.lastVariantByEx = { ...state.lastVariantByEx, ...data.lastVariantByEx };
-    if (typeof data.activeGym === 'string' && data.activeGym) state.activeGym = data.activeGym;
-    if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
-    if (Array.isArray(data.favorites)) state.favorites = Array.from(new Set([...state.favorites, ...data.favorites]));
-    if (data.exerciseUnits) state.exerciseUnits = { ...state.exerciseUnits, ...data.exerciseUnits };
-    if (data.repRanges) state.repRanges = { ...state.repRanges, ...data.repRanges };
+    state.healthLogs.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    state.exerciseNotes = { ...state.exerciseNotes, ...data.exerciseNotes };
+    state.lastVariantByEx = { ...state.lastVariantByEx, ...data.lastVariantByEx };
+    if (typeof rawData.activeGym === 'string' && rawData.activeGym) state.activeGym = rawData.activeGym;
+    if (rawData.weeklySplit && typeof rawData.weeklySplit === 'object') state.weeklySplit = rawData.weeklySplit;
+    state.favorites = Array.from(new Set([...state.favorites, ...data.favorites]));
+    state.exerciseUnits = { ...state.exerciseUnits, ...data.exerciseUnits };
+    state.repRanges = { ...state.repRanges, ...data.repRanges };
     if (!Array.isArray(state.bodyMeasurements)) state.bodyMeasurements = [];
     const bmIds = new Set(state.bodyMeasurements.map(r => r.id || r.date));
-    (data.bodyMeasurements || []).forEach(r => { const k = r?.id || r?.date; if (k && !bmIds.has(k)) { state.bodyMeasurements.push(r); bmIds.add(k); } });
-    if (data.exRestPrefs) state.exRestPrefs = { ...(state.exRestPrefs || {}), ...data.exRestPrefs };
-    if (data.unilateralModeByEx) state.unilateralModeByEx = { ...(state.unilateralModeByEx || {}), ...data.unilateralModeByEx };
-    if (Array.isArray(data.ownedProps)) state.ownedProps = Array.from(new Set([...(state.ownedProps || []), ...data.ownedProps]));
+    data.bodyMeasurements.forEach(r => { const k = r?.id || r?.date; if (k && !bmIds.has(k)) { state.bodyMeasurements.push(r); bmIds.add(k); } });
+    state.exRestPrefs = { ...(state.exRestPrefs || {}), ...data.exRestPrefs };
+    state.unilateralModeByEx = { ...(state.unilateralModeByEx || {}), ...data.unilateralModeByEx };
+    state.ownedProps = Array.from(new Set([...(state.ownedProps || []), ...data.ownedProps]));
   }
-  if (data.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(data.restAlertMode)) state.restAlertMode = data.restAlertMode;
-  if (typeof data.enableSetEffortTag === 'boolean') state.enableSetEffortTag = data.enableSetEffortTag;
-  if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
-  if (data.mesocycle) state.mesocycle = data.mesocycle;
-  if (Array.isArray(data.injuryShields)) state.injuryShields = data.injuryShields;
-  if (data.theme && THEME_MAP[data.theme]) { state.theme = applyTheme(data.theme); }
-  if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
-  if (data.customGoal && typeof data.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...data.customGoal };
-  if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
-  if (data.userProfile && typeof data.userProfile === 'object') state.userProfile = { ...(state.userProfile || {}), ...data.userProfile };
-  if (data.customJointCaps && typeof data.customJointCaps === 'object') state.customJointCaps = { ...(state.customJointCaps || {}), ...data.customJointCaps };
-  if (typeof data.wakeLockEnabled === 'boolean') state.wakeLockEnabled = data.wakeLockEnabled;
+  if (rawData.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(rawData.restAlertMode)) state.restAlertMode = rawData.restAlertMode;
+  if (typeof rawData.enableSetEffortTag === 'boolean') state.enableSetEffortTag = rawData.enableSetEffortTag;
+  if (rawData.volumeUnit === 'kg' || rawData.volumeUnit === 'lbs') state.volumeUnit = rawData.volumeUnit;
+  if (rawData.mesocycle && typeof rawData.mesocycle === 'object') state.mesocycle = rawData.mesocycle;
+  if (Array.isArray(rawData.injuryShields)) state.injuryShields = data.injuryShields;
+  if (rawData.theme && THEME_MAP[rawData.theme]) { state.theme = applyTheme(rawData.theme); }
+  if (rawData.trainingGoal && GOAL_MAP[rawData.trainingGoal]) state.trainingGoal = rawData.trainingGoal;
+  if (rawData.customGoal && typeof rawData.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...rawData.customGoal };
+  if (rawData.hrProfile && rawData.hrProfile.age) state.hrProfile = rawData.hrProfile;
+  if (Object.keys(data.userProfile).length) state.userProfile = { ...(state.userProfile || {}), ...data.userProfile };
+  if (Object.keys(data.customJointCaps).length) state.customJointCaps = { ...(state.customJointCaps || {}), ...data.customJointCaps };
+  if (typeof rawData.wakeLockEnabled === 'boolean') state.wakeLockEnabled = rawData.wakeLockEnabled;
   if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
   syncExerciseRegistry();
   repairLegacyHevyData();
-  markBackupCompleted();
+  savePersisted();
+  hydrateMachinePhotosFromIDB();
   return { mergedLogs, totalHistory: state.history.length };
 }
 
@@ -847,35 +1027,6 @@ function summarizeLogItems(items) {
   return { totalSets, effectiveSets, totalVolume: Math.round(totalVolume), cardioMins: Math.round(cardioMins), cardioKm: Math.round(cardioKm * 100) / 100, muscles: Array.from(muscleSet) };
 }
 
-
-// --- Imported/persisted data sanitizers (v13.3.3 data-safety fixes) ---
-function isSafePhotoDataUrl(v) {
-  return typeof v === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(v);
-}
-function sanitizeMachineProfiles(mp) {
-  const out = {};
-  if (!mp || typeof mp !== 'object' || Array.isArray(mp)) return out;
-  Object.entries(mp).forEach(([exId, arr]) => {
-    if (!Array.isArray(arr)) return;
-    out[exId] = arr.filter(v => v && typeof v === 'object').map(v => ({
-      ...v, photo: isSafePhotoDataUrl(v.photo) ? v.photo : ''
-    }));
-  });
-  return out;
-}
-function sanitizeHistory(hist) {
-  if (!Array.isArray(hist)) return [];
-  return hist.filter(h => h && typeof h === 'object' && typeof h.date === 'string').map(h => ({
-    ...h,
-    items: (Array.isArray(h.items) ? h.items : []).filter(it => it && typeof it === 'object').map(it => ({
-      ...it, sets: Array.isArray(it.sets) ? it.sets.filter(s => s && typeof s === 'object') : []
-    })),
-    totalSets: Number(h.totalSets) || 0,
-    totalVolume: Number(h.totalVolume) || 0,
-    cardioMins: Number(h.cardioMins) || 0
-  }));
-}
-
 function createCleanDefaults() {
   return {
     theme: 'growlab',
@@ -899,18 +1050,6 @@ function createCleanDefaults() {
     injuryShields: [],
     mesocycle: { enabled: true, name: '5 週漸進週期', totalWeeks: 5, currentWeek: 1, forceDeload: false, startDate: formatDateISO(new Date()) },
     repRanges: {},
-    bodyMeasurements: [],
-    exRestPrefs: {},
-    unilateralModeByEx: {},
-    enableSetEffortTag: false,
-    directSetsOnly: false,
-    smartRecMode: 'dynamic',
-    userProfile: {},
-    customJointCaps: {},
-    wakeLockEnabled: true,
-    ownedProps: [],
-    ownedPropsTouched: false,
-    restAlertMode: 'both',
     notifyRestEnd: false,
     lastBackupAt: 0,
     lastBackupCount: 0
@@ -921,25 +1060,38 @@ function loadPersisted() {
   let raw = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      if (p && Array.isArray(p.history)) {
-        return { ...createCleanDefaults(), ...p,
-          history: sanitizeHistory(p.history).filter(h => !h.isDemo),
-          machineProfiles: sanitizeMachineProfiles(p.machineProfiles) };
-      }
-      throw new Error('invalid persisted shape');
-    }
   } catch (e) {
-    // Preserve the unreadable original instead of silently overwriting it.
-    if (raw) { try { localStorage.setItem(STORAGE_KEY + '.corrupt.' + Date.now(), raw); } catch (_) {} }
+    return createCleanDefaults();
   }
-  return createCleanDefaults();
+  if (!raw) return createCleanDefaults();
+  try {
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== 'object' || Array.isArray(p) || (p.history !== undefined && !Array.isArray(p.history))) {
+      throw new Error('Invalid root schema');
+    }
+    const clean = sanitizeLoadedPayload(p);
+    return {
+      ...createCleanDefaults(),
+      ...clean,
+      history: (clean.history || []).filter(h => !h.isDemo)
+    };
+  } catch (e) {
+    try {
+      const stamp = new Date().toISOString();
+      localStorage.setItem('fitlogic_v7_corrupted_backup', JSON.stringify({ quarantinedAt: stamp, reason: String(e && e.message || e), raw }));
+      if (typeof window !== 'undefined') window._corruptedDataQuarantined = true;
+    } catch (_) {}
+    return createCleanDefaults();
+  }
 }
+
+let _lastStorageErrorToastAt = 0;
 
 function savePersisted() {
   try {
-    state.history.sort((a, b) => b.date.localeCompare(a.date));
+    if (Array.isArray(state.history)) {
+      state.history.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       theme: state.theme,
       themeMigratedV106: true,
@@ -966,12 +1118,16 @@ function savePersisted() {
       ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
       lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
     }));
+    state._storageSaveFailed = false;
+    return true;
   } catch (e) {
+    state._storageSaveFailed = true;
     const now = Date.now();
-    if (typeof showToast === 'function' && now - (window.__saveFailToastAt || 0) > 30000) {
-      window.__saveFailToastAt = now;
-      showToast('儲存失敗：本機空間可能已滿，請立即匯出備份並刪除器械照片', 'error');
+    if (typeof showToast === 'function' && now - _lastStorageErrorToastAt > 4000) {
+      _lastStorageErrorToastAt = now;
+      showToast('⚠️ 本機儲存空間已滿，最新紀錄尚未寫入！請立即前往「設定 → 同步」匯出 JSON 備份。', 'error');
     }
+    return false;
   }
 }
 
@@ -1389,51 +1545,41 @@ function parseHealthShortcutURL() {
   try {
     if (typeof window === 'undefined' || !window.location) return null;
     const params = new URLSearchParams(window.location.search || '');
-    const payload = { date: formatDateISO(new Date()), source: 'shortcut' };
-    const RANGES = { steps: [0, 100000], restingHR: [30, 120], avgHR: [40, 220], weightKg: [25, 350], bodyFatPct: [2, 70], age: [5, 110] };
-    const setNum = (field, val) => {
-      const n = Number(val); const r = RANGES[field];
-      if (Number.isFinite(n) && r && n >= r[0] && n <= r[1]) { payload[field] = n; return true; }
-      return false;
-    };
-    const setBP = (val) => {
-      if (!String(val).includes('/')) return false;
-      const [sys, dia] = String(val).split('/').map(Number);
-      if (sys >= 70 && sys <= 260 && dia >= 40 && dia <= 160 && sys > dia) { payload.bpSys = sys; payload.bpDia = dia; return true; }
-      return false;
-    };
-    let found = false;
-    const apply = (key, val) => {
-      if (key === 'steps') found = setNum('steps', val) || found;
-      else if (key === 'rhr') found = setNum('restingHR', val) || found;
-      else if (key === 'hr') found = setNum('avgHR', val) || found;
-      else if (key === 'bp') found = setBP(val) || found;
-      else if (key === 'bw') found = setNum('weightKg', val) || found;
-      else if (key === 'bf') found = setNum('bodyFatPct', val) || found;
-      else if (key === 'age') found = setNum('age', val) || found;
-      else if (key === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
-        const d = parseLocalISO(val); const now = new Date();
-        if (d.getTime() <= now.getTime() + 86400000 && d.getTime() >= now.getTime() - 10 * 365 * 86400000) payload.date = val;
-      }
-    };
     const hRaw = params.get('health');
+    const payload = { date: formatDateISO(new Date()), source: 'shortcut' };
+    let found = false;
     if (hRaw) {
       hRaw.split(',').forEach(pair => {
-        const idx = pair.indexOf(':'); if (idx < 0) return;
-        apply(pair.slice(0, idx).trim().toLowerCase(), pair.slice(idx + 1).trim());
+        const [k, v] = pair.split(':');
+        if (!k || !v) return;
+        const key = k.trim().toLowerCase(), val = v.trim();
+        if (key === 'steps') { payload.steps = Number(val); found = true; }
+        else if (key === 'rhr') { payload.restingHR = Number(val); found = true; }
+        else if (key === 'hr') { payload.avgHR = Number(val); found = true; }
+        else if (key === 'bp' && val.includes('/')) { const [s, d] = val.split('/').map(Number); payload.bpSys = s; payload.bpDia = d; found = true; }
+        else if (key === 'bw') { payload.weightKg = Number(val); found = true; }
+        else if (key === 'bf') { payload.bodyFatPct = Number(val); found = true; }
+        else if (key === 'age') { payload.age = Number(val); found = true; }
+        else if (key === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(val)) { payload.date = val; }
       });
     } else {
-      ['steps', 'rhr', 'hr', 'bp', 'bw', 'bf', 'age', 'date'].forEach(k => {
-        const v = params.get(k); if (v) apply(k, v);
+      ['steps', 'rhr', 'bp', 'bw', 'bf', 'age'].forEach(k => {
+        const v = params.get(k);
+        if (!v) return;
+        found = true;
+        if (k === 'steps') payload.steps = Number(v);
+        if (k === 'rhr') payload.restingHR = Number(v);
+        if (k === 'bp' && v.includes('/')) { const [s, d] = v.split('/').map(Number); payload.bpSys = s; payload.bpDia = d; }
+        if (k === 'bw') payload.weightKg = Number(v);
+        if (k === 'bf') payload.bodyFatPct = Number(v);
+        if (k === 'age') payload.age = Number(v);
       });
     }
     if (!found) return null;
-    const clearURL = () => { if (window.history && window.history.replaceState) window.history.replaceState({}, document.title, window.location.pathname); };
-    const summary = Object.entries(payload).filter(([k]) => !['source'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('\n');
-    if (typeof confirm === 'function' && !confirm(`收到連結傳入的健康數據，確定寫入？\n\n${summary}`)) { clearURL(); return null; }
-    const saved = upsertHealthLog(payload, false);
-    clearURL();
-    return saved;
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    return { pendingConfirmation: true, payload };
   } catch (e) { return null; }
 }
 
@@ -1477,11 +1623,26 @@ function clearAllUserData() {
   state.ownedPropsTouched = false;
   state.enableSetEffortTag = false;
   state.restAlertMode = 'both';
+  state.userProfile = {};
+  state.customJointCaps = {};
+  state.directSetsOnly = false;
+  state.smartRecMode = 'dynamic';
+  state.wakeLockEnabled = true;
   state.queue = [];
   state.workoutStartTs = null;
   state.workoutElapsedSec = 0;
   clearWorkoutDraft();
-  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('fitlogic_v6_data'); localStorage.removeItem('fitlogic_v4_data'); localStorage.removeItem('growlab_gist_cfg_v1'); } catch (e) {}
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('fitlogic_v6_data');
+    localStorage.removeItem('fitlogic_v4_data');
+    localStorage.removeItem('fitlogic_v7_pre_restore');
+    localStorage.removeItem('fitlogic_v7_corrupted_backup');
+    localStorage.removeItem(typeof GIST_CFG_KEY !== 'undefined' ? GIST_CFG_KEY : 'growlab_gist_cfg_v1');
+  } catch (e) {}
+  if (typeof clearPhotoStoreIDB === 'function') {
+    clearPhotoStoreIDB().catch(() => {});
+  }
   syncExerciseRegistry();
   savePersisted();
 }

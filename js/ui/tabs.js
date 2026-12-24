@@ -679,33 +679,45 @@ function render() {
 }
 
 function downloadJSONBackup() {
-  const blob = new Blob([JSON.stringify({
-    v: 8, theme: state.theme, themeMigratedV106: true,
-    trainingGoal: state.trainingGoal || 'hypertrophy',
-    customGoal: state.customGoal || { ...DEFAULT_CUSTOM_GOAL },
-    hrProfile: state.hrProfile || { age: 30, restHR: 60 },
-    volumeUnit: state.volumeUnit || 'kg',
-    history: state.history, stretchLogs: state.stretchLogs, favorites: state.favorites,
-    bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [],
-    bodyMeasurements: state.bodyMeasurements || [],
-    exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
-    machineProfiles: state.machineProfiles, exerciseUnits: state.exerciseUnits, lastVariantByEx: state.lastVariantByEx || {},
-    customExercises: state.customExercises, customTemplates: state.customTemplates || [], activeGym: state.activeGym,
-    mesocycle: state.mesocycle, injuryShields: state.injuryShields, repRanges: state.repRanges,
-    exRestPrefs: state.exRestPrefs || {}, restAlertMode: state.restAlertMode || 'both',
-    unilateralModeByEx: state.unilateralModeByEx || {},
-    enableSetEffortTag: Boolean(state.enableSetEffortTag),
-    userProfile: state.userProfile || {},
-    customJointCaps: state.customJointCaps || {},
-    wakeLockEnabled: state.wakeLockEnabled !== false,
-    ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
-    lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
-  }, null, 2)], { type: 'application/json' });
-  const u = URL.createObjectURL(blob); const a = document.createElement('a');
-  a.href = u; a.download = `growlab_backup_${formatDateISO(new Date())}.json`; a.click(); URL.revokeObjectURL(u);
-  markBackupCompleted();
-  showToast('已匯出完整 JSON 備份檔', 'success');
-  render();
+  try {
+    const payloadObj = typeof buildBackupPayloadObject === 'function'
+      ? buildBackupPayloadObject()
+      : {
+        v: 8, theme: state.theme, themeMigratedV106: true,
+        trainingGoal: state.trainingGoal || 'hypertrophy',
+        customGoal: state.customGoal || { ...DEFAULT_CUSTOM_GOAL },
+        hrProfile: state.hrProfile || { age: 30, restHR: 60 },
+        volumeUnit: state.volumeUnit || 'kg',
+        history: state.history, stretchLogs: state.stretchLogs, favorites: state.favorites,
+        bodyweightLogs: state.bodyweightLogs, healthLogs: state.healthLogs || [],
+        bodyMeasurements: state.bodyMeasurements || [],
+        exerciseNotes: state.exerciseNotes, weeklySplit: state.weeklySplit,
+        machineProfiles: typeof getExportableMachineProfiles === 'function' ? getExportableMachineProfiles() : state.machineProfiles,
+        exerciseUnits: state.exerciseUnits, lastVariantByEx: state.lastVariantByEx || {},
+        customExercises: state.customExercises, customTemplates: state.customTemplates || [], activeGym: state.activeGym,
+        mesocycle: state.mesocycle, injuryShields: state.injuryShields, repRanges: state.repRanges,
+        exRestPrefs: state.exRestPrefs || {}, restAlertMode: state.restAlertMode || 'both',
+        unilateralModeByEx: state.unilateralModeByEx || {},
+        enableSetEffortTag: Boolean(state.enableSetEffortTag),
+        userProfile: state.userProfile || {},
+        customJointCaps: state.customJointCaps || {},
+        wakeLockEnabled: state.wakeLockEnabled !== false,
+        ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
+        lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
+      };
+    const blob = new Blob([JSON.stringify(payloadObj, null, 2)], { type: 'application/json' });
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = u;
+    a.download = `growlab_backup_${formatDateISO(new Date())}.json`;
+    a.click();
+    URL.revokeObjectURL(u);
+    markBackupCompleted();
+    showToast('已匯出完整 JSON 備份檔', 'success');
+    render();
+  } catch (e) {
+    showToast('匯出 JSON 備份失敗，備份狀態未更新', 'error');
+  }
 }
 
 function handleJSONRestoreFile(f, inputEl = null) {
@@ -713,47 +725,86 @@ function handleJSONRestoreFile(f, inputEl = null) {
   const rd = new FileReader();
   rd.onload = () => {
     try {
-      const data = JSON.parse(rd.result); if (!Array.isArray(data.history)) throw new Error();
-      if (!confirm('還原會取代目前的訓練紀錄。確定繼續？（還原前會自動保存一份快照）')) return;
-      try { localStorage.setItem('growlab_pre_restore_snapshot', JSON.stringify({ ts: Date.now(), history: state.history, machineProfiles: state.machineProfiles })); } catch (_) {}
-      state.history = sanitizeHistory(data.history).filter(h => !h.isDemo);
-      if (Array.isArray(data.stretchLogs)) state.stretchLogs = data.stretchLogs;
-      if (Array.isArray(data.favorites)) state.favorites = data.favorites;
-      if (Array.isArray(data.bodyweightLogs)) state.bodyweightLogs = data.bodyweightLogs;
-      if (Array.isArray(data.healthLogs)) state.healthLogs = data.healthLogs;
-      if (Array.isArray(data.bodyMeasurements)) state.bodyMeasurements = data.bodyMeasurements;
-      if (data.exerciseNotes) state.exerciseNotes = data.exerciseNotes;
-      if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
-      if (data.machineProfiles) state.machineProfiles = sanitizeMachineProfiles(data.machineProfiles);
-      if (data.exerciseUnits) state.exerciseUnits = data.exerciseUnits;
-      if (data.lastVariantByEx) state.lastVariantByEx = data.lastVariantByEx;
-      if (data.repRanges) state.repRanges = data.repRanges;
-      if (data.exRestPrefs) state.exRestPrefs = data.exRestPrefs;
-      if (data.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(data.restAlertMode)) state.restAlertMode = data.restAlertMode;
-      if (data.unilateralModeByEx) state.unilateralModeByEx = data.unilateralModeByEx;
-      if (typeof data.enableSetEffortTag === 'boolean') state.enableSetEffortTag = data.enableSetEffortTag;
-      if (Array.isArray(data.ownedProps)) state.ownedProps = data.ownedProps;
-      if (typeof data.ownedPropsTouched === 'boolean') state.ownedPropsTouched = data.ownedPropsTouched;
-      if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
-      if (Array.isArray(data.customExercises)) { state.customExercises = data.customExercises; syncExerciseRegistry(); }
-      if (Array.isArray(data.customTemplates)) state.customTemplates = data.customTemplates;
-      if (typeof data.activeGym === 'string') {
-        state.activeGym = data.activeGym;
-        if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
+      const rawData = JSON.parse(rd.result);
+      if (!rawData || typeof rawData !== 'object' || Array.isArray(rawData) || !Array.isArray(rawData.history)) {
+        throw new Error('Invalid JSON backup');
       }
-      if (data.mesocycle) state.mesocycle = data.mesocycle;
-      if (Array.isArray(data.injuryShields)) state.injuryShields = data.injuryShields;
-      if (data.theme && THEME_MAP[data.theme]) state.theme = applyTheme(data.theme);
-      if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
-      if (data.customGoal && typeof data.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...data.customGoal };
-      if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
-      if (data.userProfile && typeof data.userProfile === 'object') state.userProfile = { ...(state.userProfile || {}), ...data.userProfile };
-      if (data.customJointCaps && typeof data.customJointCaps === 'object') state.customJointCaps = { ...(state.customJointCaps || {}), ...data.customJointCaps };
-      if (typeof data.wakeLockEnabled === 'boolean') state.wakeLockEnabled = data.wakeLockEnabled;
-      if (data.lastBackupAt) state.lastBackupAt = Number(data.lastBackupAt);
-      repairLegacyHevyData();
-      markBackupCompleted();
-      savePersisted(); showToast(`成功還原 ${state.history.length} 筆紀錄`, 'success'); render();
+      const data = typeof sanitizeLoadedPayload === 'function' ? sanitizeLoadedPayload(rawData) : rawData;
+      const incomingCount = (data.history || []).filter(h => !h.isDemo).length;
+      const currentCount = (state.history || []).length;
+
+      openModal(`
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 fade-in">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[#d97706]">RESTORE CONFIRMATION</div>
+              <h3 class="text-base font-bold mt-0.5">確認還原 JSON 備份？</h3>
+            </div>
+            <button id="json-rst-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5 leading-relaxed">
+            <div>備份檔包含：<strong class="font-mono">${incomingCount}</strong> 筆訓練紀錄（檔案：${escapeHtml(f.name || 'backup.json')}）</div>
+            <div>目前本機有：<strong class="font-mono">${currentCount}</strong> 筆訓練紀錄</div>
+            <div class="text-[var(--muted-foreground)] pt-1">還原將覆蓋現有紀錄，系統會先自動把目前資料保存為還原前快照（<code class="font-mono">fitlogic_v7_pre_restore</code>）並過濾不安全的照片欄位。</div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button id="json-rst-cancel" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">取消</button>
+            <button id="json-rst-confirm" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--accent)">確認還原覆蓋</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('json-rst-close').onclick = closeModal;
+      document.getElementById('json-rst-cancel').onclick = closeModal;
+      document.getElementById('json-rst-confirm').onclick = () => {
+        try {
+          const prevRaw = localStorage.getItem(STORAGE_KEY);
+          if (prevRaw) localStorage.setItem('fitlogic_v7_pre_restore', prevRaw);
+        } catch (_) {}
+        state.history = (data.history || []).filter(h => !h.isDemo);
+        if (Array.isArray(data.stretchLogs)) state.stretchLogs = data.stretchLogs;
+        if (Array.isArray(data.favorites)) state.favorites = data.favorites;
+        if (Array.isArray(data.bodyweightLogs)) state.bodyweightLogs = data.bodyweightLogs;
+        if (Array.isArray(data.healthLogs)) state.healthLogs = data.healthLogs;
+        if (Array.isArray(data.bodyMeasurements)) state.bodyMeasurements = data.bodyMeasurements;
+        if (data.exerciseNotes) state.exerciseNotes = data.exerciseNotes;
+        if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
+        if (data.machineProfiles) state.machineProfiles = data.machineProfiles;
+        if (data.exerciseUnits) state.exerciseUnits = data.exerciseUnits;
+        if (data.lastVariantByEx) state.lastVariantByEx = data.lastVariantByEx;
+        if (data.repRanges) state.repRanges = data.repRanges;
+        if (data.exRestPrefs) state.exRestPrefs = data.exRestPrefs;
+        if (data.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(data.restAlertMode)) state.restAlertMode = data.restAlertMode;
+        if (data.unilateralModeByEx) state.unilateralModeByEx = data.unilateralModeByEx;
+        if (typeof data.enableSetEffortTag === 'boolean') state.enableSetEffortTag = data.enableSetEffortTag;
+        if (Array.isArray(data.ownedProps)) state.ownedProps = data.ownedProps;
+        if (typeof data.ownedPropsTouched === 'boolean') state.ownedPropsTouched = data.ownedPropsTouched;
+        if (data.volumeUnit === 'kg' || data.volumeUnit === 'lbs') state.volumeUnit = data.volumeUnit;
+        if (Array.isArray(data.customExercises)) { state.customExercises = data.customExercises; syncExerciseRegistry(); }
+        if (Array.isArray(data.customTemplates)) state.customTemplates = data.customTemplates;
+        if (typeof data.activeGym === 'string') {
+          state.activeGym = data.activeGym;
+          if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
+        }
+        if (data.mesocycle) state.mesocycle = data.mesocycle;
+        if (Array.isArray(data.injuryShields)) state.injuryShields = data.injuryShields;
+        if (data.theme && THEME_MAP[data.theme]) state.theme = applyTheme(data.theme);
+        if (data.trainingGoal && GOAL_MAP[data.trainingGoal]) state.trainingGoal = data.trainingGoal;
+        if (data.customGoal && typeof data.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...data.customGoal };
+        if (data.hrProfile && data.hrProfile.age) state.hrProfile = data.hrProfile;
+        if (data.userProfile && typeof data.userProfile === 'object') state.userProfile = { ...(state.userProfile || {}), ...data.userProfile };
+        if (data.customJointCaps && typeof data.customJointCaps === 'object') state.customJointCaps = { ...(state.customJointCaps || {}), ...data.customJointCaps };
+        if (typeof data.wakeLockEnabled === 'boolean') state.wakeLockEnabled = data.wakeLockEnabled;
+        if (data.lastBackupAt) state.lastBackupAt = Number(data.lastBackupAt);
+        repairLegacyHevyData();
+        savePersisted();
+        if (typeof hydrateMachinePhotosFromIDB === 'function') {
+          hydrateMachinePhotosFromIDB().then(() => render()).catch(() => {});
+        }
+        closeModal();
+        showToast(`成功還原 ${state.history.length} 筆紀錄（已保留還原前快照）`, 'success');
+        render();
+      };
     } catch { showToast('JSON 格式無效', 'error'); }
     if (inputEl) inputEl.value = '';
   };
@@ -1439,8 +1490,15 @@ function bindTabEvents() {
     if (copyBtn) copyBtn.onclick = () => {
       const code = exportSyncCode();
       const box = document.getElementById('sync-code-box'); if (box) box.value = code;
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(() => { markBackupCompleted(); showToast('FL7 同步碼已複製至剪貼簿！', 'success'); }).catch(() => showToast('已產生同步碼，請手動全選複製', 'success'));
-      else showToast('已產生同步碼，請手動全選複製', 'success');
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          markBackupCompleted();
+          showToast('FL7 同步碼已複製至剪貼簿！', 'success');
+          render();
+        }).catch(() => showToast('已產生同步碼，請手動全選複製（複製後即完成備份）', 'info'));
+      } else {
+        showToast('已產生同步碼，請手動全選複製', 'info');
+      }
     };
     const dlCsv = document.getElementById('sync-dl-csv'); if (dlCsv) dlCsv.onclick = exportWorkoutsCSV;
     const dlJson = document.getElementById('sync-dl-json'); if (dlJson) dlJson.onclick = downloadJSONBackup;
@@ -1562,7 +1620,7 @@ if (typeof window !== 'undefined') {
   });
 }
 
-// Initial boot (with automatic draft restoration & iPhone Shortcuts health receiver)
+// Initial boot (with automatic draft restoration, IndexedDB photo hydration & confirmed health link receiver)
 (() => {
   const syncedHealth = typeof parseHealthShortcutURL === 'function' ? parseHealthShortcutURL() : null;
   const draft = loadWorkoutDraft();
@@ -1578,14 +1636,14 @@ if (typeof window !== 'undefined') {
   } else {
     render();
   }
-  if (syncedHealth) {
-    const parts = [];
-    if (typeof syncedHealth.steps === 'number') parts.push(`${syncedHealth.steps.toLocaleString()}步`);
-    if (typeof syncedHealth.restingHR === 'number') parts.push(`靜息心率 ${syncedHealth.restingHR}`);
-    if (syncedHealth.bpSys && syncedHealth.bpDia) parts.push(`血壓 ${syncedHealth.bpSys}/${syncedHealth.bpDia}`);
-    if (typeof syncedHealth.weightKg === 'number') parts.push(`體重 ${syncedHealth.weightKg}kg`);
-    if (typeof syncedHealth.age === 'number') parts.push(`${syncedHealth.age}歲`);
-    showToast(`已透過 iPhone 捷徑自動同步健康數據${parts.length ? '：' + parts.join(' · ') : ''}`, 'success');
+  if (typeof hydrateMachinePhotosFromIDB === 'function') {
+    hydrateMachinePhotosFromIDB().then(() => { if (typeof render === 'function') render(); }).catch(() => {});
+  }
+  if (typeof window !== 'undefined' && window._corruptedDataQuarantined) {
+    showToast('⚠️ 偵測到本機舊資料格式損毀，已安全隔離至 fitlogic_v7_corrupted_backup 並以乾淨狀態啟動，未覆蓋原始資料。', 'error');
+  }
+  if (syncedHealth && syncedHealth.pendingConfirmation && syncedHealth.payload && typeof openConfirmHealthURLModal === 'function') {
+    openConfirmHealthURLModal(syncedHealth.payload);
   }
 })();
 

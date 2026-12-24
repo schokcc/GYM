@@ -15,7 +15,7 @@ function getMediaEntry(itemId) {
 }
 
 function isFlatLightMedia(src) {
-  return src === 'rp' || src === 'custom' || src === 'gl';
+  return src === 'rp' || src === 'custom';
 }
 
 function renderCustomNoMediaThumbHTML(color = '#4f46e5') {
@@ -26,13 +26,7 @@ function renderCustomNoMediaThumbHTML(color = '#4f46e5') {
 }
 
 function handleMediaImgError(imgEl, label = '離線暫無圖示') {
-  if (!imgEl) return;
-  if (imgEl.dataset.fallback && !imgEl.dataset.fallbackTried) {
-    imgEl.dataset.fallbackTried = '1';
-    imgEl.src = imgEl.dataset.fallback;
-    return;
-  }
-  if (imgEl.dataset.errHandled) return;
+  if (!imgEl || imgEl.dataset.errHandled) return;
   imgEl.dataset.errHandled = '1';
   imgEl.style.display = 'none';
   const p = imgEl.parentElement;
@@ -52,8 +46,7 @@ function renderItemThumbHTML(itemId, poseKey, t = 0.72, equip = 'bodyweight', co
     const fitCls = isFlatLightMedia(m.src)
       ? 'object-contain bg-white p-0.5'
       : (m.src === 'wg' ? 'object-contain bg-[#0f172a] p-1' : 'object-cover');
-    const fb = (Array.isArray(m.fallbackFrames) && m.fallbackFrames[0]) ? ` data-fallback="${m.fallbackFrames[0]}"` : '';
-    return `<img src="${imgSrc}"${fb} alt="" loading="lazy" decoding="async" onerror="handleMediaImgError(this,'')" class="w-full h-full ${fitCls} block" />`;
+    return `<img src="${imgSrc}" alt="" loading="lazy" decoding="async" onerror="handleMediaImgError(this,'')" class="w-full h-full ${fitCls} block" />`;
   }
   if (isCustom) {
     return renderCustomNoMediaThumbHTML(color);
@@ -82,7 +75,7 @@ function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 s
   }
   const total = m.frames.length;
   const isMulti = total >= 2;
-  const srcLabel = m.src === 'gl' ? 'GrowLab 動畫' : (m.src === 'fe' ? '實拍示範' : (m.src === 'wm' ? '動畫示範' : '插畫示範'));
+  const srcLabel = m.src === 'fe' ? '實拍示範' : (m.src === 'wm' ? '動畫示範' : '插畫示範');
   const srcBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">${srcLabel}</span>`;
   const phaseBadge = isMulti
     ? `<span id="${prefix}-phase-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white transition-colors" style="background:var(--accent)">${getMediaFrameLabel(itemId, 0, total, m)}</span>`
@@ -98,7 +91,7 @@ function renderMediaOrPoseStageHTML(prefix, itemId, poseKey, heightCls = 'h-48 s
     </div>
     <div id="${prefix}-box" data-media-id="${itemId}" class="fl-media-stage relative w-full ${heightCls} max-w-md mx-auto rounded-xl overflow-hidden border border-[var(--border)] select-none" style="${bgStyle}">
       ${m.frames.map((src, i) => `
-        <img id="${prefix}-img-${i}" src="${src}"${(Array.isArray(m.fallbackFrames) && m.fallbackFrames[i]) ? ` data-fallback="${m.fallbackFrames[i]}"` : ''} alt="${getMediaFrameLabel(itemId, i, total, m)}" decoding="async" onerror="handleMediaImgError(this,'示範圖離線暫無法載入')" style="transition:opacity ${m.src === 'gl' ? '520ms' : '300ms'} ease-in-out" class="fl-media-frame absolute inset-0 w-full h-full ${fitCls} ${i === 0 ? 'opacity-100' : 'opacity-0'}" />
+        <img id="${prefix}-img-${i}" src="${src}" alt="${getMediaFrameLabel(itemId, i, total, m)}" decoding="async" onerror="${i === 0 ? "handleMediaImgError(this,'示範圖離線暫無法載入')" : "this.style.display='none'"}" class="fl-media-frame absolute inset-0 w-full h-full ${fitCls} transition-opacity duration-300 ${i === 0 ? 'opacity-100' : 'opacity-0'}" />
       `).join('')}
       ${isMulti ? `
         <div class="absolute bottom-2 inset-x-0 flex justify-center gap-1.5 pointer-events-none">
@@ -122,11 +115,11 @@ function startMediaOrPoseAnim(containerId, itemId, poseKey, equip, color, animOp
   const isStretch = String(itemId || '').startsWith('st_');
   const total = m.frames.length;
   const isMulti = total >= 2;
-  const intervalMs = isStretch ? 2200 : (total >= 3 ? 1150 : (m.src === 'gl' ? 1380 : 1450));
+  const intervalMs = isStretch ? 2200 : (total >= 3 ? 1150 : 1450);
   const phaseColors = ['#0284c7', '#e11d48', '#d97706', '#059669'];
 
   let activeIdx = 0;
-  let paused = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let paused = false;
   let timerId = null;
 
   function applyFrame(idx) {

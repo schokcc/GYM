@@ -3438,7 +3438,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '核心鎖緊、身體從膝蓋到肩膀呈一直線，極慢速 3–4 秒抵抗重力向前傾倒。'
     },
     mistakes: ['髖部折彎撅屁股，導致膕繩肌張力大減。', '下放太快直接砸地，失去最關鍵的離心訓練效益。', '下背過度反弓代償。'],
-    concepts: { antagonist: ['machine_leg_ext', 'bb_back_squat'], surrounding: ['bw_glute_bridge', 'bw_copenhagen_plank'], multiAngle: ['machine_leg_curl', 'machine_seated_leg_curl', 'bb_rdl'] }, conceptNote: '公認降低腿後肌群拉傷風險 50% 以上的離心強化王牌。',
+    concepts: { antagonist: ['bw_sissy_squat','machine_leg_ext'], surrounding: ['bw_glute_bridge','bw_plank'], multiAngle: ['db_rdl','machine_leg_curl'] },
     stretches: ['st_seated_hamstring', 'st_supine_hamstring', 'st_smr_hamstring']
   },
   {
@@ -3454,7 +3454,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '控制臀部向後下方深蹲到底，維持懸空腳不觸地且腳跟不離地。'
     },
     mistakes: ['支撐腳腳跟離地導致膝壓暴增（可墊薄槓片改善踝活動度）。', '下蹲時膝蓋明顯內塌。', '底部失去控制直接坐倒。'],
-    concepts: { antagonist: ['bb_hip_thrust'], surrounding: ['band_monster_walk', 'db_calf_raise'], multiAngle: ['db_bulgarian_split', 'db_step_up', 'bw_air_squat'] }, conceptNote: '極致單腿相對肌力、平衡與踝髖活動度綜合指標。',
+    concepts: { antagonist: ['bw_nordic_curl','db_rdl'], surrounding: ['band_clamshell','bw_side_plank'], multiAngle: ['db_bulgarian_split','db_reverse_lunge'] },
     stretches: ['st_soleus_bent_calf', 'st_pigeon', 'st_standing_quad']
   },
   {
@@ -3470,7 +3470,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '踮起腳跟、膝蓋向前推進的同時軀幹整體向後仰，膝蓋至肩膀保持一條直線。'
     },
     mistakes: ['彎腰折髖變成普通深蹲，失去股直肌拉伸效果。', '膝蓋不適時硬做到底（建議循序增加深度）。', '速度過快在底部彈震。'],
-    concepts: { antagonist: ['machine_leg_curl', 'bw_nordic_curl'], surrounding: ['bw_tibialis_raise'], multiAngle: ['machine_leg_ext', 'db_heel_elevated_goblet', 'machine_hack_squat'] }, conceptNote: '在伸髖狀態下深屈膝，唯一能讓股直肌達到全行程拉伸的經典動作。',
+    concepts: { antagonist: ['bw_nordic_curl','machine_leg_curl'], surrounding: ['bw_glute_bridge','band_monster_walk'], multiAngle: ['db_heel_elevated_goblet','machine_leg_ext'] },
     stretches: ['st_standing_quad', 'st_hip_flexor_lunge', 'st_smr_quad']
   },
   {
@@ -3486,7 +3486,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '屈髖屈膝垂直下蹲至手肘接近大腿內側，全程保持核心剛性。'
     },
     mistakes: ['手肘下垂導致槓鈴前滑與嚴重駝背。', '起步重量過大讓肘窩疼痛難以專注下肢發力。', '下蹲時膝蓋內夾。'],
-    concepts: { antagonist: ['bb_rdl', 'bb_good_morning'], surrounding: ['bw_dead_bug', 'cable_pallof_press'], multiAngle: ['bb_front_squat', 'bb_back_squat', 'db_goblet_squat'] }, conceptNote: '前側低重心負重迫使軀幹極度直立，同時打造鋼鐵上背與核心剛性。',
+    concepts: { antagonist: ['bb_rdl','machine_leg_curl'], surrounding: ['bw_plank','cable_face_pull'], multiAngle: ['bb_front_squat','db_goblet_squat'] },
     stretches: ['st_hip_flexor_lunge', 'st_child_pose', 'st_smr_rhomboids']
   },
   {
@@ -3502,7 +3502,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '微彎膝蓋，屁股順著纜繩拉力向後水平折疊至腿後有明顯拉伸感。'
     },
     mistakes: ['用手臂彎舉拉繩索而非用臀部推動。', '站直時過度挺腰後仰擠壓下背。', '蹲得太深變成深蹲而非髖鉸鏈。'],
-    concepts: { antagonist: ['machine_leg_ext'], surrounding: ['bw_glute_bridge', 'band_clamshell'], multiAngle: ['kb_swing', 'bb_hip_thrust', 'bb_rdl'] }, conceptNote: '零脊柱垂直壓迫、張力方向完美對準伸髖軌跡的練臀與髖鉸鏈入門首選。',
+    concepts: { antagonist: ['machine_leg_ext','db_goblet_squat'], surrounding: ['bw_dead_bug','band_monster_walk'], multiAngle: ['bb_hip_thrust','kb_swing'] },
     stretches: ['st_pigeon', 'st_seated_hamstring', 'st_smr_piriformis']
   },
 
@@ -3520,7 +3520,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '穩定維持骨盆不掉、不前後旋轉，時間到後緩慢放下換邊。'
     },
     mistakes: ['骨盆下沉或身體向後翻轉。', '入門就放腳踝導致鼠蹊部過度拉扯（應先從屈膝放膝蓋開始）。', '支撐側肩膀聳肩壓迫。'],
-    concepts: { antagonist: ['machine_hip_abduction', 'band_monster_walk'], surrounding: ['bw_side_plank', 'bw_dead_bug'], multiAngle: ['machine_hip_adduction', 'db_lateral_lunge'] }, conceptNote: '職業足球與跑步界公認預防腹股溝拉傷的第一名側向核心動作。',
+    concepts: { antagonist: ['band_clamshell','band_monster_walk'], surrounding: ['bw_side_plank','bw_glute_bridge'], multiAngle: ['bw_plank','bw_dead_bug'] },
     stretches: ['st_butterfly', 'st_side_bend', 'st_smr_adductor']
   },
   {
@@ -3536,7 +3536,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '夾緊臀部與核心，極慢速 3–4 秒將身體整體筆直下放至接近凳面不觸碰。'
     },
     mistakes: ['下放時腰部反弓折斷（代表負荷過大，應退階單腿或屈膝）。', '把重量壓在脖子上而非上背肩胛。', '髖部折彎變成普通舉腿。'],
-    concepts: { antagonist: ['bw_back_extension', 'bw_superman'], surrounding: ['bw_dead_bug', 'bw_hollow_hold'], multiAngle: ['bw_ab_wheel', 'pullup_hanging_leg_raise', 'cable_crunch'] }, conceptNote: '李小龍經典標誌動作，將抗伸展核心張力推向徒手訓練天花板。',
+    concepts: { antagonist: ['bw_superman','bb_rdl'], surrounding: ['bw_hollow_hold','bw_dead_bug'], multiAngle: ['pullup_hanging_leg_raise','bw_plank'] },
     stretches: ['st_cobra', 'st_child_pose', 'st_supine_twist']
   },
   {
@@ -3552,7 +3552,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '維持股四頭繃緊、膝蓋打直與核心穩定至目標秒數，再緩慢放下。'
     },
     mistakes: ['聳肩縮脖子導致肩胛不穩定。', '雙腿下垂低於水平線。', '憋氣臉紅，忘記保持淺而穩的呼吸。'],
-    concepts: { antagonist: ['bw_back_extension'], surrounding: ['bw_scapular_pushup', 'bw_dead_bug'], multiAngle: ['bw_hollow_hold', 'pullup_hanging_leg_raise', 'bw_v_up'] }, conceptNote: '同步鍛鍊下壓肩胛穩定度、腹肌靜態耐力與主動抬腿力量的體操基石。',
+    concepts: { antagonist: ['bw_superman','bw_glute_bridge'], surrounding: ['bw_scapular_pullup','bw_hollow_hold'], multiAngle: ['pullup_hanging_leg_raise','bw_plank'] },
     stretches: ['st_seated_hamstring', 'st_hip_flexor_lunge', 'st_wrist_flexor']
   },
   {
@@ -3568,7 +3568,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '先收下巴，再依序讓頸椎、胸椎、腰椎像串珠般一節節緩慢向下捲曲，感受整個後側鏈延展。'
     },
     mistakes: ['急著上大重量（本動作強調輕重量慢速控制，絕非大重量硬舉）。', '速度過快直接折腰下去，沒有逐節控制。', '急性椎間盤突出或下背疼痛期請先避免。'],
-    concepts: { antagonist: ['bw_ab_wheel'], surrounding: ['bw_dead_bug', 'bw_bird_dog'], multiAngle: ['bb_rdl', 'bb_good_morning', 'db_rdl'] }, conceptNote: '透過極輕負荷教會脊椎在屈曲角度下保持可控張力，大幅提升後側鏈柔韌度。',
+    concepts: { antagonist: ['bw_dead_bug','bw_plank'], surrounding: ['bw_glute_bridge','bw_bird_dog'], multiAngle: ['db_rdl','bw_superman'] },
     stretches: ['st_cat_cow', 'st_child_pose', 'st_seated_hamstring']
   },
 
@@ -3586,7 +3586,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '以完全相反的步驟（後弓步 → 手撐地 → 穿腿坐下 → 撐肘躺回）慢速受控回到地面。'
     },
     mistakes: ['視線離開壺鈴導致肩關節失穩。', '為了站起來而彎曲手肘或聳肩。', '動作過快跳過停頓檢查點。'],
-    concepts: { antagonist: ['cable_woodchop'], surrounding: ['bw_side_plank', 'cable_external_rotation'], multiAngle: ['kb_windmill', 'db_suitcase_carry', 'db_farmer_walk'] }, conceptNote: '一招串聯仰躺到站立的七大動作模式，全方位打造無懈可擊的肩部穩定與全身協調。',
+    concepts: { antagonist: ['cable_seated_row','bw_pullup'], surrounding: ['cable_external_rotation','bw_dead_bug'], multiAngle: ['kb_swing','kb_clean_press'] },
     stretches: ['st_world_greatest', 'st_open_book', 'st_90_90_hip']
   },
   {
@@ -3602,7 +3602,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '受控慢速下放至頭頂輕觸雙手前方三角點（形成三點支撐而非與雙手一直線）。'
     },
     mistakes: ['下背過度反弓成香蕉腰。', '頭頂直落在雙手連線中間導致肩關節壓力過大。', '下放失去控制直接撞擊頭頂。'],
-    concepts: { antagonist: ['bw_pullup', 'cable_lat_pulldown'], surrounding: ['cable_face_pull', 'cable_external_rotation'], multiAngle: ['bw_pike_pushup', 'db_ohp', 'bb_ohp'] }, conceptNote: '等同自身體重的極限垂直推舉，徒手練出飽滿立體肩部的終極目標。',
+    concepts: { antagonist: ['bw_pullup','cable_lat_pulldown'], surrounding: ['cable_external_rotation','cable_face_pull'], multiAngle: ['db_arnold_press','bw_pike_pushup'] },
     stretches: ['st_wrist_flexor', 'st_overhead_tricep', 'st_child_pose']
   },
   {
@@ -3618,7 +3618,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '受控將身體降回槓下，維持張力緩衝落回懸垂位，避免急墜拉傷肩關節。'
     },
     mistakes: ['單手先過槓（雞翅式）造成單邊肩肘極高受傷風險。', '基礎爆發引體高度不足就硬甩。', '翻腕太慢卡在胸口無法過渡。'],
-    concepts: { antagonist: ['dip_tricep'], surrounding: ['bw_scapular_pullup', 'iso_dead_hang'], multiAngle: ['bw_pullup', 'bw_chinup', 'machine_assisted_pullup'] }, conceptNote: '街頭健身指標動作，完美結合垂直爆發拉、過渡轉換與直槓推力。',
+    concepts: { antagonist: ['bw_pushup','db_bench_press'], surrounding: ['bw_scapular_pullup','cable_external_rotation'], multiAngle: ['bw_pullup','dip_chest'] },
     stretches: ['st_door_chest', 'st_child_pose', 'st_wrist_flexor']
   },
   {
@@ -3634,7 +3634,7 @@ const EXERCISES_PART5_ADVANCED = [
       eccentric: '穩定控制後將槓鈴先落回前肩或安全放回舉重地墊，重整呼吸再做下一反覆。'
     },
     mistakes: ['過早用手臂彎舉拉槓而非靠伸髖爆發加速。', '上挺時沒有下潛接槓變成純肩推。', '接槓時手肘太低導致手腕承受過大壓力。'],
-    concepts: { antagonist: ['cable_crunch'], surrounding: ['bw_plank', 'db_farmer_walk'], multiAngle: ['bb_power_clean', 'kb_snatch', 'db_hang_high_pull'] }, conceptNote: '奧林匹克舉重雙王牌之一，能最大化全身神經招募與功率輸出（RFD）。',
+    concepts: { antagonist: ['cable_seated_row','bw_pullup'], surrounding: ['bw_plank','cable_face_pull'], multiAngle: ['kb_swing','bb_front_squat'] },
     stretches: ['st_world_greatest', 'st_wrist_flexor', 'st_hip_flexor_lunge']
   }
 ];
@@ -3658,7 +3658,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '單腳向後大步跨出並受控下蹲至雙膝約 90°，前小腿接近垂直地面。'
     },
     mistakes: ['前腳膝蓋明顯內扣或腳跟浮起。', '步距太窄像走鋼索導致重心不穩。', '起身時過度靠後腳尖蹬地而非前腳臀腿發力。'],
-    concepts: { antagonist: ['machine_leg_curl'], surrounding: ['band_monster_walk', 'band_clamshell'], multiAngle: ['db_walking_lunge', 'db_bulgarian_split', 'db_step_up'] }, conceptNote: '相較前跨弓箭步大幅降低膝關節剪力，更適合膝蓋敏感者與強化臀大肌。',
+    concepts: { antagonist: ['machine_leg_curl','db_rdl'], surrounding: ['band_clamshell','bw_side_plank'], multiAngle: ['db_bulgarian_split','bw_cossack_squat'] },
     stretches: ['st_hip_flexor_lunge', 'st_pigeon', 'st_standing_quad']
   },
   {
@@ -3674,7 +3674,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '重心平移至一側深蹲到底，另一腿保持完全伸直、腳尖可自然朝天勾起。'
     },
     mistakes: ['下蹲側腳跟離地（可先縮小幅度或腳跟墊高）。', '上半身過度前趴駝背。', '蹲側膝蓋往內塌陷沒有對準腳尖方向。'],
-    concepts: { antagonist: ['machine_hip_abduction'], surrounding: ['band_monster_walk', 'bw_copenhagen_plank'], multiAngle: ['db_lateral_lunge', 'machine_hip_adduction', 'db_sumo_squat'] }, conceptNote: '少數同時鍛鍊額狀面側向力量、內收肌柔韌度與深層開髖的黃金單腿動作。',
+    concepts: { antagonist: ['bw_copenhagen_plank','machine_leg_curl'], surrounding: ['band_monster_walk','bw_glute_bridge'], multiAngle: ['db_reverse_lunge','db_goblet_squat'] },
     stretches: ['st_butterfly', 'st_90_90_hip', 'st_smr_adductor']
   },
   {
@@ -3690,7 +3690,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '膝蓋順腳尖方向充分前移深蹲至大腿後側貼近小腿，全程不翹尾骨。'
     },
     mistakes: ['腳跟墊高後重心過前導致腳跟滑落。', '啞鈴離胸口太遠造成下背痠痛。', '底部速度過快用關節彈起。'],
-    concepts: { antagonist: ['machine_leg_curl', 'bw_nordic_curl'], surrounding: ['db_calf_raise', 'bw_tibialis_raise'], multiAngle: ['machine_hack_squat', 'bw_sissy_squat', 'db_goblet_squat'] }, conceptNote: '透過墊高腳跟解放踝關節限制，讓股四頭肌獲得接近哈克深蹲的極致張力。',
+    concepts: { antagonist: ['db_rdl','machine_leg_curl'], surrounding: ['bw_dead_bug','band_monster_walk'], multiAngle: ['db_goblet_squat','bw_sissy_squat'] },
     stretches: ['st_standing_quad', 'st_soleus_bent_calf', 'st_smr_quad']
   },
   {
@@ -3706,7 +3706,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '跟進腳受控收回但仍保留彈力帶張力，切勿讓雙腳併攏失去阻力。'
     },
     mistakes: ['上半身左右大幅搖擺代償而非用臀外側推開。', '站得太直沒微蹲導致只用到大腿前側。', '腳尖過度外八讓闊筋膜張肌搶功。'],
-    concepts: { antagonist: ['machine_hip_adduction', 'bw_copenhagen_plank'], surrounding: ['bw_glute_bridge', 'bw_side_plank'], multiAngle: ['machine_hip_abduction', 'band_clamshell', 'cable_glute_kickback'] }, conceptNote: '深蹲與跑步前最有效的臀中肌喚醒動作，大幅預防膝內扣與跑步膝不適。',
+    concepts: { antagonist: ['bw_copenhagen_plank','bw_cossack_squat'], surrounding: ['bw_glute_bridge','bw_side_plank'], multiAngle: ['band_clamshell','db_reverse_lunge'] },
     stretches: ['st_figure4', 'st_pigeon', 'st_smr_piriformis']
   },
   {
@@ -3722,7 +3722,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '控制 2 秒緩慢合回，在張力完全消失前即進行下一次。'
     },
     mistakes: ['為了把膝蓋打得更高而讓整個骨盆往後翻轉（最重要禁區）。', '下背用力代償扭動。', '速度過快沒有頂峰收縮感。'],
-    concepts: { antagonist: ['machine_hip_adduction'], surrounding: ['bw_glute_bridge', 'bw_side_plank'], multiAngle: ['machine_hip_abduction', 'band_monster_walk', 'cable_glute_kickback'] }, conceptNote: '零關節衝擊的臀中肌孤立與復健王牌，新手與久坐族必練。',
+    concepts: { antagonist: ['bw_copenhagen_plank','bw_cossack_squat'], surrounding: ['bw_glute_bridge','bw_dead_bug'], multiAngle: ['band_monster_walk','bb_hip_thrust'] },
     stretches: ['st_figure4', 'st_smr_piriformis']
   },
 
@@ -3740,7 +3740,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '控制 2–3 秒慢放回腹部前方，全程維持低重量高精準度。'
     },
     mistakes: ['重量太重導致手肘離開身體或靠轉動軀幹硬拉。', '聳肩用上斜方肌代償。', '手腕彎折借力。'],
-    concepts: { antagonist: ['db_bench_press', 'machine_chest_press'], surrounding: ['cable_face_pull', 'band_pull_apart', 'bw_prone_ytw'], multiAngle: ['db_rear_fly', 'reverse_pec_deck'] }, conceptNote: '平衡臥推造成的肩內旋緊繃，預防肩峰夾擠與旋轉肌袖發炎的第一道防線。',
+    concepts: { antagonist: ['db_bench_press','cable_fly_mid'], surrounding: ['cable_face_pull','band_pull_apart'], multiAngle: ['db_rear_fly','bw_scapular_pullup'] },
     stretches: ['st_cross_shoulder', 'st_sleeper_stretch', 'st_door_chest']
   },
   {
@@ -3756,7 +3756,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '受控緩慢放鬆回完全伸展懸垂位，感受背闊與肩胛滑動。'
     },
     mistakes: ['彎曲手肘變成半程引體向上。', '過度後仰甩動身體借力。', '動作太快沒有在頂峰停頓感受下壓感。'],
-    concepts: { antagonist: ['db_ohp', 'bw_handstand_pushup'], surrounding: ['iso_dead_hang', 'cable_face_pull'], multiAngle: ['bw_pullup', 'cable_lat_pulldown', 'machine_assisted_pullup'] }, conceptNote: '所有引體向上與下拉動作的第一步啟動機制，徹底告別聳肩練背問題。',
+    concepts: { antagonist: ['bw_pushup','db_incline_press'], surrounding: ['cable_external_rotation','cable_face_pull'], multiAngle: ['bw_pullup','cable_lat_pulldown'] },
     stretches: ['st_child_pose', 'st_wall_angel', 'st_smr_lats']
   },
 
@@ -3774,7 +3774,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '控制 2–3 秒慢放至手臂幾乎完全伸直，不靠慣性甩動。'
     },
     mistakes: ['上臂跟著向後擺動變成划船借力。', '胸口離開靠墊用腰背發力。', '重量過重無法在頂峰停留。'],
-    concepts: { antagonist: ['cable_tricep_pushdown', 'db_skullcrusher'], surrounding: ['db_wrist_curl'], multiAngle: ['db_incline_curl', 'machine_preacher_curl', 'db_concentration_curl'] }, conceptNote: '俯臥支撐完全鎖死身體擺動，在二頭肌縮短位提供最高張力，與上斜啞鈴彎舉互補。',
+    concepts: { antagonist: ['cable_tricep_pushdown','db_tricep_ext'], surrounding: ['db_farmer_walk','cable_face_pull'], multiAngle: ['db_bicep_curl','db_hammer_curl'] },
     stretches: ['st_wall_bicep', 'st_wrist_flexor']
   },
   {
@@ -3790,7 +3790,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '維持反手（掌心朝下）極慢速 3 秒控制下放回大腿前側，底端再翻回掌心朝上。'
     },
     mistakes: ['反手下放太快浪費了最強的肱橈肌離心刺激。', '手肘在翻腕時大幅前移或外開。', '選用過大重量導致反手階段失控砸下。'],
-    concepts: { antagonist: ['cable_tricep_pushdown'], surrounding: ['db_wrist_curl', 'db_reverse_wrist_curl'], multiAngle: ['db_hammer_curl', 'bb_reverse_curl', 'db_bicep_curl'] }, conceptNote: '一動作同時搞定二頭肌向心爆發與前臂／肱橈肌超負荷離心訓練的高效經典。',
+    concepts: { antagonist: ['cable_tricep_pushdown','dip_tricep'], surrounding: ['db_farmer_walk','cable_face_pull'], multiAngle: ['db_hammer_curl','bb_reverse_curl'] },
     stretches: ['st_wall_bicep', 'st_wrist_flexor', 'st_wrist_extensor']
   },
   {
@@ -3806,7 +3806,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '慢放 2–3 秒回大腿前側，切勿甩腰借力。'
     },
     mistakes: ['舉起時手腕向後折曲或向下垂。', '手肘大幅向前抬起借用前三角肌。', '過度追求大重量導致動作變形。'],
-    concepts: { antagonist: ['cable_tricep_pushdown', 'db_tricep_ext'], surrounding: ['db_wrist_curl'], multiAngle: ['db_hammer_curl', 'cable_hammer_curl', 'db_zottman_curl'] }, conceptNote: '打造厚實立體前臂與強化硬舉、引體握力耐力的必備手臂收尾動作。',
+    concepts: { antagonist: ['cable_tricep_pushdown','db_skullcrusher'], surrounding: ['db_farmer_walk','bw_plank'], multiAngle: ['db_zottman_curl','db_hammer_curl'] },
     stretches: ['st_wrist_extensor', 'st_wrist_flexor']
   },
 
@@ -3824,7 +3824,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '受控將右手放回地面，再平穩換左手輕觸右肩交替進行。'
     },
     mistakes: ['每摸一次肩屁股就劇烈左右扭動（請把雙腳站寬並放慢速度）。', '腰部塌陷或臀部撅得太高。', '動作過快靠甩動完成。'],
-    concepts: { antagonist: ['bw_back_extension'], surrounding: ['bw_dead_bug', 'cable_pallof_press'], multiAngle: ['bw_plank', 'bw_side_plank', 'bw_bear_crawl'] }, conceptNote: '零器材即可高效率建立中段抗旋轉剛性與單臂支撐肩穩定。',
+    concepts: { antagonist: ['bw_superman','bw_glute_bridge'], surrounding: ['bw_dead_bug','bw_side_plank'], multiAngle: ['bw_plank','bw_bear_crawl'] },
     stretches: ['st_child_pose', 'st_wrist_flexor', 'st_cobra']
   },
   {
@@ -3840,7 +3840,7 @@ const EXERCISES_PART6_ESSENTIALS = [
       eccentric: '到達距離後可反向倒退熊爬回到起點，維持骨盆與下背像桌面般平穩。'
     },
     mistakes: ['臀部越爬越高變成倒 V 字。', '同手同腳爬行失去交叉鏈核心整合效果。', '步幅太大導致腰部劇烈晃動。'],
-    concepts: { antagonist: ['bw_back_extension'], surrounding: ['bw_dead_bug', 'bw_bird_dog'], multiAngle: ['bw_plank_shoulder_tap', 'bw_mountain_climber', 'bw_plank'] }, conceptNote: '結合原始移動模式、全身代謝燃脂與極致肩核心穩定的功能性神技。',
+    concepts: { antagonist: ['bw_superman','db_rdl'], surrounding: ['bw_dead_bug','bw_plank_shoulder_tap'], multiAngle: ['bw_plank','cable_pallof_press'] },
     stretches: ['st_child_pose', 'st_wrist_flexor', 'st_hip_flexor_lunge']
   },
   {

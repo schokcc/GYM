@@ -48,7 +48,7 @@ function buildBackupPayloadObject() {
     bodyMeasurements: state.bodyMeasurements || [],
     exerciseNotes: state.exerciseNotes,
     weeklySplit: state.weeklySplit,
-    machineProfiles: state.machineProfiles,
+    machineProfiles: typeof getExportableMachineProfiles === 'function' ? getExportableMachineProfiles() : state.machineProfiles,
     exerciseUnits: state.exerciseUnits,
     lastVariantByEx: state.lastVariantByEx || {},
     customExercises: state.customExercises,
@@ -84,12 +84,15 @@ async function shareJSONToICloud() {
         files: [file]
       });
       markBackupCompleted();
-      showToast('已完成系統分享（可存至 iCloud Drive）', 'success');
+      showToast('已完成分享並更新備份狀態（可存至 iCloud Drive）', 'success');
       if (typeof render === 'function') render();
       return;
     }
   } catch (err) {
-    if (err && err.name === 'AbortError') return;
+    if (err && err.name === 'AbortError') {
+      showToast('已取消分享，備份狀態未更新', 'info');
+      return;
+    }
   }
   // Desktop or browsers without File Web Share API fall back cleanly to JSON download
   if (typeof downloadJSONBackup === 'function') downloadJSONBackup();

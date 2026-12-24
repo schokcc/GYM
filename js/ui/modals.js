@@ -806,6 +806,7 @@ function openMachineSetupModal(qIdxOrExId, editVariantId = null, fromStudio = fa
   const existing = editVariantId ? getVariantObj(ex.id, editVariantId) : null;
   const allSaved = getVariantsForExercise(ex.id);
   let tempPhoto = existing?.photo || '';
+  const initialPhotoSrc = typeof getResolvedPhotoURL === 'function' ? getResolvedPhotoURL(tempPhoto) : tempPhoto;
 
   openModal(`
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl fade-in">
@@ -846,16 +847,16 @@ function openMachineSetupModal(qIdxOrExId, editVariantId = null, fromStudio = fa
           <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
               <div id="ms-photo-preview" class="w-12 h-12 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-center overflow-hidden shrink-0">
-                ${tempPhoto ? `<img src="${tempPhoto}" alt="調校照片" class="w-full h-full object-cover" />` : `<span class="text-[var(--muted-foreground)]">${ic('camera', 'w-5 h-5')}</span>`}
+                ${initialPhotoSrc ? `<img src="${escapeHtml(initialPhotoSrc)}" alt="調校照片" class="w-full h-full object-cover" />` : `<span class="text-[var(--muted-foreground)]">${ic('camera', 'w-5 h-5')}</span>`}
               </div>
               <div class="min-w-0">
                 <div class="font-bold">椅高／插銷孔位實拍縮圖</div>
-                <div class="text-[var(--muted-foreground)]">自動壓縮本機儲存，現場一眼對照</div>
+                <div class="text-[var(--muted-foreground)]">自動壓縮並獨立存於 IndexedDB，不佔訓練紀錄空間</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <label class="btn-ghost px-2.5 py-1.5 rounded-lg font-semibold cursor-pointer flex items-center gap-1">${ic('camera', 'w-3.5 h-3.5')}上傳<input id="ms-photo-input" type="file" accept="image/*" class="hidden" /></label>
-              ${tempPhoto ? `<button id="ms-photo-clear" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('trash', 'w-3.5 h-3.5')}</button>` : ''}
+              ${initialPhotoSrc ? `<button id="ms-photo-clear" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('trash', 'w-3.5 h-3.5')}</button>` : ''}
             </div>
           </div>
 
@@ -873,14 +874,17 @@ function openMachineSetupModal(qIdxOrExId, editVariantId = null, fromStudio = fa
         ${allSaved.length > 0 ? `
           <div class="pt-3 border-t border-[var(--border)] space-y-2">
             <div class="text-xs font-bold text-[var(--muted-foreground)]">已儲存於「${escapeHtml(ex.name)}」的器械（${allSaved.length}）</div>
-            <div class="space-y-1.5">${allSaved.map(v => `
+            <div class="space-y-1.5">${allSaved.map(v => {
+              const pSrc = typeof getResolvedPhotoURL === 'function' ? getResolvedPhotoURL(v.photo) : '';
+              return `
               <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 min-w-0">
-                  ${v.photo ? `<img src="${escapeHtml(v.photo)}" alt="縮圖" class="w-8 h-8 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
+                  ${pSrc ? `<img src="${escapeHtml(pSrc)}" alt="縮圖" class="w-8 h-8 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
                   <div class="min-w-0"><div class="font-bold truncate">${escapeHtml(v.brand)} · ${escapeHtml(v.gym)} <span class="font-mono" style="color:var(--accent)">(${v.unit})</span></div><div class="text-[var(--muted-foreground)] truncate">${escapeHtml(formatVariantSpecs(v) || '未填寫格數')}</div></div>
                 </div>
                 <button data-edit-v="${v.id}" class="btn-ghost px-2.5 py-1 rounded-lg font-semibold shrink-0">編輯</button>
-              </div>`).join('')}
+              </div>`;
+            }).join('')}
             </div>
           </div>
         ` : ''}
@@ -893,10 +897,13 @@ function openMachineSetupModal(qIdxOrExId, editVariantId = null, fromStudio = fa
   document.getElementById('ms-photo-input').onchange = async (e) => {
     const f = e.target.files?.[0]; if (!f) return;
     try {
-      tempPhoto = await compressImageToDataURL(f, 260);
+      const compressed = await compressImageToDataURL(f, 260);
+      const safe = typeof sanitizePhotoDataURL === 'function' ? sanitizePhotoDataURL(compressed) : compressed;
+      if (!safe) { showToast('照片格式不支援', 'error'); return; }
+      tempPhoto = typeof putPhotoToIDB === 'function' ? await putPhotoToIDB(safe) : safe;
       const pv = document.getElementById('ms-photo-preview');
-      if (pv) pv.innerHTML = `<img src="${tempPhoto}" alt="調校照片" class="w-full h-full object-cover" />`;
-      showToast('已壓縮並載入椅高照片縮圖', 'success');
+      if (pv) pv.innerHTML = `<img src="${escapeHtml(safe)}" alt="調校照片" class="w-full h-full object-cover" />`;
+      showToast('已壓縮並儲存椅高照片至獨立相片庫', 'success');
     } catch { showToast('照片讀取失敗', 'error'); }
   };
   const pClr = document.getElementById('ms-photo-clear');
@@ -1296,21 +1303,23 @@ function openExerciseDetailModal(exId, asOverlay = false) {
           ${savedVars.length > 0 ? `
             <div class="space-y-1.5 pt-1 border-t border-[var(--border)]/60">
               <div class="text-xs font-bold flex items-center gap-1.5">${ic('sliders', 'w-3.5 h-3.5')}已儲存場館機型與調校（${savedVars.length}）</div>
-              <div class="grid sm:grid-cols-2 gap-2">${savedVars.map(v => `
+              <div class="grid sm:grid-cols-2 gap-2">${savedVars.map(v => {
+                const pSrc = typeof getResolvedPhotoURL === 'function' ? getResolvedPhotoURL(v.photo) : '';
+                return `
                 <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs flex items-center gap-2">
-                  ${v.photo ? `<img src="${escapeHtml(v.photo)}" alt="調校" class="w-9 h-9 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
+                  ${pSrc ? `<img src="${escapeHtml(pSrc)}" alt="調校" class="w-9 h-9 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
                   <div class="min-w-0">
                     <div class="font-bold truncate">${escapeHtml(v.brand)} · ${escapeHtml(v.gym)} <span class="font-mono" style="color:var(--accent)">(${v.unit})</span></div>
                     <div class="text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(formatVariantSpecs(v) || '未填寫格數')}</div>
                   </div>
-                </div>`).join('')}
+                </div>`;
+              }).join('')}
               </div>
             </div>
           ` : ''}
         </section>
 
         <!-- 6. Concept Pairings -->
-        ${ex.conceptNote ? `<div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs leading-relaxed">${escapeHtml(ex.conceptNote)}</div>` : ''}
         <section class="grid sm:grid-cols-3 gap-2.5 text-xs">
           ${[
             { title: '拮抗肌超級組', color: '#0284c7', ids: ex.concepts?.antagonist || [] },
@@ -4690,4 +4699,55 @@ function openBodyRecordModal() {
     render();
   };
 }
+
+function openConfirmHealthURLModal(payload) {
+  if (!payload || typeof payload !== 'object') return;
+  const rows = [];
+  if (payload.date) rows.push({ label: '日期', val: payload.date });
+  if (Number.isFinite(payload.steps)) rows.push({ label: '步數', val: `${Number(payload.steps).toLocaleString()} 步` });
+  if (Number.isFinite(payload.restingHR)) rows.push({ label: '靜息心率', val: `${payload.restingHR} bpm` });
+  if (Number.isFinite(payload.avgHR)) rows.push({ label: '平均心率', val: `${payload.avgHR} bpm` });
+  if (Number.isFinite(payload.bpSys) && Number.isFinite(payload.bpDia)) rows.push({ label: '血壓', val: `${payload.bpSys}/${payload.bpDia} mmHg` });
+  if (Number.isFinite(payload.weightKg)) rows.push({ label: '體重', val: `${payload.weightKg} kg` });
+  if (Number.isFinite(payload.bodyFatPct)) rows.push({ label: '體脂率', val: `${payload.bodyFatPct}%` });
+  if (Number.isFinite(payload.age)) rows.push({ label: '年齡', val: `${payload.age} 歲` });
+  if (!rows.length) return;
+
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 fade-in">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#d97706]">EXTERNAL LINK HEALTH DATA</div>
+          <h3 class="text-base font-bold mt-0.5">確認寫入連結傳入的健康數據？</h3>
+        </div>
+        <button id="hurl-close" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5">
+        <div class="text-[var(--muted-foreground)] mb-2">偵測到網址參數帶有以下健康數據。若非你本人透過 iPhone 捷徑觸發，請按「忽略」避免外部連結寫入假數據：</div>
+        ${rows.map(r => `<div class="flex items-center justify-between py-1 border-b border-[var(--border)]/60"><span class="text-[var(--muted-foreground)]">${escapeHtml(r.label)}</span><strong class="font-mono">${escapeHtml(String(r.val))}</strong></div>`).join('')}
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="hurl-ignore" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">忽略</button>
+        <button id="hurl-confirm" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:var(--accent)">確認寫入紀錄</button>
+      </div>
+    </div>
+  `);
+
+  document.getElementById('hurl-close').onclick = closeModal;
+  document.getElementById('hurl-ignore').onclick = () => {
+    closeModal();
+    showToast('已忽略網址傳入的健康數據', 'info');
+  };
+  document.getElementById('hurl-confirm').onclick = () => {
+    const saved = upsertHealthLog(payload, false);
+    closeModal();
+    if (saved) {
+      showToast('已確認並寫入健康數據', 'success');
+      render();
+    } else {
+      showToast('健康數據格式無效，未寫入', 'error');
+    }
+  };
+}
+
 
