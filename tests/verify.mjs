@@ -238,7 +238,7 @@ assert(stretchSrc.includes('stretch-dual-shell') && stretchSrc.includes('stretch
 // 11. v12.4 Strength-Atlas-Inspired Upgrades (Compare, Sub-Muscle+Synergist, Posture Rehab, Pin Unit, 29-Zone Reverse Lookup)
 const stretchesDataSrc = fs.readFileSync('js/data/stretches.js', 'utf8');
 assert(stretchesDataSrc.includes('const POSTURE_CONCERNS ='), 'stretches.js should define POSTURE_CONCERNS');
-assert(stretchSrc.includes('data-st-tab="posture"') && stretchSrc.includes('data-posture-start-stretch='), 'tab-plan-stretch.js should include 體態痛點 3rd sub-tab');
+assert(stretchSrc.includes('data-st-tab="posture"') && modalsSrc.includes('pcm-start-stretch'), '體態痛點 3rd sub-tab + modal start-stretch should exist');
 assert(modalsSrc.includes('function openCompareExercisesModal') && modalsSrc.includes('modal-compare-btn'), 'modals.js should expose side-by-side comparison modal');
 assert(modalsSrc.includes('const PICKER_SUBMUSCLES =') && modalsSrc.includes('pk-syn-toggle'), 'modals.js should include sub-muscle filter chips and synergist toggle');
 assert(modalsSrc.includes('function openZoneExercisesModal') && modalsSrc.includes('zone-reverse-bar'), 'modals.js should expose 29-zone anatomy reverse-lookup modal');
@@ -258,5 +258,21 @@ assert(code['js/engine/analytics.js'].includes("id: 'smart_dynamic'") && code['j
 assert(code['js/engine/analytics.js'].includes("id: 'freeform'"), 'analytics.js must retain existing freeform preset alongside smart_dynamic');
 assert(coachStudioSrc.includes('data-muscle-breakdown="${id}:setsPeriod"') && coachStudioSrc.includes('data-smart-schedule-rebuild="1"') && coachStudioSrc.includes('data-smart-cfg="includeRun"'), 'tab-coach-studio.js should link setsPeriod breakdown and expose Smart Schedule config UI');
 assert(trainSrc.includes('✓ ${d.doneTag') && trainSrc.includes('data-smart-schedule-rebuild="1"'), 'tab-train.js should display ✓+muscle on completed days and expose 1-tap smart schedule rebuild');
+
+// Version consistency across the three manual sync points
+{
+  const vSw = code['sw.js'].match(/APP_VERSION = '([^']+)'/)?.[1];
+  const vAn = code['js/engine/analytics.js'].match(/APP_VERSION = '([^']+)'/)?.[1];
+  const vPwa = code['js/pwa-update.js'].match(/LOCAL_APP_VERSION = '([^']+)'/)?.[1];
+  assert(vSw && vSw === vAn && vSw === vPwa, `Version mismatch sw=${vSw} analytics=${vAn} pwa=${vPwa}`);
+}
+// Concepts must be pairing objects with resolvable ids
+for (const e of env.EX) {
+  assert(e.concepts && !Array.isArray(e.concepts), `concepts not object: ${e.id}`);
+  for (const key of ['antagonist', 'surrounding', 'multiAngle']) {
+    assert(Array.isArray(e.concepts[key]), `concepts.${key} not array: ${e.id}`);
+    for (const cid of e.concepts[key]) assert(Boolean(exMap[cid]), `concepts.${key} unknown id ${cid} in ${e.id}`);
+  }
+}
 
 console.log(`✅ GrowLab v12.6.0 Automated Suite PASSED (${passed} assertions | ${env.EX.length} exercises | ${env.STRETCHES.length} stretches | ${zIds.length} anatomy zones | ${themeIds.length} themes | ${coreAssets.length} SW core assets | ${definedClasses.size} CSS classes verified)`);

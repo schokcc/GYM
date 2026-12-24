@@ -679,7 +679,6 @@ function render() {
 }
 
 function downloadJSONBackup() {
-  markBackupCompleted();
   const blob = new Blob([JSON.stringify({
     v: 8, theme: state.theme, themeMigratedV106: true,
     trainingGoal: state.trainingGoal || 'hypertrophy',
@@ -704,6 +703,7 @@ function downloadJSONBackup() {
   }, null, 2)], { type: 'application/json' });
   const u = URL.createObjectURL(blob); const a = document.createElement('a');
   a.href = u; a.download = `growlab_backup_${formatDateISO(new Date())}.json`; a.click(); URL.revokeObjectURL(u);
+  markBackupCompleted();
   showToast('已匯出完整 JSON 備份檔', 'success');
   render();
 }
@@ -714,7 +714,9 @@ function handleJSONRestoreFile(f, inputEl = null) {
   rd.onload = () => {
     try {
       const data = JSON.parse(rd.result); if (!Array.isArray(data.history)) throw new Error();
-      state.history = data.history.filter(h => !h.isDemo);
+      if (!confirm('還原會取代目前的訓練紀錄。確定繼續？（還原前會自動保存一份快照）')) return;
+      try { localStorage.setItem('growlab_pre_restore_snapshot', JSON.stringify({ ts: Date.now(), history: state.history, machineProfiles: state.machineProfiles })); } catch (_) {}
+      state.history = sanitizeHistory(data.history).filter(h => !h.isDemo);
       if (Array.isArray(data.stretchLogs)) state.stretchLogs = data.stretchLogs;
       if (Array.isArray(data.favorites)) state.favorites = data.favorites;
       if (Array.isArray(data.bodyweightLogs)) state.bodyweightLogs = data.bodyweightLogs;
@@ -722,7 +724,7 @@ function handleJSONRestoreFile(f, inputEl = null) {
       if (Array.isArray(data.bodyMeasurements)) state.bodyMeasurements = data.bodyMeasurements;
       if (data.exerciseNotes) state.exerciseNotes = data.exerciseNotes;
       if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
-      if (data.machineProfiles) state.machineProfiles = data.machineProfiles;
+      if (data.machineProfiles) state.machineProfiles = sanitizeMachineProfiles(data.machineProfiles);
       if (data.exerciseUnits) state.exerciseUnits = data.exerciseUnits;
       if (data.lastVariantByEx) state.lastVariantByEx = data.lastVariantByEx;
       if (data.repRanges) state.repRanges = data.repRanges;
@@ -1437,7 +1439,7 @@ function bindTabEvents() {
     if (copyBtn) copyBtn.onclick = () => {
       const code = exportSyncCode();
       const box = document.getElementById('sync-code-box'); if (box) box.value = code;
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(() => showToast('FL7 同步碼已複製至剪貼簿！', 'success')).catch(() => showToast('已產生同步碼，請手動全選複製', 'success'));
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(() => { markBackupCompleted(); showToast('FL7 同步碼已複製至剪貼簿！', 'success'); }).catch(() => showToast('已產生同步碼，請手動全選複製', 'success'));
       else showToast('已產生同步碼，請手動全選複製', 'success');
     };
     const dlCsv = document.getElementById('sync-dl-csv'); if (dlCsv) dlCsv.onclick = exportWorkoutsCSV;

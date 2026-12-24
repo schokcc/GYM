@@ -499,7 +499,8 @@ function deleteAllWorkoutHistory() {
 
 function buildStandardCSV() {
   const esc = (v) => {
-    const s = String(v ?? '');
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const header = ['date', 'workout_title', 'duration_min', 'exercise_name', 'exercise_en', 'machine_variant', 'set_index', 'set_type', 'weight', 'unit', 'reps_or_min', 'rep_unit', 'hr_zone', 'est_1rm_kg', 'notes'];
@@ -601,7 +602,8 @@ function getStrongExerciseName(ex, customName) {
 
 function buildStrongCSV() {
   const esc = (v) => {
-    const s = String(v ?? '');
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const fmtStrongDate = (log) => {
@@ -675,7 +677,6 @@ function exportHevyStrongCSV() {
 
 // Cross-Device Sync Code (FL7: UTF-8 safe Base64 snapshot with Smart Merge, compatible with FL6!)
 function exportSyncCode() {
-  markBackupCompleted();
   const payload = {
     v: 8, ts: Date.now(),
     theme: state.theme,
@@ -708,6 +709,8 @@ function importSyncCode(codeStr, mode = 'merge') {
   const b64 = rawB64.replace(/\s+/g, '');
   const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
   if (!data || !Array.isArray(data.history)) throw new Error('無效的同步碼格式');
+  data.history = sanitizeHistory(data.history);
+  data.machineProfiles = sanitizeMachineProfiles(data.machineProfiles);
 
   let mergedLogs = 0;
   if (mode === 'replace') {
@@ -732,10 +735,12 @@ function importSyncCode(codeStr, mode = 'merge') {
     if (data.weeklySplit) state.weeklySplit = data.weeklySplit;
     mergedLogs = state.history.length;
   } else {
-    const keys = new Set(state.history.map(h => `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`));
+    const existingIds = new Set(state.history.map(h => h.id).filter(Boolean));
+    const contentKeys = new Set(state.history.filter(h => !h.id).map(h => `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`));
     data.history.filter(h => !h.isDemo).forEach(h => {
       const k = `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`;
-      if (!keys.has(k)) { state.history.push(h); keys.add(k); mergedLogs++; }
+      const dup = h.id ? existingIds.has(h.id) : contentKeys.has(k);
+      if (!dup) { state.history.push(h); if (h.id) existingIds.add(h.id); else contentKeys.add(k); mergedLogs++; }
     });
     const stKeys = new Set(state.stretchLogs.map(s => s.id || `${s.date}|${s.type || ''}|${s.title}`));
     (data.stretchLogs || []).forEach(s => {
@@ -842,6 +847,35 @@ function summarizeLogItems(items) {
   return { totalSets, effectiveSets, totalVolume: Math.round(totalVolume), cardioMins: Math.round(cardioMins), cardioKm: Math.round(cardioKm * 100) / 100, muscles: Array.from(muscleSet) };
 }
 
+
+// --- Imported/persisted data sanitizers (v13.3.3 data-safety fixes) ---
+function isSafePhotoDataUrl(v) {
+  return typeof v === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(v);
+}
+function sanitizeMachineProfiles(mp) {
+  const out = {};
+  if (!mp || typeof mp !== 'object' || Array.isArray(mp)) return out;
+  Object.entries(mp).forEach(([exId, arr]) => {
+    if (!Array.isArray(arr)) return;
+    out[exId] = arr.filter(v => v && typeof v === 'object').map(v => ({
+      ...v, photo: isSafePhotoDataUrl(v.photo) ? v.photo : ''
+    }));
+  });
+  return out;
+}
+function sanitizeHistory(hist) {
+  if (!Array.isArray(hist)) return [];
+  return hist.filter(h => h && typeof h === 'object' && typeof h.date === 'string').map(h => ({
+    ...h,
+    items: (Array.isArray(h.items) ? h.items : []).filter(it => it && typeof it === 'object').map(it => ({
+      ...it, sets: Array.isArray(it.sets) ? it.sets.filter(s => s && typeof s === 'object') : []
+    })),
+    totalSets: Number(h.totalSets) || 0,
+    totalVolume: Number(h.totalVolume) || 0,
+    cardioMins: Number(h.cardioMins) || 0
+  }));
+}
+
 function createCleanDefaults() {
   return {
     theme: 'growlab',
@@ -865,6 +899,18 @@ function createCleanDefaults() {
     injuryShields: [],
     mesocycle: { enabled: true, name: '5 週漸進週期', totalWeeks: 5, currentWeek: 1, forceDeload: false, startDate: formatDateISO(new Date()) },
     repRanges: {},
+    bodyMeasurements: [],
+    exRestPrefs: {},
+    unilateralModeByEx: {},
+    enableSetEffortTag: false,
+    directSetsOnly: false,
+    smartRecMode: 'dynamic',
+    userProfile: {},
+    customJointCaps: {},
+    wakeLockEnabled: true,
+    ownedProps: [],
+    ownedPropsTouched: false,
+    restAlertMode: 'both',
     notifyRestEnd: false,
     lastBackupAt: 0,
     lastBackupCount: 0
@@ -872,15 +918,22 @@ function createCleanDefaults() {
 }
 
 function loadPersisted() {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
       if (p && Array.isArray(p.history)) {
-        return { ...createCleanDefaults(), ...p, history: p.history.filter(h => !h.isDemo) };
+        return { ...createCleanDefaults(), ...p,
+          history: sanitizeHistory(p.history).filter(h => !h.isDemo),
+          machineProfiles: sanitizeMachineProfiles(p.machineProfiles) };
       }
+      throw new Error('invalid persisted shape');
     }
-  } catch (e) {}
+  } catch (e) {
+    // Preserve the unreadable original instead of silently overwriting it.
+    if (raw) { try { localStorage.setItem(STORAGE_KEY + '.corrupt.' + Date.now(), raw); } catch (_) {} }
+  }
   return createCleanDefaults();
 }
 
@@ -913,7 +966,13 @@ function savePersisted() {
       ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
       lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
     }));
-  } catch (e) {}
+  } catch (e) {
+    const now = Date.now();
+    if (typeof showToast === 'function' && now - (window.__saveFailToastAt || 0) > 30000) {
+      window.__saveFailToastAt = now;
+      showToast('儲存失敗：本機空間可能已滿，請立即匯出備份並刪除器械照片', 'error');
+    }
+  }
 }
 
 function markBackupCompleted() {
@@ -1330,41 +1389,50 @@ function parseHealthShortcutURL() {
   try {
     if (typeof window === 'undefined' || !window.location) return null;
     const params = new URLSearchParams(window.location.search || '');
-    const hRaw = params.get('health');
     const payload = { date: formatDateISO(new Date()), source: 'shortcut' };
+    const RANGES = { steps: [0, 100000], restingHR: [30, 120], avgHR: [40, 220], weightKg: [25, 350], bodyFatPct: [2, 70], age: [5, 110] };
+    const setNum = (field, val) => {
+      const n = Number(val); const r = RANGES[field];
+      if (Number.isFinite(n) && r && n >= r[0] && n <= r[1]) { payload[field] = n; return true; }
+      return false;
+    };
+    const setBP = (val) => {
+      if (!String(val).includes('/')) return false;
+      const [sys, dia] = String(val).split('/').map(Number);
+      if (sys >= 70 && sys <= 260 && dia >= 40 && dia <= 160 && sys > dia) { payload.bpSys = sys; payload.bpDia = dia; return true; }
+      return false;
+    };
     let found = false;
+    const apply = (key, val) => {
+      if (key === 'steps') found = setNum('steps', val) || found;
+      else if (key === 'rhr') found = setNum('restingHR', val) || found;
+      else if (key === 'hr') found = setNum('avgHR', val) || found;
+      else if (key === 'bp') found = setBP(val) || found;
+      else if (key === 'bw') found = setNum('weightKg', val) || found;
+      else if (key === 'bf') found = setNum('bodyFatPct', val) || found;
+      else if (key === 'age') found = setNum('age', val) || found;
+      else if (key === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+        const d = parseLocalISO(val); const now = new Date();
+        if (d.getTime() <= now.getTime() + 86400000 && d.getTime() >= now.getTime() - 10 * 365 * 86400000) payload.date = val;
+      }
+    };
+    const hRaw = params.get('health');
     if (hRaw) {
       hRaw.split(',').forEach(pair => {
-        const [k, v] = pair.split(':');
-        if (!k || !v) return;
-        const key = k.trim().toLowerCase(), val = v.trim();
-        if (key === 'steps') { payload.steps = Number(val); found = true; }
-        else if (key === 'rhr') { payload.restingHR = Number(val); found = true; }
-        else if (key === 'hr') { payload.avgHR = Number(val); found = true; }
-        else if (key === 'bp' && val.includes('/')) { const [s, d] = val.split('/').map(Number); payload.bpSys = s; payload.bpDia = d; found = true; }
-        else if (key === 'bw') { payload.weightKg = Number(val); found = true; }
-        else if (key === 'bf') { payload.bodyFatPct = Number(val); found = true; }
-        else if (key === 'age') { payload.age = Number(val); found = true; }
-        else if (key === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(val)) { payload.date = val; }
+        const idx = pair.indexOf(':'); if (idx < 0) return;
+        apply(pair.slice(0, idx).trim().toLowerCase(), pair.slice(idx + 1).trim());
       });
     } else {
-      ['steps', 'rhr', 'bp', 'bw', 'bf', 'age'].forEach(k => {
-        const v = params.get(k);
-        if (!v) return;
-        found = true;
-        if (k === 'steps') payload.steps = Number(v);
-        if (k === 'rhr') payload.restingHR = Number(v);
-        if (k === 'bp' && v.includes('/')) { const [s, d] = v.split('/').map(Number); payload.bpSys = s; payload.bpDia = d; }
-        if (k === 'bw') payload.weightKg = Number(v);
-        if (k === 'bf') payload.bodyFatPct = Number(v);
-        if (k === 'age') payload.age = Number(v);
+      ['steps', 'rhr', 'hr', 'bp', 'bw', 'bf', 'age', 'date'].forEach(k => {
+        const v = params.get(k); if (v) apply(k, v);
       });
     }
     if (!found) return null;
+    const clearURL = () => { if (window.history && window.history.replaceState) window.history.replaceState({}, document.title, window.location.pathname); };
+    const summary = Object.entries(payload).filter(([k]) => !['source'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('\n');
+    if (typeof confirm === 'function' && !confirm(`收到連結傳入的健康數據，確定寫入？\n\n${summary}`)) { clearURL(); return null; }
     const saved = upsertHealthLog(payload, false);
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
+    clearURL();
     return saved;
   } catch (e) { return null; }
 }
@@ -1413,7 +1481,7 @@ function clearAllUserData() {
   state.workoutStartTs = null;
   state.workoutElapsedSec = 0;
   clearWorkoutDraft();
-  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('fitlogic_v6_data'); localStorage.removeItem('fitlogic_v4_data'); } catch (e) {}
+  try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('fitlogic_v6_data'); localStorage.removeItem('fitlogic_v4_data'); localStorage.removeItem('growlab_gist_cfg_v1'); } catch (e) {}
   syncExerciseRegistry();
   savePersisted();
 }

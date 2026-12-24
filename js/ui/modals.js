@@ -876,7 +876,7 @@ function openMachineSetupModal(qIdxOrExId, editVariantId = null, fromStudio = fa
             <div class="space-y-1.5">${allSaved.map(v => `
               <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 min-w-0">
-                  ${v.photo ? `<img src="${v.photo}" alt="縮圖" class="w-8 h-8 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
+                  ${v.photo ? `<img src="${escapeHtml(v.photo)}" alt="縮圖" class="w-8 h-8 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
                   <div class="min-w-0"><div class="font-bold truncate">${escapeHtml(v.brand)} · ${escapeHtml(v.gym)} <span class="font-mono" style="color:var(--accent)">(${v.unit})</span></div><div class="text-[var(--muted-foreground)] truncate">${escapeHtml(formatVariantSpecs(v) || '未填寫格數')}</div></div>
                 </div>
                 <button data-edit-v="${v.id}" class="btn-ghost px-2.5 py-1 rounded-lg font-semibold shrink-0">編輯</button>
@@ -1298,7 +1298,7 @@ function openExerciseDetailModal(exId, asOverlay = false) {
               <div class="text-xs font-bold flex items-center gap-1.5">${ic('sliders', 'w-3.5 h-3.5')}已儲存場館機型與調校（${savedVars.length}）</div>
               <div class="grid sm:grid-cols-2 gap-2">${savedVars.map(v => `
                 <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs flex items-center gap-2">
-                  ${v.photo ? `<img src="${v.photo}" alt="調校" class="w-9 h-9 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
+                  ${v.photo ? `<img src="${escapeHtml(v.photo)}" alt="調校" class="w-9 h-9 rounded object-cover shrink-0 border border-[var(--border)]" />` : ''}
                   <div class="min-w-0">
                     <div class="font-bold truncate">${escapeHtml(v.brand)} · ${escapeHtml(v.gym)} <span class="font-mono" style="color:var(--accent)">(${v.unit})</span></div>
                     <div class="text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(formatVariantSpecs(v) || '未填寫格數')}</div>
@@ -1310,6 +1310,7 @@ function openExerciseDetailModal(exId, asOverlay = false) {
         </section>
 
         <!-- 6. Concept Pairings -->
+        ${ex.conceptNote ? `<div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs leading-relaxed">${escapeHtml(ex.conceptNote)}</div>` : ''}
         <section class="grid sm:grid-cols-3 gap-2.5 text-xs">
           ${[
             { title: '拮抗肌超級組', color: '#0284c7', ids: ex.concepts?.antagonist || [] },

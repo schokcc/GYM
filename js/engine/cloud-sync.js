@@ -73,7 +73,6 @@ function buildBackupPayloadObject() {
 
 // iOS Native Share Sheet -> "Save to Files / iCloud Drive" in 2 taps
 async function shareJSONToICloud() {
-  markBackupCompleted();
   const payloadStr = JSON.stringify(buildBackupPayloadObject(), null, 2);
   const fileName = `growlab_backup_${formatDateISO(new Date())}.json`;
   try {
@@ -84,7 +83,8 @@ async function shareJSONToICloud() {
         text: '可點選「儲存到檔案」存進 iCloud Drive',
         files: [file]
       });
-      showToast('已開啟系統分享選單（可存至 iCloud Drive）', 'success');
+      markBackupCompleted();
+      showToast('已完成系統分享（可存至 iCloud Drive）', 'success');
       if (typeof render === 'function') render();
       return;
     }
@@ -101,7 +101,6 @@ async function uploadToGitHubGist() {
     showToast('請先輸入具有 gist 權限的 GitHub Token', 'error');
     return;
   }
-  markBackupCompleted();
   const content = JSON.stringify(buildBackupPayloadObject(), null, 2);
   const headers = {
     'Authorization': `Bearer ${cfg.token}`,
@@ -128,6 +127,7 @@ async function uploadToGitHubGist() {
   cfg.gistId = data.id || cfg.gistId;
   cfg.lastSyncAt = Date.now();
   saveGistConfig(cfg);
+  markBackupCompleted();
   return { gistId: cfg.gistId, count: (state.history || []).length };
 }
 

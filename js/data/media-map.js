@@ -2,8 +2,12 @@
 // Sources: free-exercise-db (Unlicense), RepDB (repdb.co), workout-guide & Open-Exercise-Art (CC BY-SA 4.0), Custom Flat Illustrations
 const EXERCISE_MEDIA_MAP = {
   "db_bench_press": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/db_bench_press_0.webp",
+      "assets/anim/db_bench_press_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press/1.jpg"
     ]
@@ -107,8 +111,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bw_pushup": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/bw_pushup_0.webp",
+      "assets/anim/bw_pushup_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/1.jpg"
     ]
@@ -135,8 +143,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "db_one_arm_row": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/db_one_arm_row_0.webp",
+      "assets/anim/db_one_arm_row_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/1.jpg"
     ]
@@ -184,8 +196,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bw_pullup": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/bw_pullup_0.webp",
+      "assets/anim/bw_pullup_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/1.jpg"
     ]
@@ -205,8 +221,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "cable_lat_pulldown": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/cable_lat_pulldown_0.webp",
+      "assets/anim/cable_lat_pulldown_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Lat_Pulldown/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
     ]
@@ -261,8 +281,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "db_ohp": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/db_ohp_0.webp",
+      "assets/anim/db_ohp_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shoulder_Press/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shoulder_Press/1.jpg"
     ]
@@ -275,8 +299,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "db_lat_raise": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/db_lat_raise_0.webp",
+      "assets/anim/db_lat_raise_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/1.jpg"
     ]
@@ -561,8 +589,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bb_back_squat": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/bb_back_squat_0.webp",
+      "assets/anim/bb_back_squat_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Full_Squat/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Full_Squat/1.jpg"
     ]
@@ -575,8 +607,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bb_deadlift": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/bb_deadlift_0.webp",
+      "assets/anim/bb_deadlift_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Deadlift/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Deadlift/1.jpg"
     ]
@@ -589,8 +625,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bb_hip_thrust": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/bb_hip_thrust_0.webp",
+      "assets/anim/bb_hip_thrust_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Hip_Thrust/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Hip_Thrust/1.jpg"
     ]
@@ -603,8 +643,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "machine_leg_press": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/machine_leg_press_0.webp",
+      "assets/anim/machine_leg_press_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/1.jpg"
     ]
@@ -1361,8 +1405,12 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_supine_hamstring": {
-    "src": "fe",
+    "src": "gl",
     "frames": [
+      "assets/anim/st_supine_hamstring_0.webp",
+      "assets/anim/st_supine_hamstring_1.webp"
+    ],
+    "fallbackFrames": [
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Hamstring/0.jpg",
       "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Hamstring/1.jpg"
     ]
