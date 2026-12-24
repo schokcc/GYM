@@ -685,5 +685,16 @@ body.focus-mode-open #mobile-queue-bar {
   .stretch-dual-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 }
 .z-\[55\] { z-index: 55; }
+button, a, input, select { touch-action: manipulation; }
+@media (pointer: coarse) {
+  input[type="text"],
+  input[type="search"],
+  input[type="number"],
+  input[type="password"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
 
 

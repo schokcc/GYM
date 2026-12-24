@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '13.0.1';
+const APP_VERSION = '13.2.0';
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;
@@ -956,6 +956,25 @@ function addBodyweightLog(displayVal, unit = state.volumeUnit, dateISO = formatD
     state.bodyweightLogs.push(rec);
   }
   state.bodyweightLogs.sort((a, b) => a.date.localeCompare(b.date));
+  // Sync with Personal Profile & bodyMeasurements so both views stay unified
+  if (!state.userProfile) state.userProfile = { age: state.hrProfile?.age || 30, gender: 'unspecified' };
+  state.userProfile.weightKg = kg;
+  if (bf !== null) state.userProfile.bodyFat = bf;
+  if (bf !== null || waist !== null) {
+    if (!Array.isArray(state.bodyMeasurements)) state.bodyMeasurements = [];
+    const exBm = state.bodyMeasurements.find(m => m.date === dateISO);
+    if (exBm) {
+      exBm.weightKg = kg;
+      if (bf !== null) exBm.bodyFat = bf;
+      if (waist !== null) exBm.waist = waist;
+    } else {
+      state.bodyMeasurements.unshift({
+        id: 'bm_' + Date.now(), date: dateISO,
+        heightCm: Number(state.userProfile.heightCm) || null,
+        weightKg: kg, bodyFat: bf, waist
+      });
+    }
+  }
   savePersisted();
   return true;
 }
@@ -1390,7 +1409,8 @@ function getDefaultSmartScheduleConfig() {
     includeRun: true,
     runDays: 1,
     includeStretch: true,
-    strengthStyle: 'auto' // 'auto' | 'ppl' | 'upper_lower' | 'full_body'
+    strengthStyle: 'auto', // 'auto' | 'ppl' | 'upper_lower' | 'full_body'
+    compressPriority: 'strength_first' // 'strength_first' | 'keep_run'
   };
 }
 
@@ -1417,7 +1437,12 @@ function getTodaySplitInfo() {
   const split = state.weeklySplit || getDefaultWeeklySplit();
   const jsDay = new Date().getDay(); // 0=Sun, 1=Mon..6=Sat
   const idx = jsDay === 0 ? 6 : jsDay - 1;
-  const dayCode = split.days?.[idx] || 'rest';
+  let dayCode = split.days?.[idx] || 'rest';
+  if (typeof computeSmartWeekSchedule === 'function') {
+    const sw = computeSmartWeekSchedule();
+    const td = sw?.days?.[idx];
+    if (td && td.smartCode) dayCode = td.smartCode;
+  }
   const meta = SPLIT_DAY_MAP[dayCode] || SPLIT_DAY_MAP.rest;
   const todayISO = formatDateISO(new Date());
   const doneToday = state.history.some(h => h.date === todayISO);
@@ -1681,10 +1706,15 @@ function computeBodyProfileMetrics(profile = {}, bwLogs = [], bmLogs = []) {
   const latestBw = sortedBw[0] || null;
   const prevBw = sortedBw[1] || null;
 
+  const latestBwWeight = Number(latestBw?.weightKg ?? latestBw?.kg) || 0;
+  const prevBwWeight = Number(prevBw?.weightKg ?? prevBw?.kg) || 0;
+  const latestBwBf = sortedBw.find(x => Number(x.bodyFatPct) > 0)?.bodyFatPct || 0;
+  const latestBwWaist = sortedBw.find(x => Number(x.waistCm) > 0)?.waistCm || 0;
+
   const heightCm = Number(profile.heightCm) || Number(latestBm.heightCm) || 0;
-  const weightKg = Number(latestBw?.kg) || Number(latestBm.weightKg) || Number(profile.weightKg) || 0;
-  const bodyFat = Number(latestBm.bodyFat) || Number(profile.bodyFat) || 0;
-  const waistCm = Number(latestBm.waist) || 0;
+  const weightKg = latestBwWeight || Number(latestBm.weightKg) || Number(profile.weightKg) || 0;
+  const bodyFat = Number(latestBm.bodyFat) || Number(latestBwBf) || Number(profile.bodyFat) || 0;
+  const waistCm = Number(latestBm.waist) || Number(latestBwWaist) || 0;
   const hipCm = Number(latestBm.hip) || 0;
   const age = Number(profile.age) || Number(state?.hrProfile?.age) || 30;
   const gender = profile.gender || 'unspecified';
@@ -1727,7 +1757,7 @@ function computeBodyProfileMetrics(profile = {}, bwLogs = [], bmLogs = []) {
     else { whtrLabel = '高代謝風險區間'; whtrColor = '#e11d48'; }
   }
 
-  const bwDelta = (latestBw && prevBw) ? Math.round((latestBw.kg - prevBw.kg) * 10) / 10 : null;
+  const bwDelta = (latestBwWeight > 0 && prevBwWeight > 0) ? Math.round((latestBwWeight - prevBwWeight) * 10) / 10 : null;
   const bfDelta = (latestBm.bodyFat && prevBm?.bodyFat) ? Math.round((latestBm.bodyFat - prevBm.bodyFat) * 10) / 10 : null;
   const waistDelta = (latestBm.waist && prevBm?.waist) ? Math.round((latestBm.waist - prevBm.waist) * 10) / 10 : null;
 

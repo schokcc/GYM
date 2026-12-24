@@ -1079,6 +1079,32 @@ function renderStudioTab() {
                     </div>
                   </div>
                 ` : ''}
+                <div class="pt-2 border-t border-[var(--border)]/60 space-y-1.5 text-xs">
+                  <div class="font-semibold text-[var(--muted-foreground)]">缺練順延與「剩餘天數不足」濃縮模式：</div>
+                  <div class="grid sm:grid-cols-2 gap-2">
+                    ${[
+                      {
+                        id: 'strength_first',
+                        title: '重訓優先（略過跑步）',
+                        desc: '本週剩餘天數塞不下時，優先保住未練主肌群重訓（必要時合併為上肢／下肢或全身），自動略過跑步日。'
+                      },
+                      {
+                        id: 'keep_run',
+                        title: '至少保留 1 天跑步',
+                        desc: '剩餘 ≥ 2 天時至少保住 1 天跑步有氧，其餘天數將未練重訓濃縮為上肢／下肢或全身（僅剩 1 天時仍以全身重訓優先）。'
+                      }
+                    ].map(cm => {
+                      const act = (smartCfg.compressPriority || 'strength_first') === cm.id;
+                      return `
+                        <button type="button" data-smart-cfg-compress="${cm.id}" class="text-left p-2.5 rounded-xl border transition-all space-y-1 ${act ? 'shadow-sm' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--accent)]'}" style="${act ? 'background:color-mix(in srgb, var(--accent) 12%, var(--card)); border-color:var(--accent)' : ''}">
+                          <div class="font-bold flex items-center justify-between gap-1">
+                            <span style="${act ? 'color:var(--accent)' : ''}">${act ? '✓ ' : ''}${cm.title}</span>
+                          </div>
+                          <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${cm.desc}</p>
+                        </button>`;
+                    }).join('')}
+                  </div>
+                </div>
               </div>
             ` : ''}
 

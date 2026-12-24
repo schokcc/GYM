@@ -4095,22 +4095,6 @@ function openExercisePickerModal(initialSub = 'exercises') {
               `).join('')}
             </div>
           ` : ''}
-          ${state.queue.length > 0 ? (() => {
-            const pkProf = computeSessionProfile(state.queue);
-            const warnJoints = (pkProf.joints || []).filter(j => j.overloaded || j.softOverloaded || j.pct >= 75);
-            const forbCount = list.filter(ex => !queueIds.includes(ex.id) && checkWholeSessionConflict(state.queue, ex, state.selectedAnchorId)).length;
-            return `
-              <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-[var(--border)]/50 text-[11px]">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  ${(pkProf.joints || []).map(j => {
-                    const col = j.overloaded ? '#e11d48' : (j.softOverloaded || j.pct >= 75) ? '#d97706' : 'var(--muted-foreground)';
-                    const bg = j.overloaded ? 'color-mix(in srgb, #e11d48 14%, var(--background))' : (j.softOverloaded || j.pct >= 75) ? 'color-mix(in srgb, #d97706 14%, var(--background))' : 'var(--background)';
-                    return `<span class="px-1.5 py-0.5 rounded-md font-mono font-bold border border-[var(--border)]" style="color:${col};background:${bg}">${j.name.slice(0, 2)} ${j.sets}/${j.cap}</span>`;
-                  }).join('')}
-                </div>
-                ${forbCount > 0 ? `<span class="font-bold text-[#e11d48] whitespace-nowrap">本頁 ${forbCount} 項禁忌</span>` : warnJoints.length ? `<span class="font-bold text-[#d97706] whitespace-nowrap">⚠ ${warnJoints.length} 關節達黃燈</span>` : ''}
-              </div>`;
-          })() : ''}
         </div>
         <div class="picker-body">
           <aside class="picker-sidebar">
@@ -4202,9 +4186,40 @@ function openExercisePickerModal(initialSub = 'exercises') {
     }
     const footerHost = document.getElementById('pk-footer-host');
     if (footerHost) {
+      let jointMeterHTML = '';
+      if (state.queue.length > 0) {
+        const pkProf = computeSessionProfile(state.queue);
+        const warnCnt = (pkProf.joints || []).filter(j => j.overloaded || j.softOverloaded || j.pct >= 75).length;
+        jointMeterHTML = `
+          <div class="w-full px-2.5 py-1.5 rounded-xl border border-[var(--border)]/80 space-y-1" style="background:color-mix(in srgb, var(--foreground) 5%, var(--background))">
+            <div class="flex items-center justify-between gap-2 text-[10px]">
+              <span class="font-bold text-[var(--muted-foreground)] flex items-center gap-1">${ic('shieldAlert', 'w-3 h-3')}即時關節負荷儀表</span>
+              ${warnCnt > 0 ? `<span class="font-bold text-[#d97706]">⚠ ${warnCnt} 關節接近／達上限</span>` : `<span class="font-bold text-[#059669]">5 關節安全</span>`}
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              ${(pkProf.joints || []).map(j => {
+                const barCol = j.overloaded ? '#e11d48' : (j.softOverloaded || j.pct >= 75) ? '#f59e0b' : '#10b981';
+                const pctW = j.sets > 0 ? Math.max(8, Math.min(100, j.pct)) : 0;
+                return `
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center justify-between gap-0.5 text-[10px] leading-none">
+                      <span class="font-semibold text-[var(--muted-foreground)] truncate">${j.name.slice(0, 2)}</span>
+                      <span class="font-mono font-bold shrink-0" style="color:${j.sets > 0 ? barCol : 'var(--muted-foreground)'}">${j.sets}/${j.cap}</span>
+                    </div>
+                    <div class="w-full h-1 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${pctW}%; background:${barCol}"></div></div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
       footerHost.innerHTML = `
-        <div class="text-xs font-bold">已選 <span class="font-mono text-sm" style="color:#10b981">${state.queue.length}</span> 個動作</div>
-        <button type="button" id="pk-done" class="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '增加動作並開始 ▶' : '關閉'}</button>`;
+        <div class="w-full space-y-2">
+          ${jointMeterHTML}
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold">已選 <span class="font-mono text-sm" style="color:#10b981">${state.queue.length}</span> 個動作</div>
+            <button type="button" id="pk-done" class="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm" style="background:#059669">${state.queue.length ? '增加動作並開始 ▶' : '關閉'}</button>
+          </div>
+        </div>`;
     }
 
     const doneBtn = document.getElementById('pk-done');
@@ -4649,7 +4664,17 @@ function openBodyRecordModal() {
       state.userProfile.weightKg = w;
       if (!Array.isArray(state.bodyweightLogs)) state.bodyweightLogs = [];
       const exBw = state.bodyweightLogs.find(b => b.date === date);
-      if (exBw) exBw.kg = w; else state.bodyweightLogs.unshift({ date, kg: w });
+      if (exBw) {
+        exBw.weightKg = w;
+        if (bf) exBw.bodyFatPct = bf;
+        if (waist) exBw.waistCm = waist;
+      } else {
+        const bwRec = { id: 'bw_' + Date.now(), date, weightKg: w };
+        if (bf) bwRec.bodyFatPct = bf;
+        if (waist) bwRec.waistCm = waist;
+        state.bodyweightLogs.push(bwRec);
+      }
+      state.bodyweightLogs.sort((a, b) => a.date.localeCompare(b.date));
     }
     if (bf) state.userProfile.bodyFat = bf;
     if (!Array.isArray(state.bodyMeasurements)) state.bodyMeasurements = [];

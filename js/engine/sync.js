@@ -1736,7 +1736,14 @@ function toggleOwnedProp(propId) {
 
 function getExRestSec(exId) {
   const custom = state.exRestPrefs && state.exRestPrefs[exId];
-  return (typeof custom === 'number' && custom >= 15) ? custom : (state.restTotalSec || 90);
+  if (typeof custom === 'number' && custom >= 15) return custom;
+  const ex = EX_MAP[exId];
+  if (!ex || isCardioEx(ex)) return state.restTotalSec || 90;
+  const isStr = state.trainingGoal === 'strength' || state.trainingGoal === 'power';
+  if (typeof hasTag === 'function' && hasTag(ex, 'heavyCompound')) return isStr ? 180 : 150;
+  if (ex.type === 'compound') return isStr ? 150 : 105;
+  if (ex.type === 'isolation' || ex.muscle === 'core') return 60;
+  return state.restTotalSec || 90;
 }
 function setExRestSec(exId, sec) {
   if (!exId) return;
@@ -2296,7 +2303,7 @@ function inferSplitCodeFromLogs(dayLogs) {
 function getSmartScheduleConfig() {
   const base = typeof getDefaultSmartScheduleConfig === 'function'
     ? getDefaultSmartScheduleConfig()
-    : { includeStrength: true, strengthDays: 3, includeRun: true, runDays: 1, includeStretch: true, strengthStyle: 'auto' };
+    : { includeStrength: true, strengthDays: 3, includeRun: true, runDays: 1, includeStretch: true, strengthStyle: 'auto', compressPriority: 'strength_first' };
   const raw = state.weeklySplit?.smartConfig || {};
   return {
     includeStrength: raw.includeStrength !== undefined ? Boolean(raw.includeStrength) : base.includeStrength,
@@ -2304,7 +2311,8 @@ function getSmartScheduleConfig() {
     includeRun: raw.includeRun !== undefined ? Boolean(raw.includeRun) : base.includeRun,
     runDays: Math.max(1, Math.min(3, Number(raw.runDays) || base.runDays)),
     includeStretch: raw.includeStretch !== undefined ? Boolean(raw.includeStretch) : base.includeStretch,
-    strengthStyle: ['auto', 'ppl', 'upper_lower', 'full_body'].includes(raw.strengthStyle) ? raw.strengthStyle : 'auto'
+    strengthStyle: ['auto', 'ppl', 'upper_lower', 'full_body'].includes(raw.strengthStyle) ? raw.strengthStyle : 'auto',
+    compressPriority: ['strength_first', 'keep_run'].includes(raw.compressPriority) ? raw.compressPriority : 'strength_first'
   };
 }
 
@@ -2450,6 +2458,9 @@ function computeSmartWeekSchedule() {
     const iso = formatDateISO(d);
     const dayLogs = (state.history || []).filter(h => h.date === iso);
     const trained = dayLogs.length > 0;
+    const dayStretchLogs = (state.stretchLogs || []).filter(s => s.date === iso);
+    const stretched = dayStretchLogs.length > 0;
+    const stretchMins = dayStretchLogs.reduce((acc, s) => acc + (Number(s.minutes) || 5), 0);
     const schedCode = split.days?.[i] || 'rest';
     const actualCode = trained ? inferSplitCodeFromLogs(dayLogs) : null;
     if (trained && actualCode) trainedCodesThisWeek.add(actualCode);
@@ -2463,7 +2474,7 @@ function computeSmartWeekSchedule() {
     return {
       idx: i, lbl, shortLbl: lbl.slice(1), iso,
       isToday: iso === todayISO, isPast: iso < todayISO,
-      trained, dayLogs, actualCode,
+      trained, stretched, stretchMins, dayLogs, actualCode,
       actualMeta,
       actualMuscles,
       doneTag,
@@ -2474,43 +2485,239 @@ function computeSmartWeekSchedule() {
     };
   });
 
-  // Smart-adapt today & remaining days based on what was ACTUALLY trained earlier this week
-  const coreCycle = ['push', 'pull', 'legs', 'zone2', 'upper', 'lower'];
-  const plannedSoFar = new Set(trainedCodesThisWeek);
-  let prevCode = null;
-  days.forEach((d) => {
-    if (d.trained) { prevCode = d.actualCode; return; }
-    if (d.isPast) { prevCode = null; return; }
-    if (d.schedCode === 'rest' || d.schedCode === 'stretch') { prevCode = null; return; }
-    if (d.isLocked) { plannedSoFar.add(d.schedCode); prevCode = d.schedCode; return; }
+  const isOffCode = (c) => c === 'rest' || c === 'stretch';
+  const isRunCode = (c) => c === 'zone2' || c === 'hiit';
+  const isLegCode = (c) => c === 'legs' || c === 'lower';
+  let weekBanner = '';
+  let wasCompressed = false;
+  let wasRolledOver = false;
 
-    let pick = d.schedCode;
-    let reason = '';
-    const isCardio = pick === 'zone2' || pick === 'hiit';
-    const conflictWithPrev = prevCode && prevCode === pick && !isCardio;
-    const alreadyDoneEarly = trainedCodesThisWeek.has(pick) && !plannedSoFar.has('legs') && !isCardio;
+  if (split.presetId === 'smart_dynamic') {
+    const cfg = getSmartScheduleConfig();
+    const offCode = cfg.includeStretch ? 'stretch' : 'rest';
+    const targetStr = cfg.includeStrength ? Math.max(1, Math.min(6, Number(cfg.strengthDays) || 3)) : 0;
+    const targetRun = cfg.includeRun ? Math.min(Math.max(0, 7 - targetStr), Math.max(1, Math.min(3, Number(cfg.runDays) || 1))) : 0;
 
-    if (conflictWithPrev || alreadyDoneEarly) {
-      const nextBest = coreCycle.find(c => !plannedSoFar.has(c) && c !== prevCode && SPLIT_DAY_MAP[c])
-        || coreCycle.find(c => c !== prevCode && SPLIT_DAY_MAP[c])
-        || pick;
-      if (nextBest !== pick) {
-        reason = conflictWithPrev
-          ? `前一日已練「${SPLIT_DAY_MAP[prevCode]?.short || prevCode}」，智慧錯開改排「${SPLIT_DAY_MAP[nextBest]?.short}」`
-          : `本週已練過「${SPLIT_DAY_MAP[pick]?.short}」，智慧補齊「${SPLIT_DAY_MAP[nextBest]?.short}」`;
-        pick = nextBest;
-        d.adapted = true;
-        d.adaptReason = reason;
+    // Count completed & locked sessions this week
+    let doneStr = 0, doneRun = 0, lockedStr = 0, lockedRun = 0;
+    const missedPastActive = [];
+    const coveredSplits = new Set();
+    days.forEach(d => {
+      if (d.trained) {
+        if (isRunCode(d.actualCode)) doneRun++;
+        else if (!isOffCode(d.actualCode)) {
+          doneStr++;
+          coveredSplits.add(d.actualCode);
+          if (d.actualCode === 'upper') { coveredSplits.add('push'); coveredSplits.add('pull'); }
+          if (d.actualCode === 'lower') coveredSplits.add('legs');
+        }
+      } else if (d.isPast) {
+        d.missed = !isOffCode(d.schedCode);
+        if (d.missed) missedPastActive.push(d);
+      } else if (d.isLocked) {
+        if (isRunCode(d.schedCode)) lockedRun++;
+        else if (!isOffCode(d.schedCode)) { lockedStr++; coveredSplits.add(d.schedCode); }
+      }
+    });
+
+    const openDays = days.filter(d => !d.isPast && !d.trained && !d.isLocked);
+    const needStr = Math.max(0, targetStr - doneStr - lockedStr);
+    const needRun = Math.max(0, targetRun - doneRun - lockedRun);
+    const totalNeed = needStr + needRun;
+
+    // Check if yesterday was trained (to avoid back-to-back same muscle)
+    const todayIdx = days.findIndex(d => d.isToday);
+    const yestDay = todayIdx > 0 ? days[todayIdx - 1] : null;
+    const prevActualCode = yestDay?.trained ? yestDay.actualCode : null;
+
+    // Determine whether we need to dynamically roll over / compress open remaining days
+    const hasConflict = openDays.some((d, idx) => {
+      if (isOffCode(d.schedCode)) return false;
+      const prev = idx === 0 ? prevActualCode : openDays[idx - 1].schedCode;
+      return prev && prev === d.schedCode && !isRunCode(d.schedCode);
+    });
+    const scheduledOpenActive = openDays.filter(d => !isOffCode(d.schedCode)).length;
+    const needRebalance = missedPastActive.length > 0 || totalNeed !== scheduledOpenActive || hasConflict;
+
+    if (openDays.length > 0 && needRebalance) {
+      // Build ordered base strength queue and filter out splits already trained this week
+      let baseStr = [];
+      if (cfg.strengthStyle === 'full_body') baseStr = Array(targetStr).fill('full_body');
+      else if (cfg.strengthStyle === 'upper_lower') baseStr = ['upper', 'lower', 'upper', 'lower', 'upper', 'lower'].slice(0, targetStr);
+      else if (cfg.strengthStyle === 'ppl') baseStr = ['push', 'pull', 'legs', 'push', 'pull', 'legs'].slice(0, targetStr);
+      else {
+        if (targetStr <= 2) baseStr = Array(targetStr).fill('full_body');
+        else if (targetStr === 3) baseStr = ['push', 'legs', 'pull'];
+        else if (targetStr === 4) baseStr = ['upper', 'lower', 'push', 'pull'];
+        else if (targetStr === 5) baseStr = ['push', 'pull', 'legs', 'upper', 'lower'];
+        else baseStr = ['push', 'pull', 'legs', 'push', 'pull', 'legs'];
+      }
+      const remStrPool = [];
+      const usedOnce = new Set(coveredSplits);
+      baseStr.forEach(c => {
+        if (usedOnce.has(c)) { usedOnce.delete(c); return; }
+        remStrPool.push(c);
+      });
+      while (remStrPool.length < needStr) {
+        const nextFill = ['legs', 'pull', 'push', 'upper', 'full_body'].find(c => !coveredSplits.has(c) && !remStrPool.includes(c)) || 'full_body';
+        remStrPool.push(nextFill);
+      }
+
+      let allocStr = 0, allocRun = 0;
+      let strQueue = [];
+      const openSlots = openDays.length;
+
+      if (totalNeed <= openSlots) {
+        // Case 1: Full Rollover — enough remaining days, zero loss
+        allocStr = needStr;
+        allocRun = needRun;
+        strQueue = remStrPool.slice(0, allocStr);
+        if (missedPastActive.length > 0) wasRolledOver = true;
+      } else {
+        // Case 2: Graceful Compression — fewer days left than needed
+        wasCompressed = true;
+        if (cfg.compressPriority === 'keep_run' && needRun > 0 && openSlots >= 2) {
+          allocRun = 1;
+          allocStr = Math.min(needStr, Math.max(0, openSlots - 1));
+        } else {
+          allocStr = Math.min(needStr, openSlots);
+          allocRun = Math.min(needRun, Math.max(0, openSlots - allocStr));
+        }
+
+        if (allocStr === 1 && needStr >= 2) {
+          strQueue = ['full_body'];
+        } else if (allocStr === 2 && needStr >= 3) {
+          const wantsLegs = remStrPool.some(c => isLegCode(c) || c === 'full_body');
+          const wantsUpper = remStrPool.some(c => ['push', 'pull', 'upper', 'shoulders_arms'].includes(c));
+          strQueue = (wantsLegs && wantsUpper) ? ['upper', 'legs'] : ['full_body', 'full_body'];
+        } else {
+          strQueue = remStrPool.slice(0, allocStr);
+        }
+      }
+
+      // Avoid putting same split as yesterday first in strQueue
+      if (prevActualCode && strQueue.length >= 2 && strQueue[0] === prevActualCode) {
+        const altIdx = strQueue.findIndex(c => c !== prevActualCode);
+        if (altIdx > 0) { const tmp = strQueue[0]; strQueue[0] = strQueue[altIdx]; strQueue[altIdx] = tmp; }
+      }
+
+      // Build run queue
+      const runQueue = Array.from({ length: allocRun }, (_, i) => (allocRun >= 2 && i === 1) ? 'hiit' : 'zone2');
+      const activeTotal = strQueue.length + runQueue.length;
+
+      // Choose which indices within openDays get active workouts
+      const assigned = Array(openSlots).fill(offCode);
+      if (activeTotal > 0) {
+        // Always pull today (slot 0) into active if missed past active day or tight on time!
+        const activePositions = [];
+        if (activeTotal >= openSlots) {
+          for (let i = 0; i < openSlots; i++) activePositions.push(i);
+        } else if (missedPastActive.length > 0 || !yestDay?.trained) {
+          // Front-load slot 0 (today) so yesterday's rest automatically shifts missed workout to today!
+          activePositions.push(0);
+          const remCount = activeTotal - 1;
+          if (remCount > 0) {
+            const avail = openSlots - 1;
+            for (let k = 0; k < remCount; k++) {
+              const pos = 1 + Math.min(avail - 1, Math.round(((k + 1) * avail) / (remCount + 1)));
+              if (!activePositions.includes(pos)) activePositions.push(pos);
+            }
+            for (let p = 1; p < openSlots && activePositions.length < activeTotal; p++) {
+              if (!activePositions.includes(p)) activePositions.push(p);
+            }
+            activePositions.sort((a, b) => a - b);
+          }
+        } else {
+          // Yesterday was trained and plenty of time left: keep natural spacing (can rest today if openSlots > activeTotal)
+          const startPos = (openSlots - activeTotal >= 1) ? 1 : 0;
+          const span = openSlots - startPos;
+          for (let k = 0; k < activeTotal; k++) {
+            const pos = startPos + Math.min(span - 1, Math.floor((k * span) / activeTotal));
+            if (!activePositions.includes(pos)) activePositions.push(pos);
+          }
+          for (let p = startPos; p < openSlots && activePositions.length < activeTotal; p++) {
+            if (!activePositions.includes(p)) activePositions.push(p);
+          }
+          activePositions.sort((a, b) => a - b);
+        }
+
+        // Place strength & run into activePositions (put run at end, and avoid legs adjacent to run)
+        const combined = [...strQueue, ...runQueue];
+        activePositions.forEach((pos, i) => { assigned[pos] = combined[i] || offCode; });
+
+        // Swap legs away from run if adjacent
+        for (let p = 0; p < openSlots; p++) {
+          if (isLegCode(assigned[p]) && ((p > 0 && isRunCode(assigned[p - 1])) || (p < openSlots - 1 && isRunCode(assigned[p + 1])))) {
+            const swapP = assigned.findIndex((c, idx) =>
+              idx !== p && !isLegCode(c) && !isRunCode(c) && !isOffCode(c) &&
+              !(idx > 0 && isRunCode(assigned[idx - 1])) && !(idx < openSlots - 1 && isRunCode(assigned[idx + 1]))
+            );
+            if (swapP >= 0) { const t = assigned[p]; assigned[p] = assigned[swapP]; assigned[swapP] = t; }
+          }
+        }
+      }
+
+      // Apply assigned smartCodes to openDays
+      openDays.forEach((d, i) => {
+        const pick = assigned[i];
+        d.smartCode = pick;
+        d.smartMeta = SPLIT_DAY_MAP[pick] || SPLIT_DAY_MAP.rest;
+        if (pick !== d.schedCode) {
+          d.adapted = true;
+          d.adaptReason = wasCompressed
+            ? `本週剩餘天數不足，自動濃縮為「${d.smartMeta.short}」`
+            : `前日未練視為休息，已順延為「${d.smartMeta.short}」`;
+        }
+      });
+
+      // Build human-readable summary banner
+      const plannedLabels = assigned.filter(c => !isOffCode(c)).map(c => SPLIT_DAY_MAP[c]?.short || c);
+      if (wasCompressed && plannedLabels.length > 0) {
+        const modeLbl = cfg.compressPriority === 'keep_run' ? '保留跑步' : '重訓優先';
+        weekBanner = `本週剩 ${openSlots} 天（${modeLbl}）· 已自動濃縮為 ${plannedLabels.join('＋')}`;
+      } else if (wasRolledOver && openDays[0]?.adapted && !isOffCode(openDays[0].smartCode)) {
+        weekBanner = `前日未練已視為休息 · 自動順延「${openDays[0].smartMeta.short}」至今日`;
       }
     }
-    d.smartCode = pick;
-    d.smartMeta = SPLIT_DAY_MAP[pick] || SPLIT_DAY_MAP.rest;
-    plannedSoFar.add(pick);
-    prevCode = pick;
-  });
+  } else {
+    // Classic fixed-template gentle conflict avoidance
+    const coreCycle = ['push', 'pull', 'legs', 'zone2', 'upper', 'lower'];
+    const plannedSoFar = new Set(trainedCodesThisWeek);
+    let prevCode = null;
+    days.forEach((d) => {
+      if (d.trained) { prevCode = d.actualCode; return; }
+      if (d.isPast) { d.missed = !isOffCode(d.schedCode); prevCode = null; return; }
+      if (isOffCode(d.schedCode)) { prevCode = null; return; }
+      if (d.isLocked) { plannedSoFar.add(d.schedCode); prevCode = d.schedCode; return; }
+
+      let pick = d.schedCode;
+      let reason = '';
+      const isCardio = isRunCode(pick);
+      const conflictWithPrev = prevCode && prevCode === pick && !isCardio;
+      const alreadyDoneEarly = trainedCodesThisWeek.has(pick) && !plannedSoFar.has('legs') && !isCardio;
+
+      if (conflictWithPrev || alreadyDoneEarly) {
+        const nextBest = coreCycle.find(c => !plannedSoFar.has(c) && c !== prevCode && SPLIT_DAY_MAP[c])
+          || coreCycle.find(c => c !== prevCode && SPLIT_DAY_MAP[c])
+          || pick;
+        if (nextBest !== pick) {
+          reason = conflictWithPrev
+            ? `前一日已練「${SPLIT_DAY_MAP[prevCode]?.short || prevCode}」，智慧錯開改排「${SPLIT_DAY_MAP[nextBest]?.short}」`
+            : `本週已練過「${SPLIT_DAY_MAP[pick]?.short}」，智慧補齊「${SPLIT_DAY_MAP[nextBest]?.short}」`;
+          pick = nextBest;
+          d.adapted = true;
+          d.adaptReason = reason;
+        }
+      }
+      d.smartCode = pick;
+      d.smartMeta = SPLIT_DAY_MAP[pick] || SPLIT_DAY_MAP.rest;
+      plannedSoFar.add(pick);
+      prevCode = pick;
+    });
+  }
 
   const hasAnyAdapt = days.some(d => d.adapted);
-  return { days, hasAnyAdapt };
+  return { days, hasAnyAdapt, weekBanner, wasCompressed, wasRolledOver };
 }
 
 function applySmartWeekSchedule() {
@@ -2639,22 +2846,61 @@ function buildDynamicSmartWorkout(seedOffset = 0) {
   const todayMuscleNames = todayMuscles.map(m => MUSCLE_MAP[m]?.name).filter(Boolean);
   const trainedToday = todayLogs.length > 0;
 
+  const todaySplit = typeof getTodaySplitInfo === 'function' ? getTodaySplitInfo() : null;
+  const meso = typeof getMesocyclePhase === 'function' ? getMesocyclePhase() : { isDeload: false };
+  const isDeload = Boolean(meso.isDeload);
+  const splitCode = todaySplit?.dayCode || '';
+  const isFreeform = (state.weeklySplit?.presetId || '') === 'freeform';
+  const splitMuscles = (!isFreeform && !trainedToday && Array.isArray(todaySplit?.meta?.muscles)) ? todaySplit.meta.muscles : [];
+
   const recMap = computeMuscleRecoveryMap();
   const groupRec = recMap.groupRecovery || {};
   const fb = analyzeCoachFeedback();
   const deficitMap = {};
   (fb.deficits || []).forEach(d => { deficitMap[d.id] = d; });
 
+  const activeGym = state.activeGym || '';
+  const seed = Math.max(0, Number(seedOffset) || 0);
+
+  // If today's schedule is a Cardio / Running day (and not yet trained), recommend cardio + core
+  if (!isFreeform && !trainedToday && (splitCode === 'zone2' || splitCode === 'hiit')) {
+    const cardioPool = EXERCISES.filter(ex => ex && isCardioEx(ex) && (!activeGym || isExerciseAvailableAtGym(ex, activeGym)));
+    const wantHiit = splitCode === 'hiit';
+    const sortedCardio = cardioPool.sort((a, b) => {
+      const aMatch = wantHiit ? (hasTag(a, 'hiit') ? 1 : 0) : (!hasTag(a, 'hiit') ? 1 : 0);
+      const bMatch = wantHiit ? (hasTag(b, 'hiit') ? 1 : 0) : (!hasTag(b, 'hiit') ? 1 : 0);
+      return bMatch - aMatch;
+    });
+    const picked = [];
+    if (sortedCardio.length) {
+      const cEx = sortedCardio[seed % sortedCardio.length];
+      picked.push({ id: cEx.id, ex: cEx, sets: wantHiit ? 4 : 1 });
+    }
+    const coreEx = EXERCISES.find(ex => ex && ex.muscle === 'core' && ex.equipment === 'bodyweight' && !checkWholeSessionConflict(picked, ex));
+    if (coreEx) picked.push({ id: coreEx.id, ex: coreEx, sets: isDeload ? 2 : 3 });
+    const totalSets = picked.reduce((s, p) => s + p.sets, 0);
+    return {
+      trainedToday,
+      todayMuscleNames,
+      readyNames: [wantHiit ? '間歇心肺' : 'Zone 2 跑步'],
+      title: wantHiit ? '今日排程：HIIT 心肺＋核心' : '今日排程：Zone 2 跑步＋核心',
+      reason: `已對齊今日週排程「${todaySplit?.meta?.label || '跑步有氧'}」${isDeload ? '（減量週輕強度）' : ''}，保護關節同時累積有氧基底。`,
+      totalSets,
+      items: picked
+    };
+  }
+
   const majorIds = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core'];
   const rankedMuscles = majorIds.map(id => {
     const rec = Number.isFinite(groupRec[id]) ? groupRec[id] : 100;
     const def = deficitMap[id] || { done: 0, target: 10, ratio: 0 };
     const trainedNow = todayMuscles.includes(id);
-    // Heavily favor >=80% recovered & under-trained muscles; penalize <65% or trained today
+    // Heavily favor >=80% recovered & under-trained muscles; align with today's scheduled split
     let score = rec * 1.15 + Math.max(0, 1 - (def.ratio || 0)) * 55;
+    if (splitMuscles.includes(id)) score += 55;
     if (trainedNow) score -= 90;
     if (rec < 65) score -= 60;
-    if (id === 'core' || id === 'arms') score -= 12; // prefer major movers as lead muscles
+    if (id === 'core' || id === 'arms') score -= 12;
     return { id, rec, ratio: def.ratio || 0, score };
   }).sort((a, b) => b.score - a.score);
 
@@ -2664,16 +2910,22 @@ function buildDynamicSmartWorkout(seedOffset = 0) {
   const targetMuscles = [primaryM, secondaryM, tertiaryM];
   const readyNames = rankedMuscles.filter(m => m.rec >= 80 && !todayMuscles.includes(m.id)).slice(0, 3).map(m => MUSCLE_MAP[m.id]?.name).filter(Boolean);
 
-  const activeGym = state.activeGym || '';
   const equipWeight = (eq) => {
     if (eq === 'dumbbell' || eq === 'bodyweight') return 50;
     if (eq === 'band' || eq === 'kettlebell' || eq === 'pullup_bar') return 22;
     if (eq === 'cable') return 14;
-    return 4; // barbell / machine last unless needed
+    return 4;
   };
 
-  // Slot plan: 6 exercises totaling 20 working sets (within 18-22 sets target)
-  const slotPlan = [
+  // Slot plan: 6 exercises totaling 20 working sets normally, or 13 sets (~35% reduction) during Deload Week
+  const slotPlan = isDeload ? [
+    { muscle: primaryM, wantType: 'compound', sets: 3 },
+    { muscle: secondaryM, wantType: 'compound', sets: 2 },
+    { muscle: primaryM, wantType: 'any', sets: 2 },
+    { muscle: secondaryM, wantType: 'any', sets: 2 },
+    { muscle: tertiaryM, wantType: 'any', sets: 2 },
+    { muscle: primaryM === 'core' ? secondaryM : 'core', wantType: 'any', sets: 2 }
+  ] : [
     { muscle: primaryM, wantType: 'compound', sets: 4 },
     { muscle: secondaryM, wantType: 'compound', sets: 4 },
     { muscle: primaryM, wantType: 'any', sets: 3 },
@@ -2684,7 +2936,6 @@ function buildDynamicSmartWorkout(seedOffset = 0) {
 
   const picked = [];
   const pickedIds = new Set();
-  const seed = Math.max(0, Number(seedOffset) || 0);
 
   slotPlan.forEach((slot, sIdx) => {
     const cands = EXERCISES.filter(ex => {
@@ -2698,7 +2949,6 @@ function buildDynamicSmartWorkout(seedOffset = 0) {
       if (slot.wantType === 'compound' && ex.type === 'compound') sc += 20;
       if (slot.wantType === 'any' && ex.type === 'isolation') sc += 8;
       if ((state.favorites || []).includes(ex.id)) sc += 6;
-      // Deterministic rotation when user clicks "換一組"
       const rot = ((i + seed * 3 + sIdx) % 5) * 3;
       return { ex, sc: sc + rot };
     }).sort((a, b) => b.sc - a.sc);
@@ -2712,10 +2962,11 @@ function buildDynamicSmartWorkout(seedOffset = 0) {
 
   const totalSets = picked.reduce((s, p) => s + p.sets, 0);
   const focusNames = Array.from(new Set(targetMuscles.slice(0, 2).map(id => MUSCLE_MAP[id]?.name).filter(Boolean)));
-  const title = `${focusNames.join('＋')} 動態自組課表`;
+  const alignTag = (!isFreeform && !trainedToday && splitMuscles.length && todaySplit?.meta?.short) ? `對齊${todaySplit.meta.short} · ` : '';
+  const title = `${alignTag}${focusNames.join('＋')} ${isDeload ? '減量組課' : '動態自組課表'}`;
   const reason = trainedToday
     ? `今日已完成「${todayMuscleNames.join('、') || '訓練'}」；若還想加練，已自動避開剛練肌群並優先挑選啞鈴／徒手動作。`
-    : `依目前 29 區恢復度與本週組數缺口，鎖定滿血部位「${focusNames.join('、')}」，優先配置啞鈴與徒手動作（共 ${totalSets} 組）。`;
+    : `${alignTag ? `已對齊今日排程「${todaySplit.meta.label}」並` : ''}依 29 區恢復度鎖定「${focusNames.join('、')}」，優先配置啞鈴與徒手動作${isDeload ? `（減量週自動降量至 ${totalSets} 組）` : `（共 ${totalSets} 組）`}。`;
 
   return {
     trainedToday,

@@ -1231,7 +1231,15 @@ function bindTabEvents() {
         const todayISO = formatDateISO(new Date());
         if (!Array.isArray(state.bodyweightLogs)) state.bodyweightLogs = [];
         const exBw = state.bodyweightLogs.find(b => b.date === todayISO);
-        if (exBw) exBw.kg = weightKg; else state.bodyweightLogs.unshift({ date: todayISO, kg: weightKg });
+        if (exBw) {
+          exBw.weightKg = weightKg;
+          if (bodyFat) exBw.bodyFatPct = bodyFat;
+        } else {
+          const rec = { id: 'bw_' + Date.now(), date: todayISO, weightKg };
+          if (bodyFat) rec.bodyFatPct = bodyFat;
+          state.bodyweightLogs.push(rec);
+        }
+        state.bodyweightLogs.sort((a, b) => a.date.localeCompare(b.date));
       }
       savePersisted();
       showToast('已更新個人基本資料與身體報表', 'success');
@@ -1313,6 +1321,14 @@ function bindTabEvents() {
       if (typeof rebuildSmartWeeklySchedule === 'function') {
         rebuildSmartWeeklySchedule({ strengthStyle: style });
       }
+      render();
+    });
+    document.querySelectorAll('[data-smart-cfg-compress]').forEach(b => b.onclick = () => {
+      const mode = b.dataset.smartCfgCompress;
+      if (!state.weeklySplit) state.weeklySplit = getDefaultWeeklySplit();
+      state.weeklySplit.smartConfig = { ...getSmartScheduleConfig(), compressPriority: mode };
+      savePersisted();
+      showToast(mode === 'keep_run' ? '已切換為「剩餘天數不足時至少保留 1 天跑步」' : '已切換為「剩餘天數不足時重訓優先（略過跑步）」', 'success');
       render();
     });
     document.querySelectorAll('[data-split-day]').forEach(sel => sel.onchange = () => {

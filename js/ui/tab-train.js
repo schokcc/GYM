@@ -52,28 +52,44 @@ function renderTrainFocusStrip() {
         </div>
       </div>
 
-      <!-- Upgraded 7-Day Smart Calendar Strip (2-char labels + ✓+muscle completed badges) -->
+      <!-- Upgraded 7-Day Smart Calendar Strip (2-char labels + ✓+muscle completed badges + rollover banner) -->
       <div class="pt-1.5 border-t border-[var(--border)]/70 space-y-2">
+        ${smartWeek.weekBanner ? `
+          <div class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1.5" style="background:color-mix(in srgb, ${smartWeek.wasCompressed ? '#d97706' : '#0284c7'} 12%, var(--background)); color:${smartWeek.wasCompressed ? '#d97706' : '#0284c7'}">
+            ${ic('sparkles', 'w-3.5 h-3.5 shrink-0')}
+            <span class="min-w-0 leading-snug">${escapeHtml(smartWeek.weekBanner)}</span>
+          </div>
+        ` : ''}
         <div class="grid grid-cols-7 gap-1">
           ${weekDays.map(d => {
             const isSel = state.planDayDrawerOpen && d.idx === selIdx;
             const badgeMeta = d.trained ? (d.actualMeta || d.sched) : d.smartMeta;
-            const isOff = badgeMeta.id === 'rest';
+            const isStretchDone = !d.trained && d.stretched;
+            const isPastUntrained = d.isPast && !d.trained && !isStretchDone;
+            const isOff = isPastUntrained || badgeMeta.id === 'rest';
             const pillBg = d.trained
               ? '#10b981'
-              : !isOff
-                ? `color-mix(in srgb, ${badgeMeta.color} 16%, var(--background))`
-                : 'var(--secondary)';
-            const pillColor = d.trained
+              : isStretchDone
+                ? '#14b8a6'
+                : !isOff
+                  ? `color-mix(in srgb, ${badgeMeta.color} 16%, var(--background))`
+                  : 'var(--secondary)';
+            const pillColor = (d.trained || isStretchDone)
               ? '#ffffff'
               : !isOff
                 ? badgeMeta.color
                 : 'var(--muted-foreground)';
-            const pillLabel = d.trained ? `✓ ${d.doneTag || badgeMeta.doneShort || '練'}` : badgeMeta.short;
+            const pillLabel = d.trained
+              ? `✓ ${d.doneTag || badgeMeta.doneShort || '練'}`
+              : isStretchDone
+                ? '✓ 拉筋'
+                : isPastUntrained
+                  ? (d.missed ? '已休' : '休息')
+                  : badgeMeta.short;
             return `
               <button type="button" data-plan-select-day="${d.idx}" class="relative flex flex-col items-center gap-1 px-0.5 py-1 rounded-xl border transition-all ${isSel ? 'border-[var(--accent)] bg-[var(--secondary)]' : d.isToday ? 'border-[var(--accent)]/60 bg-[var(--background)]' : 'border-transparent hover:bg-[var(--background)]'}">
                 <span class="text-[10px] font-mono leading-none flex items-center gap-0.5 ${isSel || d.isToday ? 'font-bold text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">${d.shortLbl}${d.isToday ? '<span class="w-1.5 h-1.5 rounded-full" style="background:var(--accent)"></span>' : ''}</span>
-                <span class="w-full py-1 px-0.5 rounded-lg text-[10px] font-bold leading-none text-center truncate" style="background:${pillBg}; color:${pillColor}">
+                <span class="w-full py-1 px-0.5 rounded-lg text-[10px] font-bold leading-none text-center truncate ${isPastUntrained ? 'opacity-60' : ''}" style="background:${pillBg}; color:${pillColor}">
                   ${escapeHtml(pillLabel)}
                 </span>
                 ${d.adapted ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#f59e0b]" title="${escapeHtml(d.adaptReason)}"></span>` : ''}
@@ -89,7 +105,8 @@ function renderTrainFocusStrip() {
                 ${selDay.isToday ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[var(--secondary)]">今天</span>` : ''}
                 ${selDay.isLocked && !selDay.trained ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[var(--secondary)] text-[var(--muted-foreground)]">手動調整</span>` : ''}
                 ${selDay.trained ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#10b981] text-white">已完訓 · ${escapeHtml(selDay.actualMuscles.join('、') || selDay.actualMeta?.short || '')}</span>`
-                  : selDay.adapted ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#f59e0b] text-white">智慧順延：${escapeHtml(selDay.smartMeta.label)}</span>`
+                  : selDay.stretched ? `<span class="px-1.5 py-0.5 rounded text-[10px] text-white" style="background:#14b8a6">✓ 已拉筋恢復 · ${selDay.stretchMins}分</span>`
+                  : selDay.adapted ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#f59e0b] text-white">智慧調整：${escapeHtml(selDay.smartMeta.label)}</span>`
                   : `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[var(--secondary)] text-[var(--muted-foreground)]">排定：${escapeHtml(selDay.sched.label)}</span>`}
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -938,9 +955,11 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
                           </button>
                           ${isBW && bwKg > 0 ? `<span class="px-1.5 py-0.5 rounded font-mono text-[#059669]" style="background:color-mix(in srgb, #059669 12%, transparent)" title="系統將自動以體重 ${fmtWeight(bwKg, u)}${uLbl} + 附加負重計算真實容量與 1RM">自重${fmtWeight(bwKg, u)}${uLbl}</span>` : ''}
                           ${typeof renderTempoPillHTML === 'function' ? renderTempoPillHTML(ex) : ''}
+                          ${isUnilateralLoadEx(ex) ? `<span class="px-1.5 py-0.5 rounded font-semibold" style="color:#7c3aed; background:color-mix(in srgb, #7c3aed 12%, transparent)" title="單側動作請先練較弱側，強側配對相同下數以改善肌力不對稱">弱側先做 · 兩側同下數</span>` : ''}
                           ${specsMeta ? `<span class="text-[var(--muted-foreground)] truncate max-w-[175px]" title="${escapeHtml(specsMeta)}">· ${escapeHtml(specsMeta)}</span>` : ''}
                         </div>
                         <div class="flex items-center gap-1 flex-wrap shrink-0">
+                          ${ex.type === 'compound' && !item.sets.some(s => s.type === 'W') ? `<button data-gen-warmup="${qIdx}" title="於正式組前自動插入 2 組漸進熱身 (W，不計入關節上限)" class="h-7 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[#d97706] text-[#d97706] text-[11px] font-semibold transition-colors">＋熱身</button>` : ''}
                           ${prevWorkSets.length > 0 ? `<button data-apply-last="${qIdx}" title="一鍵填入上次同機型每組重量與下數" class="h-7 px-2 rounded-md bg-[var(--card)] border border-[var(--accent)]/45 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white text-[11px] font-semibold transition-colors">套用上次</button>` : ''}
                           <button data-ex-rest="${qIdx}" title="點擊切換此動作專屬組間休息秒數（45/60/90/120/150/180s）" class="h-7 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)] text-[11px] font-mono font-semibold flex items-center gap-0.5">${ic('clock', 'w-3 h-3')}休${getExRestSec(item.id)}s</button>
                         </div>
