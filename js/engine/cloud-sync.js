@@ -12,10 +12,15 @@ function loadGistConfig() {
     const raw = localStorage.getItem(GIST_CFG_KEY);
     if (raw) {
       const c = JSON.parse(raw);
-      return { token: String(c.token || '').trim(), gistId: String(c.gistId || '').trim(), lastSyncAt: Number(c.lastSyncAt || 0) };
+      return {
+        token: String(c.token || '').trim(),
+        gistId: String(c.gistId || '').trim(),
+        lastSyncAt: Number(c.lastSyncAt || 0),
+        tokenExpiresAt: typeof c.tokenExpiresAt === 'string' ? c.tokenExpiresAt.trim() : ''
+      };
     }
   } catch (e) {}
-  return { token: '', gistId: '', lastSyncAt: 0 };
+  return { token: '', gistId: '', lastSyncAt: 0, tokenExpiresAt: '' };
 }
 
 function saveGistConfig(cfg) {
@@ -23,9 +28,69 @@ function saveGistConfig(cfg) {
     localStorage.setItem(GIST_CFG_KEY, JSON.stringify({
       token: String(cfg.token || '').trim(),
       gistId: String(cfg.gistId || '').trim(),
-      lastSyncAt: Number(cfg.lastSyncAt || 0)
+      lastSyncAt: Number(cfg.lastSyncAt || 0),
+      tokenExpiresAt: typeof cfg.tokenExpiresAt === 'string' ? cfg.tokenExpiresAt.trim() : ''
     }));
   } catch (e) {}
+}
+
+function getGistTokenExpiryStatus(cfg) {
+  const c = cfg || loadGistConfig();
+  if (!c.token || !c.tokenExpiresAt || !/^\d{4}-\d{2}-\d{2}$/.test(c.tokenExpiresAt)) {
+    return { hasExpiry: false, daysLeft: null, expired: false, expiringSoon: false, label: '' };
+  }
+  const expMs = new Date(c.tokenExpiresAt + 'T23:59:59').getTime();
+  const daysLeft = Math.ceil((expMs - Date.now()) / 86400000);
+  if (daysLeft < 0) return { hasExpiry: true, daysLeft, expired: true, expiringSoon: true, label: `Token 已過期 ${Math.abs(daysLeft)} 天，請立即更新` };
+  if (daysLeft <= 7) return { hasExpiry: true, daysLeft, expired: false, expiringSoon: true, label: `Token 將於 ${daysLeft} 天內到期，建議提前更新` };
+  return { hasExpiry: true, daysLeft, expired: false, expiringSoon: false, label: `Token 剩餘 ${daysLeft} 天有效` };
+}
+
+async function preloadAllExerciseMediaToCache(onProgress) {
+  if (typeof caches === 'undefined' || typeof EXERCISE_MEDIA_MAP === 'undefined') {
+    throw new Error('目前瀏覽器不支援離線快取 API');
+  }
+  const urlSet = new Set();
+  Object.values(EXERCISE_MEDIA_MAP).forEach(entry => {
+    if (entry && Array.isArray(entry.frames)) {
+      entry.frames.forEach(u => {
+        if (typeof u === 'string' && /^https?:\/\//i.test(u)) urlSet.add(u);
+      });
+    }
+  });
+  const urls = Array.from(urlSet);
+  const cache = await caches.open('growlab-media-cache-v2');
+  let done = 0, newlyFetched = 0, alreadyCached = 0, failed = 0;
+  const total = urls.length;
+  const CONCURRENCY = 6;
+  let cursor = 0;
+
+  async function worker() {
+    while (cursor < total) {
+      const url = urls[cursor++];
+      try {
+        const hit = await cache.match(url);
+        if (hit) {
+          alreadyCached++;
+        } else {
+          const res = await fetch(url, { mode: 'cors' });
+          if (res && res.ok) {
+            await cache.put(url, res.clone());
+            newlyFetched++;
+          } else {
+            failed++;
+          }
+        }
+      } catch (e) {
+        failed++;
+      }
+      done++;
+      if (typeof onProgress === 'function') onProgress({ done, total, newlyFetched, alreadyCached, failed });
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, total) }, () => worker()));
+  return { total, newlyFetched, alreadyCached, failed };
 }
 
 function buildBackupPayloadObject() {

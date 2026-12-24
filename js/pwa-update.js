@@ -1,10 +1,21 @@
     (function() {
-      var LOCAL_APP_VERSION = '13.3.0';
+      var LOCAL_APP_VERSION = '13.4.0';
       var swReg = null;
       var waitingWorker = null;
       var refreshing = false;
       var lastCheckTs = 0;
       var bannerDismissed = false;
+
+      function compareSemver(a, b) {
+        var pa = String(a || '').replace(/^v/i, '').split('.').map(function(n) { return parseInt(n, 10) || 0; });
+        var pb = String(b || '').replace(/^v/i, '').split('.').map(function(n) { return parseInt(n, 10) || 0; });
+        var len = Math.max(pa.length, pb.length, 3);
+        for (var i = 0; i < len; i++) {
+          var da = pa[i] || 0, db = pb[i] || 0;
+          if (da !== db) return da > db ? 1 : -1;
+        }
+        return 0;
+      }
 
       function showUpdateBanner(remoteVer) {
         if (bannerDismissed) return;
@@ -86,7 +97,7 @@
             var vm = txt.match(/APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
             if (vm && vm[1]) {
               remoteVer = vm[1];
-              if (remoteVer !== LOCAL_APP_VERSION) hasUpdate = true;
+              if (compareSemver(remoteVer, LOCAL_APP_VERSION) > 0) hasUpdate = true;
             }
           }
         } catch (e) {

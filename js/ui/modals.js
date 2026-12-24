@@ -4067,8 +4067,12 @@ function openExercisePickerModal(initialSub = 'exercises') {
         if (pConcept === 'surrounding' && !surSet.has(ex.id)) return false;
         if (pConcept === 'multiAngle' && !maSet.has(ex.id)) return false;
         if (qLow) {
-          const hay = `${ex.name} ${ex.en || ''} ${ex.id} ${(ex.primaryMuscles || []).join(' ')} ${(ex.secondaryMuscles || []).join(' ')}`.toLowerCase();
-          if (!hay.includes(qLow)) return false;
+          if (typeof matchesExerciseQuery === 'function') {
+            if (!matchesExerciseQuery(ex, qLow)) return false;
+          } else {
+            const hay = `${ex.name} ${ex.en || ''} ${ex.id} ${(ex.primaryMuscles || []).join(' ')} ${(ex.secondaryMuscles || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(qLow)) return false;
+          }
         }
         return true;
       }).slice(0, 64);
@@ -4078,7 +4082,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
           <div class="flex items-center gap-1.5">
             <div class="relative flex-1 min-w-0">
               <span class="absolute top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" style="left:10px">${ic('search', 'w-3.5 h-3.5')}</span>
-              <input id="pk-search" type="search" value="${escapeHtml(pQuery)}" placeholder="搜尋動作、肌群或英文名..." class="w-full py-1.5 pr-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs focus:outline-none" style="padding-left:30px" />
+              <input id="pk-search" type="search" aria-label="搜尋動作、縮寫或肌群" value="${escapeHtml(pQuery)}" placeholder="搜尋動作、縮寫(RDL/OHP/DB)或簡繁..." class="w-full py-1.5 pr-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs focus:outline-none" style="padding-left:30px" />
             </div>
             ${pMuscle !== 'all' && pMuscle !== 'fav' ? `
               <button type="button" id="pk-syn-toggle" title="同時顯示將此部位作為協同／穩定肌的複合動作" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border whitespace-nowrap shrink-0 transition-all ${pIncludeSyn ? 'text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}" style="${pIncludeSyn ? 'background:#0284c7;border-color:#0284c7' : ''}">含協同</button>

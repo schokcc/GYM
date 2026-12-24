@@ -1,7 +1,7 @@
-const APP_VERSION = '13.3.0';
-const CACHE_NAME = 'growlab-v13-cache-05';
+const APP_VERSION = '13.4.0';
+const CACHE_NAME = 'growlab-v13-cache-07';
 const MEDIA_CACHE_NAME = 'growlab-media-cache-v2';
-const MAX_MEDIA_CACHE_ITEMS = 160;
+const MAX_MEDIA_CACHE_ITEMS = 480;
 
 async function trimCache(cacheName, maxItems) {
   try {
@@ -111,13 +111,27 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(
-        CORE_ASSETS.map((url) =>
-          fetch(new Request(url, { cache: 'reload' }))
-            .then((res) => (res && res.ok ? cache.put(url, res) : null))
-            .catch(() => cache.add(url).catch(() => null))
-        )
-      ))
+      .then(async (cache) => {
+        const isCritical = (u) => u === './' || u === './index.html' || u === './manifest.json' || u.startsWith('./css/') || u.startsWith('./js/');
+        const criticalUrls = CORE_ASSETS.filter(isCritical);
+        const mediaUrls = CORE_ASSETS.filter((u) => !isCritical(u));
+        // Critical HTML/CSS/JS must succeed so offline boot is never half-installed
+        await Promise.all(
+          criticalUrls.map(async (url) => {
+            const res = await fetch(new Request(url, { cache: 'reload' }));
+            if (!res || !res.ok) throw new Error(`Critical asset failed: ${url}`);
+            await cache.put(url, res);
+          })
+        );
+        // Local custom illustrations & icons precache best-effort
+        await Promise.all(
+          mediaUrls.map((url) =>
+            fetch(new Request(url, { cache: 'reload' }))
+              .then((res) => (res && res.ok ? cache.put(url, res) : null))
+              .catch(() => cache.add(url).catch(() => null))
+          )
+        );
+      })
       .then(() => self.clients.matchAll({ includeUncontrolled: false }))
       .then((clients) => {
         // Fresh install activates immediately; updates wait so the app can prompt the user!

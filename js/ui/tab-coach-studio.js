@@ -1375,18 +1375,21 @@ function renderStudioTab() {
             <button id="sync-replace-btn" class="btn-ghost px-3 py-2 rounded-xl text-xs font-semibold hover:text-[#e11d48]">完整覆寫還原</button>
           </div>
           ${(() => {
-            const gc = typeof loadGistConfig === 'function' ? loadGistConfig() : { token: '', gistId: '', lastSyncAt: 0 };
+            const gc = typeof loadGistConfig === 'function' ? loadGistConfig() : { token: '', gistId: '', lastSyncAt: 0, tokenExpiresAt: '' };
+            const exp = typeof getGistTokenExpiryStatus === 'function' ? getGistTokenExpiryStatus(gc) : { hasExpiry: false, expiringSoon: false, expired: false, label: '' };
             const syncStr = gc.lastSyncAt ? new Date(gc.lastSyncAt).toLocaleString('zh-Hant', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '尚未同步';
             return `
-              <details class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-2.5">
+              <details class="p-3.5 rounded-xl bg-[var(--background)] border ${exp.expiringSoon ? 'border-[#e11d48]/50' : 'border-[var(--border)]'} text-xs space-y-2.5" ${exp.expiringSoon ? 'open' : ''}>
                 <summary class="font-bold cursor-pointer flex items-center justify-between gap-2">
                   <span class="flex items-center gap-1.5">${ic('cloud', 'w-3.5 h-3.5 text-[#ffb300]')}個人 GitHub Gist 私有雲端同步（選用・零伺服器）</span>
-                  <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${gc.gistId ? `已連線 · ${syncStr}` : '未設定'}</span>
+                  <span class="text-[11px] font-mono ${exp.expiringSoon ? 'text-[#e11d48] font-bold' : 'text-[var(--muted-foreground)]'}">${exp.expiringSoon ? '⚠ Token 即將過期' : gc.gistId ? `已連線 · ${syncStr}` : '未設定'}</span>
                 </summary>
-                <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed pt-1">資料直接備份至你自己的 <strong>Private Gist</strong>，Token 僅存於本機不會匯出。首次上傳將自動建立私人 Gist。</p>
-                <div class="grid sm:grid-cols-2 gap-2">
-                  <input id="gist-token-in" type="password" value="${escapeHtml(gc.token)}" placeholder="GitHub Token (勾選 gist 權限)" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
-                  <input id="gist-id-in" type="text" value="${escapeHtml(gc.gistId)}" placeholder="Gist ID（首次可留空自動建立）" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+                <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed pt-1">資料直接備份至你自己的 <strong>Private Gist</strong>，Token 僅存於本機不會匯出。建議建立 Token 時<strong>只勾選 <code>gist</code> 單一權限</strong>並設定到期日。</p>
+                ${exp.hasExpiry ? `<div class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border ${exp.expired ? 'border-[#e11d48]/50 text-[#e11d48]' : exp.expiringSoon ? 'border-[#f59e0b]/50 text-[#d97706]' : 'border-[#059669]/40 text-[#059669]'}" style="background:color-mix(in srgb, ${exp.expired ? '#e11d48' : exp.expiringSoon ? '#f59e0b' : '#059669'} 8%, var(--card))">${escapeHtml(exp.label)}（到期日：${escapeHtml(gc.tokenExpiresAt)}）</div>` : ''}
+                <div class="grid sm:grid-cols-3 gap-2">
+                  <input id="gist-token-in" type="password" aria-label="GitHub Gist Token" value="${escapeHtml(gc.token)}" placeholder="GitHub Token (僅勾 gist)" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+                  <input id="gist-id-in" type="text" aria-label="Gist ID" value="${escapeHtml(gc.gistId)}" placeholder="Gist ID（留空自動建立）" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+                  <input id="gist-exp-in" type="date" aria-label="Token 到期日（選填）" title="Token 到期日（選填，過期前 7 天提醒）" value="${escapeHtml(gc.tokenExpiresAt || '')}" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
                 </div>
                 <div class="flex flex-wrap items-center justify-end gap-1.5">
                   <button id="gist-save-btn" class="btn-ghost px-3 py-1.5 rounded-lg font-semibold">儲存設定</button>
@@ -1411,6 +1414,23 @@ function renderStudioTab() {
                 </button>`;
               }).join('')}
             </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold">介面字體大小</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">訓練時單手檢視課表與組數，可切換大字體更清晰</div>
+            </div>
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0">
+              <button type="button" data-font-scale="normal" class="px-2.5 py-1 rounded-md text-xs font-bold ${(state.fontScale || 'normal') !== 'large' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${(state.fontScale || 'normal') !== 'large' ? 'background:var(--accent)' : ''}">標準</button>
+              <button type="button" data-font-scale="large" class="px-2.5 py-1 rounded-md text-xs font-bold ${state.fontScale === 'large' ? 'text-white' : 'text-[var(--muted-foreground)]'}" style="${state.fontScale === 'large' ? 'background:var(--accent)' : ''}">大字體</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold flex items-center gap-1.5">${ic('download', 'w-3.5 h-3.5 text-[#0284c7]')}離線動作教學圖預載</div>
+              <div id="sys-preload-status" class="text-[var(--muted-foreground)] mt-0.5">在 Wi-Fi 下一次把全部外部動作圖存入本機快取，地下室或無訊號場館也能完整看圖</div>
+            </div>
+            <button type="button" id="sys-preload-media-btn" class="px-3 py-1.5 rounded-lg font-bold text-white shrink-0" style="background:#0284c7">一鍵預載</button>
           </div>
           <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs">
             <div class="min-w-0">

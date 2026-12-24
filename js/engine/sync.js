@@ -1115,6 +1115,7 @@ function savePersisted() {
       userProfile: state.userProfile || {},
       customJointCaps: state.customJointCaps || {},
       wakeLockEnabled: state.wakeLockEnabled !== false,
+      fontScale: state.fontScale === 'large' ? 'large' : 'normal',
       ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
       lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
     }));
@@ -1628,9 +1629,11 @@ function clearAllUserData() {
   state.directSetsOnly = false;
   state.smartRecMode = 'dynamic';
   state.wakeLockEnabled = true;
+  state.fontScale = typeof applyFontScale === 'function' ? applyFontScale('normal') : 'normal';
   state.queue = [];
   state.workoutStartTs = null;
   state.workoutElapsedSec = 0;
+  if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
   clearWorkoutDraft();
   try {
     localStorage.removeItem(STORAGE_KEY);
@@ -2084,6 +2087,7 @@ function startWorkoutClock(silent = false) {
     requestWakeLock();
     saveWorkoutDraft();
     updateHeaderClockUI();
+    syncLiveTickTimer();
     if (!silent && typeof showToast === 'function') showToast('▶ 訓練計時已開始！完成每組將自動記錄', 'success');
   } else if (state.workoutPaused) {
     state.workoutStartTs = Date.now() - (state.workoutElapsedSec || 0) * 1000;
@@ -2091,6 +2095,7 @@ function startWorkoutClock(silent = false) {
     requestWakeLock();
     saveWorkoutDraft();
     updateHeaderClockUI();
+    syncLiveTickTimer();
     if (!silent && typeof showToast === 'function') showToast('▶ 已繼續訓練計時', 'info');
   }
 }
@@ -2108,6 +2113,7 @@ function togglePauseWorkoutClock() {
     state.workoutPaused = true;
     saveWorkoutDraft();
     updateHeaderClockUI();
+    syncLiveTickTimer();
     if (typeof showToast === 'function') showToast('⏸ 訓練計時已暫停', 'info');
   }
   if (typeof render === 'function') render();
@@ -2119,11 +2125,21 @@ function resetWorkoutClock() {
   state.workoutElapsedSec = 0;
   saveWorkoutDraft();
   updateHeaderClockUI();
+  syncLiveTickTimer();
   if (typeof showToast === 'function') showToast('↺ 訓練計時已歸零（待命）', 'info');
   if (typeof render === 'function') render();
 }
 
-setInterval(() => {
+let _liveTickIntervalId = null;
+
+function _needsLiveTick() {
+  const clockActive = Boolean(state && state.workoutStartTs && !state.workoutPaused);
+  const restActive = Boolean(state && state.restRunning);
+  const pageVisible = typeof document === 'undefined' || document.visibilityState !== 'hidden';
+  return pageVisible && (clockActive || restActive);
+}
+
+function _runLiveTickOnce() {
   if (state.workoutStartTs && !state.workoutPaused) {
     state.workoutElapsedSec = Math.floor((Date.now() - state.workoutStartTs) / 1000);
     const fmt = formatMMSS(state.workoutElapsedSec);
@@ -2133,13 +2149,35 @@ setInterval(() => {
   }
   updateHeaderClockUI();
   syncRestTimerNow();
-}, 500);
+  if (!_needsLiveTick() && _liveTickIntervalId !== null) {
+    clearInterval(_liveTickIntervalId);
+    _liveTickIntervalId = null;
+  }
+}
+
+function syncLiveTickTimer() {
+  if (_needsLiveTick()) {
+    if (_liveTickIntervalId === null) {
+      _liveTickIntervalId = setInterval(_runLiveTickOnce, 500);
+    }
+  } else if (_liveTickIntervalId !== null) {
+    clearInterval(_liveTickIntervalId);
+    _liveTickIntervalId = null;
+  }
+}
 
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') syncRestTimerNow();
+    if (document.visibilityState === 'visible') {
+      syncRestTimerNow();
+      if (state.workoutStartTs && !state.workoutPaused) _runLiveTickOnce();
+    }
+    syncLiveTickTimer();
   });
-  window.addEventListener('pageshow', syncRestTimerNow);
+  window.addEventListener('pageshow', () => {
+    syncRestTimerNow();
+    syncLiveTickTimer();
+  });
 }
 
 function formatMMSS(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
@@ -2151,6 +2189,7 @@ function startRestTimer(seconds = state.restTotalSec) {
   state.restRunning = true;
   requestWakeLock();
   updateRestTimerUI();
+  syncLiveTickTimer();
 }
 function stopRestTimer() {
   state.restRunning = false;
@@ -2158,6 +2197,7 @@ function stopRestTimer() {
   state.restEndAt = 0;
   releaseWakeLock();
   updateRestTimerUI();
+  syncLiveTickTimer();
 }
 
 function updateRestTimerUI() {
@@ -2190,6 +2230,7 @@ function updateRestTimerUI() {
       requestWakeLock();
     }
     updateRestTimerUI();
+    syncLiveTickTimer();
   };
 
   if (state.restRemainSec <= 0 && !state.restRunning) {
@@ -2209,10 +2250,10 @@ function updateRestTimerUI() {
     <button id="rt-mob-ind" type="button" title="組間休息倒數中（點擊暫停／繼續）" aria-label="組間休息倒數中" class="mobile-only h-9 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center" style="border-color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, var(--card)); color:var(--accent)">${ic('clock', 'w-4 h-4')}</button>
     <div class="desktop-only-flex items-center gap-1 h-9 px-2 rounded-xl border text-xs font-mono tabular-nums" style="border-color:color-mix(in srgb, var(--accent) 55%, var(--border)); background:color-mix(in srgb, var(--accent) 12%, var(--card))">
       <span class="font-bold flex items-center gap-1" style="color:var(--accent)">${ic('clock', 'w-3.5 h-3.5')}${formatMMSS(state.restRemainSec)}</span>
-      <button id="rt-plus" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-xs font-sans">+15</button>
-      <button id="rt-mode" title="${modeMeta.title}" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-[10px] font-sans font-semibold text-[var(--muted-foreground)]">${modeMeta.label}</button>
-      <button id="rt-toggle" class="p-1 rounded bg-[var(--card)]">${state.restRunning ? ic('pause', 'w-3 h-3') : ic('play', 'w-3 h-3')}</button>
-      <button id="rt-stop" class="p-0.5 text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('x', 'w-3.5 h-3.5')}</button>
+      <button id="rt-plus" aria-label="加15秒" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-xs font-sans">+15</button>
+      <button id="rt-mode" title="${modeMeta.title}" aria-label="切換提示模式" class="px-1.5 py-0.5 rounded bg-[var(--card)] text-[10px] font-sans font-semibold text-[var(--muted-foreground)]">${modeMeta.label}</button>
+      <button id="rt-toggle" aria-label="${state.restRunning ? '暫停倒數' : '繼續倒數'}" class="p-1 rounded bg-[var(--card)]">${state.restRunning ? ic('pause', 'w-3 h-3') : ic('play', 'w-3 h-3')}</button>
+      <button id="rt-stop" aria-label="結束倒數" class="p-0.5 text-[var(--muted-foreground)] hover:text-[#e11d48]">${ic('x', 'w-3.5 h-3.5')}</button>
     </div>`;
 
   const mobInd = document.getElementById('rt-mob-ind');
@@ -2233,10 +2274,10 @@ function updateRestTimerUI() {
           <span class="font-sans text-[11px] font-semibold" style="color:var(--muted-foreground)">休息倒數</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="rt-mob-plus" type="button" class="px-2 py-1 rounded-lg border text-xs font-mono font-bold" style="background:var(--card); border-color:var(--border)">+15s</button>
-          <button id="rt-mob-mode" type="button" title="${modeMeta.title}" class="px-2 py-1 rounded-lg border text-[11px] font-semibold" style="background:var(--card); border-color:var(--border); color:var(--muted-foreground)">${modeMeta.label}</button>
-          <button id="rt-mob-toggle" type="button" class="p-1.5 rounded-lg border" style="background:var(--card); border-color:var(--border)">${state.restRunning ? ic('pause', 'w-3.5 h-3.5') : ic('play', 'w-3.5 h-3.5')}</button>
-          <button id="rt-mob-stop" type="button" class="p-1.5 rounded-lg border" style="background:var(--card); border-color:var(--border); color:#e11d48">${ic('x', 'w-3.5 h-3.5')}</button>
+          <button id="rt-mob-plus" type="button" aria-label="加15秒" class="px-2 py-1 rounded-lg border text-xs font-mono font-bold" style="background:var(--card); border-color:var(--border)">+15s</button>
+          <button id="rt-mob-mode" type="button" title="${modeMeta.title}" aria-label="切換提示模式" class="px-2 py-1 rounded-lg border text-[11px] font-semibold" style="background:var(--card); border-color:var(--border); color:var(--muted-foreground)">${modeMeta.label}</button>
+          <button id="rt-mob-toggle" type="button" aria-label="${state.restRunning ? '暫停倒數' : '繼續倒數'}" class="p-1.5 rounded-lg border" style="background:var(--card); border-color:var(--border)">${state.restRunning ? ic('pause', 'w-3.5 h-3.5') : ic('play', 'w-3.5 h-3.5')}</button>
+          <button id="rt-mob-stop" type="button" aria-label="結束倒數" class="p-1.5 rounded-lg border" style="background:var(--card); border-color:var(--border); color:#e11d48">${ic('x', 'w-3.5 h-3.5')}</button>
         </div>
       </div>
       <div class="w-full overflow-hidden" style="height:3px; background:var(--secondary)">
@@ -2285,7 +2326,8 @@ function openOverlayModal(html) {
   r2.onclick = (e) => { if (e.target === r2) closeOverlayModal(); };
 }
 function closeModal(forceAll = false) {
-  if (!forceAll && closeOverlayModal()) return;
+  const closeAll = forceAll === true;
+  if (!closeAll && closeOverlayModal()) return;
   closeOverlayModal();
   stopModalTimers();
   state.mobileSheetOpen = false;

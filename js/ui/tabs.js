@@ -1333,6 +1333,34 @@ function bindTabEvents() {
       showToast(state.wakeLockEnabled ? '已開啟訓練螢幕常亮（Wake Lock）' : '已關閉訓練螢幕常亮', 'success');
       render();
     };
+    document.querySelectorAll('[data-font-scale]').forEach(b => b.onclick = () => {
+      state.fontScale = typeof applyFontScale === 'function' ? applyFontScale(b.dataset.fontScale) : b.dataset.fontScale;
+      savePersisted();
+      showToast(state.fontScale === 'large' ? '已切換為大字體模式' : '已切換為標準字體', 'success');
+      render();
+    });
+    const preloadBtn = document.getElementById('sys-preload-media-btn');
+    if (preloadBtn) preloadBtn.onclick = async () => {
+      if (typeof preloadAllExerciseMediaToCache !== 'function') return;
+      const statusEl = document.getElementById('sys-preload-status');
+      preloadBtn.disabled = true;
+      preloadBtn.textContent = '預載中…';
+      try {
+        const res = await preloadAllExerciseMediaToCache(({ done, total }) => {
+          preloadBtn.textContent = `${done}/${total}`;
+          if (statusEl) statusEl.textContent = `正在快取離線動作圖：${done} / ${total} 張…`;
+        });
+        if (statusEl) statusEl.textContent = `✅ 離線圖庫已就緒：共 ${res.total} 張（新下載 ${res.newlyFetched}、已快取 ${res.alreadyCached}${res.failed ? `、失敗 ${res.failed}` : ''}）`;
+        preloadBtn.textContent = '已完成 ✓';
+        showToast(`離線動作圖預載完成（${res.total - res.failed}/${res.total} 張）`, 'success');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '離線預載失敗：' + (err && err.message ? err.message : '請確認網路連線');
+        preloadBtn.textContent = '重試預載';
+        showToast('離線預載失敗', 'error');
+      } finally {
+        preloadBtn.disabled = false;
+      }
+    };
     document.querySelectorAll('[data-studio-theme]').forEach(b => b.onclick = () => {
       state.theme = applyTheme(b.dataset.studioTheme);
       savePersisted();
@@ -1510,8 +1538,9 @@ function bindTabEvents() {
     if (gistSaveBtn) gistSaveBtn.onclick = () => {
       const token = document.getElementById('gist-token-in')?.value || '';
       const gistId = document.getElementById('gist-id-in')?.value || '';
+      const tokenExpiresAt = document.getElementById('gist-exp-in')?.value || '';
       const prev = loadGistConfig();
-      saveGistConfig({ token, gistId, lastSyncAt: prev.lastSyncAt });
+      saveGistConfig({ token, gistId, lastSyncAt: prev.lastSyncAt, tokenExpiresAt });
       showToast('已儲存本機 Gist 連線設定', 'success');
       render();
     };
@@ -1519,7 +1548,8 @@ function bindTabEvents() {
     if (gistUpBtn) gistUpBtn.onclick = async () => {
       const token = document.getElementById('gist-token-in')?.value || '';
       const gistId = document.getElementById('gist-id-in')?.value || '';
-      saveGistConfig({ token, gistId, lastSyncAt: loadGistConfig().lastSyncAt });
+      const tokenExpiresAt = document.getElementById('gist-exp-in')?.value || '';
+      saveGistConfig({ token, gistId, lastSyncAt: loadGistConfig().lastSyncAt, tokenExpiresAt });
       gistUpBtn.textContent = '上傳中…';
       try {
         const res = await uploadToGitHubGist();
@@ -1530,7 +1560,8 @@ function bindTabEvents() {
     if (gistPullBtn) gistPullBtn.onclick = async () => {
       const token = document.getElementById('gist-token-in')?.value || '';
       const gistId = document.getElementById('gist-id-in')?.value || '';
-      saveGistConfig({ token, gistId, lastSyncAt: loadGistConfig().lastSyncAt });
+      const tokenExpiresAt = document.getElementById('gist-exp-in')?.value || '';
+      saveGistConfig({ token, gistId, lastSyncAt: loadGistConfig().lastSyncAt, tokenExpiresAt });
       gistPullBtn.textContent = '拉取中…';
       try {
         const res = await pullFromGitHubGist('merge');
@@ -1620,8 +1651,9 @@ if (typeof window !== 'undefined') {
   });
 }
 
-// Initial boot (with automatic draft restoration, IndexedDB photo hydration & confirmed health link receiver)
+// Initial boot (with automatic draft restoration, IndexedDB photo hydration, font scale & confirmed health link receiver)
 (() => {
+  if (typeof applyFontScale === 'function') applyFontScale(state.fontScale || 'normal');
   const syncedHealth = typeof parseHealthShortcutURL === 'function' ? parseHealthShortcutURL() : null;
   const draft = loadWorkoutDraft();
   if (draft && state.queue.length === 0) {
@@ -1632,15 +1664,21 @@ if (typeof window !== 'undefined') {
     if (draft.workoutStartTs) state.workoutStartTs = draft.workoutStartTs;
     if (draft.workoutElapsedSec) state.workoutElapsedSec = draft.workoutElapsedSec;
     render();
+    if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
     showToast(`已自動還原上次未完成課表（${draft.queue.length} 個動作）`, 'success');
   } else {
     render();
+    if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
   }
   if (typeof hydrateMachinePhotosFromIDB === 'function') {
     hydrateMachinePhotosFromIDB().then(() => { if (typeof render === 'function') render(); }).catch(() => {});
   }
   if (typeof window !== 'undefined' && window._corruptedDataQuarantined) {
     showToast('⚠️ 偵測到本機舊資料格式損毀，已安全隔離至 fitlogic_v7_corrupted_backup 並以乾淨狀態啟動，未覆蓋原始資料。', 'error');
+  }
+  if (typeof getGistTokenExpiryStatus === 'function') {
+    const exp = getGistTokenExpiryStatus();
+    if (exp.expiringSoon) showToast('🔑 GitHub Gist ' + exp.label, exp.expired ? 'error' : 'info');
   }
   if (syncedHealth && syncedHealth.pendingConfirmation && syncedHealth.payload && typeof openConfirmHealthURLModal === 'function') {
     openConfirmHealthURLModal(syncedHealth.payload);

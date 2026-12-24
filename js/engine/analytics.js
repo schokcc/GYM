@@ -38,7 +38,71 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '13.3.0';
+const APP_VERSION = '13.4.0';
+
+function applyFontScale(scale) {
+  const valid = scale === 'large' ? 'large' : 'normal';
+  try {
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.setAttribute('data-font-scale', valid);
+    }
+  } catch (e) {}
+  return valid;
+}
+
+const EX_SEARCH_ALIAS_MAP = {
+  '卧推': ['臥推', 'bench'],
+  '哑铃': ['啞鈴', 'db', 'dumbbell'],
+  '杠铃': ['槓鈴', 'bb', 'barbell'],
+  '绳索': ['滑輪', '纜繩', 'cable'],
+  '龙门架': ['滑輪', 'cable'],
+  '引体': ['引體', 'pullup', 'chinup'],
+  '划船': ['划船', 'row'],
+  '飞鸟': ['夾胸', '飛鳥', 'fly'],
+  '弯举': ['彎舉', 'curl'],
+  '侧平举': ['側平舉', 'lateral raise'],
+  '推举': ['推舉', '肩推', 'press', 'ohp'],
+  '臂屈伸': ['三頭', 'tricep', 'dip', 'extension'],
+  '深蹲': ['深蹲', 'squat'],
+  '硬拉': ['硬舉', 'deadlift', 'rdl'],
+  '卷腹': ['捲腹', 'crunch'],
+  '平板支撑': ['棒式', 'plank'],
+  '臀推': ['臀推', 'hip thrust'],
+  '高位下拉': ['滑輪下拉', 'lat pulldown'],
+  'rdl': ['羅馬尼亞', 'romanian'],
+  'ohp': ['肩推', 'overhead press', 'shoulder press'],
+  'bb': ['槓鈴', 'barbell'],
+  'db': ['啞鈴', 'dumbbell'],
+  'kb': ['壺鈴', 'kettlebell'],
+  'bw': ['徒手', 'bodyweight'],
+  'lat': ['背闊', '下拉', 'pulldown', 'pullover'],
+  'tri': ['三頭', 'tricep'],
+  'bi': ['二頭', 'bicep'],
+  'abs': ['腹', '核心', 'core', 'crunch', 'plank'],
+  'glute': ['臀', 'hip thrust', 'glute'],
+  'ham': ['腿後', '膕繩', 'hamstring', 'leg curl', 'rdl'],
+  'quad': ['股四頭', '深蹲', 'squat', 'leg press', 'leg extension'],
+  'calf': ['小腿', '提踵', 'calf'],
+  'pullup': ['引體向上', 'pull-up', 'pullup'],
+  'chinup': ['反手引體', 'chin-up', 'chinup'],
+  'pushdown': ['三頭下壓', 'pushdown'],
+  'pulldown': ['下拉', 'pulldown'],
+  'facepull': ['臉拉', 'face pull'],
+  'hipthrust': ['臀推', 'hip thrust']
+};
+
+function matchesExerciseQuery(ex, rawQuery) {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  if (!q) return true;
+  const hay = `${ex.name || ''} ${ex.en || ''} ${ex.id || ''} ${(ex.primaryMuscles || []).join(' ')} ${(ex.secondaryMuscles || []).join(' ')}`.toLowerCase();
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return tokens.every(tok => {
+    if (hay.includes(tok)) return true;
+    const alts = EX_SEARCH_ALIAS_MAP[tok];
+    if (alts && alts.some(a => hay.includes(a.toLowerCase()))) return true;
+    return false;
+  });
+}
 
 function getExerciseTempo(ex) {
   if (!ex || isCardioEx(ex)) return null;

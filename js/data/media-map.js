@@ -492,10 +492,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "bw_bench_dip": {
-    "src": "fe",
+    "src": "rp",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bench_Dips/0.jpg",
-      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bench_Dips/1.jpg"
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bench-dips-start.webp",
+      "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/bench-dips-peak.webp"
     ]
   },
   "bw_diamond_pushup": {

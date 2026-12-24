@@ -6,6 +6,7 @@
       overscroll-behavior-y: none;
       touch-action: manipulation;
     }
+    html[data-font-scale="large"] { font-size: 17.5px; }
     .grid > * { min-width: 0; }
     select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 
