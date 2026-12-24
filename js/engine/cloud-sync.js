@@ -216,9 +216,19 @@ async function pullFromGitHubGist(mode = 'merge') {
   if (!res.ok) throw new Error(`HTTP ${res.status} · 無法讀取 Gist`);
   const gist = await res.json();
   const fileObj = gist.files && (gist.files['growlab_backup.json'] || Object.values(gist.files)[0]);
-  if (!fileObj || !fileObj.content) throw new Error('Gist 內找不到 growlab_backup.json');
-  const encoded = 'FL7:' + btoa(unescape(encodeURIComponent(fileObj.content)));
-  const result = importSyncCode(encoded, mode);
+  if (!fileObj) throw new Error('Gist 內找不到 growlab_backup.json');
+  let rawText = '';
+  if (fileObj.truncated || !fileObj.content) {
+    if (!fileObj.raw_url) throw new Error('Gist 備份檔已截斷且缺少 raw_url');
+    // Secret Gist raw_url carries its own unguessable hash; do NOT send Authorization (avoids CORS preflight failure on gist.githubusercontent.com)
+    const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+    if (!rawRes.ok) throw new Error(`HTTP ${rawRes.status} · 無法下載完整 Gist 備份`);
+    rawText = await rawRes.text();
+  } else {
+    rawText = fileObj.content;
+  }
+  const rawData = JSON.parse(rawText);
+  const result = importSyncPayloadObject(rawData, mode);
   cfg.lastSyncAt = Date.now();
   saveGistConfig(cfg);
   return result;

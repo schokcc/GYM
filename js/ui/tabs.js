@@ -760,7 +760,11 @@ function handleJSONRestoreFile(f, inputEl = null) {
         let snapWarn = false;
         try {
           const prevRaw = localStorage.getItem(STORAGE_KEY);
-          if (prevRaw) localStorage.setItem('fitlogic_v7_pre_restore', prevRaw);
+          if (typeof savePreRestoreSnapshot === 'function') {
+            if (!savePreRestoreSnapshot(prevRaw, state.history)) snapWarn = true;
+          } else if (prevRaw) {
+            localStorage.setItem('fitlogic_v7_pre_restore', JSON.stringify({ at: Date.now(), raw: prevRaw }));
+          }
         } catch (_) {
           snapWarn = true;
         }
@@ -1675,9 +1679,12 @@ if (typeof window !== 'undefined') {
   });
 }
 
-// Initial boot (with automatic draft restoration, IndexedDB photo hydration, font scale & confirmed health link receiver)
-(() => {
+// Initial boot (with IndexedDB history hydration/migration, automatic draft restoration, photo hydration, font scale & confirmed health link receiver)
+(async () => {
   if (typeof applyFontScale === 'function') applyFontScale(state.fontScale || 'normal');
+  if (typeof hydrateAndMigrateHistoryFromIDB === 'function') {
+    try { await hydrateAndMigrateHistoryFromIDB(); } catch (_) {}
+  }
   const syncedHealth = typeof parseHealthShortcutURL === 'function' ? parseHealthShortcutURL() : null;
   const draft = loadWorkoutDraft();
   if (draft && state.queue.length === 0) {
