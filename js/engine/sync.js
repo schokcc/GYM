@@ -499,8 +499,9 @@ function deleteAllWorkoutHistory() {
 
 function buildStandardCSV() {
   const esc = (v) => {
-    const s = String(v ?? '');
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const header = ['date', 'workout_title', 'duration_min', 'exercise_name', 'exercise_en', 'machine_variant', 'set_index', 'set_type', 'weight', 'unit', 'reps_or_min', 'rep_unit', 'hr_zone', 'est_1rm_kg', 'notes'];
   const lines = [header.join(',')];
@@ -512,8 +513,8 @@ function buildStandardCSV() {
       const u = it.weightUnit || 'kg';
       const isCardio = isCardioEx(ex);
       (it.sets || []).forEach((s, idx) => {
-        const loadKg = getEffectiveSetLoadKg(ex, s);
-        const e1 = !isCardio && loadKg > 0 && s.unit !== '秒' && s.unit !== '分' ? calcEpley1RM(loadKg, s.reps) : '';
+        const loadKg = getEffectiveSetLoadKg(ex, s, it.weightUnit, log.date);
+        const e1 = !isCardio && loadKg > 0 && s.type !== 'W' && s.unit !== '秒' && s.unit !== '分' ? calcEpley1RM(loadKg, s.reps) : '';
         const hrZone = isCardio ? `Z${s.zone || ex?.defaultZone || 2}` : '';
         const typeStr = s.type === 'W' ? 'warmup' : s.type === 'D' ? 'dropset' : s.type === 'F' ? 'failure' : 'normal';
         lines.push([
@@ -713,8 +714,8 @@ function _openPhotoDB() {
         if (!db.objectStoreNames.contains(PHOTO_IDB_STORE)) db.createObjectStore(PHOTO_IDB_STORE);
       };
       req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-    } catch (_) { resolve(null); }
+      req.onerror = () => { _photoDbPromise = null; resolve(null); };
+    } catch (_) { _photoDbPromise = null; resolve(null); }
   });
   return _photoDbPromise;
 }
@@ -726,15 +727,24 @@ async function putPhotoToIDB(rawDataUrl) {
   _photoCache.set(key, safe);
   try {
     const db = await _openPhotoDB();
-    if (!db) return safe; // fallback cleanly if IDB unavailable
-    await new Promise((resolve) => {
-      const tx = db.transaction(PHOTO_IDB_STORE, 'readwrite');
-      tx.objectStore(PHOTO_IDB_STORE).put(safe, key);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
+    if (!db) { _photoCache.delete(key); return safe; }
+    const written = await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(PHOTO_IDB_STORE, 'readwrite');
+        tx.objectStore(PHOTO_IDB_STORE).put(safe, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (_) { resolve(false); }
     });
+    if (!written) {
+      _photoCache.delete(key);
+      if (typeof showToast === 'function') showToast('⚠️ 獨立相片庫寫入失敗，已改用內嵌模式保存縮圖', 'info');
+      return safe;
+    }
     return key;
   } catch (_) {
+    _photoCache.delete(key);
     return safe;
   }
 }
@@ -876,6 +886,7 @@ function exportSyncCode() {
     userProfile: state.userProfile || {},
     customJointCaps: state.customJointCaps || {},
     wakeLockEnabled: state.wakeLockEnabled !== false,
+    fontScale: state.fontScale === 'large' ? 'large' : 'normal',
     ownedProps: state.ownedProps || [], ownedPropsTouched: Boolean(state.ownedPropsTouched),
     lastBackupAt: state.lastBackupAt || 0, lastBackupCount: state.lastBackupCount || 0
   };
@@ -893,7 +904,9 @@ function importSyncCode(codeStr, mode = 'merge') {
   let mergedLogs = 0;
   if (mode === 'replace') {
     // Save pre-restore snapshot so user can always recover
-    try { const cur = localStorage.getItem(STORAGE_KEY); if (cur) localStorage.setItem('fitlogic_v7_pre_restore', cur); } catch (_) {}
+    try { const cur = localStorage.getItem(STORAGE_KEY); if (cur) localStorage.setItem('fitlogic_v7_pre_restore', cur); } catch (_) {
+      if (typeof showToast === 'function') showToast('⚠️ 空間不足，未能保存還原前快照', 'info');
+    }
     state.history = data.history;
     state.stretchLogs = data.stretchLogs;
     state.customExercises = data.customExercises;
@@ -913,6 +926,17 @@ function importSyncCode(codeStr, mode = 'merge') {
     if (typeof rawData.ownedPropsTouched === 'boolean') state.ownedPropsTouched = rawData.ownedPropsTouched;
     state.activeGym = typeof rawData.activeGym === 'string' ? rawData.activeGym : '';
     if (rawData.weeklySplit && typeof rawData.weeklySplit === 'object') state.weeklySplit = rawData.weeklySplit;
+    if (rawData.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(rawData.restAlertMode)) state.restAlertMode = rawData.restAlertMode;
+    if (typeof rawData.enableSetEffortTag === 'boolean') state.enableSetEffortTag = rawData.enableSetEffortTag;
+    if (rawData.volumeUnit === 'kg' || rawData.volumeUnit === 'lbs') state.volumeUnit = rawData.volumeUnit;
+    if (rawData.mesocycle && typeof rawData.mesocycle === 'object') state.mesocycle = rawData.mesocycle;
+    if (Array.isArray(rawData.injuryShields)) state.injuryShields = data.injuryShields;
+    if (rawData.theme && THEME_MAP[rawData.theme]) { state.theme = applyTheme(rawData.theme); }
+    if (rawData.trainingGoal && GOAL_MAP[rawData.trainingGoal]) state.trainingGoal = rawData.trainingGoal;
+    if (rawData.customGoal && typeof rawData.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...rawData.customGoal };
+    if (rawData.hrProfile && rawData.hrProfile.age) state.hrProfile = rawData.hrProfile;
+    if (typeof rawData.wakeLockEnabled === 'boolean') state.wakeLockEnabled = rawData.wakeLockEnabled;
+    if (rawData.fontScale === 'large' || rawData.fontScale === 'normal') state.fontScale = typeof applyFontScale === 'function' ? applyFontScale(rawData.fontScale) : rawData.fontScale;
     mergedLogs = state.history.length;
   } else {
     // Strict ID-based dedup (never eats two workouts on the same day!)
@@ -928,15 +952,27 @@ function importSyncCode(codeStr, mode = 'merge') {
       if (!stKeys.has(k)) { state.stretchLogs.push(s); stKeys.add(k); }
     });
     state.stretchLogs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-    const cIds = new Set(state.customExercises.map(c => c.id));
-    data.customExercises.forEach(c => { if (!cIds.has(c.id)) state.customExercises.push(c); });
+    const cMap = new Map(state.customExercises.map((c, idx) => [c.id, idx]));
+    data.customExercises.forEach(c => {
+      if (!c || !c.id) return;
+      if (cMap.has(c.id)) state.customExercises[cMap.get(c.id)] = { ...state.customExercises[cMap.get(c.id)], ...c };
+      else { cMap.set(c.id, state.customExercises.length); state.customExercises.push(c); }
+    });
     if (!Array.isArray(state.customTemplates)) state.customTemplates = [];
-    const ctIds = new Set(state.customTemplates.map(t => t.id));
-    data.customTemplates.forEach(t => { if (t && t.id && !ctIds.has(t.id)) { state.customTemplates.push(t); ctIds.add(t.id); } });
+    const ctMap = new Map(state.customTemplates.map((t, idx) => [t.id, idx]));
+    data.customTemplates.forEach(t => {
+      if (!t || !t.id) return;
+      if (ctMap.has(t.id)) state.customTemplates[ctMap.get(t.id)] = { ...state.customTemplates[ctMap.get(t.id)], ...t };
+      else { ctMap.set(t.id, state.customTemplates.length); state.customTemplates.push(t); }
+    });
     Object.entries(data.machineProfiles).forEach(([exId, arr]) => {
       if (!state.machineProfiles[exId]) state.machineProfiles[exId] = [];
-      const vIds = new Set(state.machineProfiles[exId].map(v => v.id));
-      arr.forEach(v => { if (!vIds.has(v.id)) state.machineProfiles[exId].push(v); });
+      const vMap = new Map(state.machineProfiles[exId].map((v, idx) => [v.id, idx]));
+      arr.forEach(v => {
+        if (!v || !v.id) return;
+        if (vMap.has(v.id)) state.machineProfiles[exId][vMap.get(v.id)] = { ...state.machineProfiles[exId][vMap.get(v.id)], ...v };
+        else { vMap.set(v.id, state.machineProfiles[exId].length); state.machineProfiles[exId].push(v); }
+      });
     });
     const bwByDate = new Map(state.bodyweightLogs.map(b => [b.date, b]));
     data.bodyweightLogs.forEach(b => {
@@ -958,8 +994,7 @@ function importSyncCode(codeStr, mode = 'merge') {
     state.healthLogs.sort((a, b) => String(a.date).localeCompare(String(b.date)));
     state.exerciseNotes = { ...state.exerciseNotes, ...data.exerciseNotes };
     state.lastVariantByEx = { ...state.lastVariantByEx, ...data.lastVariantByEx };
-    if (typeof rawData.activeGym === 'string' && rawData.activeGym) state.activeGym = rawData.activeGym;
-    if (rawData.weeklySplit && typeof rawData.weeklySplit === 'object') state.weeklySplit = rawData.weeklySplit;
+    if (!state.activeGym && typeof rawData.activeGym === 'string' && rawData.activeGym) state.activeGym = rawData.activeGym;
     state.favorites = Array.from(new Set([...state.favorites, ...data.favorites]));
     state.exerciseUnits = { ...state.exerciseUnits, ...data.exerciseUnits };
     state.repRanges = { ...state.repRanges, ...data.repRanges };
@@ -970,18 +1005,8 @@ function importSyncCode(codeStr, mode = 'merge') {
     state.unilateralModeByEx = { ...(state.unilateralModeByEx || {}), ...data.unilateralModeByEx };
     state.ownedProps = Array.from(new Set([...(state.ownedProps || []), ...data.ownedProps]));
   }
-  if (rawData.restAlertMode && ['both', 'vibrate', 'sound', 'silent'].includes(rawData.restAlertMode)) state.restAlertMode = rawData.restAlertMode;
-  if (typeof rawData.enableSetEffortTag === 'boolean') state.enableSetEffortTag = rawData.enableSetEffortTag;
-  if (rawData.volumeUnit === 'kg' || rawData.volumeUnit === 'lbs') state.volumeUnit = rawData.volumeUnit;
-  if (rawData.mesocycle && typeof rawData.mesocycle === 'object') state.mesocycle = rawData.mesocycle;
-  if (Array.isArray(rawData.injuryShields)) state.injuryShields = data.injuryShields;
-  if (rawData.theme && THEME_MAP[rawData.theme]) { state.theme = applyTheme(rawData.theme); }
-  if (rawData.trainingGoal && GOAL_MAP[rawData.trainingGoal]) state.trainingGoal = rawData.trainingGoal;
-  if (rawData.customGoal && typeof rawData.customGoal === 'object') state.customGoal = { ...DEFAULT_CUSTOM_GOAL, ...rawData.customGoal };
-  if (rawData.hrProfile && rawData.hrProfile.age) state.hrProfile = rawData.hrProfile;
   if (Object.keys(data.userProfile).length) state.userProfile = { ...(state.userProfile || {}), ...data.userProfile };
   if (Object.keys(data.customJointCaps).length) state.customJointCaps = { ...(state.customJointCaps || {}), ...data.customJointCaps };
-  if (typeof rawData.wakeLockEnabled === 'boolean') state.wakeLockEnabled = rawData.wakeLockEnabled;
   if (state.activeGym && getGymPreset(state.activeGym)) seedGymPresetProfiles(state.activeGym, true);
   syncExerciseRegistry();
   repairLegacyHevyData();
@@ -1657,13 +1682,14 @@ function computeAllPRs() {
   state.history.forEach(log => {
     (log.items || []).forEach(it => {
       const ex = EX_MAP[it.id];
-      if (isCardioEx(ex)) return;
+      if (isCardioEx(ex) || it.weightUnit === 'pin') return;
       const key = it.variantId ? `${it.id}__${it.variantId}` : it.id;
       const unit = it.weightUnit || getPreferredUnit(it.id, it.variantId);
       const vObj = getVariantObj(it.id, it.variantId);
       const displayName = (ex?.name || it.customName || it.id) + (vObj ? ` (${vObj.brand})` : '');
       (it.sets || []).forEach(s => {
-        const loadKg = getEffectiveSetLoadKg(ex, s);
+        if (s.type === 'W') return;
+        const loadKg = getEffectiveSetLoadKg(ex, s, it.weightUnit, log.date);
         if (!loadKg || loadKg <= 0 || s.unit === '秒' || s.unit === '分') return;
         const e1rm = calcEpley1RM(loadKg, s.reps);
         if (!prs[key] || e1rm > prs[key].est1RM) {
@@ -1690,7 +1716,7 @@ function computeMuscleSets(logs, includeSecondary = !(typeof state !== 'undefine
       const m = ex ? ex.muscle : (it.customMuscle || null);
       if (!m || sets[m] === undefined) return;
       const setsArr = Array.isArray(it.sets) ? it.sets : [];
-      const workSets = countEffectiveSets(setsArr) || setsArr.length;
+      const workSets = countEffectiveSets(setsArr);
       sets[m] += setsArr.length;
       directSets[m] += workSets;
       effectiveSets[m] += workSets;
@@ -1705,10 +1731,13 @@ function computeMuscleSets(logs, includeSecondary = !(typeof state !== 'undefine
         contrib: workSets,
         isDirect: true
       });
-      setsArr.forEach(s => {
-        const loadKg = getEffectiveSetLoadKg(ex, s);
-        volume[m] += (s.reps || 0) * (loadKg > 0 ? loadKg : 10);
-      });
+      if (it.weightUnit !== 'pin') {
+        setsArr.forEach(s => {
+          if (s.type === 'W' || s.unit === '秒' || s.unit === '分') return;
+          const loadKg = getEffectiveSetLoadKg(ex, s, it.weightUnit, log.date);
+          if (loadKg > 0) volume[m] += (Number(s.reps) || 0) * loadKg;
+        });
+      }
       if (ex) (ex.secondary || []).forEach(sec => {
         if (sets[sec] === undefined) return;
         const secAll = Math.round(setsArr.length * 0.35 * 10) / 10;

@@ -440,8 +440,8 @@ function toggleSetDone(qIdx, sIdx) {
     else if (!state.workoutStartTs && state.sessionDate === formatDateISO(new Date())) state.workoutStartTs = Date.now();
     // 1) Live PR Breakthrough Detection
     let hitLivePR = false;
-    if (ex && !isCardioEx(ex) && item.unit !== '秒' && isEffectiveSet(s)) {
-      const loadKg = getEffectiveSetLoadKg(ex, s);
+    if (ex && !isCardioEx(ex) && item.unit !== '秒' && item.weightUnit !== 'pin' && isEffectiveSet(s)) {
+      const loadKg = getEffectiveSetLoadKg(ex, s, item.weightUnit);
       if (loadKg > 0 && (Number(s.reps) || 0) > 0) {
         const e1rm = calcEpley1RM(loadKg, s.reps);
         const histStats = getExerciseHistoryStats(ex.id, item.variantId);
@@ -562,8 +562,33 @@ function toggleFavorite(exId) {
   savePersisted(); render();
 }
 
-function loadTemplate(tplId) {
+function confirmQueueOverwriteIfNeeded(onConfirm) {
+  const doneCnt = (state.queue || []).reduce((s, q) => s + (q.sets || []).filter(x => x.done).length, 0);
+  if (doneCnt === 0) { onConfirm(); return; }
+  openModal(`
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 shadow-2xl fade-in space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#d97706]">QUEUE OVERWRITE GUARD</div>
+          <h3 class="text-base font-bold mt-0.5">覆蓋目前進行中的課表？</h3>
+        </div>
+        <button id="qov-close" type="button" aria-label="關閉" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">${ic('x', 'w-4 h-4')}</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">目前課表已有 <strong class="font-mono text-[var(--foreground)]">${doneCnt}</strong> 組標記為已完成。載入新課表將會清空現有進度，確定要覆蓋嗎？</p>
+      <div class="flex justify-end gap-2">
+        <button id="qov-cancel" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">取消保留現有</button>
+        <button id="qov-confirm" type="button" class="px-4 py-2 rounded-xl text-white text-xs font-semibold" style="background:#e11d48">確定覆蓋載入</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('qov-close').onclick = closeModal;
+  document.getElementById('qov-cancel').onclick = closeModal;
+  document.getElementById('qov-confirm').onclick = () => { closeModal(); onConfirm(); };
+}
+
+function loadTemplate(tplId, skipOverwriteGuard = false) {
   const tpl = WORKOUT_TEMPLATES.find(t => t.id === tplId); if (!tpl) return;
+  if (!skipOverwriteGuard) { confirmQueueOverwriteIfNeeded(() => loadTemplate(tplId, true)); return; }
   if (tpl.goal && GOAL_MAP[tpl.goal]) setTrainingGoal(tpl.goal);
   const gymName = state.activeGym || '';
   if (gymName && getGymPreset(gymName)) seedGymPresetProfiles(gymName, true);
@@ -581,7 +606,7 @@ function loadTemplate(tplId) {
   render();
 }
 
-function loadTodaySplitWorkout() {
+function loadTodaySplitWorkout(skipOverwriteGuard = false) {
   const today = getTodaySplitInfo();
   if (today.dayCode === 'rest' || today.dayCode === 'stretch') {
     state.tab = 'stretch';
@@ -589,6 +614,7 @@ function loadTodaySplitWorkout() {
     render();
     return;
   }
+  if (!skipOverwriteGuard) { confirmQueueOverwriteIfNeeded(() => loadTodaySplitWorkout(true)); return; }
   const gymName = state.activeGym || '';
   if (gymName && getGymPreset(gymName)) seedGymPresetProfiles(gymName, true);
   const prevMatch = state.history.find(h => {
@@ -627,7 +653,7 @@ function loadTodaySplitWorkout() {
     }
   }
   if (today.meta.tplId) {
-    loadTemplate(today.meta.tplId);
+    loadTemplate(today.meta.tplId, true);
   }
 }
 
@@ -809,10 +835,13 @@ function finishWorkout(postMode = null) {
 
   const cardioSumMin = items.reduce((sum, it) => isCardioEx(EX_MAP[it.id]) ? sum + it.sets.reduce((s2, x) => s2 + (Number(x.reps) || 0), 0) : sum, 0);
   const strengthSetsCnt = items.reduce((sum, it) => !isCardioEx(EX_MAP[it.id]) ? sum + countEffectiveSets(it.sets) : sum, 0);
-  const estDur = Math.max(5, Math.round(cardioSumMin + strengthSetsCnt * 2.5));
+  const estDur = Math.max(1, Math.round(cardioSumMin + strengthSetsCnt * 2.5));
+  const liveElapsedSec = state.workoutStartTs && !state.workoutPaused
+    ? Math.max(state.workoutElapsedSec || 0, Math.floor((Date.now() - state.workoutStartTs) / 1000))
+    : (state.workoutElapsedSec || 0);
   const durMin = isBackfill
-    ? Math.max(5, parseInt(state.sessionDurationOverride || String(estDur), 10) || estDur)
-    : (state.workoutElapsedSec > 120 ? Math.round(state.workoutElapsedSec / 60) : estDur);
+    ? Math.max(1, parseInt(state.sessionDurationOverride || String(estDur), 10) || estDur)
+    : (liveElapsedSec > 0 ? Math.max(1, Math.round(liveElapsedSec / 60)) : estDur);
 
   const completedAt = isBackfill ? parseLocalISO(targetDate).getTime() : Date.now();
   const logSummary = summarizeLogItems(items);
@@ -1131,7 +1160,7 @@ function getExerciseSessionSeries(exId, variantId = null, limit = 12) {
     for (const it of matches) {
       for (const s of (it.sets || [])) {
         if (!isEffectiveSet(s)) continue;
-        const w = getEffectiveSetLoadKg(ex, s);
+        const w = getEffectiveSetLoadKg(ex, s, it.weightUnit, log.date);
         const r = Number(s.reps) || 0;
         if (w > 0 && r > 0) {
           topW = Math.max(topW, Number(s.weight) || w);
@@ -1944,7 +1973,12 @@ function openEditHistoryModal(logId) {
       });
       document.querySelectorAll('[data-eh-w]').forEach(el => {
         const [i, s] = el.dataset.ehW.split(':').map(Number);
-        if (draft.items[i]?.sets?.[s]) draft.items[i].sets[s].weight = Math.max(0, Number(el.value) || 0);
+        if (draft.items[i]?.sets?.[s]) {
+          const ex = EX_MAP[draft.items[i].id];
+          const allowNeg = isBodyweightLoadEx(ex);
+          const v = Number(el.value) || 0;
+          draft.items[i].sets[s].weight = allowNeg ? v : Math.max(0, v);
+        }
       });
       document.querySelectorAll('[data-eh-r]').forEach(el => {
         const [i, s] = el.dataset.ehR.split(':').map(Number);
@@ -1992,6 +2026,13 @@ function openEditHistoryModal(logId) {
     document.getElementById('eh-save').onclick = () => {
       syncFields();
       draft.items = draft.items.filter(it => (it.sets || []).length > 0);
+      if (draft.items.length === 0) {
+        showToast('至少需保留 1 個動作與 1 組紀錄（如需移除請使用刪除紀錄按鈕）', 'error');
+        return;
+      }
+      if (draft.date && draft.date !== orig.date) {
+        draft.completedAt = parseLocalISO(draft.date).getTime();
+      }
       let totalSets = 0, effectiveSets = 0, totalVolume = 0, cardioMins = 0;
       const mSet = new Set();
       draft.items.forEach(it => {
@@ -2003,8 +2044,10 @@ function openEditHistoryModal(logId) {
           if (isC) { cardioMins += Number(s.reps) || 0; }
           else {
             if (isEffectiveSet(s)) effectiveSets++;
-            const load = getEffectiveSetLoadKg(ex || { equipment: 'dumbbell' }, s);
-            if (load > 0 && (Number(s.reps) || 0) > 0 && s.type !== 'W') totalVolume += load * (Number(s.reps) || 0);
+            if (it.weightUnit !== 'pin' && s.type !== 'W') {
+              const load = getEffectiveSetLoadKg(ex || { equipment: 'dumbbell' }, s, it.weightUnit, draft.date);
+              if (load > 0 && (Number(s.reps) || 0) > 0 && s.unit !== '秒' && s.unit !== '分') totalVolume += load * (Number(s.reps) || 0);
+            }
           }
         });
       });
@@ -2272,14 +2315,15 @@ function openHevyImportModal() {
     if (confirmBtn && parsedPreview) {
       confirmBtn.onclick = () => {
         registerUnmatchedHevyExercises(parsedPreview.logs);
-        const existingKeys = new Set(state.history.map(h => `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}`));
+        const makeHevyKey = (h) => `${h.date}|${h.totalSets}|${h.totalVolume}|${h.cardioMins || 0}|${(h.items || []).map(x => x.id).sort().join(',')}`;
+        const existingKeys = new Set(state.history.map(makeHevyKey));
         let added = 0, skipped = 0;
         parsedPreview.logs.forEach(l => {
-          const k = `${l.date}|${l.totalSets}|${l.totalVolume}|${l.cardioMins || 0}`;
+          const k = makeHevyKey(l);
           if (existingKeys.has(k)) { skipped++; return; }
           state.history.push(l); existingKeys.add(k); added++;
         });
-        savePersisted(); closeModal(); state.tab = 'summary';
+        savePersisted(); closeModal(); state.tab = 'coach';
         showToast(`已成功導入 ${added} 筆 Hevy 紀錄${skipped ? `（略過 ${skipped} 筆重複）` : ''}`, 'success'); render();
       };
     }
@@ -2383,7 +2427,13 @@ function openPostWorkoutStretchModal(log, newPRs = [], initialMode = 'full') {
     };
     document.getElementById('pw-start-timer').onclick = () => openGuidedStretchPlayer({
       title: '練後專屬拉筋', minutes: totalMins, steps: routine.map(r => ({ id: r.stretch.id, sec: r.sec })),
-      onComplete: () => { log.stretched = true; log.stretchMins = totalMins; state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: log.date, title: '練後專屬拉筋', minutes: totalMins }); savePersisted(); state.tab = 'coach'; state._resetScroll = true; showToast('練後拉筋全部完成', 'success'); render(); }
+      onComplete: (actualMins) => {
+        const mins = Math.max(1, Number(actualMins) || 1);
+        log.stretched = true; log.stretchMins = mins;
+        state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: log.date, title: '練後專屬拉筋', minutes: mins });
+        savePersisted(); state.tab = 'coach'; state._resetScroll = true;
+        showToast(`練後拉筋完成（實計 ${mins} 分鐘）`, 'success'); render();
+      }
     });
     document.querySelectorAll('[data-pw-prop]').forEach(b => b.onclick = () => {
       activeProps = toggleOwnedProp(b.dataset.pwProp);
@@ -2442,6 +2492,7 @@ function openGuidedStretchPlayer(plan) {
   const totalMoves = phases[phases.length - 1].move;
   const actualPlanMins = Math.max(1, Math.round(phases.reduce((s, p) => s + p.sec, 0) / 60));
   let phaseIdx = 0, remaining = phases[0].sec, running = true, elapsedInStep = 0;
+  let totalActualStretchSec = 0;
   let switchPrepSec = 0; // 5-sec side-switch preparation countdown before Right side
   let animCtrl = null;
   requestWakeLock();
@@ -2581,6 +2632,7 @@ function openGuidedStretchPlayer(plan) {
       }
       remaining--;
       elapsedInStep++;
+      totalActualStretchSec++;
       if (remaining > 0 && remaining <= 3) playCountdownBeep(false);
       if (remaining <= 0) { playCountdownBeep(true); advancePhase(); return; }
       paintLive();
@@ -2603,8 +2655,19 @@ function openGuidedStretchPlayer(plan) {
       renderPlayer();
     } else {
       playBeep(880, 200); setTimeout(() => playBeep(1174, 280), 200); closeModal();
-      if (plan.onComplete) plan.onComplete();
-      else { state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: formatDateISO(new Date()), title: plan.title, minutes: plan.minutes || actualPlanMins }); savePersisted(); showToast(`已完成「${plan.title}」`, 'success'); render(); }
+      if (totalActualStretchSec < 15) {
+        showToast('拉筋已略過（實際停留不足 15 秒），未計入恢復時長', 'info');
+        render();
+        return;
+      }
+      const actualMins = Math.max(1, Math.round(totalActualStretchSec / 60));
+      if (plan.onComplete) plan.onComplete(actualMins);
+      else {
+        state.stretchLogs.unshift({ id: 'sl_' + Date.now(), date: formatDateISO(new Date()), title: plan.title, minutes: actualMins });
+        savePersisted();
+        showToast(`已完成「${plan.title}」（實計 ${actualMins} 分鐘）`, 'success');
+        render();
+      }
     }
   }
   renderPlayer();
@@ -2842,14 +2905,17 @@ function openIntervalTimerModal(presetKey = 'tabata') {
   const init = INTERVAL_PRESETS[presetKey] || INTERVAL_PRESETS.tabata;
   let cfg = { work: init.work, rest: init.rest, rounds: init.rounds, zone: init.zone, name: init.name };
   let phase = 'ready'; // ready | work | rest | done
-  let curRound = 1, remain = 5, running = false;
+  let curRound = 1, remain = 5, running = false, totalElapsedSec = 0;
 
   const paint = () => {
     const phaseMeta = phase === 'work' ? { label: '全力輸出 (WORK)', col: '#e11d48', bg: 'rgba(225,29,72,0.12)' }
       : phase === 'rest' ? { label: '恢復換氣 (REST)', col: '#059669', bg: 'rgba(5,150,105,0.12)' }
       : phase === 'done' ? { label: '間歇完成！', col: '#0284c7', bg: 'rgba(2,132,199,0.12)' }
       : { label: '預備起跑 (READY)', col: '#d97706', bg: 'rgba(217,119,6,0.12)' };
-    const totalMins = Math.max(1, Math.round(((cfg.work + cfg.rest) * cfg.rounds) / 60));
+    const totalSecPlan = cfg.work * cfg.rounds + cfg.rest * Math.max(0, cfg.rounds - 1);
+    const totalMins = Math.max(1, Math.round(totalSecPlan / 60));
+    const canLog = phase !== 'ready' || totalElapsedSec > 0;
+    const logMins = totalElapsedSec > 0 ? Math.max(1, Math.round(totalElapsedSec / 60)) : totalMins;
 
     openModal(`
       <div class="w-full max-w-md rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden fade-in max-h-[92vh] overflow-y-auto">
@@ -2892,7 +2958,7 @@ function openIntervalTimerModal(presetKey = 'tabata') {
             <button id="iv-reset" class="btn-ghost px-3.5 py-2.5 rounded-xl text-xs font-semibold">重置</button>
           </div>
 
-          <button id="iv-log-done" class="w-full py-2 rounded-xl border border-[#06b6d4] text-[#0891b2] text-xs font-bold flex items-center justify-center gap-1.5" style="background:color-mix(in srgb, #06b6d4 10%, var(--card))">${ic('check', 'w-3.5 h-3.5')}將本次 ${totalMins} 分鐘間歇 (Z${cfg.zone}) 記進今日日誌</button>
+          <button id="iv-log-done" ${!canLog ? 'disabled' : ''} class="w-full py-2 rounded-xl border border-[#06b6d4] text-[#0891b2] text-xs font-bold flex items-center justify-center gap-1.5 ${!canLog ? 'opacity-50' : ''}" style="background:color-mix(in srgb, #06b6d4 10%, var(--card))">${ic('check', 'w-3.5 h-3.5')}${canLog ? `將實計 ${logMins} 分鐘間歇 (Z${cfg.zone}) 記進今日日誌` : '請先按「開始計時」再記錄本次間歇'}</button>
         </div>
       </div>
     `);
@@ -2902,23 +2968,26 @@ function openIntervalTimerModal(presetKey = 'tabata') {
       stopModalTimers();
       const p = INTERVAL_PRESETS[b.dataset.ivPreset];
       cfg = { work: p.work, rest: p.rest, rounds: p.rounds, zone: p.zone, name: p.name };
-      phase = 'ready'; curRound = 1; remain = 5; running = false;
+      phase = 'ready'; curRound = 1; remain = 5; running = false; totalElapsedSec = 0;
       paint();
     });
     const syncInputs = () => {
-      cfg.work = Math.max(5, Math.min(600, parseInt(document.getElementById('iv-work').value, 10) || 20));
-      cfg.rest = Math.max(0, Math.min(300, parseInt(document.getElementById('iv-rest').value, 10) || 10));
-      cfg.rounds = Math.max(1, Math.min(30, parseInt(document.getElementById('iv-rounds').value, 10) || 8));
+      const wVal = parseInt(document.getElementById('iv-work').value, 10);
+      const rVal = parseInt(document.getElementById('iv-rest').value, 10);
+      const rdVal = parseInt(document.getElementById('iv-rounds').value, 10);
+      cfg.work = Math.max(5, Math.min(600, Number.isFinite(wVal) ? wVal : 20));
+      cfg.rest = Math.max(0, Math.min(300, Number.isFinite(rVal) ? rVal : 10));
+      cfg.rounds = Math.max(1, Math.min(30, Number.isFinite(rdVal) ? rdVal : 8));
       cfg.name = '自訂間歇';
     };
     ['iv-work', 'iv-rest', 'iv-rounds'].forEach(id => {
-      document.getElementById(id).onchange = () => { if (!running) { syncInputs(); phase = 'ready'; curRound = 1; remain = 5; paint(); } };
+      document.getElementById(id).onchange = () => { if (!running) { syncInputs(); phase = 'ready'; curRound = 1; remain = 5; totalElapsedSec = 0; paint(); } };
     });
     document.getElementById('iv-reset').onclick = () => {
-      stopModalTimers(); phase = 'ready'; curRound = 1; remain = 5; running = false; paint();
+      stopModalTimers(); phase = 'ready'; curRound = 1; remain = 5; running = false; totalElapsedSec = 0; paint();
     };
     document.getElementById('iv-toggle').onclick = () => {
-      if (phase === 'done') { phase = 'ready'; curRound = 1; remain = 5; }
+      if (phase === 'done') { phase = 'ready'; curRound = 1; remain = 5; totalElapsedSec = 0; }
       running = !running;
       if (running) {
         syncInputs();
@@ -2926,6 +2995,7 @@ function openIntervalTimerModal(presetKey = 'tabata') {
         paint();
         state.timerInterval = setInterval(() => {
           remain--;
+          if (phase === 'work' || phase === 'rest') totalElapsedSec++;
           if (remain > 0 && remain <= 3) playBeep(523, 90);
           if (remain <= 0) {
             if (phase === 'ready') {
@@ -2950,8 +3020,12 @@ function openIntervalTimerModal(presetKey = 'tabata') {
       }
     };
     document.getElementById('iv-log-done').onclick = () => {
+      if (phase === 'ready' && totalElapsedSec === 0) {
+        showToast('請先開始計時再記錄本次間歇', 'error');
+        return;
+      }
       stopModalTimers();
-      const totMin = Math.max(1, Math.round(((cfg.work + cfg.rest) * cfg.rounds) / 60));
+      const totMin = totalElapsedSec > 0 ? Math.max(1, Math.round(totalElapsedSec / 60)) : totalMins;
       const exId = cfg.name.includes('挪威') ? 'cardio_treadmill_run' : 'cardio_burpee';
       const ex = EX_MAP[exId] || EX_MAP['cardio_burpee'];
       const entry = {
@@ -3107,7 +3181,7 @@ function openExQuickHistoryModal(exId, variantId = null) {
       let best1RM = 0;
       (it.sets || []).forEach(s => {
         if (!isEffectiveSet(s)) return;
-        const w = getEffectiveSetLoadKg(ex, s);
+        const w = getEffectiveSetLoadKg(ex, s, it.weightUnit, log.date);
         if (w > 0 && Number(s.reps) > 0) best1RM = Math.max(best1RM, calcEpley1RM(w, Number(s.reps)));
       });
       rows.push({ date: log.date, gym: log.gym || '', note: log.note || '', variantLabel: it.variantLabel || '', unit: it.weightUnit || 'kg', sets: it.sets || [], best1RM });
@@ -3205,10 +3279,16 @@ function openSetTimerModal(qIdx, sIdx) {
             <button id="st-toggle" class="px-5 py-2.5 rounded-xl text-white text-sm font-bold shadow-sm" style="background:var(--accent)">${running ? '暫停' : (elapsed > 0 || phase !== 'left' ? '繼續' : '開始計時')}</button>
             <button id="st-reset" class="btn-ghost px-3.5 py-2.5 rounded-xl text-xs font-semibold">歸零</button>
           </div>
-          <button id="st-apply" class="w-full py-2.5 rounded-xl text-white text-xs font-bold" style="background:#059669">寫入 ${Math.max(1, mode === 'up' ? (elapsed || targetSec) : targetSec)} 秒並完成此組</button>
+          <button id="st-apply" class="w-full py-2.5 rounded-xl text-white text-xs font-bold" style="background:#059669">寫入 ${Math.max(1, mode === 'up' ? (elapsed || targetSec) : (phase === 'done' ? targetSec : (elapsed > 0 ? Math.min(targetSec, elapsed) : targetSec)))} 秒並完成此組</button>
         </div>
       </div>
     `);
+    const getAppliedSec = () => {
+      if (mode === 'up') return Math.max(1, elapsed > 0 ? elapsed : targetSec);
+      if (phase === 'done') return targetSec;
+      if (bilateralSwitch && phase === 'right') return Math.max(1, Math.min(targetSec, elapsed || targetSec));
+      return Math.max(1, elapsed > 0 ? Math.min(targetSec, elapsed) : targetSec);
+    };
     const stopTick = () => { if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; } };
     const startTick = () => {
       stopTick();
@@ -3219,10 +3299,8 @@ function openSetTimerModal(qIdx, sIdx) {
         const cur = mode === 'up' ? elapsed : Math.max(0, curTarget - elapsed);
         const el = document.getElementById('st-readout');
         if (el) el.textContent = formatMMSS(cur);
-        if (mode === 'up') {
-          const ap = document.getElementById('st-apply');
-          if (ap) ap.textContent = `寫入 ${Math.max(1, elapsed)} 秒並完成此組`;
-        }
+        const ap = document.getElementById('st-apply');
+        if (ap) ap.textContent = `寫入 ${getAppliedSec()} 秒並完成此組`;
         if (mode === 'down' && cur <= 0) {
           if (bilateralSwitch && phase === 'left') {
             phase = 'prep';
@@ -3243,7 +3321,7 @@ function openSetTimerModal(qIdx, sIdx) {
           } else {
             stopTick();
             running = false;
-            phase = bilateralSwitch ? 'done' : 'left';
+            phase = 'done';
             triggerRestAlert(true);
             showToast(bilateralSwitch ? '左右雙側靜態目標皆已完成！' : '目標秒數達成！', 'success');
             paint();
@@ -3266,7 +3344,7 @@ function openSetTimerModal(qIdx, sIdx) {
     };
     document.getElementById('st-apply').onclick = () => {
       stopTick();
-      const val = Math.max(1, mode === 'up' ? (elapsed > 0 ? elapsed : targetSec) : targetSec);
+      const val = getAppliedSec();
       s.reps = val;
       if (!s.done) toggleSetDone(qIdx, sIdx);
       else { saveWorkoutDraft(); render(); }
@@ -4103,7 +4181,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
       const targetZones = activeSubObj?.zones || null;
       const synMatchedIds = new Set();
 
-      const list = EXERCISES.filter(ex => {
+      const filteredAll = EXERCISES.filter(ex => {
         if (activeGymName && !qLow && !isExerciseAvailableAtGym(ex, activeGymName)) return false;
         if (pEquip !== 'all' && ex.equipment !== pEquip) return false;
         if (pMuscle === 'fav') {
@@ -4142,7 +4220,9 @@ function openExercisePickerModal(initialSub = 'exercises') {
           }
         }
         return true;
-      }).slice(0, 64);
+      });
+      const totalMatched = filteredAll.length;
+      const list = filteredAll.slice(0, 64);
 
       bodyHTML = `
         <div class="px-3 py-2 border-b border-[var(--border)] space-y-1.5 shrink-0 bg-[var(--card)]">
@@ -4214,6 +4294,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
                     </div>`;
                 }).join('')}
               </div>
+              ${totalMatched > 64 ? `<div class="mt-2 p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-center text-[11px] text-[var(--muted-foreground)]">僅顯示前 64 項（共 <strong class="font-mono">${totalMatched}</strong> 項），請輸入關鍵字或篩選左側肌群／器材縮小範圍。</div>` : ''}
             ` : `<div class="p-8 text-center text-xs text-[var(--muted-foreground)]">找不到符合條件的動作，請切換器材、子肌群或開啟「含協同」。</div>`}
           </div>
         </div>
@@ -4235,7 +4316,7 @@ function openExercisePickerModal(initialSub = 'exercises') {
                   <div class="p-3 rounded-xl bg-[var(--background)] border border-[#d97706]/40 flex flex-col justify-between gap-2">
                     <div>
                       <div class="text-xs font-bold">${escapeHtml(ct.name)}</div>
-                      <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 line-clamp-2">${(ct.ids || []).map(id => EX_MAP[id]?.name || id).join(' · ')}</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 line-clamp-2">${(ct.ids || []).map(id => escapeHtml(EX_MAP[id]?.name || id)).join(' · ')}</div>
                     </div>
                     <button type="button" data-pk-load-custom="${ct.id}" class="w-full py-2 rounded-lg text-white text-xs font-bold" style="background:#d97706">載入課表</button>
                   </div>

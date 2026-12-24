@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '13.5.0';
+const APP_VERSION = '13.6.0';
 
 function applyFontScale(scale) {
   const valid = scale === 'large' ? 'large' : 'normal';
@@ -296,14 +296,25 @@ function getLatestBodyweightKg() {
   return Number(sorted[0].weightKg) || 0;
 }
 
-function getEffectiveSetLoadKg(ex, setObj, weightUnit = null) {
+function getBodyweightKgForDate(dateISO) {
+  if (!dateISO || typeof state === 'undefined' || !Array.isArray(state.bodyweightLogs) || state.bodyweightLogs.length === 0) {
+    return getLatestBodyweightKg();
+  }
+  const onOrBefore = state.bodyweightLogs
+    .filter(b => b && b.date && b.date <= dateISO && Number(b.weightKg) > 0)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  if (onOrBefore.length > 0) return Number(onOrBefore[0].weightKg) || 0;
+  return getLatestBodyweightKg();
+}
+
+function getEffectiveSetLoadKg(ex, setObj, weightUnit = null, bwDateISO = null) {
   if (isCardioEx(ex)) return 0;
   const effUnit = weightUnit || setObj?.weightUnit || null;
   if (effUnit === 'pin') return 0; // Pin-stack slots (格) are machine-specific and never pollute kg tonnage / 1RM
   const w = Number(setObj?.weight) || 0;
   if (setObj?.unit === '秒' || setObj?.unit === '分' || ex?.unit === '秒' || ex?.unit === '分') return 0;
   if (isBodyweightLoadEx(ex)) {
-    const bw = getLatestBodyweightKg();
+    const bw = bwDateISO ? getBodyweightKgForDate(bwDateISO) : getLatestBodyweightKg();
     if (bw > 0) {
       const bwFactor = ['bw_prone_ytw'].includes(ex.id) ? 0.15
         : ['bw_tibialis_raise'].includes(ex.id) ? 0.25
@@ -730,10 +741,16 @@ function getExerciseHistoryStats(exId, variantId = null) {
   const ex = EX_MAP[exId];
   const matchingLogs = [], allExLogs = [];
   state.history.forEach(log => {
-    const found = (log.items || []).find(it => it.id === exId && (!variantId || it.variantId === variantId));
-    if (found && Array.isArray(found.sets) && found.sets.length) matchingLogs.push({ date: log.date, item: found });
-    const foundAny = (log.items || []).find(it => it.id === exId);
-    if (foundAny && Array.isArray(foundAny.sets) && foundAny.sets.length) allExLogs.push({ date: log.date, item: foundAny });
+    const matched = (log.items || []).filter(it => it.id === exId && (!variantId || it.variantId === variantId) && Array.isArray(it.sets) && it.sets.length);
+    if (matched.length) {
+      const mergedItem = matched.length === 1 ? matched[0] : { ...matched[0], sets: matched.flatMap(it => it.sets) };
+      matchingLogs.push({ date: log.date, item: mergedItem });
+    }
+    const matchedAny = (log.items || []).filter(it => it.id === exId && Array.isArray(it.sets) && it.sets.length);
+    if (matchedAny.length) {
+      const mergedAny = matchedAny.length === 1 ? matchedAny[0] : { ...matchedAny[0], sets: matchedAny.flatMap(it => it.sets) };
+      allExLogs.push({ date: log.date, item: mergedAny });
+    }
   });
 
   const pool = matchingLogs.length > 0 ? matchingLogs : (variantId ? [] : allExLogs);
@@ -743,7 +760,8 @@ function getExerciseHistoryStats(exId, variantId = null) {
   let bestSet = null, best1RM = 0, bestDate = null, bestRepsOnly = null;
   pool.forEach(({ date, item }) => {
     (item.sets || []).forEach(s => {
-      const loadKg = getEffectiveSetLoadKg(ex, s, item.weightUnit);
+      if (s.type === 'W') return;
+      const loadKg = getEffectiveSetLoadKg(ex, s, item.weightUnit, date);
       if (loadKg > 0 && s.unit !== '秒' && s.unit !== '分') {
         const e1 = calcEpley1RM(loadKg, s.reps);
         if (e1 > best1RM) { best1RM = e1; bestSet = { ...s, effectiveLoadKg: loadKg }; bestDate = date; }
@@ -899,13 +917,15 @@ function computeMuscleRecoveryMap() {
 
   (state.history || []).forEach(log => {
     const logMs = log.completedAt ? Number(log.completedAt) : parseLocalISO(log.date).getTime();
-    const hoursAgo = Math.max(0.5, (nowMs - logMs) / 3600000);
-    if (hoursAgo > 120) return;
+    const diffHrs = (nowMs - logMs) / 3600000;
+    if (diffHrs < -0.1 || diffHrs > 120) return;
+    const hoursAgo = Math.max(0.5, diffHrs);
     const feelMult = log.feel === 'hard' ? 1.2 : log.feel === 'easy' ? 0.85 : 1.0;
 
     (log.items || []).forEach(it => {
       const ex = EX_MAP[it.id]; if (!ex) return;
-      const workSets = countEffectiveSets(it.sets) || (it.sets?.length || 3);
+      const workSets = isCardioEx(ex) ? (it.sets?.length || 1) : countEffectiveSets(it.sets);
+      if (workSets <= 0) return;
 
       let recoveryWindowHrs, primaryLoad, secondaryLoad;
       if (isCardioEx(ex)) {
@@ -1046,9 +1066,12 @@ function addBodyweightLog(displayVal, unit = state.volumeUnit, dateISO = formatD
 function computeBodyMetricsTrend() {
   const sorted = [...(state.bodyweightLogs || [])].sort((a, b) => a.date.localeCompare(b.date));
   if (!sorted.length) return { hasData: false, entries: [], latest: null, ma7Kg: 0, delta7Kg: 0, leanMassKg: 0 };
-  const entries = sorted.slice(-14).map((e, idx, arr) => {
-    const win = arr.slice(Math.max(0, idx - 6), idx + 1);
-    const ma7 = Math.round((win.reduce((s, x) => s + x.weightKg, 0) / win.length) * 10) / 10;
+  const entries = sorted.slice(-14).map((e) => {
+    const win = sorted.filter(x => {
+      const d = daysBetween(x.date, e.date);
+      return d >= 0 && d <= 6;
+    });
+    const ma7 = Math.round(((win.length ? win : [e]).reduce((s, x) => s + x.weightKg, 0) / (win.length || 1)) * 10) / 10;
     return { ...e, ma7 };
   });
   const latest = entries[entries.length - 1];
@@ -1326,7 +1349,7 @@ function computeFiveAxisFitness() {
       const workSets = (it.sets || []).filter(isEffectiveSet);
       workSets.forEach(s => {
         const r = Number(s.reps) || 0;
-        const load = getEffectiveSetLoadKg(ex, s);
+        const load = getEffectiveSetLoadKg(ex, s, it.weightUnit, log.date);
         if (isPowerEx(ex)) {
           powerPts += 4.5;
           if (r <= 5 && load > 0) strengthPts += 1.2;

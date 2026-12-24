@@ -1,5 +1,5 @@
-const APP_VERSION = '13.5.0';
-const CACHE_NAME = 'growlab-v13-cache-09';
+const APP_VERSION = '13.6.0';
+const CACHE_NAME = 'growlab-v13-cache-10';
 const MEDIA_CACHE_NAME = 'growlab-media-cache-v2';
 const MAX_MEDIA_CACHE_ITEMS = 480;
 

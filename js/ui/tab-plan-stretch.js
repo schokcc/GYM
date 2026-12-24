@@ -214,7 +214,7 @@ function renderPlanTab() {
                             <button data-del-custom-tpl="${ct.id}" class="text-[11px] text-[var(--muted-foreground)] hover:text-[#e11d48]">刪除</button>
                           </div>
                         </div>
-                        <div class="text-xs text-[var(--muted-foreground)] line-clamp-1">${(ct.ids || []).map(id => EX_MAP[id]?.name || id).join(' · ')}</div>
+                        <div class="text-xs text-[var(--muted-foreground)] line-clamp-1">${(ct.ids || []).map(id => escapeHtml(EX_MAP[id]?.name || id)).join(' · ')}</div>
                         <div class="text-[11px] font-mono text-[var(--muted-foreground)]">${estimateTemplatePreview(ct.ids).summaryText}</div>
                       </div>
                       <button data-load-custom-tpl="${ct.id}" class="w-full py-1.5 rounded-lg text-xs font-bold border transition-colors" style="background:color-mix(in srgb, #d97706 13%, var(--card)); color:#d97706; border-color:color-mix(in srgb, #d97706 40%, transparent)">套用我的課表</button>

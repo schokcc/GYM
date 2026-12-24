@@ -13,7 +13,7 @@ function renderTrainFocusStrip() {
       ? s2 + (Number(st.reps) || 0) * getEffectiveSetLoadKg(ex, st, q.weightUnit)
       : s2, 0);
   }, 0);
-  const liveCardioMin = state.queue.reduce((sum, q) => isCardioEx(EX_MAP[q.id]) ? sum + q.sets.reduce((s2, st) => s2 + (Number(st.reps) || 0), 0) : sum, 0);
+  const liveCardioMin = state.queue.reduce((sum, q) => isCardioEx(EX_MAP[q.id]) ? sum + q.sets.reduce((s2, st) => st.done ? s2 + (Number(st.reps) || 0) : s2, 0) : sum, 0);
   const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
   const hSnap = getLatestHealthSnapshot();
   const hasHealthAlert = Boolean(hSnap.bpClass?.high || hSnap.isHighSteps);
@@ -723,6 +723,7 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
   const totalSets = state.queue.reduce((s, q) => s + q.sets.length, 0);
   const doneSets = state.queue.reduce((s, q) => s + q.sets.filter(x => x.done).length, 0);
   const effSets = state.queue.reduce((s, q) => s + countEffectiveSets(q.sets), 0);
+  const doneEffSets = state.queue.reduce((s, q) => s + countEffectiveSets(q.sets.filter(x => x.done)), 0);
   const progressPct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
   const liveVolKg = state.queue.reduce((sum, q) => {
     const ex = EX_MAP[q.id];
@@ -757,7 +758,7 @@ function renderQueuePanelHTML(isMobileSheet = false, isDesktopSticky = false) {
         <!-- Row 2: Full-width Stats + Collapse Controls (No truncation on Desktop 1280px) -->
         <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
           <p class="text-[var(--muted-foreground)] font-mono tabular-nums">
-            ${isBackfill ? `補錄 ${state.sessionDate} · 正式 ${effSets} 組` : `完成 ${doneSets}/${totalSets} · 正式 ${effSets}組 · ${fmtVolume(liveVolKg)}${state.volumeUnit}`}
+            ${isBackfill ? `補錄 ${state.sessionDate} · 正式 ${effSets} 組` : `完成 ${doneSets}/${totalSets} · 正式 ${doneEffSets}組 · ${fmtVolume(liveVolKg)}${state.volumeUnit}`}
           </p>
           ${state.queue.length >= 2 ? `
             <div class="flex items-center gap-1 shrink-0">

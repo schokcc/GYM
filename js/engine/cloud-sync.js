@@ -129,6 +129,7 @@ function buildBackupPayloadObject() {
     userProfile: state.userProfile || {},
     customJointCaps: state.customJointCaps || {},
     wakeLockEnabled: state.wakeLockEnabled !== false,
+    fontScale: state.fontScale === 'large' ? 'large' : 'normal',
     ownedProps: state.ownedProps || [],
     ownedPropsTouched: Boolean(state.ownedPropsTouched),
     lastBackupAt: state.lastBackupAt || 0,

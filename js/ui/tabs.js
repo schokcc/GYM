@@ -757,10 +757,13 @@ function handleJSONRestoreFile(f, inputEl = null) {
       document.getElementById('json-rst-close').onclick = closeModal;
       document.getElementById('json-rst-cancel').onclick = closeModal;
       document.getElementById('json-rst-confirm').onclick = () => {
+        let snapWarn = false;
         try {
           const prevRaw = localStorage.getItem(STORAGE_KEY);
           if (prevRaw) localStorage.setItem('fitlogic_v7_pre_restore', prevRaw);
-        } catch (_) {}
+        } catch (_) {
+          snapWarn = true;
+        }
         state.history = (data.history || []).filter(h => !h.isDemo);
         if (Array.isArray(data.stretchLogs)) state.stretchLogs = data.stretchLogs;
         if (Array.isArray(data.favorites)) state.favorites = data.favorites;
@@ -795,6 +798,7 @@ function handleJSONRestoreFile(f, inputEl = null) {
         if (data.userProfile && typeof data.userProfile === 'object') state.userProfile = { ...(state.userProfile || {}), ...data.userProfile };
         if (data.customJointCaps && typeof data.customJointCaps === 'object') state.customJointCaps = { ...(state.customJointCaps || {}), ...data.customJointCaps };
         if (typeof data.wakeLockEnabled === 'boolean') state.wakeLockEnabled = data.wakeLockEnabled;
+        if (data.fontScale === 'large' || data.fontScale === 'normal') state.fontScale = typeof applyFontScale === 'function' ? applyFontScale(data.fontScale) : data.fontScale;
         if (data.lastBackupAt) state.lastBackupAt = Number(data.lastBackupAt);
         repairLegacyHevyData();
         savePersisted();
@@ -802,7 +806,7 @@ function handleJSONRestoreFile(f, inputEl = null) {
           hydrateMachinePhotosFromIDB().then(() => render()).catch(() => {});
         }
         closeModal();
-        showToast(`成功還原 ${state.history.length} 筆紀錄（已保留還原前快照）`, 'success');
+        showToast(snapWarn ? `已還原 ${state.history.length} 筆紀錄（⚠️ 空間不足，未能保存還原前快照）` : `成功還原 ${state.history.length} 筆紀錄（已保留還原前快照）`, snapWarn ? 'info' : 'success');
         render();
       };
     } catch { showToast('JSON 格式無效', 'error'); }
@@ -1041,19 +1045,23 @@ function bindTabEvents() {
     document.querySelectorAll('[data-load-custom-tpl]').forEach(b => b.onclick = () => {
       const ct = (state.customTemplates || []).find(t => t.id === b.dataset.loadCustomTpl);
       if (!ct) return;
-      state.queue = (ct.ids || []).map((id, i) => {
-        const ex = EX_MAP[id];
-        if (!ex) return null;
-        const entry = createQueueEntry(ex);
-        if (Array.isArray(ct.supersets) && ct.supersets[i]) entry.supersetNext = true;
-        return entry;
-      }).filter(Boolean);
-      state.sessionDate = formatDateISO(new Date());
-      state.workoutStartTs = null; state.workoutPaused = false; state.workoutElapsedSec = 0;
-      if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
-      saveWorkoutDraft();
-      state.tab = 'train'; state.trainFocusMode = 'queue';
-      showToast(`已載入我的課表「${ct.name}」`, 'success'); render();
+      const doLoad = () => {
+        state.queue = (ct.ids || []).map((id, i) => {
+          const ex = EX_MAP[id];
+          if (!ex) return null;
+          const entry = createQueueEntry(ex);
+          if (Array.isArray(ct.supersets) && ct.supersets[i]) entry.supersetNext = true;
+          return entry;
+        }).filter(Boolean);
+        state.sessionDate = formatDateISO(new Date());
+        state.workoutStartTs = null; state.workoutPaused = false; state.workoutElapsedSec = 0;
+        if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
+        saveWorkoutDraft();
+        state.tab = 'train'; state.trainFocusMode = 'queue';
+        showToast(`已載入我的課表「${ct.name}」`, 'success'); render();
+      };
+      if (typeof confirmQueueOverwriteIfNeeded === 'function') confirmQueueOverwriteIfNeeded(doLoad);
+      else doLoad();
     });
     document.querySelectorAll('[data-edit-custom-tpl]').forEach(b => b.onclick = () => openEditCustomTemplateModal(b.dataset.editCustomTpl));
     document.querySelectorAll('[data-del-custom-tpl]').forEach(b => b.onclick = () => {
@@ -1255,16 +1263,20 @@ function bindTabEvents() {
     if (impIn) impIn.onchange = (e) => handleJSONRestoreFile(e.target.files?.[0], e.target);
     document.querySelectorAll('[data-replay-log]').forEach(b => b.onclick = () => {
       const log = state.history.find(h => h.id === b.dataset.replayLog); if (!log) return;
-      state.queue = log.items.filter(it => EX_MAP[it.id]).map(it => ({
-        id: it.id, variantId: it.variantId || null, weightUnit: it.weightUnit || getPreferredUnit(it.id, it.variantId),
-        unit: it.sets?.[0]?.unit || EX_MAP[it.id]?.unit || '下', supersetNext: Boolean(it.supersetNext),
-        sets: (it.sets || []).map(s => ({ weight: s.weight, reps: s.reps, zone: s.zone, type: s.type || 'N', done: false }))
-      }));
-      state.sessionDate = formatDateISO(new Date());
-      state.workoutStartTs = null; state.workoutPaused = false; state.workoutElapsedSec = 0;
-      if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
-      saveWorkoutDraft();
-      state.tab = 'train'; state.trainFocusMode = 'queue'; showToast('已載入歷史課表至今日日誌', 'success'); render();
+      const doReplay = () => {
+        state.queue = log.items.filter(it => EX_MAP[it.id]).map(it => ({
+          id: it.id, variantId: it.variantId || null, weightUnit: it.weightUnit || getPreferredUnit(it.id, it.variantId),
+          unit: it.sets?.[0]?.unit || EX_MAP[it.id]?.unit || '下', supersetNext: Boolean(it.supersetNext),
+          sets: (it.sets || []).map(s => ({ weight: s.weight, reps: s.reps, zone: s.zone, type: s.type || 'N', done: false }))
+        }));
+        state.sessionDate = formatDateISO(new Date());
+        state.workoutStartTs = null; state.workoutPaused = false; state.workoutElapsedSec = 0;
+        if (typeof syncLiveTickTimer === 'function') syncLiveTickTimer();
+        saveWorkoutDraft();
+        state.tab = 'train'; state.trainFocusMode = 'queue'; showToast('已載入歷史課表至今日日誌', 'success'); render();
+      };
+      if (typeof confirmQueueOverwriteIfNeeded === 'function') confirmQueueOverwriteIfNeeded(doReplay);
+      else doReplay();
     });
     document.querySelectorAll('[data-empty-start-train]').forEach(b => b.onclick = () => {
       state.tab = 'train';
