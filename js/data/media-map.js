@@ -1551,10 +1551,10 @@ const EXERCISE_MEDIA_MAP = {
     ]
   },
   "st_open_book": {
-    "src": "gl",
+    "src": "custom",
     "frames": [
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_open_book_0.webp",
-      "https://cdn.jsdelivr.net/gh/schokcc/GrowLab-assets@main/stretch/st_open_book_1.webp"
+      "assets/custom/open_book_0.webp",
+      "assets/custom/open_book_1.webp"
     ]
   },
   "st_sleeper_stretch": {
