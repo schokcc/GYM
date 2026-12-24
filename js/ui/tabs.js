@@ -1333,7 +1333,7 @@ function bindTabEvents() {
       showToast(state.wakeLockEnabled ? '已開啟訓練螢幕常亮（Wake Lock）' : '已關閉訓練螢幕常亮', 'success');
       render();
     };
-    document.querySelectorAll('[data-font-scale]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('button[data-font-scale]').forEach(b => b.onclick = () => {
       state.fontScale = typeof applyFontScale === 'function' ? applyFontScale(b.dataset.fontScale) : b.dataset.fontScale;
       savePersisted();
       showToast(state.fontScale === 'large' ? '已切換為大字體模式' : '已切換為標準字體', 'success');

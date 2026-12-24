@@ -38,7 +38,7 @@ const MUSCLES = [
   { id: 'cardio', name: '心肺體能', color: '#06b6d4', weeklyTarget: 150 }
 ];
 
-const APP_VERSION = '13.4.0';
+const APP_VERSION = '13.4.1';
 
 function applyFontScale(scale) {
   const valid = scale === 'large' ? 'large' : 'normal';
